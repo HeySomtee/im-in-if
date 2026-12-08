@@ -5,19 +5,19 @@ import "./opening-sequence.css";
 const SEEN_KEY = "im-in-if.cinematic-opening.v1";
 const MOTION = { opening: 1840, fit: 890, openingContact: .38, fitContact: .42, lightInterval: 1050 };
 type Cue = "opening" | "fit";
-type Props = { replayToken: number; targetSelector: string; fitValid: boolean; proposalKey: string };
+type Props = { replayToken: number; targetSelector: string; fitValid: boolean; fitKnown?: boolean; proposalKey: string };
 
 function Flare() {
   return <div className="oi-light" aria-hidden="true"><i className="oi-streak" /><i className="oi-ghost" /></div>;
 }
 
 /** Opening is skippable; a verified Fit gets a smaller, nonblocking corner cue. */
-export function OpeningSequence({ replayToken, targetSelector, fitValid, proposalKey }: Props) {
+export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnown = true, proposalKey }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   const playRef = useRef<(kind: Cue) => void>(() => {});
   const finishRef = useRef<(only?: Cue) => void>(() => {});
-  const previousFit = useRef({ fitValid, proposalKey });
+  const previousFit = useRef({ fitValid, proposalKey, known: fitKnown });
   const lastContact = useRef(-Infinity);
 
   useEffect(() => {
@@ -184,11 +184,13 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, proposa
   }, [replayToken, targetSelector]);
 
   useEffect(() => {
+    if (!fitKnown) return;
     const previous = previousFit.current;
-    previousFit.current = { fitValid, proposalKey };
+    previousFit.current = { fitValid, proposalKey, known: true };
+    if (!previous.known) return;
     if (!fitValid || proposalKey !== previous.proposalKey) finishRef.current("fit");
     else if (!previous.fitValid) playRef.current("fit");
-  }, [fitValid, proposalKey]);
+  }, [fitValid, fitKnown, proposalKey]);
 
   return <>
     <dialog ref={dialogRef} className="opening-sequence" aria-label="I’m In If opening" onCancel={event => { event.preventDefault(); finishRef.current("opening"); }}>

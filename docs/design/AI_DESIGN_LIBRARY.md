@@ -2,7 +2,7 @@
 
 This is the project’s implementation reference for AI agents and human contributors. The owner approved the cinematic, compact design for the actual app on 8 December 2026. Extend it as the product grows; do not restart visual exploration by default.
 
-The interactive catalog is `/#design`. Its specimens import the same components as `/#board`. [DESIGN.md](../../DESIGN.md) owns visual decisions; [UI_WORKFLOW.md](UI_WORKFLOW.md) owns delivery; [component contracts](agent-library/components.md) identify reusable code. [The live workspace study](studies/live-workspace.md) records the first production-facing slice.
+The interactive catalog is `/#design`. Its specimens import the same components as the landing, room directory and room workspace. [DESIGN.md](../../DESIGN.md) owns visual decisions; [UI_WORKFLOW.md](UI_WORKFLOW.md) owns delivery; [component contracts](agent-library/components.md) identify reusable code. [The live workspace study](studies/live-workspace.md) records the first production-facing slice.
 
 ## Read before building
 
@@ -36,6 +36,8 @@ The interactive catalog is `/#design`. Its specimens import the same components 
 - A partial proposal may show aggregate resource deficits; zero deficit alone does not prove a Fit. Use the shared verifier for actors, windows, participation and connectedness.
 - Changing rooms or selecting another Fit establishes a new motion baseline. Polling an unchanged valid Fit must not replay a flare.
 - A completed agreement retains its members/transfer record. Do not describe committed IFs as lost on the success path.
+- Room/offer choice uses server search and pagination, never a collection-sized native select. Creation routes own one form each and persist drafts; idempotency keys survive retries.
+- Unknown/loading proposal state does not reset the last known motion baseline. Only verified state can trigger a Fit flare.
 - Respect the 24-participant proposal limit, stale snapshots and ownership checks. Two tabs in one browser share a local identity; separate contexts/profiles represent different people.
 
 ## Applying Thinh’s guide

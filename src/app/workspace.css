@@ -144,3 +144,7 @@
   .live-transfers { max-height: 190px; }
   .live-voters { max-height: 100px; overflow: auto; scrollbar-gutter: stable; }
 }
+.live-fee-quote { margin: 10px 0 14px !important; padding: 12px 0; border-block: 1px solid #708893; }
+.live-fee-quote > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 12px; }
+.live-fee-quote dt { color: #cad7da; letter-spacing: 0; text-transform: none; }
+.live-fee-quote dd { font-variant-numeric: tabular-nums; }

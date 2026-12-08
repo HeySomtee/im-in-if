@@ -1,3 +1,4 @@
+import { feeAdjusted, FEE_POLICY } from "./fee.ts";
 import type { Fit, Order, Transfer } from "./model.ts";
 
 function windowFor(group: Order[]) {
@@ -7,7 +8,7 @@ function windowFor(group: Order[]) {
 }
 function deficit(group: Order[]) {
   const balance = new Map<string, number>();
-  for (const o of group) {
+  for (const o of feeAdjusted(group).orders) {
     for (const lot of o.give)
       balance.set(
         lot.resource,
@@ -54,12 +55,14 @@ export function verifyFit(
   const { from, until } = windowFor(group);
   if (
     group.length < 2 ||
+    group.length > 24 ||
     new Set(group.map((o) => o.actor)).size !== group.length ||
     (until && (until <= now || (from && from >= until))) ||
     deficit(group)
   )
     return null;
-  const transfers = allocate(group);
+  const { orders: adjusted, fee } = feeAdjusted(group);
+  const transfers = allocate(adjusted);
   if (group.some((o) => !transfers.some((t) => t.from === o.id))) return null;
   // All parties must take part in one connected exchange.
   const connected = new Set([group[0].id]);
@@ -72,7 +75,7 @@ export function verifyFit(
     }
   if (connected.size !== group.length) return null;
   const ids = group.map((o) => o.id);
-  return { id: ids.join("~"), orders: ids, transfers, from, until };
+  return { id: (fee ? `${FEE_POLICY}:` : "") + ids.join("~"), orders: ids, transfers, from, until, ...(fee ? { fee } : {}) };
 }
 export function findFits(
   orders: Order[],

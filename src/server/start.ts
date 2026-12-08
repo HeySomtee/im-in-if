@@ -1,3 +1,5 @@
+import { WalletProofs } from '../payments/wallet-proofs.ts';
+import { FiberService, readFiberConfig } from "../payments/service.ts";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
@@ -10,6 +12,8 @@ import { field, InputError } from "../matching/model.ts";
 const data = resolve(process.env.IF_DATA_DIR ?? ".data");
 mkdirSync(data, { recursive: true });
 const store = new Store(resolve(data, "board.db"));
+const walletProofs = new WalletProofs(store);
+const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const root = resolve("dist");
 const port = Number(process.env.PORT ?? 4173);
 const allowed = new Set(
@@ -20,6 +24,7 @@ const types: Record<string, string> = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".woff2": "font/woff2",
+  ".svg": "image/svg+xml",
 };
 const dev = process.argv.includes("--dev");
 const http = createServer((req, res) => {
@@ -100,12 +105,35 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         store.snapshot(actor, url.searchParams.get("room") || undefined,
           url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined),
       );
+    if (req.method === "GET" && url.pathname === "/api/wallet") return json(res,200,walletProofs.snapshot(actor));
+    if (req.method === "GET" && url.pathname === "/api/fiber")
+      return json(res, 200, await fiber.snapshot(actor, url.searchParams.get("agreement") || undefined));
     if (req.method !== "POST")
       return json(res, 405, { error: "Unsupported method." });
     if (req.headers.origin && req.headers.origin !== "http://" + host)
       throw new Denied("Foreign origin.");
     const input = await body(req);
     switch (url.pathname) {
+      case "/api/wallet/challenge":
+        return json(res,200,walletProofs.challenge(actor,'http://'+host));
+      case "/api/wallet/verify":
+        return json(res,200,await walletProofs.verify(actor,field(input.id,'wallet challenge'),input.signature));
+      case "/api/wallet/disconnect":
+        walletProofs.disconnect(actor);break;
+      case "/api/fiber/pair":
+        fiber.pair(actor, field(input.wallet, "wallet"), field(input.code, "pairing code", 128));
+        break;
+      case "/api/fiber/invoice":
+        await fiber.prepare(actor, field(input.agreement, "agreement", 2048), field(input.leg, "payment leg"));
+        break;
+      case "/api/fiber/pay":
+        if (input.confirm !== true || !Number.isSafeInteger(input.amount)) throw new InputError("Confirm the exact payment amount.");
+        await fiber.authorize(actor, field(input.agreement, "agreement", 2048), field(input.leg, "payment leg"), input.amount as number, field(input.hash, "payment hash", 66));
+        break;
+      case "/api/fiber/handover":
+        if (input.confirm !== true) throw new InputError("Confirm that your exchange is complete.");
+        fiber.confirmHandover(actor, field(input.agreement, "agreement", 2048));
+        break;
       case "/api/rooms":
         return json(res, 201, store.createRoom(input.name));
       case "/api/orders":

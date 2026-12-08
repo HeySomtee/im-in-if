@@ -4,23 +4,28 @@
 
 The owner approved the current design for actual implementation. The default route and `/#board` now use stored rooms/IFs, a data-driven proposal graph, exact transfer review and persisted per-participant approvals. `/#design` is the interactive shared component library. `/#preview` preserves the approved sample; the unselected prior landing is archived at `/#landing-archive`.
 
-The live flow creates rooms, publishes immutable offers, links/unlinks a bounded proposal, explains missing units, finds cross-room Fits, withdraws owned IFs and records unanimous agreements. Room/proposal preference survives refresh. Each approval belongs to the browser's HttpOnly session; samples are labeled and cannot be impersonated. Committing a Fit invalidates alternatives sharing its IFs. The completed inspector preserves exact saved transfers and says payment/handover unverified.
+The live flow creates rooms, publishes immutable offers, links/unlinks a bounded proposal, explains missing units, finds cross-room Fits, withdraws owned IFs and records unanimous agreements. Room/proposal preference survives refresh. Each approval belongs to the browser's HttpOnly session; samples are labeled and cannot be impersonated. Committing a Fit invalidates alternatives sharing its IFs. The completed inspector preserves exact saved transfers and leads into per-leg Fiber payment and separate completion confirmations.
 
 Shared glass, compact type, white/sand/glacier wordmark, schematic canvas, custom scroll rail and cinematic opening are reused. Only a verified invalid-to-valid draft transition produces the short flare. Initial loading, switching Fits and approvals do not. Thinh's source guide remains intact; [AI design library](design/AI_DESIGN_LIBRARY.md) and component contracts are linked from AGENTS and the UI agent profile. Its companion ZIP/catalog were not available locally.
 
 ## Verification
 
-- Node 24.14.0: `npm.cmd run check` passed typecheck, 13 tests and production build. New tests cover exact explicit proposals, cross-room anchoring, stale/duplicate members and expiry-safe publish retries.
-- Isolated three-browser flow passed room creation, publication, exact cap/minimum allocation, valid-connection flare, independent approvals, refresh persistence, agreement completion, competing-Fit invalidation and own withdrawal.
-- Desktop/390px, aligned panel edges, keyboard board scrolling, reduced-motion entrance, focus restoration, stale-network lockout and refresh recovery passed. Zero axe A/AA violations in tested desktop, phone and composer states; no page errors. Independent reviewer returned Ship.
-- Tests used an isolated SQLite directory; synthetic test actors are not customer research. Bulk captures and scripts remain ignored under scratch. See [live workspace study](design/studies/live-workspace.md) for representative evidence.
-- Prior cinematic and scroll studies retain sequential motion/interruption evidence. The Impeccable launcher was unavailable; no detector run is claimed.
+- Node 24.14.0: `npm.cmd run check` passes typecheck, **30 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
+- Payment service tests use an explicit fake adapter. They cover lost invoice/send responses, restart, concurrent retries, contradictory evidence, zero routing fees, persisted node bindings, nonqueued polling and receipts surviving unavailable configuration. They do not prove a real Fiber transfer.
+- Real local UI flow passes publication, pre-approval gross/fee/net review, independent approvals and fee-locked unpaid plans. Desktop and 390px wallet/payment states have zero axe A/AA violations and no page errors. No payments were sent.
+- CCC's UTXO Global adapter was exercised against a **simulated browser provider** with a real ephemeral, unfunded CKB signing key. Rejected signing, account replacement while signing, discarded stale signatures, server proof verification and disconnect revocation passed. Actual JoyID passkeys and installed wallet extensions still need owner-controlled testing.
+- The independent reviewer returned **Ship for code and dry UI** after recovery and mobile-density fixes. Prior cinematic/scroll evidence remains valid. The Impeccable launcher was unavailable; no detector run is claimed.
+- Wallet adapters load on demand (about 263 kB gzip); the build reports that optional chunk over its size advisory. Dependency audit: no high/moderate/critical findings; 20 low-severity transitive findings remain through the elliptic/JoyID/CKB utility chain. See WALLETS.md.
 
-## Fiber priority and fee policy
+## Fiber and wallet slice
 
-The user explicitly clarified that Fiber must be central to the product. Posting IFs is free. A disclosed protocol success fee becomes payable for a unanimously agreed Fit, collected through an authorized Fiber payment. Fee rate and payer allocation remain undecided. No fee is charged in this build.
+The fee is confirmed: **10 CKB per successfully completed Fit with a native CKB payout**, paid by the primary recipient from gross. Jules needs 1,210 gross for 1,200 net. Posting, unsettled Fits and no-CKB exchanges carry no fee. All payouts and every participant's completion confirmation must precede the separately authorized fee payment. The app does not enforce an atomic deduction or independently prove physical handover.
 
-The current adapter still only observes payments. The next required slice is the in-app invoice, authorization, per-leg recovery and verified-receipt flow; a CLI observer alone does not meet the hackathon requirement. Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md). No real Fiber transfer, fee collection or receipt is claimed yet.
+The in-app invoice, authorization, saved-hash recovery and receipt path is implemented against pinned Fiber v0.11.0-rc1. Three actual native testnet nodes are funded and their two channels are ChannelReady. An application payout/fee has **not** been sent or verified. Automatic approval review blocked the proposed 1,210 CKB payout plus 10 CKB fee rehearsal because explicit transfer authorization was missing; the owner approval question is pending. Do not bypass that gate or invent receipts.
+
+Wallets opens a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody and account recovery remain open.
+
+Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md), [setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [payment/wallet study](design/studies/fiber-wallets.md). Private node data, codes, cookies and test databases remain ignored.
 
 ## Local workspace
 
@@ -32,8 +37,8 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-1. Make Fiber the core agreement completion path: two funded nodes, pinned RPC, bound invoice, explicit authorization, retry/restart recovery and persisted receipt.
-2. Decide fee rate/payer allocation before enabling collection; retain free IF posting.
+1. Obtain the pending explicit approval, run the two exact testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
+2. Test JoyID and UTXO Global with actual owner-controlled wallets. Decide the production wallet-to-Fiber custody/funding architecture before claiming self-custody.
 3. Close hosting, identity/invite, research, recording, registration/quest and judge-access gaps; select the landing screen without reopening the approved app direction.
 
-Freeze Dec 11 23:59 Lagos; buffer Dec 12–14; official close Dec 19 00:59 Lagos.
+Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

@@ -1,3 +1,4 @@
+import { fitMembers } from "../matching/fee.ts";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { field, parseTerms } from "../matching/model.ts";
@@ -142,7 +143,7 @@ export class Store {
           throw new Denied("Only participants can approve.");
         return;
       }
-      const ids = new Set(id.split("~"));
+      const ids = new Set(fitMembers(id));
       const members = this.open().filter((o) => ids.has(o.id));
       const fit = verifyFit(members);
       if (!fit || fit.id !== id)

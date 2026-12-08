@@ -1,0 +1,10 @@
+.product-network { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: #bdcdd4; white-space: nowrap; }
+.product-network i { width: 5px; height: 5px; background: #c6d7ce; border-radius: 50%; }
+.product-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; border-top: 1px solid #344149; margin-top: 24px; padding: 14px 0 6px; color: #acbec8; font-size: 11px; }
+.product-footer > a { color: #cbd8dc; }
+.product-footer details { margin-left: auto; max-width: 400px; }
+.product-footer summary { cursor: pointer; min-height: 30px; }
+.product-footer details[open] { flex-basis: 100%; margin-left: 0; }
+.live-workspace .product-footer p { line-height: 1.6; margin: 8px 0 12px; }
+
+@media(max-width:760px) { .product-footer { gap: 10px; } .product-footer summary,.product-footer > a { min-height: 44px; display: flex; align-items: center; } }

@@ -4,7 +4,7 @@ Import the working system from `src/design/system.tsx`. Material values are shar
 
 | Component / source | Use | State and accessibility contract |
 | --- | --- | --- |
-| WorkspaceShell / design/system.tsx | Real app and library shell | Header, navigation, replayable identity; `ready` delays initial motion baseline until data arrives. `fitValid` must come from matching; `proposalKey` changes when switching proposals. |
+| WorkspaceShell / design/system.tsx | Real app and library shell | Header, navigation, replayable identity; `product` keeps network status in the customer header and reference controls in the library. `ready` delays initial motion baseline until data arrives. `fitValid` must come from matching; `proposalKey` changes when switching proposals. |
 | Action / design/system.tsx | Explicit commands | Native button, type=button by default, primary variant, disabled and ref forwarding; caller supplies pending text and submission type. |
 | GlassPanel / design/system.tsx | Selected terms and review | Named aside, shared specular material and aligned frame. One dominant glass surface per workspace. |
 | Lots + amount / design/system.tsx | Quantities | Integer quantities preserved. `usd cent` formats as dollars; canonical `ckb shannon` formats as CKB up to eight decimals. All other named units remain explicit. Never silently reinterpret other currencies. |
@@ -12,7 +12,7 @@ Import the working system from `src/design/system.tsx`. Material values are shar
 | OpeningSequence / app/OpeningSequence.tsx | Opening and valid-Fit cue | Measured anchor, replay/skip/Escape, cancellation and reduced motion. Do not add a second timer/flash system. |
 | ScrollSurface / design/ScrollSurface.tsx | Wide board or diagram | Native touch/wheel, keyboard range, proportional handle, actual visible-window readout, forced-colors fallback. Supply a unique descriptive label. |
 | ExchangeCanvas / app/ExchangeCanvas.tsx | Live proposal graph | Arbitrary stored members and verified transfers. Coordinates affect presentation only. Full terms available in inspector/ledger when node labels truncate. |
-| Composer / app/Composer.tsx | Publish an immutable IF | Resource/unit labels, integer validation, availability window, stable retry key, disabled fields while saving. `save` reports persistence success; no actor override. |
+| Composer / app/Composer.tsx | Publish an immutable IF | Resource/unit labels, draft quantities remain text while editing; convert and validate exact domain units at submission. Full CKB precision remains readable, including removable phone rows. Availability window, stable retry key, disabled fields while saving. `save` reports persistence success; no actor override. |
 | Workspace / app/Workspace.tsx | Stored exchange flow | Room and proposal preference persist locally. API sequence guard, four-second refresh, stale/error handling, exact transfers and per-actor approval. |
 
 The older `components.tsx` and `tokens.css` support the retained landing/archive. New product screens use the approved system above. The shared CSS imports the original approved preview styles deliberately; migrate selectors only with same-state evidence, not as incidental cleanup.
@@ -37,3 +37,7 @@ FiberWallet owns the compact Wallets popover; CkbWallet is loaded on demand and 
 ## Discovery and navigation
 
 `src/app/navigation.tsx` shares AppShell, SearchBox, Pagination, ErrorNotice and draft/API helpers. Application.tsx owns dedicated room/new IF/review routes; URL query parameters preserve search and pagination. Landing uses the same identity, control, typography and cinematic components. Never reintroduce room selection as an unbounded select or overlay creation forms on the board.
+
+SearchBox keeps local typing separate from its last submitted URL value, debounces discovery, restores focus after Clear and follows browser back. Its wrapper owns one inset focus boundary; never restore a separate input outline. Search submit/Clear are visible 44px phone targets. Ordinary fields share the same 1px boundary, with 2px forced-colors fallback.
+
+The public landing uses real room search/results and honest empty/error states. Its etched-glass identity is conceptual geometry, not a matcher result. Library and sample routes remain directly available, outside product navigation.

@@ -1,4 +1,4 @@
-﻿@import './specular.css';
+@import './specular.css';
 @import '../app/compact-preview.css';
 @import '../app/exchange-signature.css';
 @import '../app/fits-pad.css';
@@ -25,3 +25,26 @@
   .live-workspace :is(input,select) { min-height: 44px; font-size: 16px; }
 }
 @media(forced-colors:active) { .compact-preview .ui-action { border-color: ButtonText; } .compact-preview .ui-action.ui-primary { background: Highlight; color: HighlightText; } }
+/* A focused field has one edge in its original bounds, never a detached double frame. */
+.live-workspace :is(input:not([type=checkbox]):not([type=range]),textarea,select):is(:focus,:focus-visible) {
+  outline: 1px solid var(--cp-ice);
+  outline-offset: -1px;
+  border-color: transparent;
+  box-shadow: none;
+}
+.live-workspace .app-search:focus-within {
+  outline: 1px solid var(--cp-ice);
+  outline-offset: -1px;
+  border-color: transparent;
+  box-shadow: none;
+}
+.live-workspace form.app-search input[type=search]:is(:focus,:focus-visible) { outline: none; border: 0; box-shadow: none; }
+.live-workspace .app-search .app-search-submit { display: grid; place-items: center; min-width: 30px; }
+.live-workspace input[type=search]::-webkit-search-cancel-button { appearance: none; }
+.live-workspace :is(input,textarea) { caret-color: var(--cp-ice); }
+.live-workspace .ui-action:focus-visible { outline-offset: -1px; border-color: transparent; }
+@media(max-width:760px) { .live-workspace .app-search > button,.live-workspace .app-search .app-search-submit { min-width: 44px; min-height: 44px; flex-shrink: 0; } }
+@media(forced-colors:active) {
+  .live-workspace :is(input:not([type=checkbox]):not([type=range]),textarea,select):is(:focus,:focus-visible),.live-workspace .app-search:focus-within { outline-color: Highlight; outline-width: 2px; }
+  .live-workspace form.app-search input[type=search]:is(:focus,:focus-visible) { outline: none; }
+}

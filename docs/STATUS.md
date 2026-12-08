@@ -8,6 +8,8 @@ The live flow creates rooms, publishes immutable offers, links/unlinks a bounded
 
 Shared glass, compact type, white/sand/glacier wordmark, schematic canvas, custom scroll rail and cinematic opening are reused. Only a verified invalid-to-valid draft transition produces the short flare. Initial loading, switching Fits and approvals do not. Thinh's source guide remains intact; [AI design library](design/AI_DESIGN_LIBRARY.md) and component contracts are linked from AGENTS and the UI agent profile. Its companion ZIP/catalog were not available locally.
 
+The landing was revised after the owner rejected its first composition as basic and preview-like. Working room discovery now leads the page beside the full identity on layered glass; customer chrome uses network status and keeps implementation details in explicit disclosures. Shared fields use a single thin focus edge. Search preserves typing across debounced URL changes and restores focus after Clear. Fractional CKB drafts remain text until submission; supported amounts remain fully readable on phones. See [landing presence](design/studies/landing-presence.md). Owner taste feedback on this revision remains open.
+
 ## Verification
 
 - Node 24.14.0: `npm.cmd run check` passes typecheck, **34 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
@@ -18,6 +20,7 @@ Shared glass, compact type, white/sand/glacier wordmark, schematic canvas, custo
 - Wallet adapters load on demand (about 263 kB gzip); the build reports that optional chunk over its size advisory. Dependency audit: no high/moderate/critical findings; 20 low-severity transitive findings remain through the elliptic/JoyID/CKB utility chain. See WALLETS.md.
 
 - Navigation verification: isolated fixtures with 500 rooms and 500 offers; 20/24 rendered rows per page; search reaches records beyond the first page; browser back/deep links; room/IF drafts survive reload; lost room and IF replies retry without duplicates; failed reads recover. Eight desktop/390px axe WCAG A/AA audits report zero violations, with no page errors. The real local app database remains separate from these fixtures.
+- Landing/input verification: five desktop/390px axe A/AA audits report zero violations and no page errors. Real search typing, Clear/focus, browser back, invalid native form blocking, failed-room-read retry, production empty state and keyboard/forced-colors focus pass. A typed 0.00000001 CKB draft survives reload and publishes as one shannon in an isolated database. Full large CKB/whole quantities and 44px search/remove targets were measured. Independent finish review returned **Ship** after correcting quantity clipping and narrow search controls.
 - Motion verification: Replay/Skip/Escape; partial connections never flare; a valid connection flares once; changing search, reloading a saved proposal and opening an existing Fit do not flare; reduced motion suppresses the cinematic. Exact transfers precede phone approval.
 
 ## Fiber and wallet slice

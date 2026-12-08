@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Action, WorkspaceShell } from '../design/system';
 import { FiberWallet } from './FiberPayments';
+import './product-shell.css';
 
 export async function api<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/${path}`, { signal, ...(data === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }) });
@@ -52,17 +53,20 @@ export function readDraft<T>(key: string, fresh: () => T): T {
 export function writeDraft(key: string, value: unknown) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable; the current form still works. */ } }
 export function removeDraft(key: string) { try { localStorage.removeItem(key); } catch { /* See writeDraft. */ } }
 export function AppShell({ children, home = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
-  return <WorkspaceShell ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><a href="#" aria-current={home ? 'page' : undefined}>Home</a><a href="#rooms" aria-current={!home ? 'page' : undefined}>Rooms</a></>} controls={ready ? <FiberWallet /> : undefined}>{children}</WorkspaceShell>;
+  return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><a href="#" aria-current={home ? 'page' : undefined}>Home</a><a href="#rooms" aria-current={!home ? 'page' : undefined}>Rooms</a></>} controls={ready ? <FiberWallet /> : undefined}>{children}</WorkspaceShell>;
 }
 export function SearchBox({ value, onSearch, label, placeholder }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string }) {
   const [text, setText] = useState(value);
+  const input = useRef<HTMLInputElement>(null);
   const callback = useRef(onSearch); callback.current = onSearch;
-  useEffect(() => setText(value), [value]);
-  useEffect(() => { if (text === value) return; const timer = setTimeout(() => callback.current(text), 300); return () => clearTimeout(timer); }, [text, value]);
-  return <form className="app-search" role="search" onSubmit={e => { e.preventDefault(); callback.current(text); }}><label className="sr-only" htmlFor="browse-search">{label}</label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="browse-search" type="search" autoComplete="off" maxLength={80} value={text} onChange={e => setText(e.target.value)} placeholder={placeholder} />{text && <button type="button" onClick={() => { setText(''); callback.current(''); }}>Clear</button>}<button type="submit" className="sr-only">Search</button></form>;
+  const submitted = useRef(value);
+  const commit = (next: string) => { submitted.current = next; callback.current(next); };
+  useEffect(() => { if (value !== submitted.current) { submitted.current = value; setText(value); } }, [value]);
+  useEffect(() => { if (text === value) return; const timer = setTimeout(() => commit(text), 300); return () => clearTimeout(timer); }, [text, value]);
+  return <form className="app-search" role="search" onSubmit={e => { e.preventDefault(); commit(text); }}><label className="sr-only" htmlFor="browse-search">{label}</label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input ref={input} id="browse-search" type="search" autoComplete="off" maxLength={80} value={text} onChange={e => setText(e.target.value)} placeholder={placeholder} />{text && <button type="button" onClick={() => { setText(''); commit(''); input.current?.focus(); }}>Clear</button>}<button type="submit" className="app-search-submit" aria-label={label}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></form>;
 }
 export function Pagination({ total, offset, limit, change, disabled = false }: { total: number; offset: number; limit: number; change: (offset: number) => void; disabled?: boolean }) {
   return <nav className="app-pagination" aria-label="Result pages"><span role="status">{total ? offset >= total ? `No results on this page · ${total.toLocaleString()} total` : `${offset + 1}–${Math.min(offset + limit, total)} of ${total.toLocaleString()}` : '0 results'}</span>{(offset > 0 || total > limit) && <div><Action disabled={disabled || offset === 0} onClick={() => change(Math.max(0, Math.min(offset - limit, Math.floor((total - 1) / limit) * limit)))}>Previous</Action><Action disabled={disabled || offset + limit >= total} onClick={() => change(offset + limit)}>Next</Action></div>}</nav>;
 }
 export function ErrorNotice({ message, retry }: { message: string; retry?: () => void }) { return <div className="live-error" role="alert"><span>{message}</span>{retry && <Action onClick={retry}>Retry</Action>}</div>; }
-export function PageFooter() { return <footer className="live-footer"><span>Testnet app · identity saved in this browser · no account recovery yet</span><a href="#design">Design library</a></footer>; }
+export function PageFooter() { return <footer className="product-footer"><a href="#">I’m In If</a><span className="product-network"><i aria-hidden="true"/>CKB Testnet</span><details><summary>Using this browser</summary><p>Your IFs and approvals belong to this browser’s cookies. Keep them to return; account recovery is not yet available. Payments run on testnet and require separate authorization.</p></details></footer>; }

@@ -40,7 +40,7 @@ export class Store {
       CREATE INDEX IF NOT EXISTS offers_by_actor ON offers(actor,state,room);`);
     this.db.exec(`INSERT OR IGNORE INTO offer_lots SELECT o.id,'give',json_extract(j.value,'$.resource') FROM offers o,json_each(o.terms,'$.give') j;
       INSERT OR IGNORE INTO offer_lots SELECT o.id,'need',json_extract(j.value,'$.resource') FROM offers o,json_each(o.terms,'$.need') j;`);
-    if(this.db.prepare("SELECT key FROM meta WHERE key='seeded'").get()) this.db.prepare("UPDATE rooms SET sample=1 WHERE id IN ('exchange','concert')").run();
+    if(this.db.prepare("SELECT key FROM meta WHERE key='seeded' AND NOT EXISTS(SELECT 1 FROM meta WHERE key='default-rooms-v1')").get()) this.db.prepare("UPDATE rooms SET sample=1 WHERE id IN ('exchange','concert')").run();
     if (seed)
       this.transaction(() => {
         if (this.db.prepare("SELECT key FROM meta WHERE key='seeded'").get())
@@ -63,6 +63,15 @@ export class Store {
       this.db.exec("ROLLBACK");
       throw err;
     }
+  }
+  ensureDefaultRooms() {
+    this.transaction(() => {
+      const upsert = this.db.prepare(`INSERT INTO rooms(id,name,description,sample) VALUES(?,?,?,0)
+        ON CONFLICT(id) DO UPDATE SET sample=0,
+          description=CASE WHEN rooms.description='' THEN excluded.description ELSE rooms.description END`);
+      for (const room of rooms) upsert.run(room.id, room.name, room.description);
+      this.db.prepare("INSERT OR IGNORE INTO meta VALUES('default-rooms-v1')").run();
+    });
   }
   createRoom(name: unknown, options: { actor?: string; requestId?: unknown; description?: unknown } = {}) {
     const room={id:randomUUID(),name:field(name,'room name'),description:options.description==null||options.description===''?'':field(options.description,'room description',280)};

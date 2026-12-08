@@ -16,7 +16,7 @@ The proposed first audience is independent repair/refurbishment shops and trade-
 
 ## Capabilities and constraints
 
-React/TypeScript + Vite, one Node server and SQLite. The local product starts empty, creates rooms/IFs through dedicated pages, searches and paginates stored rooms/offers, finds Fits across rooms, records approvals, and invalidates competing Fits after acceptance. Browser-cookie identities are local demonstration identities. Matching is bounded; it does not interpret free text or prove physical delivery. Keep the existing modular structure.
+React/TypeScript + Vite, one Node server and SQLite. The local product starts with Laptop exchange and Saturday at the hall as default room containers, with no scripted live offers. It creates additional rooms/IFs through dedicated pages, searches and paginates stored rooms/offers, finds Fits across rooms, records approvals, and invalidates competing Fits after acceptance. Browser-cookie identities are local demonstration identities. Matching is bounded; it does not interpret free text or prove physical delivery. Keep the existing modular structure.
 
 Fiber is the required exchange-completion path. The app derives CKB payment legs from approved Fits, prepares bound invoices, requests explicit payer authorization, recovers attempts and persists verified receipts. Posting IFs is free. The confirmed fee is 10 CKB per successfully completed Fit with a native CKB payout, paid by the primary CKB recipient from gross after all payouts and participant completion confirmations. A 1,200 CKB net minimum requires 1,210 CKB gross. See docs/FIBER_PRODUCT_CONTRACT.md. Sequential payments are not atomic settlement.
 

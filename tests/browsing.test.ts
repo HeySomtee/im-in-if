@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Store, Conflict, NotFound } from '../src/server/store.ts';
 import { InputError } from '../src/matching/model.ts';
 
-test('fresh installs are empty and legacy sample records remain preserved but hidden', t => {
+test('bare stores are empty and legacy sample records remain preserved but hidden', t => {
   const fresh = new Store(':memory:'); t.after(() => fresh.db.close());
   assert.equal(fresh.listRooms().total, 0); assert.equal(fresh.snapshot('owner').page.total, 0);
   const old = new Store(':memory:', true); t.after(() => old.db.close());

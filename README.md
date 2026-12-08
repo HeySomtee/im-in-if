@@ -21,7 +21,7 @@ Open http://127.0.0.1:4173 for the landing page. /#rooms opens searchable rooms 
 4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
 5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every five seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
 
-Fresh installations start empty. Create your own rooms and IFs. Historical sample records are preserved in existing databases but hidden from live browsing and matching; genuine user offers in those rooms remain available. The laptop/concert examples live in the explicitly labeled preview and domain tests.
+Every app startup ensures two default rooms: Laptop exchange and Saturday at the hall. Their stable links survive restarts without creating duplicates. Create additional rooms and post your own IFs in any room. Historical sample offers remain preserved but hidden from live browsing and matching; existing user rooms and offers stay intact. The scripted laptop/concert offers remain in the explicitly labeled preview and domain tests.
 
 ## Supported terms
 

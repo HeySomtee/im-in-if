@@ -12,6 +12,7 @@ import { field, InputError } from "../matching/model.ts";
 const data = resolve(process.env.IF_DATA_DIR ?? ".data");
 mkdirSync(data, { recursive: true });
 const store = new Store(resolve(data, "board.db"));
+store.ensureDefaultRooms();
 const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const root = resolve("dist");

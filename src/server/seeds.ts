@@ -2,8 +2,8 @@ import type { Order } from "../matching/model.ts";
 import { parseTerms } from "../matching/model.ts";
 
 export const rooms = [
-  { id: "exchange", name: "Laptop exchange" },
-  { id: "concert", name: "Saturday at the hall" },
+  { id: "exchange", name: "Laptop exchange", description: "Trade laptops, accessories and repair services." },
+  { id: "concert", name: "Saturday at the hall", description: "Bring together seats, services and contributions for a Saturday event." },
 ];
 function offer(
   id: string,

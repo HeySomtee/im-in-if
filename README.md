@@ -51,7 +51,7 @@ The shared commit policy is in docs/COMMITTING.md. The current interface is a wo
 
 Private repository: [HeySomtee/im-in-if](https://github.com/HeySomtee/im-in-if). Every feature/fix follows work branch → PR into dev → promotion PR into main, with checked merge commits. See [workflow](docs/WORKFLOW.md), [current handoff](docs/STATUS.md), [product contract](PRODUCT.md), and [design exploration](DESIGN.md).
 
-The visual direction remains unapproved. Interactive comparative previews will cover the landing page, exchange board and Fit review before a direction is ported into the live flow. Historical studies do not imply current approval.
+The visual direction remains unapproved. Open [the interactive studio](http://127.0.0.1:4173/#preview/obsidian/landing) after `npm run demo` to compare **Obsidian Exchange**, **Petrol Observatory** and **Ivory Instrument** across landing, exchange and Fit review. Switch direction and screen using the studio controls; test the $35/$50 dock bid and simulated approvals. The live app remains at `/#board`. [Visual study, screenshots and checks](docs/design/studies/preview-studio.md). Historical studies and technical review do not imply design approval.
 
 UI delivery follows the [field-guide workflow](docs/design/UI_WORKFLOW.md): brief one screen, critique its baseline, reuse shared material, compare desktop/390px behavior, and independently review before promotion. The [supplied Thinh Dinh research guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is preserved with source links; its older skill snapshot and reference dependency stacks are not installed wholesale.
 

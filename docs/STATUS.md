@@ -7,9 +7,13 @@
 - Local app exists; Fiber is read-only observation. No live transfer/customer validation evidenced.
 - Owner confirmed new-event provenance and chose coded previews. Visual direction unapproved.
 
-## In progress
+## Prepared for the next session
 
-Foundation branch supplies agent contract, delivery rules, CI policy, dated sprint and compliance checklist. Separate preview worktree supplies three directions across landing/board/Fit review. Integration/evidence will be recorded when ready.
+Agent contracts, delivery rules, PR policy, dated sprint and sourced compliance checklist are in place. The supplied Thinh Dinh field guide is incorporated through docs/design/UI_WORKFLOW.md, agent instructions and PR review gates; the original research guide is preserved with its links.
+
+Open `http://127.0.0.1:4173/#preview/obsidian/landing` after `npm.cmd run demo`. The studio has three directions and three screens, isolated from the real exchange at `/#board`. Independent visual review scored every reported repair resolved and returned **ship for comparison**, not production design approval. See docs/design/studies/preview-studio.md for screenshots and evidence.
+
+Verified: all nine routes at desktop/390px without runtime errors or page overflow; bid/participant/approval/reset/keyboard interactions; zero axe violations across nine mobile routes; typecheck, nine tests and production build. No Impeccable detector ran because its runtime was unavailable. Browser testing used local headless Edge/Playwright.
 
 ## Remote enforcement limitation
 

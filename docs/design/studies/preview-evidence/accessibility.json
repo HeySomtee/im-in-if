@@ -1,0 +1,47 @@
+[
+  {
+    "theme": "obsidian",
+    "screen": "landing",
+    "violations": []
+  },
+  {
+    "theme": "obsidian",
+    "screen": "board",
+    "violations": []
+  },
+  {
+    "theme": "obsidian",
+    "screen": "review",
+    "violations": []
+  },
+  {
+    "theme": "petrol",
+    "screen": "landing",
+    "violations": []
+  },
+  {
+    "theme": "petrol",
+    "screen": "board",
+    "violations": []
+  },
+  {
+    "theme": "petrol",
+    "screen": "review",
+    "violations": []
+  },
+  {
+    "theme": "ivory",
+    "screen": "landing",
+    "violations": []
+  },
+  {
+    "theme": "ivory",
+    "screen": "board",
+    "violations": []
+  },
+  {
+    "theme": "ivory",
+    "screen": "review",
+    "violations": []
+  }
+]

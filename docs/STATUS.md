@@ -11,9 +11,11 @@
 
 Agent contracts, delivery rules, PR policy, dated sprint and sourced compliance checklist are in place. The supplied Thinh Dinh field guide is incorporated through docs/design/UI_WORKFLOW.md, agent instructions and PR review gates; the original research guide is preserved with its links.
 
-Open `http://127.0.0.1:4173/#preview/obsidian/landing` after `npm.cmd run demo`. The studio has three directions and three screens, isolated from the real exchange at `/#board`. Independent visual review scored every reported repair resolved and returned **ship for comparison**, not production design approval. See docs/design/studies/preview-studio.md for screenshots and evidence.
+**The owner rejected all three original directions and their oversized scale.** Their earlier technical review did not validate the design. They remain archived as history, not active options.
 
-Verified: all nine routes at desktop/390px without runtime errors or page overflow; bid/participant/approval/reset/keyboard interactions; zero axe violations across nine mobile routes; typecheck, nine tests and production build. No Impeccable detector ran because its runtime was unavailable. Browser testing used local headless Edge/Playwright.
+Open `http://127.0.0.1:4173/#preview` after `npm.cmd run demo` for the compact replacement: one 52px header, 22px desktop/20px phone title, 12–13px working text, a compact offer ledger and 300px inspector. The phone bid action ends around y=462px instead of below a tall diagram. The real exchange remains at `/#board`. See docs/design/studies/compact-desk.md for actual Rulebook/ClashX/Zest references and evidence. User approval is still pending.
+
+Verified locally: typecheck, nine tests, build; initial and approval captures at 1366×900, 1024×900 and 390×844; no page-width overflow or runtime errors; zero axe AA violations at the three sizes. Bid/approval/invalidation/reset/keyboard checks pass, as do mobile selection/focus, archive navigation and access to the working app. The independent bounded review passed after repairing a tablet label and mobile targets; owner aesthetic approval remains pending. No Impeccable detector ran because its runtime was unavailable; local headless Edge/Playwright supplied browser evidence.
 
 ## Remote enforcement limitation
 

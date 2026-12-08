@@ -1,0 +1,106 @@
+/* The compact study, with one glass instrument against a matte exchange surface. */
+.cp-signature {
+  --cp-bg: #111315;
+  --cp-surface: #181b1e;
+  --cp-raised: #292e32;
+  --cp-ink: #e5dfd3;
+  --cp-muted: #a6adb1;
+  --cp-line: #343a3e;
+  --cp-sand: #d6c6a9;
+  --cp-ice: #b2d6e4;
+  --cp-success: #c0dbd4;
+  --cp-fit-duration: 480ms;
+  --cp-state-duration: 180ms;
+}
+.cp-signature .cp-header { background: #15181a; border-color: #303539; }
+.cp-signature .cp-brand { color: #eee8dc; }
+.cp-signature .cp-header nav button[aria-current]::after { background: var(--cp-ice); }
+.cp-signature .cp-room-heading h1 { font-weight: 500; }
+.cp-signature .cp-condition-line { width: 20px; height: 12px; background: none; clip-path: none; transform: none; position: relative; }
+.cp-signature .cp-condition.is-ready .cp-condition-line { background: none; }
+.cp-signature .cp-condition-line::before, .cp-signature .cp-condition-line::after { content: ""; position: absolute; top: 5px; width: 8px; height: 2px; background: var(--cp-sand); transform: rotate(-32deg); transition: transform var(--cp-state-duration) ease-out, background var(--cp-state-duration) ease-out; }
+.cp-signature .cp-condition-line::before { left: 0; }
+.cp-signature .cp-condition-line::after { right: 0; }
+.cp-signature.is-fit .cp-condition-line::before { background: var(--cp-ice); transform: translateX(2px); }
+.cp-signature.is-fit .cp-condition-line::after { background: var(--cp-ice); transform: translateX(-2px); }
+.cp-signature .cp-offer-area { border-color: #343b40; background: #191c1f; }
+.cp-signature .cp-area-toolbar { border-color: #30363b; background: #1b1f22; }
+.cp-signature .cp-segment button[aria-pressed="true"] { background: #30373c; }
+.cp-signature .cp-diagram-scroll { background: #14181b; }
+.cp-signature .cp-diagram { background-image: radial-gradient(#72828c38 .6px, transparent .6px); }
+.cp-signature .cp-node { background: linear-gradient(125deg,#282d31,#202529); border-color: #465057; border-radius: 10px; }
+.cp-signature .cp-node:hover { background: #30383e; border-color: #82949e; }
+.cp-signature .cp-node.is-selected { background: linear-gradient(125deg,#35434a,#273139); border-color: #9dbbc8; }
+.cp-signature .cp-node-shop { border-style: dashed; }
+.cp-signature .cp-node-shop.is-connected { border-style: solid; }
+.cp-signature .cp-node-term { color: #eee7da; }
+.cp-signature .cp-avatar { background: #30383e; border-color: #53616a; color: #d6e3e7; }
+.cp-signature .cp-wire { stroke: #657078; }
+.cp-signature .cp-wire.is-selected { stroke: #b6c5cc; }
+.cp-signature .cp-bridge { stroke: #b5a587; }
+.cp-signature .cp-bridge.is-connected { stroke: var(--cp-ice); }
+.cp-signature .cp-ports { fill: #15191c; stroke: #7b8a93; stroke-width: 1; }
+.cp-signature .cp-dock-port { stroke: var(--cp-sand); }
+.cp-signature.is-fit .cp-dock-port { stroke: var(--cp-ice); }
+.cp-signature .cp-fit-reflections path { fill: none; stroke: #f1fcff; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 16.2; animation: cp-fit-meet var(--cp-fit-duration) cubic-bezier(.16,1,.3,1) both; }
+@keyframes cp-fit-meet { 0% { stroke-dashoffset: 16.2; opacity: 0; } 30% { opacity: 1; } 75% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.cp-signature .cp-bridge-label { color: #d2c3a6; background: #14181b; }
+.cp-signature .cp-bridge-label.is-ready { color: var(--cp-ice); }
+.cp-signature .cp-table-heading { border-color: #353c41; }
+.cp-signature .cp-offer-row { border-color: #30363b; }
+.cp-signature .cp-offer-row.is-selected { background: #29343b; }
+.cp-signature .cp-offer-row.is-selected > div:first-child button > svg { color: var(--cp-ice); }
+.cp-signature .cp-table-footer { border-top: 1px solid #30363b; margin-inline: 8px; padding-inline: 10px; }
+.cp-signature .cp-inspector {
+  background: linear-gradient(145deg,#50677966 0%,#263b4b9c 38%,#19232cd6 100%);
+  --rim-light: rgb(225 245 253 / 76%);
+  --rim-soft: rgb(192 218 231 / 12%);
+  --rim-cap: 24px;
+  --rim-fade: 20px;
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+}
+.cp-signature .cp-inspector-frame { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(135deg,transparent 0 27%,#a9d2d866 28% 32%,transparent 33% 70%,#bba7894f 71% 74%,transparent 75%), repeating-linear-gradient(0deg,transparent 0 23px,#65868e30 23px 24px), repeating-linear-gradient(90deg,transparent 0 23px,#65868e30 23px 24px), linear-gradient(145deg,#47636e,#1a2732 60%,#263d42); }
+.cp-signature .cp-inspector-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg,transparent 35%,#e1f5ff2e 48%,transparent 59%); transform: translateX(-120%); opacity: 0; }
+.cp-signature.is-bid-linked .cp-inspector-frame::after { animation: cp-glass-link 850ms cubic-bezier(.16,1,.3,1) both; }
+.cp-signature.is-fit .cp-inspector-frame::after { animation: cp-glass-fit 1200ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes cp-glass-link { 0% { transform: translateX(-120%); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(120%); opacity: 0; } }
+@keyframes cp-glass-fit { 0% { transform: translateX(-120%); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(120%); opacity: 0; } }
+.cp-replay-header { font-size: 12px !important; color: var(--cp-muted) !important; min-height: 34px; }
+.cp-footer-actions { display: flex; gap: 18px; }
+.compact-preview .cp-replay-phone { display: none; }
+@media (max-width: 760px) { .cp-replay-header { display: none; } .compact-preview .cp-replay-phone { display: inline-flex; } .cp-footer-actions { flex-direction: column; gap: 0; } }
+.cp-signature .cp-inspector::before {
+  background: radial-gradient(ellipse 200px 110px at 0 0,#d7edf5d1, #b2d6e440 45%,transparent 80%), radial-gradient(ellipse 150px 90px at 100% 100%,#c5b49494, #c5b49424 45%,transparent 80%);
+}
+.cp-signature .cp-avatar-selected { color: #dcecf2; border-color: #768c97; background: #34454e; }
+.cp-signature .cp-condition-quote { color: #f0e8d9; }
+.cp-signature :is(.cp-selected-person > div > span,.cp-if-mark,.cp-selected-terms dt,.cp-bid-heading,.cp-bid-note,.cp-inspector-bottom,.cp-payment-note,.cp-inspector-intro,.cp-inspector-heading > span,.cp-approvals small,.cp-approval-note,.cp-inspector-context) { color: #b5c1c8; }
+.cp-signature :is(.cp-selected-terms,.cp-inspector-bottom,.cp-payment-note,.cp-approvals button,.cp-approval-note) { border-color: #52616a; }
+.cp-signature .cp-selected-terms { padding-block: 6px; }
+.cp-signature .cp-bids button { background: #222e35; border-color: #62717a; }
+.cp-signature .cp-bids button > span { color: #c0c8cc; }
+.cp-signature .cp-bids button[aria-pressed="true"] { background: #39494f; border-color: #a9c7d4; }
+.cp-signature .cp-bids button:hover { background: #43565e; }
+.cp-signature .cp-action { background: #d6c6a9; color: #171c1e; }
+.cp-signature .cp-action:hover { background: #e6d7bc; }
+.cp-signature .cp-action-connected { background: #34434a; color: #e0eaf0; border-color: #8099a5; }
+.cp-signature .cp-action-connected:hover { background: #40545e; }
+.cp-signature .cp-payment-dot { border-color: #b6c6ce; }
+.cp-signature .cp-transfers { background: #161a1d; border-color: #2c3338; }
+.cp-signature .cp-transfer-items > div { border-color: #343b40; }
+.cp-signature .cp-check { border-color: #889fa9; }
+@media (max-width: 760px) { .cp-signature .cp-selected-terms { padding-block: 9px; } }
+@media (prefers-reduced-motion: reduce) { .cp-signature .cp-fit-reflections { display: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .cp-signature .cp-inspector { background: #283239; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (forced-colors: active) {
+  .cp-signature .cp-inspector-frame { background: Canvas; }
+  .cp-signature .cp-inspector-frame::after { display: none; }
+  .cp-signature .cp-inspector::before { background: none; border-color: ButtonText; }
+  .cp-signature .cp-ports { fill: Canvas; stroke: CanvasText; }
+  .cp-signature .cp-wire, .cp-signature .cp-wire.is-selected,
+  .cp-signature .cp-bridge, .cp-signature .cp-bridge.is-connected,
+  .cp-signature .cp-dock-port, .cp-signature.is-fit .cp-dock-port { stroke: CanvasText; }
+  .cp-signature .cp-condition-line::before, .cp-signature .cp-condition-line::after,
+  .cp-signature.is-fit .cp-condition-line::before, .cp-signature.is-fit .cp-condition-line::after { background: CanvasText; }
+}

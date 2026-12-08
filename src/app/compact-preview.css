@@ -108,7 +108,12 @@
 .cp-status-open { color: #d2c2a2; }
 .cp-status-linked { color: var(--cp-ice); }
 .cp-table-footer { display: flex; justify-content: space-between; gap: 16px; padding: 8px 18px; color: var(--cp-muted); font-size: 12px; }
-.cp-inspector { padding: 18px; border-radius: 12px; background: #272b28; --rim-light: rgb(240 233 212 / 45%); --rim-soft: rgb(212 224 217 / 10%); --rim-cap: 18px; --rim-fade: 24px; min-width: 0; }
+.cp-inspector { padding: 18px; border-radius: 12px; background: #272b28; --rim-light: rgb(240 233 212 / 45%); --rim-soft: rgb(212 224 217 / 10%); --rim-cap: 18px; --rim-fade: 24px; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
+.cp-inspector > * { flex-shrink: 0; }
+.cp-inspector-frame { align-self: stretch; display: flex; min-width: 0; border-radius: 12px; }
+.cp-inspector-frame .cp-inspector { width: 100%; }
+.cp-offer-area { align-self: stretch; display: flex; flex-direction: column; }
+.cp-table-footer { margin-top: auto; }
 @supports (backdrop-filter: blur(12px)) { .cp-inspector { background: linear-gradient(135deg,#333931e8,#212726f2); backdrop-filter: blur(12px) saturate(110%); -webkit-backdrop-filter: blur(12px) saturate(110%); } }
 .cp-selected-person { display: flex; gap: 9px; align-items: center; }
 .cp-avatar-selected { width: 30px; height: 30px; font-size: 12px; }
@@ -132,7 +137,8 @@
 .compact-preview .cp-action-connected { background: #38423b; color: var(--cp-ink); border: 1px solid #687566; }
 .compact-preview .cp-action-connected:hover { background: #465047; }
 .cp-bid-note { font-size: 12px; color: #b3b8ae; margin-top: 9px !important; line-height: 1.5; }
-.cp-inspector-bottom { margin-top: 18px; padding-top: 12px; border-top: 1px solid #50594f; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #b3b8ae; }
+.cp-inspector-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #50594f; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #b3b8ae; }
+.cp-bid-block, .cp-inspector-context { margin-bottom: 18px; }
 .cp-inspector-bottom .cp-ready { color: var(--cp-success); }
 .cp-text-action { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; color: var(--cp-ink) !important; font-size: 12px !important; }
 .cp-text-action:hover { color: var(--cp-ice) !important; }
@@ -152,7 +158,8 @@
 .cp-approvals small { display: block; font-size: 12px; color: #b3b8ae; }
 .cp-check { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid #88927f; border-radius: 3px; }
 .cp-approvals button[aria-pressed="true"] .cp-check { color: #20251e; background: var(--cp-sand); border-color: var(--cp-sand); }
-.cp-approval-note { border-top: 1px solid #50594f; padding-top: 12px; margin-top: 4px !important; font-size: 12px; color: #bdc7b5; }
+.cp-approval-note { border-top: 1px solid #50594f; padding-top: 12px; margin-top: auto !important; font-size: 12px; color: #bdc7b5; }
+.cp-approvals { margin-bottom: 16px; }
 .cp-transfers { grid-column: 1/-1; padding: 12px 18px; background: #1c201f; border: 1px solid var(--cp-line); border-radius: 10px; }
 .cp-transfer-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .cp-transfer-heading h2 { font-size: 13px; }
@@ -201,6 +208,7 @@
   .cp-contribution { margin-left: auto; padding-left: 12px; }
   .compact-preview .cp-layout { display: flex; flex-direction: column; gap: 14px; }
   .cp-inspector { order: 0; width: 100%; padding: 15px 16px; }
+  .cp-inspector-frame { order: 0; width: 100%; }
   .cp-offer-area { order: 1; width: 100%; }
   .cp-transfers { order: 2; width: 100%; padding: 14px 16px; }
   .cp-condition-quote { padding: 12px 0; font-size: 14px; max-width: none; }
@@ -209,6 +217,8 @@
   .cp-selected-terms > div:last-child:nth-child(3) { display: none; }
   .cp-selected-terms dd { font-size: 13px; }
   .cp-bid-block { padding-top: 12px; }
+  .cp-bid-block, .cp-inspector-context { margin-bottom: 0; }
+  .cp-approval-note { margin-top: 4px !important; }
   .cp-bid-heading { margin-bottom: 5px; }
   .cp-bids { gap: 8px; }
   .cp-bids button { padding: 7px 10px; min-height: 48px; font-size: 13px; }

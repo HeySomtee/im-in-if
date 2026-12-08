@@ -1,6 +1,6 @@
 # Design exploration contract
 
-Status: **first round rejected; compact replacement awaiting review**. The owner explicitly dislikes the three original designs and their oversized scale. Technical screenshot checks did not establish taste or design approval. Owner chose interactive coded previews. Keep the working exchange intact until a direction is selected.
+Status: **compact scale positively received; cinematic Fits pad awaiting review**. The owner retained the scale, flagged unequal panel bottoms, and requested cinematic opening/connection, work-mat/schematic backgrounds, intricate bid shapes/arrangement, stronger glass and a replacement logo. The three original oversized directions remain rejected. Technical checks do not establish aesthetic approval. Keep the working exchange intact until a direction is selected.
 
 ## Brief and rejected candidates
 
@@ -16,11 +16,17 @@ All three candidates above are rejected, retained only as historical studies at 
 
 ## Current compact study
 
-The default `/#preview` now opens one compact exchange desk. See [its brief, actual source references and evidence](docs/design/studies/compact-desk.md). Rulebook's rendered canvas/editor CSS supplies the density reference; ClashX supplies selective navigation material, not its 48/72px hero scale; Chessdict supplies the border reflection. Use controlled density and one meaningful connection event, as described in Zest's prompt.
+The default `/#preview` opens the [cinematic Fits pad](docs/CINEMATIC_FITS_PAD.md). The earlier compact finish is available at `/#preview-compact`, with the same alignment repair. See [the original compact brief and actual source references](docs/design/studies/compact-desk.md). Rulebook supplies working density, ClashX supplies opening choreography and selective material, Chessdict supplies directional reflections, and Zest supplies task/memory discipline. Original code interprets those references; it does not copy them.
 
 One 52px header, 22px desktop room title, short offer nodes and rows, a 300px inspector, and the real action in view. On phones put selected terms and the bid action before the ledger; the diagram is optional. No large serif statement, oversized whitespace, stacked marketing headers or promotional footer in the workspace. Scale the composition itself; never shrink the whole page with zoom or transform.
 
 This is a new study for the user's judgment, not permission to restyle the production app or expand this direction to every screen.
+
+The Fits pad uses a 260px drawing surface and 32px background-selector rail. Work mat has fine/major grids, registration and drafting guides; Schematic adds quiet architectural geometry. Staggered cut-corner glass offers connect through stepped routes and explicit ports. Preserve only the real Sam–Maya–Ari–Jules and Maya–shop relationships. The desktop page is 947px tall; core actions still fit the initial 900px viewport. Phone diagram remains optional and internally scrollable.
+
+The inspector has a translucent slate material over a patterned backing, with an upper-left rim fading before the midpoint and a quieter lower-right return. Cards use 7px blur and the inspector 18px, with opaque/reduced-transparency alternatives. The new original cut-letter IF monogram and wordmark replace the two-rectangle preview mark. Desktop panels share top and bottom baselines.
+
+The required 2.58s opening assembles IF, catches one light seam, opens two shutters and lands the identity at the measured header position. It runs once per session, with Replay/Skip/Escape and a 320ms static reduced-motion path. Bid connection seats the shop and traces its real dock route; only zero gap adds the 1200ms Fit camera/boundary/reflection sequence. A $35 bid still leaves $15. No motion depicts payment through the cash legs. Controls remain available, and replay must preserve terms.
 
 ## Specular edges
 
@@ -46,4 +52,4 @@ Keep this kit’s app/design/matching/server/payments boundaries. Do not import 
 
 ## Field-guide workflow
 
-The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is integrated through [UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md). Every screen gets an audience/task/memory brief, baseline critique, shared primitives, desktop/390px comparison and independent visual review. Reference openings and motion remain optional studies; the user-selected code-first approach and unapproved direction status stay in force. Use the current installed Impeccable skill; the source guide's older bundled snapshot is not installed over it.
+The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is integrated through [UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md). Every screen gets an audience/task/memory brief, baseline critique, shared primitives, desktop/390px comparison and independent visual review. Cinematic opening and bid connection are now explicitly required; preserve code-first previews and unapproved direction status. Use the current installed Impeccable skill; do not install the guide's older snapshot over it.

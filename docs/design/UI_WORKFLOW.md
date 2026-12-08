@@ -36,7 +36,7 @@ If cards become draggable, keep wires attached; supply tap-to-place/selection an
 
 Use src/design for shared type, control, glass and specular-edge primitives. Follow DESIGN.md's rim placement/intensity rules. Keep the board and dense amounts quiet. If the dock collapses to Home-only, expanded and compact states must share material, type, focus and touch behavior.
 
-When introducing motion, centralize timing/easing/reduced-motion decisions rather than letting each component invent them. A logo reveal may bring letters together, catch one blue-white glint, then settle into the header; provide Replay for a logo study. This is an optional experiment after direction selection, not a new release requirement. Never block input, hide essential content awaiting animation, or repeat the glint continuously.
+The owner now explicitly requires cinematic opening and bid connection; earlier optional wording is superseded. The opening assembles the replacement IF mark, catches one blue-white glint and settles into the actual header. Run once per session with Replay, Skip, Escape and reduced motion. Keep opening timing in OpeningSequence.tsx and connection timing in fits-pad.css; do not scatter extra motion across controls. Capture sequential normal/reduced frames and review interruption and replay. The completed proposal boundary appears only at zero gap; it never signifies approval or payment.
 
 If a cinematic background is justified, use a licensed local WebM/MP4 with a still poster and pause it out of view. Provide a reduced-motion/static path. Keep interactive logo replay independent. Core tasks must work when media cannot play. Do not add React Flow, Framer Motion, Unicorn Studio or Remotion merely because a reference used them; add a dependency only for an identified behavior that needs it.
 
@@ -47,6 +47,8 @@ Write for the person using the screen. Remove captions that explain an obvious c
 Capture the same scenario at laptop/desktop and 390px phone widths. Exercise the changed state, not only a resting screenshot. Check the deployed control labels, meaningful text size, contrast, focus, touch targets, overflow and connector endpoints. For this studio, include disconnected, $35 connected, $50 connected and simulated approval states.
 
 The owner rejected the first round's scale. App reviews must now measure cumulative chrome height and the primary action's position, not merely check that no content overflows. Start with one 52px header and a 20–22px title. Keep 12–13px working text distinct from 14px prose and 44px mobile touch targets. At 1366×900 the compact desk should fit; at 390px the selected offer and bid controls must be in the first screen. A technically accessible page can still fail the owner's taste and density brief.
+
+Retain the compact scale while meeting the owner's added work-mat/schematic and complex technical arrangement request. The cinematic pad makes the full desktop page 947px tall; primary actions still fit the first 900px. Measure paired panel tops/bottoms in exchange/review/offers-only at desktop and narrow tablet widths. Mobile panels keep natural height. Read docs/CINEMATIC_FITS_PAD.md for the current contract, original asset provenance and reviewed motion.
 
 Use the active Impeccable skill for critique when available. This session has version 4.13.0 and a user-selected code-first workflow; do not overwrite it with the guide's older 4.1.1 snapshot. If a runtime/browser helper is unavailable, disclose that and use permitted rendered evidence; never claim a detector ran when it did not.
 

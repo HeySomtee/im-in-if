@@ -1,9 +1,13 @@
 import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { FitsPad } from "./FitsPad";
+import { ExchangeIdentity } from "./ExchangeIdentity";
+import { OpeningSequence } from "./OpeningSequence";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "../design/specular.css";
 import "./compact-preview.css";
+import "./exchange-signature.css";
 
 type Person = "sam" | "maya" | "ari" | "jules" | "shop";
 type Glyph = "arrow" | "reset" | "link" | "check" | "close" | "map" | "list" | "external" | "chevron";
@@ -31,7 +35,7 @@ function Brand() {
   return <span className="cp-brand"><span className="cp-mark" aria-hidden="true"><i /><i /></span><span>I’m In If<span className="cp-brand-dot">.</span></span></span>;
 }
 
-export function CompactPreview() {
+export function CompactPreview({ signature = true }: { signature?: boolean }) {
   const [selected, setSelected] = useState<Person>("shop");
   const [connected, setConnected] = useState(false);
   const [bid, setBid] = useState(50);
@@ -39,6 +43,7 @@ export function CompactPreview() {
   const [approvals, setApprovals] = useState<Person[]>([]);
   const [mapOpen, setMapOpen] = useState(() => window.innerWidth >= 760);
   const [notes, setNotes] = useState(false);
+  const [replayToken, setReplayToken] = useState(0);
   const inspector = useRef<HTMLElement>(null);
   const gap = 50 - (connected ? bid : 0);
   const current = people.find((p) => p.id === selected)!;
@@ -60,11 +65,12 @@ export function CompactPreview() {
     }
   }
 
-  return <div className="compact-preview">
+  return <div className={`compact-preview${signature ? " cp-signature" : ""}${gap === 0 ? " is-fit" : ""}${connected ? " is-bid-linked" : ""}`}>
+    {signature && <OpeningSequence replayToken={replayToken} targetSelector=".cp-signature .cp-header .identity-target" />}
     <header className="cp-header">
-      <a href="#preview" aria-label="I’m In If preview"><Brand /></a>
+      <a href="#preview" aria-label="I’m In If preview">{signature ? <ExchangeIdentity className="identity-target" /> : <Brand />}</a>
       <nav aria-label="Preview workspace"><button aria-current={!review ? "page" : undefined} onClick={() => setReview(false)}>Exchange</button><button aria-current={review ? "page" : undefined} onClick={() => setReview(true)}>Review <span className="cp-nav-count">{approvals.length}/5</span></button></nav>
-      <div className="cp-header-end"><span className="cp-preview-label">Sample preview</span><button className="cp-icon-button" onClick={reset} aria-label="Reset preview"><Icon name="reset" /></button><a className="cp-working-link" href="#board">Working app <Icon name="external" size={13} /></a></div>
+      <div className="cp-header-end">{signature && <button className="cp-replay-header" onClick={() => setReplayToken(n => n + 1)}>Replay opening</button>}<span className="cp-preview-label">Sample preview</span><button className="cp-icon-button" onClick={reset} aria-label="Reset preview"><Icon name="reset" /></button><a className="cp-working-link" href="#board">Working app <Icon name="external" size={13} /></a></div>
     </header>
 
     <div className="cp-desk">
@@ -74,7 +80,8 @@ export function CompactPreview() {
         <section className="cp-offer-area" aria-label="Proposed exchange">
           <div className="cp-area-toolbar"><div className="cp-segment" aria-label="Offer view"><button aria-pressed={mapOpen} onClick={() => setMapOpen(true)}><Icon name="map" /> Connections</button><button aria-pressed={!mapOpen} onClick={() => setMapOpen(false)}><Icon name="list" /> Offers only</button></div><span className="cp-offer-count">5 IFs <span>·</span> {connected ? 5 : 4} linked</span></div>
 
-          {mapOpen && <div className="cp-diagram-scroll"><div className="cp-diagram" aria-label="Sam connects to Maya, Maya to Ari, Ari to Jules; the shop’s bid connects to Maya">
+          {mapOpen && signature && <FitsPad offers={people} selected={selected} connected={connected} bid={bid} onSelect={select} />}
+          {mapOpen && !signature && <div className="cp-diagram-scroll"><div className="cp-diagram" aria-label="Sam connects to Maya, Maya to Ari, Ari to Jules; the shop’s bid connects to Maya">
             <svg className="cp-wires" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
               <path className={`cp-wire${selected === "sam" || selected === "maya" ? " is-selected" : ""}`} d="M210 87H270" />
               <path className={`cp-wire${selected === "maya" || selected === "ari" ? " is-selected" : ""}`} d="M450 87H510" />
@@ -102,7 +109,7 @@ export function CompactPreview() {
           <div className="cp-table-footer"><span>{connected ? "5 offers in this proposal" : "4 offers in this proposal · shop bid is separate"}</span><span>USD story prices</span></div>
         </section>
 
-        <aside ref={inspector} className="cp-inspector ps-specular" aria-label={review ? "Preview approvals" : "Selected offer"}>
+        <div className="cp-inspector-frame"><aside ref={inspector} className="cp-inspector ps-specular" aria-label={review ? "Preview approvals" : "Selected offer"}>
           {review ? <>
             <div className="cp-inspector-heading"><h2 tabIndex={-1}>Review this Fit</h2><span>{approvals.length} / 5</span></div>
             <p className="cp-inspector-intro">{gap === 0 ? "Try each participant’s approval. This stays inside the preview." : `The proposal still needs $${gap}. Connect the $50 bid to try approvals.`}</p>
@@ -118,7 +125,7 @@ export function CompactPreview() {
             <div className="cp-inspector-bottom"><span className={gap === 0 ? "cp-ready" : ""}>{gap === 0 ? "Ready to review" : `$${gap} remaining`}</span><button className="cp-text-action" onClick={() => setReview(true)}>Review Fit <Icon name="arrow" size={13} /></button></div>
           </>}
           <div className="cp-payment-note"><span className="cp-payment-dot" /><span>Fiber payment <strong>Unverified</strong></span></div>
-        </aside>
+        </aside></div>
 
         <section className="cp-transfers" aria-label="Proposed cash transfers"><div className="cp-transfer-heading"><h2>Cash path</h2><span>Separate transfers, each awaiting authorization</span></div><div className="cp-transfer-items">{[
           { from: "Sam", to: "Maya", amount: "$450", inactive: false },
@@ -127,8 +134,8 @@ export function CompactPreview() {
           { from: "Ari", to: "Jules", amount: "$1,200", inactive: false },
         ].map((leg) => <div key={leg.from}><span>{leg.from} <Icon name="arrow" size={12} /> {leg.to}</span><strong>{leg.amount}</strong><small>{leg.inactive ? "Not linked" : gap > 0 ? "Conditional" : "Not sent"}</small></div>)}</div></section>
       </main>
-      <footer className="cp-footer"><span>Design study 02 <span>·</span> No transactions or approvals are saved.</span><button onClick={() => setNotes(!notes)} aria-expanded={notes} aria-controls="cp-design-notes">Design notes <Icon name="chevron" size={13} /></button></footer>
-      {notes && <section className="cp-notes" id="cp-design-notes"><h2>Compact, by composition.</h2><p>One header. A 22px title. 12–13px working text. Short offer rows, with the selected bid always close at hand. Rulebook informed the working scale; ClashX informed the selective glass; Chessdict informed the reflected rim. This is an original preview, not a live payment flow.</p><div><a href="#board">Open the working exchange <Icon name="external" size={12} /></a><a href="#preview-archive/obsidian/landing">View the rejected first round <Icon name="external" size={12} /></a></div></section>}
+      <footer className="cp-footer"><span>{signature ? "Fits pad preview" : "Compact baseline"} <span>·</span> No transactions or approvals are saved.</span><div className="cp-footer-actions">{signature && <button className="cp-replay-phone" onClick={() => setReplayToken(n => n + 1)}>Replay opening</button>}<button onClick={() => setNotes(!notes)} aria-expanded={notes} aria-controls="cp-design-notes">Design notes <Icon name="chevron" size={13} /></button></div></footer>
+      {notes && <section className="cp-notes" id="cp-design-notes"><h2>{signature ? "One connection changes the proposal." : "Compact, by composition."}</h2><p>{signature ? "The compact scale stays. A work mat or architectural drawing sits beneath glass offers. The opening assembles the new IF mark and settles it into the header. Connecting a bid seats the offer; closing the gap outlines a Fit ready for review. Replay and reduced motion are supported. This remains a sample proposal, with no payment or agreement recorded." : "One header. A 22px title. 12–13px working text. Short offer rows, with the selected bid always close at hand. Rulebook informed the working scale; ClashX informed the selective glass; Chessdict informed the reflected rim. This is an original preview, not a live payment flow."}</p><div><a href={signature ? "#preview-compact" : "#preview"}>{signature ? "Compare the compact baseline" : "View the cinematic Fits pad"} <Icon name="external" size={12} /></a><a href="#board">Open the working exchange <Icon name="external" size={12} /></a><a href="#preview-archive/obsidian/landing">View the rejected first round <Icon name="external" size={12} /></a></div></section>}
     </div>
   </div>;
 }

@@ -33,6 +33,8 @@ Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRIN
 
 The visual direction is **not approved**. The user requested multiple interactive previews of landing and core app screens. Keep experiments in the preview studio until selection. Successful builds, old briefs and agent preferences are not design approval.
 
+The owner rejected the first three directions as oversized. Do not revive them as active candidates. The current compact desk uses one 52px header, 20–22px room titles, 12–13px operational text, 32–34px desktop controls and 44px mobile targets. Important terms and the primary action must appear in the first viewport. Avoid large serif statements, multiple stacked headers and workspace marketing footers. Review the new study before expanding it to other screens.
+
 Use small readable modern type, intentional spacing and selective glass/specular edges. Share tokens/primitives; preserve keyboard, mobile, reduced-motion, reduced-transparency and forced-colors behavior. Inspect rendered results. Reference projects supply selected ideas, not their architecture or product rules.
 
 For each screen, state audience, task, primary action and one memorable event; inspect the baseline before changing it. Keep the laptop/dock $50 reveal as the lead scenario. Compare the same state before/after at desktop and 390px, then get an independent visual review. Moving/comparing cards never commits offers or payments. Centralize motion, keep optional cinematic media local with static/reduced-motion fallbacks, and remove copy repeating adjacent controls. Preserve essential sample/payment disclosures. Do not copy reserved-rights app code or install a reference's dependency stack wholesale.

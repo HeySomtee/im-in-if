@@ -46,6 +46,8 @@ Write for the person using the screen. Remove captions that explain an obvious c
 
 Capture the same scenario at laptop/desktop and 390px phone widths. Exercise the changed state, not only a resting screenshot. Check the deployed control labels, meaningful text size, contrast, focus, touch targets, overflow and connector endpoints. For this studio, include disconnected, $35 connected, $50 connected and simulated approval states.
 
+The owner rejected the first round's scale. App reviews must now measure cumulative chrome height and the primary action's position, not merely check that no content overflows. Start with one 52px header and a 20–22px title. Keep 12–13px working text distinct from 14px prose and 44px mobile touch targets. At 1366×900 the compact desk should fit; at 390px the selected offer and bid controls must be in the first screen. A technically accessible page can still fail the owner's taste and density brief.
+
 Use the active Impeccable skill for critique when available. This session has version 4.13.0 and a user-selected code-first workflow; do not overwrite it with the guide's older 4.1.1 snapshot. If a runtime/browser helper is unavailable, disclose that and use permitted rendered evidence; never claim a detector ran when it did not.
 
 Fix the largest demonstrated issue in a bounded pass; compare again. A different agent reviews the screenshots and diff. Separate factual/accessibility defects from taste. Do not turn every review into a redesign or accept a working build as visual approval.

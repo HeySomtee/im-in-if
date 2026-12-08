@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { FitsPad } from "./FitsPad";
 import { ExchangeIdentity } from "./ExchangeIdentity";
 import { OpeningSequence } from "./OpeningSequence";
+import { assessPreviewProposal, PREVIEW_PROPOSAL, previewOrders } from "./preview-proposal";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "../design/specular.css";
@@ -45,7 +46,12 @@ export function CompactPreview({ signature = true }: { signature?: boolean }) {
   const [notes, setNotes] = useState(false);
   const [replayToken, setReplayToken] = useState(0);
   const inspector = useRef<HTMLElement>(null);
-  const gap = 50 - (connected ? bid : 0);
+  const orders = useMemo(() => previewOrders(connected, bid), [connected, bid]);
+  const { fit, cashGap: gap } = useMemo(() => assessPreviewProposal(orders), [orders]);
+  const isFit = fit !== null;
+  const cashLegs = fit ? fit.transfers.filter(leg => leg.resource === "usd cent") : orders
+    .filter(order => order.give.some(lot => lot.resource === "usd cent"))
+    .map(order => ({ from: order.id, to: "jules", quantity: order.give.find(lot => lot.resource === "usd cent")!.quantity }));
   const current = people.find((p) => p.id === selected)!;
   const terms = (id: Person) => id === "shop" ? `$${bid}` : id === "maya" ? `ThinkPad${connected ? " + dock" : ""} + $300` : people.find((p) => p.id === id)!.gives;
   function change(nextConnected: boolean, nextBid = bid) {
@@ -65,35 +71,35 @@ export function CompactPreview({ signature = true }: { signature?: boolean }) {
     }
   }
 
-  return <div className={`compact-preview${signature ? " cp-signature" : ""}${gap === 0 ? " is-fit" : ""}${connected ? " is-bid-linked" : ""}`}>
-    {signature && <OpeningSequence replayToken={replayToken} targetSelector=".cp-signature .cp-header .identity-target" />}
+  return <div className={`compact-preview${signature ? " cp-signature" : ""}${isFit ? " is-fit" : ""}${connected ? " is-bid-linked" : ""}`}>
+    {signature && <OpeningSequence replayToken={replayToken} targetSelector=".cp-signature .cp-header .identity-target" fitValid={isFit} proposalKey={PREVIEW_PROPOSAL} />}
     <header className="cp-header">
-      <a href="#preview" aria-label="I’m In If preview">{signature ? <ExchangeIdentity className="identity-target" /> : <Brand />}</a>
+      {signature ? <button className="cp-identity-replay" onClick={() => setReplayToken(n => n + 1)} aria-label="I’m In If — replay opening"><ExchangeIdentity className="identity-target" /></button> : <a href="#preview" aria-label="I’m In If preview"><Brand /></a>}
       <nav aria-label="Preview workspace"><button aria-current={!review ? "page" : undefined} onClick={() => setReview(false)}>Exchange</button><button aria-current={review ? "page" : undefined} onClick={() => setReview(true)}>Review <span className="cp-nav-count">{approvals.length}/5</span></button></nav>
       <div className="cp-header-end">{signature && <button className="cp-replay-header" onClick={() => setReplayToken(n => n + 1)}>Replay opening</button>}<span className="cp-preview-label">Sample preview</span><button className="cp-icon-button" onClick={reset} aria-label="Reset preview"><Icon name="reset" /></button><a className="cp-working-link" href="#board">Working app <Icon name="external" size={13} /></a></div>
     </header>
 
     <div className="cp-desk">
-      <div className="cp-room-heading"><div><h1>Laptop exchange <span className="cp-sample-mini">Sample</span></h1><p>Independent offers. A shared way forward.</p></div><div className={`cp-condition${gap === 0 ? " is-ready" : ""}`} role="status"><span className="cp-condition-line" aria-hidden="true" /><span>{gap === 0 ? "Terms aligned" : `$${gap} still needed`}</span><span className="cp-contribution">${(1200 - gap).toLocaleString("en-US")} <span>/ $1,200</span></span></div></div>
+      <div className="cp-room-heading"><div><h1>Laptop exchange <span className="cp-sample-mini">Sample</span></h1><p>Independent offers. A shared way forward.</p></div><div className={`cp-condition${isFit ? " is-ready" : ""}`} role="status"><span className="cp-condition-line" aria-hidden="true" /><span>{isFit ? "Terms aligned" : `$${gap} still needed`}</span><span className="cp-contribution">${(1200 - gap).toLocaleString("en-US")} <span>/ $1,200</span></span></div></div>
 
       <main className="cp-layout">
         <section className="cp-offer-area" aria-label="Proposed exchange">
           <div className="cp-area-toolbar"><div className="cp-segment" aria-label="Offer view"><button aria-pressed={mapOpen} onClick={() => setMapOpen(true)}><Icon name="map" /> Connections</button><button aria-pressed={!mapOpen} onClick={() => setMapOpen(false)}><Icon name="list" /> Offers only</button></div><span className="cp-offer-count">5 IFs <span>·</span> {connected ? 5 : 4} linked</span></div>
 
-          {mapOpen && signature && <FitsPad offers={people} selected={selected} connected={connected} bid={bid} onSelect={select} />}
+          {mapOpen && signature && <FitsPad offers={people} selected={selected} connected={connected} bid={bid} gap={gap} isFit={isFit} onSelect={select} />}
           {mapOpen && !signature && <div className="cp-diagram-scroll"><div className="cp-diagram" aria-label="Sam connects to Maya, Maya to Ari, Ari to Jules; the shop’s bid connects to Maya">
             <svg className="cp-wires" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
               <path className={`cp-wire${selected === "sam" || selected === "maya" ? " is-selected" : ""}`} d="M210 87H270" />
               <path className={`cp-wire${selected === "maya" || selected === "ari" ? " is-selected" : ""}`} d="M450 87H510" />
               <path className={`cp-wire${selected === "ari" || selected === "jules" ? " is-selected" : ""}`} d="M690 87H750" />
               <path className={`cp-bridge${connected ? " is-connected" : ""}`} d={connected ? "M360 126V158.4" : "M360 126V134M360 150V158.4"} />
-              {connected && <path className="cp-bridge-glint" d="M360 158.4V126" />}
+
             </svg>
             {people.map((p) => <button key={p.id} onClick={() => select(p.id)} aria-pressed={selected === p.id} aria-label={`Inspect ${p.name}`} className={`cp-node cp-node-${p.id}${selected === p.id ? " is-selected" : ""}${p.id === "shop" && connected ? " is-connected" : ""}`} style={{ "--node-x": `${p.x}%`, "--node-y": `${p.y}%` } as CSSProperties}>
               <span className="cp-node-top"><span className="cp-avatar">{p.initials}</span><span>{p.name}</span></span>
               <span className="cp-node-term">{p.short}</span><span className="cp-node-value">{p.id === "jules" ? "Asking price" : p.id === "shop" ? `$${bid} bid · ${connected ? "linked" : "open"}` : p.id === "sam" ? "$450 offer" : p.id === "maya" ? "Trade + $300" : "Trade + $400"}</span>
             </button>)}
-            <span className={`cp-bridge-label${gap === 0 ? " is-ready" : ""}`}>{gap === 0 ? <><Icon name="check" size={12} /> The last piece fits</> : connected ? `$${gap} opening remains` : "$50 opening"}</span>
+            <span className={`cp-bridge-label${isFit ? " is-ready" : ""}`}>{isFit ? <><Icon name="check" size={12} /> The last piece fits</> : connected ? `$${gap} opening remains` : "$50 opening"}</span>
             <span className="cp-map-note">Proposed relationships</span>
             <div className="cp-map-key"><i /> Offered <i className="cp-key-link" /> Dock bid</div>
           </div></div>}
@@ -112,9 +118,9 @@ export function CompactPreview({ signature = true }: { signature?: boolean }) {
         <div className="cp-inspector-frame"><aside ref={inspector} className="cp-inspector ps-specular" aria-label={review ? "Preview approvals" : "Selected offer"}>
           {review ? <>
             <div className="cp-inspector-heading"><h2 tabIndex={-1}>Review this Fit</h2><span>{approvals.length} / 5</span></div>
-            <p className="cp-inspector-intro">{gap === 0 ? "Try each participant’s approval. This stays inside the preview." : `The proposal still needs $${gap}. Connect the $50 bid to try approvals.`}</p>
-            {gap > 0 && <button className="cp-action" onClick={() => change(true, 50)}>Connect $50 bid <Icon name="link" /></button>}
-            <div className="cp-approvals">{people.map((p) => <button key={p.id} disabled={gap > 0} aria-pressed={approvals.includes(p.id)} onClick={() => setApprovals((list) => list.includes(p.id) ? list.filter((id) => id !== p.id) : [...list, p.id])}><span className="cp-avatar">{p.initials}</span><span>{p.name}<small>{approvals.includes(p.id) ? "Preview approval" : "Awaiting approval"}</small></span><span className="cp-check">{approvals.includes(p.id) && <Icon name="check" size={13} />}</span></button>)}</div>
+            <p className="cp-inspector-intro">{isFit ? "Try each participant’s approval. This stays inside the preview." : `The proposal still needs $${gap}. Connect the $50 bid to try approvals.`}</p>
+            {!isFit && <button className="cp-action" onClick={() => change(true, 50)}>Connect $50 bid <Icon name="link" /></button>}
+            <div className="cp-approvals">{people.map((p) => <button key={p.id} disabled={!isFit} aria-pressed={approvals.includes(p.id)} onClick={() => setApprovals((list) => list.includes(p.id) ? list.filter((id) => id !== p.id) : [...list, p.id])}><span className="cp-avatar">{p.initials}</span><span>{p.name}<small>{approvals.includes(p.id) ? "Preview approval" : "Awaiting approval"}</small></span><span className="cp-check">{approvals.includes(p.id) && <Icon name="check" size={13} />}</span></button>)}</div>
             <p className="cp-approval-note" role="status">{approvals.length === 5 ? "5 preview approvals. No agreement recorded." : "Changing terms clears these approvals."}</p>
             <button className="cp-text-action" onClick={() => setReview(false)}>Back to the offer <Icon name="arrow" size={13} /></button>
           </> : <>
@@ -122,20 +128,18 @@ export function CompactPreview({ signature = true }: { signature?: boolean }) {
             <p className="cp-condition-quote">{current.quote}</p>
             <dl className="cp-selected-terms"><div><dt>Gives</dt><dd>{terms(selected)}</dd></div><div><dt>Receives</dt><dd>{current.wants}</dd></div>{selected === "shop" && <div><dt>To / from</dt><dd>Maya</dd></div>}</dl>
             {selected === "shop" ? <div className="cp-bid-block"><div className="cp-bid-heading"><span>Offer amount</span><span>USD</span></div><div className="cp-bids" role="group" aria-label="Sample dock bid">{[35, 50].map((amount) => <button aria-pressed={bid === amount} key={amount} onClick={() => change(connected, amount)}>${amount}<span>{amount === 50 ? "Closes the gap" : "Leaves $15"}</span></button>)}</div><button className={`cp-action${connected ? " cp-action-connected" : ""}`} onClick={() => change(!connected)}>{connected ? "Disconnect bid" : "Connect this bid"}<Icon name={connected ? "close" : "link"} /></button><p className="cp-bid-note">{connected ? "Included in the proposal. No money has moved." : "Connect to see how the proposal changes."}</p></div> : <div className="cp-inspector-context"><span>Part of Sam’s sample proposal.</span><button className="cp-text-action" onClick={() => setSelected("shop")}>Inspect the missing piece <Icon name="arrow" size={13} /></button></div>}
-            <div className="cp-inspector-bottom"><span className={gap === 0 ? "cp-ready" : ""}>{gap === 0 ? "Ready to review" : `$${gap} remaining`}</span><button className="cp-text-action" onClick={() => setReview(true)}>Review Fit <Icon name="arrow" size={13} /></button></div>
+            <div className="cp-inspector-bottom"><span className={isFit ? "cp-ready" : ""}>{isFit ? "Ready to review" : `$${gap} remaining`}</span><button className="cp-text-action" onClick={() => setReview(true)}>Review Fit <Icon name="arrow" size={13} /></button></div>
           </>}
           <div className="cp-payment-note"><span className="cp-payment-dot" /><span>Fiber payment <strong>Unverified</strong></span></div>
         </aside></div>
 
-        <section className="cp-transfers" aria-label="Proposed cash transfers"><div className="cp-transfer-heading"><h2>Cash path</h2><span>Separate transfers, each awaiting authorization</span></div><div className="cp-transfer-items">{[
-          { from: "Sam", to: "Maya", amount: "$450", inactive: false },
-          { from: "Shop", to: "Maya", amount: connected ? `$${bid}` : "—", inactive: !connected },
-          { from: "Maya", to: "Ari", amount: "$800", inactive: false },
-          { from: "Ari", to: "Jules", amount: "$1,200", inactive: false },
-        ].map((leg) => <div key={leg.from}><span>{leg.from} <Icon name="arrow" size={12} /> {leg.to}</span><strong>{leg.amount}</strong><small>{leg.inactive ? "Not linked" : gap > 0 ? "Conditional" : "Not sent"}</small></div>)}</div></section>
+        <section className="cp-transfers" aria-label="Proposed cash transfers"><div className="cp-transfer-heading"><h2>Cash path</h2><span>Separate transfers, each awaiting authorization</span></div><div className="cp-transfer-items">{["sam", "shop", "maya", "ari"].map(id => {
+          const leg = cashLegs.find(leg => leg.from === id);
+          return <div key={id}><span>{id === "shop" ? "Shop" : people.find(person => person.id === id)!.name} <Icon name="arrow" size={12} /> Jules</span><strong>{leg ? `$${(leg.quantity / 100).toLocaleString("en-US")}` : "—"}</strong><small>{!leg ? "Not linked" : !isFit ? "Conditional" : "Not sent"}</small></div>;
+        })}</div></section>
       </main>
       <footer className="cp-footer"><span>{signature ? "Fits pad preview" : "Compact baseline"} <span>·</span> No transactions or approvals are saved.</span><div className="cp-footer-actions">{signature && <button className="cp-replay-phone" onClick={() => setReplayToken(n => n + 1)}>Replay opening</button>}<button onClick={() => setNotes(!notes)} aria-expanded={notes} aria-controls="cp-design-notes">Design notes <Icon name="chevron" size={13} /></button></div></footer>
-      {notes && <section className="cp-notes" id="cp-design-notes"><h2>{signature ? "One connection changes the proposal." : "Compact, by composition."}</h2><p>{signature ? "The compact scale stays. A work mat or architectural drawing sits beneath glass offers. The opening assembles the new IF mark and settles it into the header. Connecting a bid seats the offer; closing the gap outlines a Fit ready for review. Replay and reduced motion are supported. This remains a sample proposal, with no payment or agreement recorded." : "One header. A 22px title. 12–13px working text. Short offer rows, with the selected bid always close at hand. Rulebook informed the working scale; ClashX informed the selective glass; Chessdict informed the reflected rim. This is an original preview, not a live payment flow."}</p><div><a href={signature ? "#preview-compact" : "#preview"}>{signature ? "Compare the compact baseline" : "View the cinematic Fits pad"} <Icon name="external" size={12} /></a><a href="#board">Open the working exchange <Icon name="external" size={12} /></a><a href="#preview-archive/obsidian/landing">View the rejected first round <Icon name="external" size={12} /></a></div></section>}
+      {notes && <section className="cp-notes" id="cp-design-notes"><h2>{signature ? "One connection changes the proposal." : "Compact, by composition."}</h2><p>{signature ? "The compact scale stays. A work mat or architectural drawing sits beneath glass offers. The full wordmark meets a blue-white flare and settles into the header. Connecting a bid seats the offer; the shared matcher confirms a Fit before the short corner cue plays. Replay and reduced motion are supported. This remains a sample proposal, with no payment or agreement recorded." : "One header. A 22px title. 12–13px working text. Short offer rows, with the selected bid always close at hand. Rulebook informed the working scale; ClashX informed the selective glass; Chessdict informed the reflected rim. This is an original preview, not a live payment flow."}</p><div><a href={signature ? "#preview-compact" : "#preview"}>{signature ? "Compare the compact baseline" : "View the cinematic Fits pad"} <Icon name="external" size={12} /></a><a href="#board">Open the working exchange <Icon name="external" size={12} /></a><a href="#preview-archive/obsidian/landing">View the rejected first round <Icon name="external" size={12} /></a></div></section>}
     </div>
   </div>;
 }

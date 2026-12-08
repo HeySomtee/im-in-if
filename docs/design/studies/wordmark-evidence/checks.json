@@ -1,0 +1,433 @@
+{
+  "report": [
+    {
+      "mode": "normal",
+      "opening": [
+        {
+          "targetMs": 0,
+          "actualMs": 1,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 350,
+          "actualMs": 514,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 700,
+          "actualMs": 717,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 1000,
+          "actualMs": 1012,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 1350,
+          "actualMs": 1367,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 1720,
+          "actualMs": 1734,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 2050,
+          "actualMs": 2065,
+          "opening": true,
+          "fit": false,
+          "pad": "still"
+        }
+      ],
+      "partial": [
+        {
+          "targetMs": 0,
+          "actualMs": 2,
+          "opening": false,
+          "fit": false,
+          "pad": "link"
+        },
+        {
+          "targetMs": 300,
+          "actualMs": 305,
+          "opening": false,
+          "fit": false,
+          "pad": "link"
+        },
+        {
+          "targetMs": 800,
+          "actualMs": 806,
+          "opening": false,
+          "fit": false,
+          "pad": "link"
+        },
+        {
+          "targetMs": 1300,
+          "actualMs": 1305,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        }
+      ],
+      "fit": [
+        {
+          "targetMs": 0,
+          "actualMs": 1,
+          "opening": false,
+          "fit": true,
+          "light": "on",
+          "pad": "fit"
+        },
+        {
+          "targetMs": 170,
+          "actualMs": 393,
+          "opening": false,
+          "fit": true,
+          "light": "on",
+          "pad": "fit"
+        },
+        {
+          "targetMs": 374,
+          "actualMs": 616,
+          "opening": false,
+          "fit": true,
+          "light": "on",
+          "pad": "fit"
+        },
+        {
+          "targetMs": 650,
+          "actualMs": 834,
+          "opening": false,
+          "fit": true,
+          "light": "on",
+          "pad": "fit"
+        },
+        {
+          "targetMs": 950,
+          "actualMs": 1030,
+          "opening": false,
+          "fit": false,
+          "light": "on",
+          "pad": "fit"
+        },
+        {
+          "targetMs": 1300,
+          "actualMs": 1301,
+          "opening": false,
+          "fit": false,
+          "light": "on",
+          "pad": "still"
+        }
+      ],
+      "errors": [],
+      "controls": "logo/replay/skip/Escape/once-session/focus/partial/full/approvals/cancellation/cooldown/resize/reduced checked"
+    },
+    {
+      "mode": "reduced",
+      "opening": [
+        {
+          "targetMs": 0,
+          "actualMs": 1,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 350,
+          "actualMs": 356,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 700,
+          "actualMs": 704,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 1000,
+          "actualMs": 1005,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 1350,
+          "actualMs": 1354,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 1720,
+          "actualMs": 1736,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        },
+        {
+          "targetMs": 2050,
+          "actualMs": 2058,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        }
+      ],
+      "partial": [
+        {
+          "targetMs": 0,
+          "actualMs": 2,
+          "opening": false,
+          "fit": false,
+          "pad": "link"
+        },
+        {
+          "targetMs": 300,
+          "actualMs": 309,
+          "opening": false,
+          "fit": false,
+          "pad": "link"
+        },
+        {
+          "targetMs": 800,
+          "actualMs": 816,
+          "opening": false,
+          "fit": false,
+          "pad": "link"
+        },
+        {
+          "targetMs": 1300,
+          "actualMs": 1309,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        }
+      ],
+      "fit": [
+        {
+          "targetMs": 0,
+          "actualMs": 2,
+          "opening": false,
+          "fit": false,
+          "pad": "fit"
+        },
+        {
+          "targetMs": 170,
+          "actualMs": 235,
+          "opening": false,
+          "fit": false,
+          "pad": "fit"
+        },
+        {
+          "targetMs": 374,
+          "actualMs": 475,
+          "opening": false,
+          "fit": false,
+          "pad": "fit"
+        },
+        {
+          "targetMs": 650,
+          "actualMs": 688,
+          "opening": false,
+          "fit": false,
+          "pad": "fit"
+        },
+        {
+          "targetMs": 950,
+          "actualMs": 951,
+          "opening": false,
+          "fit": false,
+          "pad": "fit"
+        },
+        {
+          "targetMs": 1300,
+          "actualMs": 1301,
+          "opening": false,
+          "fit": false,
+          "pad": "still"
+        }
+      ],
+      "errors": [],
+      "controls": "logo/replay/skip/Escape/once-session/focus/partial/full/approvals/cancellation/cooldown/resize/reduced checked"
+    }
+  ],
+  "geometry": [
+    {
+      "name": "desktop",
+      "overflow": false,
+      "headerHeight": 52,
+      "delta": 0,
+      "actionBottom": 505.390625,
+      "wordmark": {
+        "x": 28,
+        "y": 8.5,
+        "width": 63.578125,
+        "height": 34,
+        "top": 8.5,
+        "right": 91.578125,
+        "bottom": 42.5,
+        "left": 28
+      },
+      "violations": 0
+    },
+    {
+      "name": "tablet",
+      "overflow": false,
+      "headerHeight": 52,
+      "delta": 0,
+      "actionBottom": 505.390625,
+      "wordmark": {
+        "x": 20,
+        "y": 8.5,
+        "width": 63.578125,
+        "height": 34,
+        "top": 8.5,
+        "right": 83.578125,
+        "bottom": 42.5,
+        "left": 20
+      },
+      "violations": 0
+    },
+    {
+      "name": "phone",
+      "overflow": false,
+      "headerHeight": 52,
+      "delta": 542.890625,
+      "actionBottom": 461.75,
+      "wordmark": {
+        "x": 16,
+        "y": 8.5,
+        "width": 63.578125,
+        "height": 34,
+        "top": 8.5,
+        "right": 79.578125,
+        "bottom": 42.5,
+        "left": 16
+      },
+      "violations": 0
+    },
+    {
+      "name": "narrow",
+      "overflow": false,
+      "headerHeight": 52,
+      "delta": 641.84375,
+      "actionBottom": 461.75,
+      "wordmark": {
+        "x": 16,
+        "y": 8.5,
+        "width": 63.578125,
+        "height": 34,
+        "top": 8.5,
+        "right": 79.578125,
+        "bottom": 42.5,
+        "left": 16
+      },
+      "violations": 0
+    }
+  ],
+  "phoneOpening": [
+    {
+      "targetMs": 0,
+      "actualMs": 2,
+      "opening": true,
+      "fit": false
+    },
+    {
+      "targetMs": 350,
+      "actualMs": 364,
+      "opening": true,
+      "fit": false
+    },
+    {
+      "targetMs": 700,
+      "actualMs": 701,
+      "opening": true,
+      "fit": false
+    },
+    {
+      "targetMs": 1100,
+      "actualMs": 1114,
+      "opening": true,
+      "fit": false
+    },
+    {
+      "targetMs": 1600,
+      "actualMs": 1615,
+      "opening": true,
+      "fit": false
+    },
+    {
+      "targetMs": 2050,
+      "actualMs": 2054,
+      "opening": false,
+      "fit": false
+    }
+  ],
+  "limitations": "Sequential headless frames include capture overhead; not a target-device frame-rate claim.",
+  "scrolledPhone": {
+    "passed": true,
+    "replay": {
+      "scrollY": 0,
+      "flight": {
+        "x": 15.952698707580566,
+        "y": 8.5,
+        "width": 63.576141357421875,
+        "height": 34,
+        "top": 8.5,
+        "right": 79.52884006500244,
+        "bottom": 42.5,
+        "left": 15.952698707580566
+      },
+      "target": {
+        "x": 16,
+        "y": 8.5,
+        "width": 63.578125,
+        "height": 34,
+        "top": 8.5,
+        "right": 79.578125,
+        "bottom": 42.5,
+        "left": 16
+      }
+    },
+    "fit": {
+      "scrollY": 120,
+      "flight": {
+        "x": 15.952698707580566,
+        "y": 8,
+        "width": 63.576141357421875,
+        "height": 34,
+        "top": 8,
+        "right": 79.52884006500244,
+        "bottom": 42,
+        "left": 15.952698707580566
+      },
+      "wordmarkVisibility": "hidden",
+      "source": "25px",
+      "hidden": false
+    }
+  },
+  "contactFrame": {
+    "animationTimeMs": 699.2,
+    "method": "Paused Web Animations timeline to inspect the precise contact composition; distinct from the realtime sequential captures."
+  },
+  "captures": {
+    "opening": "opening-wordmark-flare-20261208-085856-6fe67b.png",
+    "phone": "phone-full-wordmark-20261208-085856-4b3698.png"
+  }
+}

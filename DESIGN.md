@@ -1,6 +1,6 @@
 # Design exploration contract
 
-Status: **compact scale positively received; cinematic Fits pad awaiting review**. The owner retained the scale, flagged unequal panel bottoms, and requested cinematic opening/connection, work-mat/schematic backgrounds, intricate bid shapes/arrangement, stronger glass and a replacement logo. The three original oversized directions remain rejected. Technical checks do not establish aesthetic approval. Keep the working exchange intact until a direction is selected.
+Status: **cinematic Fits pad design and opening approved by the owner on December 8**. The remaining requested refinement is the full stacked I’m In / italic If wordmark and its opening/valid-Fit flare, adapted to the approved palette. Preserve the compact layout and materials. The three original oversized directions remain rejected; a landing direction is still unselected. See [the refinement contract](docs/design/studies/wordmark-fit-flare.md).
 
 ## Brief and rejected candidates
 
@@ -20,13 +20,13 @@ The default `/#preview` opens the [cinematic Fits pad](docs/CINEMATIC_FITS_PAD.m
 
 One 52px header, 22px desktop room title, short offer nodes and rows, a 300px inspector, and the real action in view. On phones put selected terms and the bid action before the ledger; the diagram is optional. No large serif statement, oversized whitespace, stacked marketing headers or promotional footer in the workspace. Scale the composition itself; never shrink the whole page with zoom or transform.
 
-This is a new study for the user's judgment, not permission to restyle the production app or expand this direction to every screen.
+This is the approved app preview direction. Porting it to stored offers/approvals remains a separate implementation slice; this narrow identity refinement does not restyle the production app or landing page.
 
 The Fits pad uses a 260px drawing surface and 32px background-selector rail. Work mat has fine/major grids, registration and drafting guides; Schematic adds quiet architectural geometry. Staggered cut-corner glass offers connect through stepped routes and explicit ports. Preserve only the real Sam–Maya–Ari–Jules and Maya–shop relationships. The desktop page is 947px tall; core actions still fit the initial 900px viewport. Phone diagram remains optional and internally scrollable.
 
-The inspector has a translucent slate material over a patterned backing, with an upper-left rim fading before the midpoint and a quieter lower-right return. Cards use 7px blur and the inspector 18px, with opaque/reduced-transparency alternatives. The new original cut-letter IF monogram and wordmark replace the two-rectangle preview mark. Desktop panels share top and bottom baselines.
+The inspector has a translucent slate material over a patterned backing, with an upper-left rim fading before the midpoint and a quieter lower-right return. Cards use 7px blur and the inspector 18px, with opaque/reduced-transparency alternatives. The identity uses stacked DM Sans I’m In beside a Spectral italic If, adapted from the owner's supplied reference. Desktop panels share top and bottom baselines.
 
-The required 2.58s opening assembles IF, catches one light seam, opens two shutters and lands the identity at the measured header position. It runs once per session, with Replay/Skip/Escape and a 320ms static reduced-motion path. Bid connection seats the shop and traces its real dock route; only zero gap adds the 1200ms Fit camera/boundary/reflection sequence. A $35 bid still leaves $15. No motion depicts payment through the cash legs. Controls remain available, and replay must preserve terms.
+The opening brings the stacked text and italic If together, catches a blue-white contact flare, opens the approved shutters and lands at the measured header position. It runs once per session with logo/Replay, Skip and Escape controls. Reduced motion skips the cinematic movement and flare. A bid quietly seats the shop; only the shared matcher's invalid-to-valid transition adds a short nonmodal corner cue and Fit boundary. A $35 bid still leaves $15 with no flash. No motion depicts payment through the cash legs. Controls remain available, and replay must preserve terms.
 
 ## Specular edges
 
@@ -52,4 +52,4 @@ Keep this kit’s app/design/matching/server/payments boundaries. Do not import 
 
 ## Field-guide workflow
 
-The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is integrated through [UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md). Every screen gets an audience/task/memory brief, baseline critique, shared primitives, desktop/390px comparison and independent visual review. Cinematic opening and bid connection are now explicitly required; preserve code-first previews and unapproved direction status. Use the current installed Impeccable skill; do not install the guide's older snapshot over it.
+The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is integrated through [UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md). Every screen gets an audience/task/memory brief, baseline critique, shared primitives, desktop/390px comparison and independent visual review. Preserve code-first previews and the owner's current approval boundaries. Use the current installed Impeccable skill; do not install the guide's older snapshot over it.

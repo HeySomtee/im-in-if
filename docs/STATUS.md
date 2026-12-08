@@ -2,20 +2,20 @@
 
 ## Verified
 
-- Private repo: https://github.com/HeySomtee/im-in-if . Supplied kit preserved; main/dev seeded.
-- Node 24.14.0: npm.cmd ci and npm.cmd run check passed. Nine tests pass: eight domain tests plus branch-policy regression coverage. This PowerShell environment uses npm.cmd.
-- Local app exists; Fiber is read-only observation. No live transfer/customer validation evidenced.
-- Owner confirmed new-event provenance and chose coded previews. Visual direction unapproved.
+- Private repo: https://github.com/HeySomtee/im-in-if . Supplied kit preserved; every subsequent slice uses feature/fix → dev PR → main PR, with merge commits.
+- Node 24.14.0: `npm.cmd run check` passes typecheck, 11 tests and the production build. Two new regression tests cover the preview's shared matcher and invalid noncash conditions.
+- The owner approved the current cinematic Fits pad design and opening, requesting only the supplied full wordmark and adapted opening/valid-Fit flare. Preserve its compact scale, colors, glass and drawing surface. Landing direction remains open.
+- The Thinh Dinh guide and workflow docs remain restored and integrated. Reference projects supply selected patterns. Payment remains unverified; previews save no transactions or approvals.
 
-## Prepared for the next session
+## Current implementation
 
-Agent contracts, delivery rules, PR policy, dated sprint and sourced compliance checklist are in place. The supplied Thinh Dinh field guide is incorporated through docs/design/UI_WORKFLOW.md, agent instructions and PR review gates; the original research guide is preserved with its links.
+Open `http://127.0.0.1:4173/#preview` after `npm.cmd run demo`. The full stacked I’m In / italic If wordmark meets a blue-white flare, opens the approved drafting shutters and settles into the measured header. Click the logo or Replay opening. Skip/Escape work; the opening runs once per session. Reduced motion skips cinematic movement and flash.
 
-**The owner rejected all three original directions and their oversized scale.** Their earlier technical review did not validate the design. They remain archived as history, not active options.
+The sample proposal now uses the same `verifyFit` matcher as stored IFs. Disconnected is $50 short; connected $35 stays $15 short without flashing; connected $50 forms a verified Fit and gets the 890ms corner cue. Initial valid state, unchanged state, approval, selection and material changes do not create a cue. Invalidation cancels it; one shared cooldown limits contact flashes. Valid cash rows come from the actual matcher's transfers. This remains a labeled sample, separate from stored approvals and Fiber payment.
 
-The owner retained the compact scale, flagged unequal panel bottoms, then explicitly requested cinematic opening/connection, work-mat/schematic patterns, intricate technical bids, stronger glass and a replacement logo. Open `http://127.0.0.1:4173/#preview` after `npm.cmd run demo` for that implementation. The new IF identity assembles and lands in the header; Replay/Skip/Escape work. Connect bids to see offer seating and the true dock route; only zero gap reveals a completed proposal boundary. Backgrounds switch between Work mat and Schematic. The 52px header, 22px desktop/20px phone title, 12–13px working text and phone action at y≈462px remain. Desktop panels align. The full desktop page is now 947px tall. Compare `/#preview-compact`; the real exchange remains at `/#board`. See docs/CINEMATIC_FITS_PAD.md. Final aesthetic approval is pending.
+The wordmark/flare refinement preserves the 52px header, operational type, offer arrangement, glass and exact desktop panel alignment. Phone bid action still ends at y=461.75px. Footer replay reveals the header before landing and restores visible focus; a Fit while scrolled keeps a light-only corner cue visible without moving the viewport or covering confirmation text with a duplicate logo.
 
-Verified locally: typecheck, nine tests and build; initial/approval captures at 1366×900, 1024×900 and 390×844; no document overflow or runtime errors; zero axe AA violations at those sizes. Bid/approval/invalidation/reset/keyboard and cinematic replay/skip/Escape/focus/preserved-terms checks pass. Panel-bottom deltas are zero at 1366/1024/800px in exchange/review/offers-only. Normal/reduced sequential motion, phone opening and forced colors were inspected. Independent static and motion reviewers returned ship for owner review. Headless captures include timing overhead and do not prove target-device frame rate. No Impeccable detector ran because its runtime was unavailable. The tracked design folder was restored at the owner's explicit request; untracked local studies were preserved.
+Local browser checks pass: desktop/tablet/390px/320px layout, no overflow, zero axe A/AA violations; partial/full bids, approval non-triggering, rapid retry cooldown, replay/skip/Escape/focus, once-session, resize/preference cancellation, and scrolled phone replay/Fit. Normal/reduced sequential frames and a precisely paused contact frame were inspected. Headless screenshot timing includes capture overhead and does not establish target-device frame rate. No Impeccable detector ran because its runtime was unavailable. See [current design record](design/studies/wordmark-fit-flare.md); older cinematic evidence documents the approved baseline.
 
 ## Remote enforcement limitation
 
@@ -23,7 +23,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-1. Review previews and select/refine a direction.
+1. Keep the approved app direction; finish selecting the landing screen.
 2. Prove two-node testnet connectivity and approved payment; agree receipt contract.
 3. Port selected UI to real stored offers/approvals, preserving sample-state separation.
 4. Close hosting, research, recording, registration/quest and judge-access gaps.

@@ -14,8 +14,8 @@ A judge should be able to clone the project, run it and trace a meaningful produ
 
 1. Choose one open question, such as whether the bottom dock stays readable across a moving card edge.
 2. Try the change on a real screen. Keep the smallest useful record under docs/design/studies with a short note: question, alternatives actually tried, what you observed and current decision. “Still exploring” is a valid decision.
-3. Commit the study while it is fresh. Commit a later product decision when you make it. Examples of subjects, only when true, include “Compare two dock rims over a card edge” and “Keep offer amounts on opaque cards.”
-4. Keep honest, useful intermediate commits when integrating a feature. Combine fixup noise if that helps review. Preserve original authorship and dates. Avoid manufacturing a development timeline or claims about who wrote the code.
+3. Commit the study while it is fresh. Commit a later product decision when you make it. Use Conventional Commit subjects, only when true, such as “docs(design): compare two dock rims over a card edge” and “feat(ui): keep offer amounts on opaque cards”.
+4. Keep honest, useful intermediate commits when integrating a feature. Clean up fixups only while unpublished and local. Never rewrite shared history or force-push; preserve both PR merge commits. Preserve original authorship and dates. Avoid manufacturing a development timeline or claims about who wrote the code. Follow WORKFLOW.md for branch and promotion steps.
 
 AI-assisted work is eligible under the published rules. Review and run generated code, preserve required credits, and answer any tooling or allowance question accurately. A public Git history can omit private conversations while still showing how the work was done.
 

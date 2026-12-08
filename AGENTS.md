@@ -1,27 +1,40 @@
-# I’m In If
-Use this file when opening a fresh Codex chat. The lead owns product scope, contracts and merges. Read README.md and docs/SPRINT.md first. Historical product and film briefs live in docs/briefs. Use them for design intent. Current behavior and milestones are described in the README.
+# I’m In If — working contract
 
-## Who owns what
-| Owner | Writes | Expected handoff |
-| --- | --- | --- |
-| Lead, in the original VS Code chat | src/app, src/design, src/server/start.ts, documentation, scripts, CI, integration | A runnable user flow at each merge |
-| Matcher worker | src/matching, src/server/store.ts, focused matcher and persistence tests | A new combination surfaced through the existing public interface |
-| Fiber worker | src/payments and its tests | Pinned node version, exact RPC calls used, observed states and testnet evidence |
+Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRINT.md](docs/SPRINT.md) first. Read [DESIGN.md](DESIGN.md) before UI work and [docs/WORKFLOW.md](docs/WORKFLOW.md) before Git operations. Current user instructions supersede historical briefs.
 
-A worker may read any file. Propose a change to shared fields before editing another owner’s files. Use one worktree per simultaneous writer. The lead reviews and integrates each small branch. Merge an interface change before workers consume it.
+## Delivery
 
-## Rules for every change
-- Treat an IF as a conditional offer. A Fit is a proposed combination of compatible IFs. An Opening is a remaining requirement. Publishing, approving and verifying payment are distinct events.
-- Add vertical examples as data. Keep venue names, resource names and presentation text outside the matcher. Exercise changes with at least one unfamiliar niche.
-- Derive every displayed Fit from stored IFs. Show its transfers and every participant’s approval. Final acceptance must survive retry, stale reads and competing Fits that share an IF.
-- Change the smallest module that owns the behavior. Keep money and resource quantities in explicit whole units. Keep RPC credentials and identity tokens out of logs, Git and client bundles.
-- Run the narrowest relevant test while editing. Add a test for an invariant, a new failure mode or a bug that could recur. Run npm run check before integration. Describe any manual verification, remaining limitation and command that reproduces the result.
-- Share visible controls and tokens through src/design. Keep keyboard and mobile paths available. Avoid sleeps as a substitute for UI state. Document real and simulated elements before recording.
-- End each handoff with changed paths, observable outcome, checks run and one remaining decision, if any. The lead keeps the next task in docs/SPRINT.md so another session can pick it up.
+- Every feature/fix starts from current `dev` on `feat/<task>` or `fix/<task>`. Use `chore/`, `docs/`, `test/`, `refactor/`, `perf/`, `build/`, or `ci/` for corresponding work.
+- Commit selected paths, push, open a PR into `dev`, review diff/checks, then merge. Promote tested `dev` through a separate PR into `main`. Both use merge commits. Never push work directly to main/dev, force-push, or manufacture history. The supplied-kit bootstrap is the sole initial exception.
+- The user authorized the private repository and this PR/merge workflow. Continue routine checks and merges without repeatedly asking permission. Never bypass failing checks. Document unavailable remote enforcement honestly.
+- One worktree per simultaneous writer. Assign task, paths, contract, acceptance criteria and reviewer. Workers may read all files; coordinate changes across ownership boundaries first. Lead owns integration/GitHub mutations.
+- Run relevant tests while implementing; `npm run check` before integration. UI changes need rendered desktop/mobile and keyboard checks, not implementation-mirroring tests. Payment changes need retry, failure and restart coverage.
+- Handoff: branch/commit, changed paths, observable result, commands actually run, screenshots where relevant, real versus simulated behavior, remaining blocker. Update STATUS.md when a slice lands.
 
+## Ownership
 
-## Commit decisions
-Read docs/COMMITTING.md before staging. Commit one actual decision or behavior at a time, with selected paths and an accurate subject. Keep reviewed design studies, including rejected ones that explain a decision. Store unsorted drafts and private handoffs in ignored folders. Follow the event’s AI instructions and describe contributions truthfully.
+| Role | Responsibility |
+| --- | --- |
+| Lead | Scope, API contracts, src/server/start.ts, integration, docs, scripts, CI, releases |
+| UI | src/app, src/design, visual studies; agree server contract before consumption |
+| Matcher | src/matching, src/server/store.ts, matching/store tests |
+| Fiber | src/payments, payment tests, sanitized testnet evidence |
+| Reviewer | Read-only diff, contract, accessibility, failure-state and evidence review |
 
-## Design status
-The React app exercises the exchange end to end. The landing page, typography, logo, composition, and dock treatment are working studies. Somto has approved a visual direction and can keep iterating on every screen. Explore a change on one real surface, capture the difference and review it before spreading it across components.
+## Invariants
+
+- An IF is a conditional offer; a Fit is a compatible combination; an Opening is an unmet condition. Proposal, approval, payment and physical fulfillment are distinct states.
+- Keep matching generic and examples data-driven. Use explicit integer resource/money units. Exercise unfamiliar niches and competing Fits.
+- Derive live Fits from stored IFs. Show transfers and individual approvals. Acceptance survives retries, stale reads and competing Fits sharing IFs.
+- Keep keys, cookies, RPC secrets, preimages, databases and node stores out of Git, logs and client bundles. Payments use server-side adapters.
+- A receipt proves its bound leg only. Never imply atomic settlement or physical fulfillment from one payment. Label simulated previews, testnet scaling and unverified payment states.
+
+## Design gate
+
+The visual direction is **not approved**. The user requested multiple interactive previews of landing and core app screens. Keep experiments in the preview studio until selection. Successful builds, old briefs and agent preferences are not design approval.
+
+Use small readable modern type, intentional spacing and selective glass/specular edges. Share tokens/primitives; preserve keyboard, mobile, reduced-motion, reduced-transparency and forced-colors behavior. Inspect rendered results. Reference projects supply selected ideas, not their architecture or product rules.
+
+## Hackathon
+
+Follow docs/HACKATHON.md. Feature freeze: **11 December 2026, 23:59 Lagos**; Dec 12–14 is protected verification/demo buffer. Preserve truthful provenance, AI attribution, research evidence and incomplete-feature disclosures. Never present previews as live payments.

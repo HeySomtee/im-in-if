@@ -4,7 +4,7 @@ Publish an offer for an exchange you would join if your terms can be met. The bo
 
 ## Run locally
 
-Install Node 24.22.3, extract the folder and open it in VS Code. The following commands work in PowerShell, macOS and Linux.
+Install Node 24.14.0 (pinned in .nvmrc), clone the private repository and open it in VS Code. Use `npm.cmd` in PowerShell if execution policy blocks `npm.ps1`.
 
 ```sh
 npm ci
@@ -46,6 +46,16 @@ The search grows a group by its unmet resource and stops that branch when it is 
 | docs/SPRINT.md | Worktrees, kickoff prompt, ownership and release order |
 
 The shared commit policy is in docs/COMMITTING.md. The current interface is a working draft. The landing page presents the proposed first audience, pilot and revenue model alongside what can be tried today.
+
+## Delivery and design exploration
+
+Private repository: [HeySomtee/im-in-if](https://github.com/HeySomtee/im-in-if). Every feature/fix follows work branch → PR into dev → promotion PR into main, with checked merge commits. See [workflow](docs/WORKFLOW.md), [current handoff](docs/STATUS.md), [product contract](PRODUCT.md), and [design exploration](DESIGN.md).
+
+The visual direction remains unapproved. Open [the interactive studio](http://127.0.0.1:4173/#preview/obsidian/landing) after `npm run demo` to compare **Obsidian Exchange**, **Petrol Observatory** and **Ivory Instrument** across landing, exchange and Fit review. Switch direction and screen using the studio controls; test the $35/$50 dock bid and simulated approvals. The live app remains at `/#board`. [Visual study, screenshots and checks](docs/design/studies/preview-studio.md). Historical studies and technical review do not imply design approval.
+
+UI delivery follows the [field-guide workflow](docs/design/UI_WORKFLOW.md): brief one screen, critique its baseline, reuse shared material, compare desktop/390px behavior, and independently review before promotion. The [supplied Thinh Dinh research guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is preserved with source links; its older skill snapshot and reference dependency stacks are not installed wholesale.
+
+Feature freeze is December 11, 2026 at 23:59 Lagos; December 12–14 is the verification/demo buffer. The official event closes December 18 at 23:59 UTC (December 19 at 00:59 Lagos). [Requirements and open compliance gates](docs/HACKATHON.md).
 
 ## Checks
 

@@ -1,4 +1,4 @@
-.exchange-identity { display: inline-flex; align-items: center; justify-content: center; gap: .085em; width: 1.87em; height: 1em; color: #e9e2d4; white-space: nowrap; font: 400 34px/1 "DM Sans",sans-serif; letter-spacing: 0; flex: none; }
+.exchange-identity { display: inline-flex; align-items: center; justify-content: center; gap: .085em; width: 1.87em; height: 1em; color: #ffffff; white-space: nowrap; font: 400 34px/1 "DM Sans",sans-serif; letter-spacing: 0; flex: none; }
 .exchange-identity .ei-wordblock { display: block; text-align: right; font: 600 .35em/.94 "DM Sans",sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
 .exchange-identity .ei-wordtail { display: block; padding-right: .07em; color: #9ed8ec; font: italic 400 1.21em/.8 "Spectral",Georgia,serif; letter-spacing: -.04em; }
 .exchange-identity .ei-apostrophe { color: var(--cp-sand, #d6c6a9); }

@@ -1,5 +1,7 @@
 # Cinematic Fits pad
 
+**Current decision (December 8):** the owner approved this layout, glass, drafting surface and opening. The cut-letter logo and light treatment described below are the historical baseline; the full wordmark and verified Fit flare supersede them. See [the current refinement contract](design/studies/wordmark-fit-flare.md) and STATUS.md for verification. Retain the approved scale and materials.
+
 The owner retained the compact scale, requested aligned panel bottoms, and explicitly asked for a cinematic opening and bid connection, engineering work-mat/architectural schematic backgrounds, a more intricate bid arrangement, stronger glass and a replacement logo. These requirements supersede the earlier optional-cinematics guidance.
 
 ## Direction contract

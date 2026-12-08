@@ -3,116 +3,202 @@ import { ExchangeIdentity } from "./ExchangeIdentity";
 import "./opening-sequence.css";
 
 const SEEN_KEY = "im-in-if.cinematic-opening.v1";
-const OPENING = { fragment: 900, catchDelay: 760, catch: 500, pause: 320, flight: 1000, curtain: 850, reduced: 320 };
+const MOTION = { opening: 1840, fit: 890, openingContact: .38, fitContact: .42, lightInterval: 1050 };
+type Cue = "opening" | "fit";
+type Props = { replayToken: number; targetSelector: string; fitValid: boolean; proposalKey: string };
 
-/** A local, skippable preview entrance; no application state changes. */
-export function OpeningSequence({ replayToken, targetSelector }: { replayToken: number; targetSelector: string }) {
+function Flare() {
+  return <div className="oi-light" aria-hidden="true"><i className="oi-streak" /><i className="oi-ghost" /></div>;
+}
+
+/** Opening is skippable; a verified Fit gets a smaller, nonblocking corner cue. */
+export function OpeningSequence({ replayToken, targetSelector, fitValid, proposalKey }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const flightRef = useRef<HTMLDivElement>(null);
-  const finishRef = useRef<() => void>(() => {});
+  const fitRef = useRef<HTMLDivElement>(null);
+  const playRef = useRef<(kind: Cue) => void>(() => {});
+  const finishRef = useRef<(only?: Cue) => void>(() => {});
+  const previousFit = useRef({ fitValid, proposalKey });
+  const lastContact = useRef(-Infinity);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    const flight = flightRef.current;
-    if (!dialog || !flight) return;
-    if (replayToken === 0) {
-      try { if (sessionStorage.getItem(SEEN_KEY) === "seen") return; } catch { /* Private browsing still gets an entrance. */ }
-    }
-    const target = document.querySelector<HTMLElement>(targetSelector);
-    const priorFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const targetVisibility = target?.style.visibility ?? "";
+    const fitStage = fitRef.current;
+    if (!dialog || !fitStage) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const animations: Animation[] = [];
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    let disposed = false;
-    let finished = false;
-    const cancelMotion = () => { animations.forEach((animation) => animation.cancel()); timers.forEach(clearTimeout); timers.clear(); };
-    const restore = () => {
-      if (target) target.style.visibility = targetVisibility;
+    let tracks: Animation[] = [];
+    let current: Cue | null = null;
+    let generation = 0;
+    let restoreTarget = () => {};
+    let priorFocus: HTMLElement | null = null;
+
+    const finish = (only?: Cue) => {
+      if (only && current !== only) return;
+      ++generation;
+      const wasOpening = current === "opening";
+      current = null;
+      tracks.forEach(track => track.cancel());
+      tracks = [];
+      restoreTarget();
+      restoreTarget = () => {};
+      fitStage.hidden = true;
+      delete fitStage.dataset.cinema;
       if (dialog.open) dialog.close();
-      if (priorFocus?.isConnected && priorFocus !== document.body) priorFocus.focus({ preventScroll: true });
+      delete dialog.dataset.cinema;
+      if (wasOpening && priorFocus?.isConnected && priorFocus !== document.body) priorFocus.focus({ preventScroll: true });
+      priorFocus = null;
     };
-    const finish = () => {
-      if (finished || disposed) return;
-      finished = true;
-      try { sessionStorage.setItem(SEEN_KEY, "seen"); } catch { /* Storage is optional. */ }
-      cancelMotion();
-      restore();
+
+    const play = async (kind: Cue) => {
+      if (reduce.matches) {
+        if (kind === "opening") {
+          try { sessionStorage.setItem(SEEN_KEY, "seen"); } catch { /* Storage is optional. */ }
+        }
+        return;
+      }
+      if (document.hidden) return;
+      // Repeated replay requests do not restart a flash already in progress.
+      if (current === kind) return;
+      finish();
+      current = kind;
+      const token = ++generation;
+      // Measure the real letterforms, including on a cold font load.
+      await document.fonts.ready;
+      if (generation !== token || reduce.matches || document.hidden) return;
+      const target = document.querySelector<HTMLElement>(targetSelector);
+      let destination = target?.getBoundingClientRect();
+      if (!target || !destination || !destination.width || !destination.height) { finish(); return; }
+      const opening = kind === "opening";
+      const revealHeader = opening && (destination.top < 0 || destination.bottom > window.innerHeight);
+      if (revealHeader) {
+        (target.closest("header") ?? target).scrollIntoView({ block: "start", behavior: "instant" });
+        destination = target.getBoundingClientRect();
+      }
+      const stage = opening ? dialog : fitStage;
+      const flight = stage.querySelector<HTMLElement>(".oi-flight")!;
+      const wordmark = flight.querySelector<HTMLElement>(".exchange-identity")!;
+      const duration = opening ? MOTION.opening : MOTION.fit;
+      const contact = opening ? MOTION.openingContact : MOTION.fitContact;
+      const contactAt = performance.now() + duration * contact;
+      const showLight = contactAt - lastContact.current >= MOTION.lightInterval;
+      if (showLight) lastContact.current = contactAt;
+
+      if (opening) {
+        // After a footer replay, restore visible focus beside the landed identity.
+        priorFocus = revealHeader ? target.closest<HTMLElement>("button,a") : document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        try { dialog.showModal(); } catch { finish(); return; }
+        try { sessionStorage.setItem(SEEN_KEY, "seen"); } catch { /* Storage is optional. */ }
+        dialog.querySelector<HTMLButtonElement>(".oi-skip")?.focus({ preventScroll: true });
+      } else fitStage.hidden = false;
+      stage.dataset.cinema = kind;
+      stage.dataset.light = showLight ? "on" : "off";
+      stage.dataset.anchor = !opening && (destination.top < 0 || destination.bottom > window.innerHeight) ? "detached" : "header";
+      const visibility = target.style.visibility;
+      target.style.visibility = "hidden";
+      restoreTarget = () => { target.style.visibility = visibility; };
+
+      const rect = stage.getBoundingClientRect();
+      const targetX = destination.left - rect.left + destination.width / 2;
+      const targetY = destination.top - rect.top + destination.height / 2;
+      // A Fit never moves the user's scroll. Keep its short corner cue in view.
+      const cx = opening ? targetX : Math.max(destination.width / 2 + 8, Math.min(rect.width - destination.width / 2 - 8, targetX));
+      const cy = opening ? targetY : Math.max(destination.height / 2 + 8, Math.min(rect.height - destination.height / 2 - 8, targetY));
+      const x = opening ? rect.width * .5 : cx;
+      const y = opening ? rect.height * .46 : cy;
+      stage.style.setProperty("--source-x", `${x}px`);
+      stage.style.setProperty("--source-y", `${y}px`);
+      const small = destination.height / wordmark.offsetHeight;
+      const large = opening ? Math.min(1.45, rect.width / (wordmark.offsetWidth * 1.7)) : small;
+      const pose = (px: number, py: number, scale: number) => `translate(${px - wordmark.offsetWidth * scale / 2}px,${py - wordmark.offsetHeight * scale / 2}px) scale(${scale})`;
+      const animate = (node: Element | null, frames: Keyframe[]) => {
+        if (!node) return null;
+        const track = node.animate(frames, { duration, fill: "both" });
+        tracks.push(track);
+        return track;
+      };
+      const main = animate(flight, [
+        { transform: pose(x, y, large), offset: 0 },
+        { transform: pose(x, y, large), offset: opening ? .60 : .59, easing: "cubic-bezier(.60,.02,.20,1)" },
+        { transform: pose(cx, cy, small), offset: .94 },
+        { transform: pose(cx, cy, small), offset: 1 },
+      ]);
+      Array.from(wordmark.children).forEach((slice, index) => {
+        const sign = index === 0 ? -1 : 1;
+        const split = opening ? 32 : 17;
+        const shift = (dx: number, dy: number) => `translate(${sign * dx}px,${sign * dy}px)`;
+        animate(slice, [
+          { transform: shift(split, -split * .46), opacity: opening ? 0 : 1, offset: 0, easing: "ease-out" },
+          { transform: shift(split * .81, -split * .37), opacity: 1, offset: .17, easing: "cubic-bezier(.7,.05,.48,1)" },
+          { transform: "translate(0,0)", opacity: 1, offset: contact },
+          { transform: "translate(0,0)", opacity: 1, offset: 1 },
+        ]);
+      });
+      if (showLight) {
+        animate(stage.querySelector(".oi-light"), [
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: contact - .10, easing: "ease-in" },
+          { opacity: opening ? .94 : .64, offset: contact },
+          { opacity: opening ? .30 : .14, offset: contact + .09, easing: "ease-out" },
+          { opacity: 0, offset: .85 }, { opacity: 0, offset: 1 },
+        ]);
+        animate(stage.querySelector(".oi-streak"), [
+          { transform: "translate(-50%,-50%) scaleX(.08)", offset: 0 },
+          { transform: "translate(-50%,-50%) scaleX(.12)", offset: contact - .08, easing: "ease-out" },
+          { transform: "translate(-50%,-50%) scaleX(1)", offset: contact + .045 },
+          { transform: "translate(-50%,-50%) scaleX(1.12)", offset: 1 },
+        ]);
+      }
+      if (opening) {
+        for (const side of ["left", "right"]) animate(stage.querySelector(`.oi-curtain-${side}`), [
+          { transform: "translateX(0)", offset: 0 },
+          { transform: "translateX(0)", offset: .59, easing: "cubic-bezier(.16,1,.3,1)" },
+          { transform: `translateX(${side === "left" ? -102 : 102}%)`, offset: 1 },
+        ]);
+        animate(stage.querySelector(".oi-caption"), [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .24 }, { opacity: 1, offset: .60 }, { opacity: 0, offset: .76 }, { opacity: 0, offset: 1 }]);
+        animate(stage.querySelector(".oi-skip"), [{ opacity: 1, offset: 0 }, { opacity: 1, offset: .80 }, { opacity: 0, offset: 1 }]);
+      }
+      if (main) main.onfinish = () => { if (generation === token) finish(); };
     };
+    playRef.current = kind => { void play(kind).catch(() => finish()); };
     finishRef.current = finish;
-    const pause = (duration: number) => new Promise<void>((resolve) => {
-      const timer = setTimeout(() => { timers.delete(timer); resolve(); }, duration);
-      timers.add(timer);
-    });
-    const animate = (element: Element | null, frames: Keyframe[], options: KeyframeAnimationOptions) => {
-      if (!element) return Promise.resolve();
-      const animation = element.animate(frames, { fill: "both", easing: "cubic-bezier(.16,1,.3,1)", ...options });
-      animations.push(animation);
-      return animation.finished.then(() => {}, () => {});
-    };
     const onVisibility = () => { if (document.hidden) finish(); };
     const onResize = () => finish();
     const onMotionChange = () => finish();
-    const run = async () => {
-      flight.removeAttribute("style");
-      dialog.dataset.motion = reduce.matches ? "reduced" : "full";
-      dialog.dataset.phase = "assembling";
-      try { dialog.showModal(); } catch { finish(); return; }
-      if (target) target.style.visibility = "hidden";
-      dialog.querySelector<HTMLButtonElement>(".oi-skip")?.focus({ preventScroll: true });
-      if (reduce.matches) { await pause(OPENING.reduced); finish(); return; }
-      const pieces = [
-        animate(dialog.querySelector(".ei-piece-i"), [{ transform: "translateX(-32px)", opacity: .12 }, { transform: "translateX(0)", opacity: 1 }], { duration: OPENING.fragment }),
-        animate(dialog.querySelector(".ei-piece-f"), [{ transform: "translateX(32px)", opacity: .12 }, { transform: "translateX(0)", opacity: 1 }], { duration: OPENING.fragment, delay: 80 }),
-        ...Array.from(dialog.querySelectorAll(".ei-word")).map((word, index) => animate(word, [{ transform: "translateY(7px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 500, delay: 440 + index * 80 })),
-        animate(dialog.querySelector(".ei-seam"), [{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: .55 }], { duration: OPENING.catch, delay: OPENING.catchDelay }),
-        animate(dialog.querySelector(".oi-catch"), [{ transform: "translateX(-52px)", opacity: 0 }, { opacity: .9, offset: .35 }, { transform: "translateX(52px)", opacity: 0 }], { duration: OPENING.catch, delay: OPENING.catchDelay }),
-      ];
-      await Promise.all(pieces);
-      if (finished || disposed) return;
-      dialog.dataset.phase = "held";
-      await pause(OPENING.pause);
-      if (finished || disposed) return;
-      dialog.dataset.phase = "settling";
-      const start = flight.getBoundingClientRect();
-      const destination = target?.getBoundingClientRect();
-      flight.style.left = `${start.left}px`;
-      flight.style.top = `${start.top}px`;
-      flight.style.transform = "none";
-      flight.style.transformOrigin = "0 0";
-      const endTransform = destination && destination.width > 0
-        ? `translate(${destination.left - start.left}px, ${destination.top - start.top}px) scale(${destination.width / start.width}, ${destination.height / start.height})`
-        : "translateY(-16px) scale(.85)";
-      await Promise.all([
-        animate(flight, [{ transform: "none", opacity: 1 }, { transform: endTransform, opacity: destination ? 1 : 0 }], { duration: OPENING.flight }),
-        animate(dialog.querySelector(".oi-curtain-left"), [{ transform: "translateX(0)" }, { transform: "translateX(-102%)" }], { duration: OPENING.curtain }),
-        animate(dialog.querySelector(".oi-curtain-right"), [{ transform: "translateX(0)" }, { transform: "translateX(102%)" }], { duration: OPENING.curtain }),
-        animate(dialog.querySelector(".oi-caption"), [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }),
-        animate(dialog.querySelector(".oi-skip"), [{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 600 }),
-      ]);
-      finish();
-    };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", onResize);
     reduce.addEventListener("change", onMotionChange);
-    // A failed animation must never strand the user behind the opening.
-    void run().catch(finish);
     return () => {
-      disposed = true;
-      cancelMotion();
-      restore();
+      finish();
+      playRef.current = () => {};
       finishRef.current = () => {};
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
       reduce.removeEventListener("change", onMotionChange);
     };
+  }, [targetSelector]);
+
+  useEffect(() => {
+    if (replayToken === 0) {
+      try { if (sessionStorage.getItem(SEEN_KEY) === "seen") return; } catch { /* Storage is optional. */ }
+    }
+    playRef.current("opening");
   }, [replayToken, targetSelector]);
 
-  return <dialog ref={dialogRef} className="opening-sequence" aria-label="I’m In If opening" onCancel={(event) => { event.preventDefault(); finishRef.current(); }}>
-    <div className="oi-curtain oi-curtain-left" aria-hidden="true" />
-    <div className="oi-curtain oi-curtain-right" aria-hidden="true" />
-    <div ref={flightRef} className="oi-flight"><ExchangeIdentity /><span className="oi-catch" aria-hidden="true" /></div>
-    <p className="oi-caption">Independent offers. A shared way forward.</p>
-    <button className="oi-skip" type="button" onClick={() => finishRef.current()}>Skip opening <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M3 10h12m-4-4 4 4-4 4M17 4v12" /></svg></button>
-  </dialog>;
+  useEffect(() => {
+    const previous = previousFit.current;
+    previousFit.current = { fitValid, proposalKey };
+    if (!fitValid || proposalKey !== previous.proposalKey) finishRef.current("fit");
+    else if (!previous.fitValid) playRef.current("fit");
+  }, [fitValid, proposalKey]);
+
+  return <>
+    <dialog ref={dialogRef} className="opening-sequence" aria-label="I’m In If opening" onCancel={event => { event.preventDefault(); finishRef.current("opening"); }}>
+      <div className="oi-curtain oi-curtain-left" aria-hidden="true" />
+      <div className="oi-curtain oi-curtain-right" aria-hidden="true" />
+      <Flare />
+      <div className="oi-flight" aria-hidden="true"><ExchangeIdentity /></div>
+      <p className="oi-caption">Independent offers. A shared way forward.</p>
+      <button className="oi-skip" type="button" onClick={() => finishRef.current("opening")}>Skip opening <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M3 10h12m-4-4 4 4-4 4M17 4v12" /></svg></button>
+    </dialog>
+    <div ref={fitRef} className="fit-flare" hidden aria-hidden="true"><Flare /><div className="oi-flight"><ExchangeIdentity /></div></div>
+  </>;
 }

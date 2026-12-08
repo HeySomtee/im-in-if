@@ -18,7 +18,7 @@ The proposed first audience is independent repair/refurbishment shops and trade-
 
 React/TypeScript + Vite, one Node server and SQLite. The local product creates rooms/IFs, finds Fits across rooms, records approvals, and invalidates competing Fits after acceptance. Browser-cookie identities are local demonstration identities. Matching is bounded; it does not interpret free text or prove physical delivery. Keep the existing modular structure.
 
-Fiber currently observes two RPC endpoints. It does not initiate payments or attach receipts to agreements. Priority: one authorized testnet leg bound to a unanimously approved Fit, with recovery and a persisted receipt. Sequential payments are not atomic settlement.
+Fiber currently observes two RPC endpoints. It does not initiate payments or attach receipts to agreements. Fiber is the required exchange-completion path, not an optional integration. Priority: recipient invoice, explicitly authorized testnet payment, recovery and a persisted Fit-bound receipt inside the agreement UI. Posting IFs is free; a disclosed success fee is payable over Fiber after unanimous agreement. Rate and payer allocation remain open. See docs/FIBER_PRODUCT_CONTRACT.md. Sequential payments are not atomic settlement.
 
 ## Vocabulary and workflow
 
@@ -32,4 +32,4 @@ Owner confirmed on December 8 that this kit was started specifically for this ha
 
 Show each person’s terms and benefit before approval. Preserve generic matching and independent contributions. Distinguish approval, payment and fulfillment. State simulated, local, testnet and incomplete behavior truthfully.
 
-The owner approved the compact cinematic Fits pad direction on December 8, with a final wordmark/flare refinement requested. Landing direction, pilot partner, validation results, fees, hosting and production identity remain open. Visual approval does not validate demand.
+The owner approved the compact cinematic Fits pad direction on December 8, and authorized its use in the actual app. The live interface now uses stored offers, verified draft proposals, exact transfer review and persisted per-actor approvals. Landing direction, pilot partner, validation results, fees, hosting and production identity remain open. Visual approval does not validate demand.

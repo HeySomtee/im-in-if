@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Button } from "../design/components.tsx";
+import { Action as Button } from "../design/system";
 import type { Lot } from "../matching/model.ts";
 function blank(): Lot {
   return { resource: "", quantity: 1 };
@@ -94,7 +94,7 @@ export function Composer({
   }
   return (
     <form onSubmit={submit} className="composer">
-      <h2>Write an IF</h2>
+      <fieldset disabled={pending}><h2>Write an IF</h2>
       <label>
         IF title
         <input
@@ -107,7 +107,8 @@ export function Composer({
       </label>
       <p className="hint">
         Choose an existing resource or name your own. Include its unit, date or
-        location when those matter.
+        location when those matter. Quantities are whole units; for USD, use
+        "usd cent" (5000 = $50). Resource names must match exactly.
       </p>
       <datalist id="resources">
         {resources.map((r) => (
@@ -130,11 +131,12 @@ export function Composer({
         </div>
       </details>
       <div className="actions">
-        <Button kind="accent" type="submit" disabled={pending}>
-          Publish IF
+        <Button primary type="submit" disabled={pending}>
+          {pending ? "Publishing..." : "Publish IF"}
         </Button>
         <Button onClick={close}>Cancel</Button>
       </div>
+      </fieldset>
     </form>
   );
 }

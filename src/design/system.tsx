@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { Lot } from '../matching/model';
+import { ExchangeIdentity } from '../app/ExchangeIdentity';
+import { OpeningSequence } from '../app/OpeningSequence';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-600.css';
+import './system.css';
+
+export function Action({ primary = false, className = '', ...props }: ComponentPropsWithRef<'button'> & { primary?: boolean }) {
+  return <button type="button" className={`ui-action${primary ? ' ui-primary' : ''} ${className}`} {...props} />;
+}
+export function GlassPanel({ children, label }: { children: ReactNode; label: string }) {
+  return <div className="cp-inspector-frame"><aside className="cp-inspector ps-specular" aria-label={label}>{children}</aside></div>;
+}
+export function amount(lot: Lot) {
+  return lot.resource === 'usd cent' ? `$${(lot.quantity / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `${lot.quantity.toLocaleString()} ${lot.resource}`;
+}
+export function Lots({ items }: { items: Lot[] }) {
+  return <span className="ui-lots">{items.map(lot => <span key={lot.resource}>{amount(lot)}</span>)}</span>;
+}
+export function WorkspaceShell({ children, library = false, ready = true, fitValid = false, proposalKey = 'library' }: { children: ReactNode; library?: boolean; ready?: boolean; fitValid?: boolean; proposalKey?: string }) {
+  const [replay, setReplay] = useState(0);
+  return <div className={`compact-preview cp-signature live-workspace${fitValid ? ' is-fit' : ''}`}>
+    {ready && <OpeningSequence replayToken={replay} targetSelector=".live-workspace .identity-target" fitValid={fitValid} proposalKey={proposalKey} />}
+    <header className="cp-header">
+      <button className="cp-identity-replay" aria-label="I’m In If — replay opening" onClick={() => setReplay(n => n + 1)}><ExchangeIdentity className="identity-target" /></button>
+      <nav aria-label="Workspace"><a href="#board" aria-current={!library ? 'page' : undefined}>Exchange</a><a href="#design" aria-current={library ? 'page' : undefined}>Design library</a></nav>
+      <div className="cp-header-end"><button className="cp-replay-header" onClick={() => setReplay(n => n + 1)}>Replay opening</button><span className="cp-preview-label">Local workspace</span></div>
+    </header>
+    {children}
+  </div>;
+}

@@ -11,14 +11,14 @@ npm ci
 npm run demo
 ```
 
-Open http://127.0.0.1:4173 for the landing page. Choose “Open the exchange” or visit /#board directly. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
+Open http://127.0.0.1:4173 for the live exchange (also /#board). /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
 ## Try a niche nobody seeded
 
 1. Create a room called Print studio. In your first browser publish “Ari offers press time.” Give 1 press hour and ask for 20 translated lines.
 2. In a second browser publish “Bea translates.” Give 20 translated lines and ask for 2 kiln passes.
 3. In a third browser publish “Chen fires ceramics.” Give 2 kiln passes and ask for 1 press hour. Use the same resource labels and units. You can put this IF in another room.
-4. Open the Fit in each browser. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
+4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
 5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every four seconds. The UI labels payment unverified.
 
 The laptop and concert rooms are seeded once as examples. Sample actors cannot approve. New rooms and offers use the same engine and persist. For the concert with 32 of 40 seats spoken for, one IF can supply five admission credits and request five seats. Another can take three. The number of distinct fans is immaterial.
@@ -39,13 +39,13 @@ The search grows a group by its unmet resource and stops that branch when it is 
 | src/server | HTTP, SQLite, local sessions and isolated example fixtures |
 | src/payments | Read-only Fiber RPC observer and CLI |
 | tests | Native Node tests for matching, storage and Fiber observations |
-| .codex/agents | Scoped instructions for the two worker chats |
+| .codex/agents | Scoped UI, matcher, Fiber and independent reviewer instructions |
 | .github/workflows/check.yml | One pull-request check |
 | docs/briefs (local kit only) | Original product and film handoffs including naming and visual direction |
 | docs/design | Tracked visual studies and reference screens, plus an optional local cinematic archive |
 | docs/SPRINT.md | Worktrees, kickoff prompt, ownership and release order |
 
-The shared commit policy is in docs/COMMITTING.md. The current interface is a working draft. The landing page presents the proposed first audience, pilot and revenue model alongside what can be tried today.
+The shared commit policy is in docs/COMMITTING.md. The approved app direction and agent component contracts are in docs/design/AI_DESIGN_LIBRARY.md. The prior landing remains archived at /#landing-archive; no landing direction is selected.
 
 ## Delivery and design exploration
 

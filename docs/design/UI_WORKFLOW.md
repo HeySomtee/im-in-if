@@ -1,6 +1,6 @@
 # UI delivery workflow
 
-Adopted December 8, 2026 from the owner-supplied [Thinh Dinh design field guide](references/Thinh_Dinh_Design_Field_Guide.md). This is the project's operating procedure for UI work. PRODUCT.md owns product truth; DESIGN.md owns direction and materials; this file owns how a screen is briefed, implemented, reviewed and handed off. Latest user instructions take precedence.
+Adopted December 8, 2026 from the owner-supplied [Thinh Dinh design field guide](references/Thinh_Dinh_Design_Field_Guide.md). This is the project's operating procedure for UI work. PRODUCT.md owns product truth; DESIGN.md owns direction and materials; this file owns how a screen is briefed, implemented, reviewed and handed off. Latest user instructions take precedence. The app direction is approved for live implementation; use [AI_DESIGN_LIBRARY.md](AI_DESIGN_LIBRARY.md) and [the shared component contracts](agent-library/components.md).
 
 The source guide is preserved as supplied, including its exact-commit research links. Its companion ZIP, IF-UI-BRIEF.md, AGENTS.merge.md and catalog were not present in this workspace. This procedure is an adaptation, not a claim that those assets were imported or every source was independently re-audited.
 
@@ -36,7 +36,7 @@ If cards become draggable, keep wires attached; supply tap-to-place/selection an
 
 Use src/design for shared type, control, glass and specular-edge primitives. Follow DESIGN.md's rim placement/intensity rules. Keep the board and dense amounts quiet. If the dock collapses to Home-only, expanded and compact states must share material, type, focus and touch behavior.
 
-The owner now explicitly requires cinematic opening and bid connection; earlier optional wording is superseded. The opening assembles the replacement IF mark, catches one blue-white glint and settles into the actual header. Run once per session with Replay, Skip, Escape and reduced motion. Keep opening timing in OpeningSequence.tsx and connection timing in fits-pad.css; do not scatter extra motion across controls. Capture sequential normal/reduced frames and review interruption and replay. The completed proposal boundary appears only at zero gap; it never signifies approval or payment.
+The owner now explicitly requires cinematic opening and bid connection; earlier optional wording is superseded. The opening assembles the replacement IF mark, catches one blue-white glint and settles into the actual header. Run once per session with Replay, Skip, Escape and reduced motion. Keep opening timing in OpeningSequence.tsx and connection timing in fits-pad.css; do not scatter extra motion across controls. Capture sequential normal/reduced frames and review interruption and replay. The completed proposal boundary appears only when the shared verifier confirms a valid Fit; zero aggregate gap alone is insufficient. It never signifies approval or payment.
 
 If a cinematic background is justified, use a licensed local WebM/MP4 with a still poster and pause it out of view. Provide a reduced-motion/static path. Keep interactive logo replay independent. Core tasks must work when media cannot play. Do not add React Flow, Framer Motion, Unicorn Studio or Remotion merely because a reference used them; add a dependency only for an identified behavior that needs it.
 

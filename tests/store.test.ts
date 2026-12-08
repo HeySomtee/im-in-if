@@ -83,3 +83,38 @@ test("a retried publish with the same request ID creates only one IF", (t) => {
   );
   assert.equal(db.snapshot("owner", room).orders.length, 1);
 });
+
+test('an identical publish retry remains idempotent after its offer expires', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-08T10:00:00Z') });
+  const db = new Store(':memory:', false);
+  t.after(() => db.db.close());
+  const room = db.createRoom('Time-bound studio').id;
+  const fields = { room, requestId: 'timed-request', name: 'Morning kiln', give: [{ resource: 'kiln hour', quantity: 1 }], need: [{ resource: 'clay kg', quantity: 2 }], until: '2026-12-08T10:01:00Z' };
+  const first = db.publish('owner', fields);
+  t.mock.timers.tick(120000);
+  assert.equal(db.publish('owner', fields).id, first.id);
+  assert.throws(() => db.publish('owner', { ...fields, name: 'Changed terms' }), Conflict);
+  assert.throws(() => db.publish('owner', { ...fields, requestId: 'new-request' }), Conflict);
+  assert.equal(db.snapshot('owner', room).orders.length, 0);
+});
+
+test('explicit live proposals return exact votes and reject stale, duplicate and unanchored members', (t) => {
+  const db = new Store(':memory:', false);
+  t.after(() => db.db.close());
+  const room = db.createRoom('Kilns').id;
+  const other = db.createRoom('Clay').id;
+  const unrelated = db.createRoom('Unrelated').id;
+  const a = db.publish('potter', { room, name: 'Potter', give: [{ resource: 'clay', quantity: 5 }], need: [{ resource: 'kiln', quantity: 1 }] });
+  const b = db.publish('studio', { room: other, name: 'Studio', give: [{ resource: 'kiln', quantity: 1 }], need: [{ resource: 'clay', quantity: 3 }] });
+  const ids = [a.id, b.id];
+  const proposal = db.snapshot('potter', room, ids).proposal!;
+  assert.equal(proposal.orders.length, 2);
+  assert.equal(proposal.transfers.find(l => l.resource === 'clay')!.quantity, 3);
+  db.approve('potter', proposal.id);
+  assert.deepEqual(db.snapshot('studio', other, ids).proposal!.voters, ['potter']);
+  assert.equal(db.snapshot('potter', unrelated, ids).proposal, null);
+  assert.equal(db.snapshot('potter', room, [a.id, b.id, a.id]).proposal, null);
+  assert.equal(db.snapshot('potter', room, [a.id, 'missing']).proposal, null);
+  db.withdraw('studio', b.id);
+  assert.equal(db.snapshot('potter', room, ids).proposal, null);
+});

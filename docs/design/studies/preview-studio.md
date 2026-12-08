@@ -2,7 +2,7 @@
 
 Status: exploration, no direction approved. Created December 8, 2026.
 
-Open `/#preview/obsidian/landing` after `npm run dev`. The studio compares three directions on the landing page, exchange board, and Fit review. Direction/screen links are shareable. Changing direction retains sample state so comparisons use the same scenario; Reset demo returns to the $50 opening.
+Open `/#preview/obsidian/landing` after `npm run demo` (PowerShell: `npm.cmd run demo`). The studio compares three directions on the landing page, exchange board, and Fit review. Direction/screen links are shareable. Changing direction retains sample state so comparisons use the same scenario; Reset demo returns to the $50 opening. Use `npm run dev` for hot reload when the environment permits Vite's dependency optimizer.
 
 | Direction | Composition and materials | Tradeoff to evaluate |
 | --- | --- | --- |
@@ -33,4 +33,19 @@ Glass is progressive enhancement with solid fallbacks. Reduced motion, reduced t
 5. Change a bid: approvals clear. Reset restores the disconnected $50 proposal.
 6. Navigate all controls by keyboard, open material notes, and follow Working app to verify the original exchange remains available.
 
-Rendered evidence and the final selection are recorded by the lead after review; these written intentions are not visual verification.
+## Verified evidence — December 8
+
+UI revision ad0a0c7 passed independent visual review: **ship for comparison**. All six listed repairs were resolved: real diagram relationships at both breakpoints, responsive heading whitespace, inspector status/action spacing, readable operational type, inactive bid/dock disclosure, and blue action contrast. This does not select or approve a production direction.
+
+The original electric blue is an inspiration swatch; action blue is #285ee6 (hover #2456d4) for white-text contrast. Labels are at least 12px; mobile terms use 14px participant blocks. The phone graph keeps the Sam–Maya–Ari–Jules chain and a separate Maya–shop connection.
+
+- Typecheck, nine domain/policy tests and production build passed.
+- All nine direction/screen combinations captured at 1440×1000 and 390×844: no page-width overflow or browser runtime errors. [Capture results](preview-evidence/capture-results.json).
+- Six further captures covered connected $35, connected $50 and five simulated approvals at both sizes; the independent reviewer inspected all 24 images.
+- Interaction checks passed: bid gaps, participant inspection, disabled/complete approvals, theme state retention, invalidation after term changes, reset, material notes, keyboard focus ring and navigation to the original working board.
+- Axe WCAG 2 A/AA and 2.1 AA checks reported zero violations on all nine mobile routes. [Report](preview-evidence/accessibility.json). This is automated evidence, not comprehensive accessibility certification.
+- Connected browser and Impeccable runtime were unavailable. Local headless Edge/Playwright supplied captures and interaction checks; no Impeccable detector ran. Bulk captures/testing packages remain in ignored local scratch space.
+
+Representative captures: [Obsidian landing](preview-evidence/obsidian-landing-desktop.png), [Petrol landing](preview-evidence/petrol-landing-desktop.png), [Ivory landing](preview-evidence/ivory-landing-desktop.png), [Obsidian board](preview-evidence/obsidian-board-desktop.png), [Petrol phone board](preview-evidence/petrol-board-mobile.png), [simulated approval review on phone](preview-evidence/state-approved-review-mobile.png).
+
+Next decision: choose, combine or reject the directions, then port the selected system into the real app using the field-guide UI workflow. The current sample state remains isolated from persistence and Fiber.

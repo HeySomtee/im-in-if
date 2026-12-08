@@ -20,7 +20,7 @@ The interactive catalog is `/#design`. Its specimens import the same components 
 | Composition | One 52px header. Compact desk with aligned desktop panels. Phone puts inspected terms/action first. |
 | Type | DM Sans 400/500/600. Room titles 20–22px; working text 12–13px. Spectral italic reserved for the If identity. |
 | Color | Charcoal #101416, translucent slate, sand #d6c6a9, glacier #9ed8ec. I’m In letters #ffffff; apostrophe sand; If glacier. |
-| Controls | 34px desktop, 44px phone; meaningful focus; honest disabled/pending states. |
+| Controls | 34px desktop, 44px phone targets. Fields have one inset 1px focus edge (2px in forced colors); composite search suppresses its inner outline. Full amounts stay readable. Honest disabled/pending states. |
 | Glass | Inspector over patterned backing; selective cut-corner nodes. No blur on every row. Opaque/high-contrast fallback. |
 | Rim | One upper-left highlight fading before midpoint, quiet lower-right return. Pointer-transparent border, never an input blocker. |
 | Canvas | Work-mat grid and schematic walls/door arcs; staggered nodes, ports and stepped routes. Every edge derives from an actual transfer. |

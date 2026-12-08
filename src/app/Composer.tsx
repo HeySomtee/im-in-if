@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Action as Button } from "../design/system";
-import type { Lot } from "../matching/model.ts";
+type DraftLot = { resource: string; quantity: string };
 import { ErrorNotice, readDraft, removeDraft, writeDraft } from './navigation';
-function blank(): Lot {
-  return { resource: "", quantity: 1 };
+function blank(): DraftLot {
+  return { resource: "", quantity: "1" };
 }
 function Rows({
   label,
@@ -12,10 +12,10 @@ function Rows({
   set,
 }: {
   label: string;
-  items: Lot[];
-  set: (rows: Lot[]) => void;
+  items: DraftLot[];
+  set: (rows: DraftLot[]) => void;
 }) {
-  function change(index: number, patch: Partial<Lot>) {
+  function change(index: number, patch: Partial<DraftLot>) {
     set(items.map((r, i) => (i === index ? { ...r, ...patch } : r)));
   }
   return (
@@ -35,12 +35,13 @@ function Rows({
           <input
             required
             type="number"
+            inputMode="decimal"
             max={lot.resource.trim().toLowerCase() === 'ckb' ? '10000' : '1000000000000'}
             step={lot.resource.trim().toLowerCase() === 'ckb' ? '0.00000001' : '1'}
             min={lot.resource.trim().toLowerCase() === 'ckb' ? '0.00000001' : '1'}
             aria-label={label + " quantity " + (i + 1)}
-            value={lot.quantity || ""}
-            onChange={(e) => change(i, { quantity: Number(e.target.value) })}
+            value={lot.quantity}
+            onChange={(e) => change(i, { quantity: e.target.value })}
           />
           {items.length > 1 && (
             <Button
@@ -68,7 +69,8 @@ export function Composer({ room, resources, save, close }: { room: string; resou
     e.preventDefault(); if (pending) return;
     setPending(true); setError('');
     try {
-      if (await save({ ...draft, from: draft.from ? new Date(draft.from).toISOString() : null, until: draft.until ? new Date(draft.until).toISOString() : null })) removeDraft(key);
+      const numeric = (rows: DraftLot[]) => rows.map(row => ({ ...row, quantity: Number(row.quantity) }));
+      if (await save({ ...draft, give: numeric(draft.give), need: numeric(draft.need), from: draft.from ? new Date(draft.from).toISOString() : null, until: draft.until ? new Date(draft.until).toISOString() : null })) removeDraft(key);
     } catch (err) { setError((err as Error).message); }
     finally { setPending(false); }
   }

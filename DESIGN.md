@@ -44,6 +44,8 @@ Scrollbars are part of the material system. Global/native scrolling uses a reces
 
 Use packaged DM Sans for the compact app, with real 400/500 weights and restrained hierarchy. Operational data/controls 12–13px, prose 14px, a selected condition 14–15px, room title 20–22px. Secondary text generally 12px; avatar initials may be smaller because the adjacent name carries the information. Desktop controls can be 32–34px high; mobile actions retain 44px touch targets. Contrast and focus must stay clear. Avoid giant display-serif statements and default 72px landing headlines; future landing studies should start around 32–36px unless a different scale is explicitly chosen.
 
+Fields use a single 1px glacier focus edge inside their original boundary: no detached halo, duplicate inner outline or layout shift. Composite search owns the edge; its inner input has none. Forced colors use a 2px Highlight edge. Search actions retain 44px phone targets. Amount fields must show all supported digits, including eight CKB decimals and removable resource rows. See [landing and input study](docs/design/studies/landing-presence.md).
+
 Previews visibly identify sample data; simulated approval cannot imply settlement. Controls do what labels say. Inspect 390px and desktop, keyboard, touch targets, state clarity and no horizontal document overflow.
 
 ## Selected references

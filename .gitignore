@@ -33,3 +33,7 @@ Thumbs.db
 /docs/design/logo-study.html
 .codex/*
 !.codex/agents/
+/.impeccable/review/
+/.impeccable/mocks/
+/.impeccable/questions/
+/.impeccable/config.local.json

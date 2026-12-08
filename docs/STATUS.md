@@ -2,20 +2,23 @@
 
 ## Current implementation
 
-The owner approved the current design for actual implementation. The default route and `/#board` now use stored rooms/IFs, a data-driven proposal graph, exact transfer review and persisted per-participant approvals. `/#design` is the interactive shared component library. `/#preview` preserves the approved sample; the unselected prior landing is archived at `/#landing-archive`.
+The owner approved the current design for actual implementation. The default route is the new public landing. `/#rooms` (also `/#board`) searches stored rooms, with server-side pagination; each room has searchable offers, Suggested Fits and Agreements sections. Creation and exact Fit review use separate routes. `/#design` is the interactive shared component library. `/#preview` preserves the approved sample; the unselected prior landing is archived at `/#landing-archive`.
 
-The live flow creates rooms, publishes immutable offers, links/unlinks a bounded proposal, explains missing units, finds cross-room Fits, withdraws owned IFs and records unanimous agreements. Room/proposal preference survives refresh. Each approval belongs to the browser's HttpOnly session; samples are labeled and cannot be impersonated. Committing a Fit invalidates alternatives sharing its IFs. The completed inspector preserves exact saved transfers and leads into per-leg Fiber payment and separate completion confirmations.
+The live flow creates rooms, publishes immutable offers, links/unlinks a bounded proposal, explains missing units, finds cross-room Fits, withdraws owned IFs and records unanimous agreements. Proposal drafts and creation drafts survive refresh. Search, filters and result pages live in the URL and work with browser back. Fresh databases start empty; old sample fixtures stay preserved but hidden, while real user content remains available. Each approval belongs to the browser's HttpOnly session; samples are labeled and cannot be impersonated. Committing a Fit invalidates alternatives sharing its IFs. The completed inspector preserves exact saved transfers and leads into per-leg Fiber payment and separate completion confirmations.
 
 Shared glass, compact type, white/sand/glacier wordmark, schematic canvas, custom scroll rail and cinematic opening are reused. Only a verified invalid-to-valid draft transition produces the short flare. Initial loading, switching Fits and approvals do not. Thinh's source guide remains intact; [AI design library](design/AI_DESIGN_LIBRARY.md) and component contracts are linked from AGENTS and the UI agent profile. Its companion ZIP/catalog were not available locally.
 
 ## Verification
 
-- Node 24.14.0: `npm.cmd run check` passes typecheck, **30 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
+- Node 24.14.0: `npm.cmd run check` passes typecheck, **34 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
 - Payment service tests use an explicit fake adapter. They cover lost invoice/send responses, restart, concurrent retries, contradictory evidence, zero routing fees, persisted node bindings, nonqueued polling and receipts surviving unavailable configuration. They do not prove a real Fiber transfer.
 - Real local UI flow passes publication, pre-approval gross/fee/net review, independent approvals and fee-locked unpaid plans. Desktop and 390px wallet/payment states have zero axe A/AA violations and no page errors. No payments were sent.
 - CCC's UTXO Global adapter was exercised against a **simulated browser provider** with a real ephemeral, unfunded CKB signing key. Rejected signing, account replacement while signing, discarded stale signatures, server proof verification and disconnect revocation passed. Actual JoyID passkeys and installed wallet extensions still need owner-controlled testing.
-- The independent reviewer returned **Ship for code and dry UI** after recovery and mobile-density fixes. Prior cinematic/scroll evidence remains valid. The Impeccable launcher was unavailable; no detector run is claimed.
+- The prior payment reviewer returned **Ship for code and dry UI**. The independent navigation reviewer scored all four requested corrections resolved and returned **Ship** for that verdict pass (phone publish visibility, retry recovery, precise search fields and empty-page counts). The Impeccable launcher was unavailable; no detector run is claimed.
 - Wallet adapters load on demand (about 263 kB gzip); the build reports that optional chunk over its size advisory. Dependency audit: no high/moderate/critical findings; 20 low-severity transitive findings remain through the elliptic/JoyID/CKB utility chain. See WALLETS.md.
+
+- Navigation verification: isolated fixtures with 500 rooms and 500 offers; 20/24 rendered rows per page; search reaches records beyond the first page; browser back/deep links; room/IF drafts survive reload; lost room and IF replies retry without duplicates; failed reads recover. Eight desktop/390px axe WCAG A/AA audits report zero violations, with no page errors. The real local app database remains separate from these fixtures.
+- Motion verification: Replay/Skip/Escape; partial connections never flare; a valid connection flares once; changing search, reloading a saved proposal and opening an existing Fit do not flare; reduced motion suppresses the cinematic. Exact transfers precede phone approval.
 
 ## Fiber and wallet slice
 
@@ -39,6 +42,6 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 1. Obtain the pending explicit approval, run the two exact testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
 2. Test JoyID and UTXO Global with actual owner-controlled wallets. Decide the production wallet-to-Fiber custody/funding architecture before claiming self-custody.
-3. Close hosting, identity/invite, research, recording, registration/quest and judge-access gaps; select the landing screen without reopening the approved app direction.
+3. Close hosting, identity/invite, research, recording, registration/quest and judge-access gaps; collect feedback on the new landing without reopening the approved app direction.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

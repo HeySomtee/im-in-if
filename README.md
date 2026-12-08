@@ -11,7 +11,7 @@ npm ci
 npm run demo
 ```
 
-Open http://127.0.0.1:4173 for the live exchange (also /#board). /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
+Open http://127.0.0.1:4173 for the landing page. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
 ## Try a niche nobody seeded
 
@@ -19,15 +19,15 @@ Open http://127.0.0.1:4173 for the live exchange (also /#board). /#design is the
 2. In a second browser publish “Bea translates.” Give 20 translated lines and ask for 2 kiln passes.
 3. In a third browser publish “Chen fires ceramics.” Give 2 kiln passes and ask for 1 press hour. Use the same resource labels and units. You can put this IF in another room.
 4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
-5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every four seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
+5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every five seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
 
-The laptop and concert rooms are seeded once as examples. Sample actors cannot approve. New rooms and offers use the same engine and persist. For the concert with 32 of 40 seats spoken for, one IF can supply five admission credits and request five seats. Another can take three. The number of distinct fans is immaterial.
+Fresh installations start empty. Create your own rooms and IFs. Historical sample records are preserved in existing databases but hidden from live browsing and matching; genuine user offers in those rooms remain available. The laptop/concert examples live in the explicitly labeled preview and domain tests.
 
 ## Supported terms
 
 Each IF specifies up to 12 resources on either side, integer base-unit quantities (enter CKB with up to eight decimals), and an optional shared availability window. Supply is a maximum. Every requested unit must be allocated. The matcher uses resource labels normalized for case and whitespace. Give a specific event, location, asset or denomination its own label. For smaller units use names such as “USD cent” or “studio minute.” One IF per actor may participate in a particular Fit. Separate IFs are separate commitments.
 
-The search grows a group by its unmet resource and stops that branch when it is funded. It ranks candidate Fits by fewest IFs, then ID, and deduplicates reordered members. It checks actor uniqueness, time overlap, transfer quantities and connectedness. It looks for self-contained alternatives and uses one deterministic transfer plan per group. Some feasible supersets or alternative allocations can be omitted. Search is bounded to 12,000 distinct states and 24 parties per branch. The board reports when a bound is reached. It does not interpret free text, verify physical delivery or reserve stock across different IFs from the same person. This is a local, single-process product foundation. Public identities, inventory reservations and measured production capacity are separate work.
+The search grows a group by its unmet resource and stops that branch when it is funded. It ranks candidate Fits by fewest IFs, then ID, and deduplicates reordered members. It checks actor uniqueness, time overlap, transfer quantities and connectedness. It looks for self-contained alternatives and uses one deterministic transfer plan per group. Some feasible supersets or alternative allocations can be omitted. The engine supports a default bound of 12,000 distinct states and 24 parties per branch. Live discovery uses a smaller 3,000-state search over at most 200 resource-connected candidates, anchored to the current offer page; it returns at most 12 suggestions. Room results are server-paginated in pages of 20 and offers in pages of 24. Search covers all stored active offers, but match discovery is deliberately bounded and may omit possible Fits. Exact selected proposals are reverified independently of the discovery limit. The board reports when a bound is reached. It does not interpret free text, verify physical delivery or reserve stock across different IFs from the same person. This is a local, single-process product foundation. Public identities, inventory reservations and measured production capacity are separate work.
 
 ## Repository map
 
@@ -45,7 +45,7 @@ The search grows a group by its unmet resource and stops that branch when it is 
 | docs/design | Tracked visual studies and reference screens, plus an optional local cinematic archive |
 | docs/SPRINT.md | Worktrees, kickoff prompt, ownership and release order |
 
-The shared commit policy is in docs/COMMITTING.md. The approved app direction and agent component contracts are in docs/design/AI_DESIGN_LIBRARY.md. The prior landing remains archived at /#landing-archive; no landing direction is selected.
+The shared commit policy is in docs/COMMITTING.md. The approved app direction and agent component contracts are in docs/design/AI_DESIGN_LIBRARY.md. The prior landing remains archived at /#landing-archive; the new public landing at the root extends the approved compact material.
 
 ## Delivery and design exploration
 

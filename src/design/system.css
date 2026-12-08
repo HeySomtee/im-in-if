@@ -1,0 +1,27 @@
+﻿@import './specular.css';
+@import '../app/compact-preview.css';
+@import '../app/exchange-signature.css';
+@import '../app/fits-pad.css';
+/* The approved preview is the shared material source. No duplicate theme. */
+.live-workspace { --ui-danger: #ffd0c4; --ui-title-size: 22px; --ui-control-height: 34px; }
+.live-workspace .cp-header nav a { display: flex; align-items: center; position: relative; font-size: 12px; color: var(--cp-muted); }
+.live-workspace .cp-header nav a[aria-current] { color: var(--cp-ink); }
+.live-workspace .cp-header nav a[aria-current]::after { content: ''; position: absolute; bottom: 0; width: 100%; height: 1px; background: var(--cp-sand); }
+.compact-preview .ui-action { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ui-control-height,34px); padding: 6px 12px; border: 1px solid #64747e; border-radius: 5px; background: #233038; font-size: 12px; line-height: 1.4; text-align: center; }
+.compact-preview .ui-action:hover { background: #34444d; }
+.compact-preview .ui-action.ui-primary { background: var(--cp-sand); border-color: var(--cp-sand); color: #171c1e; font-weight: 500; }
+.compact-preview .ui-action.ui-primary:hover { background: #e6d7bc; }
+.ui-lots { display: flex; flex-wrap: wrap; gap: 2px 10px; font-variant-numeric: tabular-nums; }
+.ui-lots > span { overflow-wrap: anywhere; }
+.live-workspace :is(input,select) { font: inherit; color: var(--cp-ink); background: #182229; border: 1px solid #64747e; border-radius: 4px; min-height: 34px; padding: 6px 9px; min-width: 0; }
+.live-workspace input::placeholder { color: #a7b5bd; }
+.live-workspace label { font-size: 12px; }
+.live-workspace :is(button,a,input,select,summary):focus-visible { outline: 2px solid var(--cp-ice); outline-offset: 3px; }
+@media(max-width:760px) {
+  .live-workspace { --ui-control-height: 44px; }
+  .live-workspace .cp-header { gap: 20px; padding-inline: 16px; }
+  .live-workspace .cp-header nav { gap: 18px; }
+  .live-workspace .cp-header-end { display: none; }
+  .live-workspace :is(input,select) { min-height: 44px; font-size: 16px; }
+}
+@media(forced-colors:active) { .compact-preview .ui-action { border-color: ButtonText; } .compact-preview .ui-action.ui-primary { background: Highlight; color: HighlightText; } }

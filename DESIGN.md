@@ -35,3 +35,7 @@ Previews visibly identify sample data; simulated approval cannot imply settlemen
 Chessdict: src/components/ui/specular-edge.module.css and docs/design/agent-library/components.md — geometry and shared semantic controls. FMBN: docs/delivery/repository-workflow.md — branch/PR ancestry; docs/design/registration-review-and-hud.md — selective technical details.
 
 Keep this kit’s app/design/matching/server/payments boundaries. Do not import Next.js, enterprise abstractions, reference deployment rules or lengthy historical instructions.
+
+## Field-guide workflow
+
+The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is integrated through [UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md). Every screen gets an audience/task/memory brief, baseline critique, shared primitives, desktop/390px comparison and independent visual review. Reference openings and motion remain optional studies; the user-selected code-first approach and unapproved direction status stay in force. Use the current installed Impeccable skill; the source guide's older bundled snapshot is not installed over it.

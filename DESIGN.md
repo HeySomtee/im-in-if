@@ -24,7 +24,7 @@ This is the approved app preview direction. Porting it to stored offers/approval
 
 The Fits pad uses a 260px drawing surface and 32px background-selector rail. Work mat has fine/major grids, registration and drafting guides; Schematic adds quiet architectural geometry. Staggered cut-corner glass offers connect through stepped routes and explicit ports. Preserve only the real Sam–Maya–Ari–Jules and Maya–shop relationships. The desktop page is 947px tall; core actions still fit the initial 900px viewport. Phone diagram remains optional and internally scrollable.
 
-The inspector has a translucent slate material over a patterned backing, with an upper-left rim fading before the midpoint and a quieter lower-right return. Cards use 7px blur and the inspector 18px, with opaque/reduced-transparency alternatives. The identity uses stacked DM Sans I’m In beside a Spectral italic If, adapted from the owner's supplied reference. Desktop panels share top and bottom baselines.
+The inspector has a translucent slate material over a patterned backing, with an upper-left rim fading before the midpoint and a quieter lower-right return. Cards use 7px blur and the inspector 18px, with opaque/reduced-transparency alternatives. The identity uses warm-sand stacked DM Sans I’m In beside a glacier-blue (`#9ed8ec`) Spectral italic If, adapted from the owner's supplied reference. Desktop panels share top and bottom baselines.
 
 The opening brings the stacked text and italic If together, catches a blue-white contact flare, opens the approved shutters and lands at the measured header position. It runs once per session with logo/Replay, Skip and Escape controls. Reduced motion skips the cinematic movement and flare. A bid quietly seats the shop; only the shared matcher's invalid-to-valid transition adds a short nonmodal corner cue and Fit boundary. A $35 bid still leaves $15 with no flash. No motion depicts payment through the cash legs. Controls remain available, and replay must preserve terms.
 
@@ -39,6 +39,8 @@ Adapt Chessdict’s pointer-transparent 1px rim, masked to the border, with oppo
 - Opaque fallback first, then 8–12px blur progressively. Focus is independent. Provide reduced-transparency/forced-colors fallbacks. Hover/press may use 120–180ms; reduced motion disables movement.
 
 ## Typography, spacing and state
+
+Scrollbars are part of the material system. Global/native scrolling uses a recessed graphite channel and a sand/ice metal thumb with a center grip. The overflowing Fits pad adds a proportional glass handle on an etched scale, page-step arrows and a truthful visible-window readout. Preserve native wheel/touch scrolling; never translate vertical wheel movement into horizontal movement. The rail disappears when everything fits and gives way to native scrollbars in forced colors. See [scroll instruments](docs/design/studies/scroll-instruments.md).
 
 Use packaged DM Sans for the compact app, with real 400/500 weights and restrained hierarchy. Operational data/controls 12–13px, prose 14px, a selected condition 14–15px, room title 20–22px. Secondary text generally 12px; avatar initials may be smaller because the adjacent name carries the information. Desktop controls can be 32–34px high; mobile actions retain 44px touch targets. Contrast and focus must stay clear. Avoid giant display-serif statements and default 72px landing headlines; future landing studies should start around 32–36px unless a different scale is explicitly chosen.
 

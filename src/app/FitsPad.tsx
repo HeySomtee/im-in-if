@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { ScrollSurface } from "../design/ScrollSurface";
 import "./fits-pad.css";
 
 type Offer<T extends string> = { id: T; name: string; initials: string; short: string };
@@ -23,7 +24,7 @@ export function FitsPad<T extends string>({ offers, selected, connected, bid, ga
   }, [connected, bid, isFit]);
 
   return <div className={`fits-pad fp-${material}${connected ? " is-linked" : ""}${isFit ? " is-complete" : ""}`}>
-    <div className="fp-scroll" tabIndex={0} role="region" aria-label="Fits pad">
+    <ScrollSurface className="fp-scroll" label="Fits pad">
       <div className="fp-stage" data-motion={motion} key={take} aria-label="Proposed relationships: Sam to Maya, Maya to Ari, Ari to Jules; the repair shop bids for Maya’s dock">
         <svg className="fp-drawing" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -47,7 +48,7 @@ export function FitsPad<T extends string>({ offers, selected, connected, bid, ga
         </button>)}
         <div className="fp-opening">{isFit ? <><span className="fp-joined-mark" aria-hidden="true" /> Fit ready to review</> : <><span className="fp-open-mark" aria-hidden="true" /> {gap > 0 ? `$${gap} opening` : "Terms still unmatched"}</>}</div>
       </div>
-    </div>
+    </ScrollSurface>
     <div className="fp-rail"><span>Proposed relationships</span><div role="group" aria-label="Fits pad background"><button aria-pressed={material === "mat"} onClick={() => setMaterial("mat")}>Work mat</button><button aria-pressed={material === "plan"} onClick={() => setMaterial("plan")}>Schematic</button></div></div>
   </div>;
 }

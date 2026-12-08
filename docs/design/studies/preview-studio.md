@@ -22,7 +22,7 @@ With the shop disconnected the opening is $50. A connected $35 bid leaves $15. A
 
 The shared `src/design/specular.css` primitive adapts the user's Chessdict border-only masked reflection. The primary action and review panel use a 1px rim with a left-to-right upper reflection and right-to-left lower reflection. Fixed 18px fades terminate before the opposing rounded cap. Secondary inspection uses a 28px fade and lower intensity. The interior stays clear of the highlight. No rotating gradient, continuous shimmer, pointer tracking, or animated blur.
 
-Glass is progressive enhancement with solid fallbacks. Reduced motion, reduced transparency, stronger contrast, forced colours, and independent keyboard focus are supported. The compact 390px composition replaces the wide schematic with readable paired participants and a lower shop bid.
+Glass is progressive enhancement with solid fallbacks. Reduced motion, reduced transparency, stronger contrast, forced colours, and independent keyboard focus are supported. The compact 390px composition uses the same Sam–Maya–Ari–Jules chain vertically, with the shop branching only from Maya. Meaningful labels are at least 12px; mobile review terms become 14px participant blocks.
 
 ## Review scenarios
 

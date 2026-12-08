@@ -4,6 +4,7 @@ import type { Board } from "../server/store.ts";
 import { Button, OfferCard, Wordmark, Mark } from "../design/components.tsx";
 import { Landing } from "./Landing.tsx";
 import { Composer } from "./Composer.tsx";
+import { PreviewStudio } from "./PreviewStudio.tsx";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/spectral/latin-400.css";
 import "../design/tokens.css";
@@ -346,7 +347,7 @@ function Site() {
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
-  return hash === "#board" || hash === "#design" ? <App /> : <Landing />;
+  return hash.startsWith("#preview") ? <PreviewStudio /> : hash === "#board" || hash === "#design" ? <App /> : <Landing />;
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

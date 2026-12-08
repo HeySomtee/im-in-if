@@ -1,0 +1,33 @@
+/* A border-only reflection. Adapted from the user's Chessdict material study;
+   fixed fades follow the rounded cap instead of stretching with element width. */
+.ps-specular {
+  position: relative;
+  --rim-light: rgb(255 255 255 / 48%);
+  --rim-soft: rgb(255 255 255 / 17%);
+  --rim-cap: 18px;
+  --rim-fade: 18px;
+}
+.ps-specular::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(to right, transparent, var(--rim-light) var(--rim-fade), var(--rim-soft) calc(100% - var(--rim-cap) - var(--rim-fade)), transparent calc(100% - var(--rim-cap))) top / 100% 50% no-repeat,
+    linear-gradient(to left, transparent, var(--rim-light) var(--rim-fade), var(--rim-soft) calc(100% - var(--rim-cap) - var(--rim-fade)), transparent calc(100% - var(--rim-cap))) bottom / 100% 50% no-repeat;
+  background-origin: border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.ps-specular-quiet {
+  --rim-light: rgb(255 255 255 / 23%);
+  --rim-soft: rgb(255 255 255 / 8%);
+  --rim-fade: 28px;
+}
+@media (forced-colors: active) {
+  .ps-specular::before { background: none; mask: none; -webkit-mask: none; border-color: ButtonText; }
+}

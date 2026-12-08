@@ -160,7 +160,7 @@ export function PreviewStudio() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   const currentDirection = directions.find((d) => d.id === route.direction)!;
-  function navigate(direction: Direction, screen: Screen) { location.hash = `preview/${direction}/${screen}`; }
+  function navigate(direction: Direction, screen: Screen) { location.hash = `preview-archive/${direction}/${screen}`; }
   function go(screen: Screen) { navigate(route.direction, screen); }
   function change(nextConnected: boolean, nextBid = bid) {
     if (nextConnected !== connected || nextBid !== bid) setApprovals([]);

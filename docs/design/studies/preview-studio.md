@@ -1,8 +1,8 @@
 # Interactive direction studio
 
-Status: exploration, no direction approved. Created December 8, 2026.
+Status: **rejected by the owner for design and oversized scale** on December 8, 2026. Retained as historical evidence only. The active replacement is documented in compact-desk.md. The original technical review below did not establish visual approval.
 
-Open `/#preview/obsidian/landing` after `npm run demo` (PowerShell: `npm.cmd run demo`). The studio compares three directions on the landing page, exchange board, and Fit review. Direction/screen links are shareable. Changing direction retains sample state so comparisons use the same scenario; Reset demo returns to the $50 opening. Use `npm run dev` for hot reload when the environment permits Vite's dependency optimizer.
+Open `/#preview-archive/obsidian/landing` after `npm run demo` (PowerShell: `npm.cmd run demo`) to inspect the rejected alternatives. The historical studio compares three directions on landing, exchange and Fit review. Changing direction retains sample state; Reset demo returns to the $50 opening.
 
 | Direction | Composition and materials | Tradeoff to evaluate |
 | --- | --- | --- |

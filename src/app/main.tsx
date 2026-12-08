@@ -5,6 +5,7 @@ import { Button, OfferCard, Wordmark, Mark } from "../design/components.tsx";
 import { Landing } from "./Landing.tsx";
 import { Composer } from "./Composer.tsx";
 import { PreviewStudio } from "./PreviewStudio.tsx";
+import { CompactPreview } from "./CompactPreview.tsx";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/spectral/latin-400.css";
 import "../design/tokens.css";
@@ -347,7 +348,7 @@ function Site() {
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
-  return hash.startsWith("#preview") ? <PreviewStudio /> : hash === "#board" || hash === "#design" ? <App /> : <Landing />;
+  return hash.startsWith("#preview-archive") ? <PreviewStudio /> : hash.startsWith("#preview") ? <CompactPreview /> : hash === "#board" || hash === "#design" ? <App /> : <Landing />;
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

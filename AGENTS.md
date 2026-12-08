@@ -27,7 +27,7 @@ Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRIN
 - Keep matching generic and examples data-driven. Use explicit integer resource/money units. Exercise unfamiliar niches and competing Fits.
 - Derive live Fits from stored IFs. Show transfers and individual approvals. Acceptance survives retries, stale reads and competing Fits sharing IFs.
 - Keep keys, cookies, RPC secrets, preimages, databases and node stores out of Git, logs and client bundles. Payments use server-side adapters.
-- Posting IFs is free. Fiber payments and the agreed-Fit success fee are core product behavior; read docs/FIBER_PRODUCT_CONTRACT.md before payment work. Do not charge on match discovery or invent fee rates/payer allocation.
+- Posting IFs is free. Fiber payments and the agreed-Fit success fee are core product behavior; read docs/FIBER_PRODUCT_CONTRACT.md before payment work. The owner confirmed 10 CKB per successful Fit with a CKB payout, paid by the primary CKB recipient from gross; matcher minima apply to net. No fee on discovery, posting, unsettled Fits or non-CKB trades.
 - A receipt proves its bound leg only. Never imply atomic settlement or physical fulfillment from one payment. Label simulated previews, testnet scaling and unverified payment states.
 
 ## Approved design and AI library

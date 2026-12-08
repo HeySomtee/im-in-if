@@ -34,8 +34,9 @@ function Rows({
           <input
             required
             type="number"
-            min="1"
-            max="1000000000"
+            max={lot.resource.trim().toLowerCase() === 'ckb' ? '10000' : '1000000000000'}
+            step={lot.resource.trim().toLowerCase() === 'ckb' ? '0.00000001' : '1'}
+            min={lot.resource.trim().toLowerCase() === 'ckb' ? '0.00000001' : '1'}
             aria-label={label + " quantity " + (i + 1)}
             value={lot.quantity || ""}
             onChange={(e) => change(i, { quantity: Number(e.target.value) })}
@@ -107,12 +108,14 @@ export function Composer({
       </label>
       <p className="hint">
         Choose an existing resource or name your own. Include its unit, date or
-        location when those matter. Quantities are whole units; for USD, use
-        "usd cent" (5000 = $50). Resource names must match exactly.
+        location when those matter. Use "CKB" for amounts in CKB (up to 8 decimals);
+        other resources use whole units. Posting is free. A settled CKB Fit carries
+        a 10 CKB fee from its primary recipient’s gross payout.
       </p>
       <datalist id="resources">
+        {!resources.includes("ckb shannon") && <option value="CKB" />}
         {resources.map((r) => (
-          <option key={r} value={r} />
+          <option key={r} value={r === "ckb shannon" ? "CKB" : r} />
         ))}
       </datalist>
       <Rows label="I give up to" items={give} set={sg} />

@@ -11,7 +11,7 @@
     "demo": "npm run build && node src/server/start.ts",
     "test": "node --test tests/*.test.ts",
     "test:match": "node --test tests/matching.test.ts",
-    "test:fiber": "node --test tests/payments.test.ts",
+    "test:fiber": "node --test tests/payments.test.ts tests/fees.test.ts tests/fiber-service.test.ts tests/wallet-proofs.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
     "check": "npm run typecheck && npm test && npm run build",
@@ -20,6 +20,8 @@
     "fiber:observe": "node src/payments/cli.ts"
   },
   "dependencies": {
+    "@ckb-ccc/ccc": "1.3.8",
+    "@ckb-ccc/shell": "1.4.0",
     "@fontsource/dm-sans": "5.3.1",
     "@fontsource/spectral": "5.3.1",
     "react": "19.3.1",
@@ -31,5 +33,8 @@
     "@types/react-dom": "19.3.0",
     "typescript": "5.9.3",
     "vite": "7.3.8"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }

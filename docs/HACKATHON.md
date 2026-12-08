@@ -9,7 +9,7 @@ Verified December 8, 2026 against the [official announcement](https://talk.nervo
 | New user-facing product, no repurposed project | Truthful provenance | Owner confirmed kit started for event on/after Dec 4; references supply patterns only |
 | Individual/team CKBoost registration and submission | Registration and final quest | Not yet verified |
 | Functional demo and hosted UI | Reachable interface, reproducible run | Local app exists; hosting pending |
-| Fiber relevance and video demonstrating functionality | Approved real testnet leg and verifiable persisted receipt | Critical gap: observer only, no live payment |
+| Fiber relevance and video demonstrating functionality | Approved real testnet leg and verifiable persisted receipt | In-app flow implemented; nodes/channels funded; application transfer approval and receipt evidence pending |
 | Source access | Public code OR private access for judges | Private repo created; judge access pending organizer identities |
 | Summary, team, technical explanation | Truthful submission answers | Prepare against actual implementation |
 | Audience, research, validation, acquisition, viability | Real observations with hypotheses identified | Repair-shop pilot proposed/unvalidated |
@@ -23,7 +23,7 @@ Final deliverables quest opens in the last week. Campaign returned a loading she
 
 ## Fiber evidence gate
 
-Use local/team-hosted funded testnet nodes; no shared public LSP. Verify RPC against the version actually run. Kit references v0.11.0-rc1, not proof of installation. Capture sanitized version, network, amount, asset, recipient, approved Fit/leg, hash, sender Success and receiver Paid. Never publish keys, preimages, RPC secrets or authorization headers.
+Use local/team-hosted funded testnet nodes; no shared public LSP. Verify RPC against the version actually run. Local nodes run verified v0.11.0-rc1; that installation alone is not payment evidence. Capture sanitized version, network, amount, asset, recipient, approved Fit/leg, hash, sender Success and receiver Paid. Never publish keys, preimages, RPC secrets or authorization headers.
 
 Persist invoice/attempt identity before sending; recover before retries. Prove duplicate, timeout, failure and restart behavior. One leg cannot prove all legs, atomic exchange, mainnet value or pickup. Explicitly label any story-dollar/test-CKB demonstration conversion.
 

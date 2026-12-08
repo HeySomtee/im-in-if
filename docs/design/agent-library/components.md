@@ -7,7 +7,7 @@ Import the working system from `src/design/system.tsx`. Material values are shar
 | WorkspaceShell / design/system.tsx | Real app and library shell | Header, navigation, replayable identity; `ready` delays initial motion baseline until data arrives. `fitValid` must come from matching; `proposalKey` changes when switching proposals. |
 | Action / design/system.tsx | Explicit commands | Native button, type=button by default, primary variant, disabled and ref forwarding; caller supplies pending text and submission type. |
 | GlassPanel / design/system.tsx | Selected terms and review | Named aside, shared specular material and aligned frame. One dominant glass surface per workspace. |
-| Lots + amount / design/system.tsx | Quantities | Integer quantities preserved. Only resource `usd cent` formats as dollars; all other named units remain explicit. Never silently reinterpret other currencies. |
+| Lots + amount / design/system.tsx | Quantities | Integer quantities preserved. `usd cent` formats as dollars; canonical `ckb shannon` formats as CKB up to eight decimals. All other named units remain explicit. Never silently reinterpret other currencies. |
 | ExchangeIdentity / app/ExchangeIdentity.tsx | Header and cinematic wordmark | Accessible full product name; white stack, beige apostrophe, glacier italic. Forced colors preserve visibility. |
 | OpeningSequence / app/OpeningSequence.tsx | Opening and valid-Fit cue | Measured anchor, replay/skip/Escape, cancellation and reduced motion. Do not add a second timer/flash system. |
 | ScrollSurface / design/ScrollSurface.tsx | Wide board or diagram | Native touch/wheel, keyboard range, proportional handle, actual visible-window readout, forced-colors fallback. Supply a unique descriptive label. |
@@ -29,3 +29,7 @@ The older `components.tsx` and `tokens.css` support the retained landing/archive
 ```
 
 The caller, not the visual component, determines ownership, validity and actual transfer quantities. Add domain verification when behavior changes; use rendered checks for low-impact visual refinements.
+
+## Wallet and payment components
+
+FiberWallet owns the compact Wallets popover; CkbWallet is loaded on demand and uses CCC adapters with native shared controls. FiberPayments presents persisted per-leg state, destination-aware authorization and individual receipts. Keep native CKB wallet identity separate from the server-operated local Fiber node. Show 1,210 gross / 10 fee / 1,200 net before approval, and never derive a paid badge from an approval or client timer.

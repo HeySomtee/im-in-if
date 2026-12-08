@@ -1,4 +1,4 @@
-﻿.live-workspace .live-heading { min-height: 88px; height: auto; padding-block: 18px; }
+.live-workspace .live-heading { min-height: 88px; height: auto; padding-block: 18px; }
 .live-heading-actions { display: flex; gap: 8px; align-items: center; }
 .live-heading-actions select { max-width: 230px; }
 .live-room-strip { display: flex; justify-content: space-between; gap: 20px; padding: 0 2px 12px; font-size: 12px; color: var(--cp-muted); }
@@ -92,7 +92,7 @@
 .live-workspace .composer legend { color: #d5deda; padding-right: 12px; font-size: 12px; }
 .live-workspace .lotRow { display: flex; gap: 10px; margin-bottom: 10px; }
 .live-workspace .lotRow > input:first-child { flex: 1; }
-.live-workspace .lotRow > input[type=number] { width: 120px; }
+.live-workspace .lotRow > input[type=number] { width: 160px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .live-workspace .composer .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .live-workspace .composer summary { min-height: 34px; padding-block: 8px; cursor: pointer; font-size: 12px; }
 .live-workspace .composer .actions { display: flex; gap: 10px; padding-top: 16px; }
@@ -132,7 +132,12 @@
   .live-room-form label { flex-basis: 100%; max-width: none; }
   .live-workspace .composer { padding: 16px; }
   .live-workspace .composer .dates { grid-template-columns: 1fr; }
-  .live-workspace .lotRow > input[type=number] { width: 85px; }
+  .live-workspace .lotRow { flex-wrap: wrap; }
+  .live-workspace .lotRow > input:first-child { min-width: 100px; }
+  .live-workspace .lotRow > input[type=number] { width: 200px; }
+  .live-workspace .lotRow:has(> button) { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
+  .live-workspace .lotRow:has(> button) > input:first-child { grid-column: 1 / -1; }
+  .live-workspace .lotRow:has(> button) > input[type=number] { width: 100%; }
   .live-agreement summary time { display: block; margin: 6px 0 0; }
 }
 @media(forced-colors:active) { .live-wire path,.live-wire circle { stroke: CanvasText; } .live-workspace :is(.live-proposal-bar,.live-ledger-row.is-selected,.live-error,.live-notice) { background: Canvas; color: CanvasText; } .live-workspace .live-connect[aria-pressed='true'] { border-color: Highlight; color: Highlight; } }

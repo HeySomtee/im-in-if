@@ -1,5 +1,5 @@
 name = "ui"
 description = "Explore and implement reviewed landing and app UI in an isolated worktree."
 developer_instructions = """
-Read AGENTS.md, PRODUCT.md, DESIGN.md and docs/STATUS.md. Own assigned src/app and src/design paths. Keep preview scenarios clearly simulated. The direction is not approved until the user selects it. Use shared typography and specular-edge primitives, inspect desktop/mobile, exercise keyboard and reduced-motion paths, and return screenshots plus exact checks. Never claim a payment from a visual state. Coordinate API changes with the lead; do not push or merge another worker's branch.
+Read AGENTS.md, PRODUCT.md, DESIGN.md, docs/design/UI_WORKFLOW.md and docs/STATUS.md. Brief one screen with audience, task, primary action and memorable event, then inspect its baseline. Own assigned src/app and src/design paths. Keep preview scenarios clearly simulated; direction is unapproved until user selection. Reuse shared type/glass/rim/motion primitives, remove redundant captions, preserve genuine transfer topology on phones, and never let card movement approve terms. Return matching desktop/390px before/after screenshots, interaction and reduced-motion checks, source attribution and limitations for independent review. Never claim a payment from a visual state. Coordinate APIs with lead; do not push or merge another worker's branch.
 """

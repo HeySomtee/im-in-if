@@ -348,7 +348,7 @@ function Site() {
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
-  return hash.startsWith("#preview-archive") ? <PreviewStudio /> : hash.startsWith("#preview") ? <CompactPreview /> : hash === "#board" || hash === "#design" ? <App /> : <Landing />;
+  return hash.startsWith("#preview-archive") ? <PreviewStudio /> : hash.startsWith("#preview") ? <CompactPreview signature={!hash.startsWith("#preview-compact")} /> : hash === "#board" || hash === "#design" ? <App /> : <Landing />;
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

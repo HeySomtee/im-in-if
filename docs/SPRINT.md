@@ -16,7 +16,7 @@ Official close: Dec 18 23:59 UTC / Dec 19 00:59 Lagos. Keep the extra time as co
 
 ## Workstreams
 
-1. Lead/UI: select a preview, port one real screen at a time using design/UI_WORKFLOW.md: audience/task/memory brief, baseline critique, shared primitives and same-state desktop/390px evidence. Do not polish all candidates into production. Cinematics are optional after the core flow and live Fiber leg work.
+1. Lead/UI: select a preview, port one real screen at a time using design/UI_WORKFLOW.md: audience/task/memory brief, baseline critique, shared primitives and same-state desktop/390px evidence. Do not polish all candidates into production. The owner now requires opening and bid-connection cinematics in the preview; those are implemented and reviewed in docs/CINEMATIC_FITS_PAD.md. Further media production is outside the core payment workstream unless requested.
 2. Fiber: prove funded testnet nodes and one approved leg immediately; the observer alone does not meet the demo goal.
 3. Matcher: preserve behavior, measure actual demo scale, verify unfamiliar labels/competing Fits. Expand for concrete failures only.
 4. Evidence: interview willing target users and record actual observations. No invented quotes, demand or willingness to pay.

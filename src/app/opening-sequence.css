@@ -1,6 +1,6 @@
 .exchange-identity { display: inline-flex; align-items: center; justify-content: center; gap: .085em; width: 1.87em; height: 1em; color: #e9e2d4; white-space: nowrap; font: 400 34px/1 "DM Sans",sans-serif; letter-spacing: 0; flex: none; }
 .exchange-identity .ei-wordblock { display: block; text-align: right; font: 600 .35em/.94 "DM Sans",sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
-.exchange-identity .ei-wordtail { display: block; padding-right: .07em; font: italic 400 1.21em/.8 "Spectral",Georgia,serif; letter-spacing: -.04em; }
+.exchange-identity .ei-wordtail { display: block; padding-right: .07em; color: #9ed8ec; font: italic 400 1.21em/.8 "Spectral",Georgia,serif; letter-spacing: -.04em; }
 .opening-sequence { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; margin: 0; border: 0; background: transparent; color: #e9e2d4; overflow: hidden; isolation: isolate; }
 .opening-sequence::backdrop { background: transparent; }
 .opening-sequence .oi-curtain { position: absolute; inset-block: 0; width: calc(50% + 1px); background-color: #101619; background-image: linear-gradient(115deg,#36505a24,transparent 48%),linear-gradient(#88b6c90b 1px,transparent 1px),linear-gradient(90deg,#88b6c90b 1px,transparent 1px); background-size: auto,40px 40px,40px 40px; }
@@ -26,4 +26,4 @@
 @media (max-width: 760px) { .opening-sequence .oi-skip { right: 16px; bottom: 18px; } .opening-sequence .oi-caption { top: calc(46% + 86px); font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .oi-light, .fit-flare { display: none !important; } }
 @media (prefers-reduced-transparency: reduce) { .opening-sequence .oi-skip { background: #152027; } }
-@media (forced-colors: active) { .exchange-identity { color: CanvasText; } .opening-sequence .oi-curtain { background: Canvas; } .opening-sequence .oi-skip { color: ButtonText; border-color: ButtonText; background: Canvas; } .opening-sequence .oi-caption { color: CanvasText; } .oi-light { display: none; } }
+@media (forced-colors: active) { .exchange-identity, .exchange-identity .ei-wordtail { color: CanvasText; } .opening-sequence .oi-curtain { background: Canvas; } .opening-sequence .oi-skip { color: ButtonText; border-color: ButtonText; background: Canvas; } .opening-sequence .oi-caption { color: CanvasText; } .oi-light { display: none; } }

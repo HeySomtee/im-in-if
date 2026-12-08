@@ -1,0 +1,24 @@
+.scroll-surface { min-width: 0; }
+.scroll-surface-viewport { overflow: auto; overscroll-behavior-x: contain; }
+.scroll-surface-viewport[data-scroll-enhanced="true"] { scrollbar-width: none; }
+.scroll-surface-viewport[data-scroll-enhanced="true"]::-webkit-scrollbar { display: none; }
+.scroll-rail { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-top: 1px solid #78939d36; background: #111d23; color: #b8cbd0; }
+.scroll-rail[hidden] { display: none; }
+.scroll-rail .scroll-rail-step { display: grid; place-items: center; flex: 0 0 30px; height: 30px; color: #b8cbd0; border-radius: 4px; }
+.scroll-rail .scroll-rail-step:hover:not(:disabled) { color: #f0e8d9; background: #abcbd318; }
+.scroll-rail .scroll-rail-step:disabled { opacity: .35; cursor: default; }
+.scroll-rail-track { flex: 1; min-width: 0; position: relative; height: 30px; }
+.scroll-rail-scale { position: absolute; inset: 6px 0; border-inline: 1px solid #a9bdc16b; background: linear-gradient(#45616a52,#45616a52) center/100% 1px no-repeat, repeating-linear-gradient(90deg,#9db9bf52 0 1px,transparent 1px 5%) center/100% 5px no-repeat, repeating-linear-gradient(90deg,#bad0d25c 0 1px,transparent 1px 25%) center/100% 11px no-repeat; pointer-events: none; }
+.scroll-rail input[type="range"] { appearance: none; -webkit-appearance: none; position: relative; display: block; width: 100%; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 3px; background: transparent; cursor: ew-resize; color: #c3d8de; }
+.scroll-rail input[type="range"]::-webkit-slider-runnable-track { height: 18px; background: transparent; }
+.scroll-rail input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; box-sizing: border-box; width: max(28px,var(--scroll-window)); height: 18px; border: 1px solid #92b0b9; border-radius: 3px; background: linear-gradient(90deg,transparent calc(50% - 4px),#d8e5e0ad calc(50% - 4px) calc(50% - 3px),transparent calc(50% - 3px) calc(50% - 1px),#d8e5e0ad calc(50% - 1px) 50%,transparent 50% calc(50% + 2px),#d8e5e0ad calc(50% + 2px) calc(50% + 3px),transparent calc(50% + 3px)) center/100% 6px no-repeat, linear-gradient(120deg,#bac9b18a,transparent 43%),linear-gradient(#37535e,#223840); box-shadow: inset 0 1px #e7f1e354; }
+.scroll-rail input[type="range"]::-moz-range-track { height: 18px; background: transparent; }
+.scroll-rail input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: max(28px,var(--scroll-window)); height: 18px; border: 1px solid #92b0b9; border-radius: 3px; background: linear-gradient(90deg,transparent 49%,#d8e5e0ad 49% 50%,transparent 50%) center/100% 6px no-repeat,linear-gradient(120deg,#bac9b18a,transparent 43%),linear-gradient(#37535e,#223840); box-shadow: inset 0 1px #e7f1e354; }
+.scroll-rail input[type="range"]:hover::-webkit-slider-thumb, .scroll-rail input[type="range"]:active::-webkit-slider-thumb { border-color: #d0e8ed; }
+.scroll-rail input[type="range"]:hover::-moz-range-thumb, .scroll-rail input[type="range"]:active::-moz-range-thumb { border-color: #d0e8ed; }
+.scroll-rail-readout { min-width: 65px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; font: 400 11px/1 "DM Sans",sans-serif; font-variant-numeric: tabular-nums; color: #c4d0ce; white-space: nowrap; }
+.scroll-rail-readout > span { color: #b7c0b4; }
+.scroll-rail-readout > i { width: 6px; height: 1px; background: #718a91; }
+@media (max-width: 760px), (pointer: coarse) { .scroll-rail { height: 44px; padding-inline: 6px; gap: 4px; } .scroll-rail .scroll-rail-step { flex-basis: 44px; height: 44px; } .scroll-rail-track, .scroll-rail input[type="range"] { height: 44px; } .scroll-rail-scale { inset-block: 13px; } .scroll-rail-readout { min-width: 61px; padding-right: 6px; } }
+@media (prefers-contrast: more) { .scroll-rail { border-color: #abcbd3; } .scroll-rail-scale { border-color: #d0e8ed; } }
+@media (forced-colors: active) { .scroll-rail { display: none; } .scroll-surface-viewport[data-scroll-enhanced="true"] { scrollbar-width: auto; } .scroll-surface-viewport[data-scroll-enhanced="true"]::-webkit-scrollbar { display: block; width: 12px; height: 12px; } }

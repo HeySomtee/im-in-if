@@ -1,0 +1,76 @@
+/* Native scrolling stays native; the rail borrows the drafting desk's materials. */
+:root {
+  --scroll-ground: #101719;
+  --scroll-channel: #27383e;
+  --scroll-metal: #7e979e;
+  --scroll-metal-light: #b6ccd0;
+  --scroll-metal-low: #617b83;
+  --scroll-grip: #e2dbc9;
+  --scroll-hover: #aacdd8;
+  --scroll-pressed: #c4e2e9;
+}
+
+:root:has(.ps-ivory), .ps-ivory {
+  --scroll-ground: #e4ddce;
+  --scroll-channel: #c7bfad;
+  --scroll-metal: #82715a;
+  --scroll-metal-light: #a08d70;
+  --scroll-metal-low: #695c49;
+  --scroll-grip: #f3ecde;
+  --scroll-hover: #6f5a3d;
+  --scroll-pressed: #51412d;
+}
+
+/* Firefox and other standard implementations retain their platform geometry. */
+:root, :where(*):not([data-scroll-enhanced="true"]) {
+  scrollbar-color: var(--scroll-metal) var(--scroll-ground);
+  scrollbar-width: auto;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  /* A non-auto standard color suppresses these native-part styles in Chromium. */
+  :root, :where(*):not([data-scroll-enhanced="true"]) { scrollbar-color: auto; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar { width: 12px; height: 12px; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-track {
+    background: linear-gradient(90deg, var(--scroll-ground) 0 5px, var(--scroll-channel) 5px 7px, var(--scroll-ground) 7px);
+  }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-track:horizontal {
+    background: linear-gradient(0deg, var(--scroll-ground) 0 5px, var(--scroll-channel) 5px 7px, var(--scroll-ground) 7px);
+  }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb {
+    min-height: 44px;
+    min-width: 44px;
+    border: 2px solid var(--scroll-ground);
+    border-radius: 7px;
+    background:
+      linear-gradient(var(--scroll-grip),var(--scroll-grip)) center calc(50% - 3px) / 4px 1px,
+      linear-gradient(var(--scroll-grip),var(--scroll-grip)) center / 4px 1px,
+      linear-gradient(var(--scroll-grip),var(--scroll-grip)) center calc(50% + 3px) / 4px 1px,
+      linear-gradient(145deg,var(--scroll-metal-light),var(--scroll-metal) 38%,var(--scroll-metal-low) 82%);
+    background-repeat: no-repeat;
+    background-clip: padding-box;
+  }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb:horizontal {
+    background:
+      linear-gradient(var(--scroll-grip),var(--scroll-grip)) calc(50% - 3px) center / 1px 4px,
+      linear-gradient(var(--scroll-grip),var(--scroll-grip)) center / 1px 4px,
+      linear-gradient(var(--scroll-grip),var(--scroll-grip)) calc(50% + 3px) center / 1px 4px,
+      linear-gradient(165deg,var(--scroll-metal-light),var(--scroll-metal) 38%,var(--scroll-metal-low) 82%);
+    background-repeat: no-repeat;
+    background-clip: padding-box;
+  }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-hover); background-image: none; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb:active { background-color: var(--scroll-pressed); background-image: none; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-corner { background: var(--scroll-ground); }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-button { display: none; }
+}
+
+@media (forced-colors: active) {
+  :root, :where(*):not([data-scroll-enhanced="true"]) { scrollbar-color: auto; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-track,
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-corner { background: Canvas; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb,
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb:horizontal { background: ButtonText; border-color: Canvas; }
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb:hover,
+  :where(*):not([data-scroll-enhanced="true"])::-webkit-scrollbar-thumb:active { background: Highlight; }
+}

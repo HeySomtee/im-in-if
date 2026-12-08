@@ -9,6 +9,7 @@ import { CompactPreview } from "./CompactPreview.tsx";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/spectral/latin-400.css";
 import "../design/tokens.css";
+import "../design/scrollbars.css";
 
 async function api(path: string, data?: unknown) {
   const response = await fetch(

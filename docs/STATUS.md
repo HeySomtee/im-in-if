@@ -17,6 +17,16 @@ The wordmark/flare refinement preserves the 52px header, operational type, offer
 
 Local browser checks pass: desktop/tablet/390px/320px layout, no overflow, zero axe A/AA violations; partial/full bids, approval non-triggering, rapid retry cooldown, replay/skip/Escape/focus, once-session, resize/preference cancellation, and scrolled phone replay/Fit. Normal/reduced sequential frames and a precisely paused contact frame were inspected. Headless screenshot timing includes capture overhead and does not establish target-device frame rate. No Impeccable detector ran because its runtime was unavailable. See [current design record](design/studies/wordmark-fit-flare.md); older cinematic evidence documents the approved baseline.
 
+## Scrollbar and identity refinement
+
+Global and native panel scrollbars now use a graphite channel, metal thumb and center grip. The overflowing Fits pad has an etched horizontal scale, a glass handle proportional to the visible content, page-step arrows and a real visible-window percentage. It retains native wheel/touch scrolling and keyboard controls, hides when content fits, and restores native scrollbars in forced colors. Italic If is glacier blue beside the sand stack in all identity instances.
+
+`npm.cmd run check` passes all 11 tests, typecheck and build. Rendered 1366/1024/880/390px checks have no errors, overflow or axe A/AA violations. Drag, arrows/Home/End, native-scroll synchronization, resize, partial/full bids, smooth steps, touch swipe and vertical-wheel propagation pass. Independent review returned ship. See [scroll instruments](design/studies/scroll-instruments.md).
+
+## Local workspace
+
+The complete kit moved to `C:\Users\HP\Desktop\Im_In_If_Kit`; the main repository is `C:\Users\HP\Desktop\Im_In_If_Kit\im-in-if`. The guide and all four auxiliary worktrees were retained, including their uncommitted reference work. All 3,300 original files were checked at the destination; the 2,925 files remaining after the Windows partial move were additionally verified by SHA-256. Git worktree paths were repaired and all prior HEADs/statuses matched. The old Downloads workspace contains no files; its empty folder is held open by the active session. Open the Desktop repository for subsequent work.
+
 ## Remote enforcement limitation
 
 GitHub returned HTTP 403 when enabling dev branch protection: this private repository requires GitHub Pro (or public visibility) for that feature. No protection was enabled on dev/main. The repository remains private as requested. Merge commits are enabled; squash/rebase merges disabled; branches retained. CI and agent policy enforce our process operationally, but GitHub does not prevent an owner from bypassing it. Reattempt protection for both branches if the account gains support; do not change visibility or purchase a plan without the owner’s instruction.

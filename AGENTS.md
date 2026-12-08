@@ -1,6 +1,6 @@
 # I’m In If — working contract
 
-Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRINT.md](docs/SPRINT.md) first. Read [DESIGN.md](DESIGN.md) before UI work and [docs/WORKFLOW.md](docs/WORKFLOW.md) before Git operations. Current user instructions supersede historical briefs.
+Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRINT.md](docs/SPRINT.md) first. Before UI work read [DESIGN.md](DESIGN.md) and [docs/design/UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md), which integrates the owner's Thinh Dinh field guide. Read [docs/WORKFLOW.md](docs/WORKFLOW.md) before Git operations. Current user instructions supersede historical briefs.
 
 ## Delivery
 
@@ -34,6 +34,8 @@ Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRIN
 The visual direction is **not approved**. The user requested multiple interactive previews of landing and core app screens. Keep experiments in the preview studio until selection. Successful builds, old briefs and agent preferences are not design approval.
 
 Use small readable modern type, intentional spacing and selective glass/specular edges. Share tokens/primitives; preserve keyboard, mobile, reduced-motion, reduced-transparency and forced-colors behavior. Inspect rendered results. Reference projects supply selected ideas, not their architecture or product rules.
+
+For each screen, state audience, task, primary action and one memorable event; inspect the baseline before changing it. Keep the laptop/dock $50 reveal as the lead scenario. Compare the same state before/after at desktop and 390px, then get an independent visual review. Moving/comparing cards never commits offers or payments. Centralize motion, keep optional cinematic media local with static/reduced-motion fallbacks, and remove copy repeating adjacent controls. Preserve essential sample/payment disclosures. Do not copy reserved-rights app code or install a reference's dependency stack wholesale.
 
 ## Hackathon
 

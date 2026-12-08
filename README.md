@@ -53,6 +53,8 @@ Private repository: [HeySomtee/im-in-if](https://github.com/HeySomtee/im-in-if).
 
 The visual direction remains unapproved. Interactive comparative previews will cover the landing page, exchange board and Fit review before a direction is ported into the live flow. Historical studies do not imply current approval.
 
+UI delivery follows the [field-guide workflow](docs/design/UI_WORKFLOW.md): brief one screen, critique its baseline, reuse shared material, compare desktop/390px behavior, and independently review before promotion. The [supplied Thinh Dinh research guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is preserved with source links; its older skill snapshot and reference dependency stacks are not installed wholesale.
+
 Feature freeze is December 11, 2026 at 23:59 Lagos; December 12–14 is the verification/demo buffer. The official event closes December 18 at 23:59 UTC (December 19 at 00:59 Lagos). [Requirements and open compliance gates](docs/HACKATHON.md).
 
 ## Checks

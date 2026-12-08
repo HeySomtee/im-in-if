@@ -5,7 +5,8 @@ Describe trigger and resulting behavior, including sample/local/testnet limitati
 ## Verification
 
 - Commands actually run and results:
-- Desktop/mobile and keyboard evidence when relevant:
+- UI brief (audience/task/memorable event), same-state desktop/390px before/after and keyboard evidence:
+- Shared primitives/motion changes, reference attribution and visual-review outcome:
 - Payment evidence and failure/retry coverage when relevant:
 
 ## Delivery

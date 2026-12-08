@@ -34,6 +34,7 @@ Thumbs.db
 .codex/*
 !.codex/agents/
 /.impeccable/review/
+/.impeccable/shared/
 /.impeccable/mocks/
 /.impeccable/questions/
 /.impeccable/config.local.json

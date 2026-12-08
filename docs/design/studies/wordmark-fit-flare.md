@@ -1,0 +1,19 @@
+# Full wordmark and verified Fit flare
+
+December 8, 2026. Owner approved the current Fits pad design, opening, colors and density. Scope: replace the cut-letter monogram and adapt the contact light from the owner-supplied `preview-worktree/docs/design/IF_preview/START-HERE.md`, `preview.html`, `reference/fit-cinema.js` and `reference/fit-style.css`. The reference's page layout is not the chosen app design.
+
+Mode: Operate, with a brief Experience entrance. Audience: a person reviewing a conditional laptop exchange. Task/action: inspect and connect the dock bid, then review a valid Fit. Memorable event: the stacked I’m In meets italic If, catches one blue-white flare and settles into the measured header position. The short corner echo means compatible terms, never approval or payment.
+
+Preserve the 52px header, working typography, slate glass, work mat/schematic backgrounds, staggered offers and panel alignment. Use the same complete wordmark in the opening and header: DM Sans stacked text, Spectral italic tail, warm sand with an ice-blue light. Both font families are already packaged; no runtime network font dependency.
+
+The preview builds integer-unit `Order` terms and calls the existing shared `verifyFit`. A disconnected proposal remains $50 short; connected $35 remains $15 short; $50 supplies the last condition. Cash sufficiency alone is not validity: incompatible assets, repeated actors and expired terms still fail. Valid cash rows come from `fit.transfers`; partial rows show offered contributions. Sample labels and unverified-payment status remain explicit.
+
+The short cue requires invalid → valid within the same proposal. Initial valid state, unchanged results, changing proposal, approvals, selection, material switches and opening replay cannot trigger it. Cancellation and a shared contact cooldown prevent stale or repeated flashes. Partial connections retain quiet offer seating and a visible gap, with no route flash or inspector sweep. Reduced motion shows the resulting state immediately.
+
+Opening duration is 1840ms, contact at 699.2ms; the Fit echo is 890ms with contact at 373.8ms. At least 1050ms separates scheduled bright contacts. Opening replay from a scrolled phone footer reveals the header before measuring the landing and restores focus to its visible replay button. A Fit never changes scroll: when the header is offscreen, a clamped light-only echo avoids covering confirmation text with duplicate lettering.
+
+`npm.cmd run check` passes typecheck, 11 tests and build. Browser checks cover normal/reduced motion, once-session/replay/Skip/Escape/focus, partial/full bids, approval non-triggering, cancellation, cooldown, resize/preference changes and scrolled phone behavior. Layout/axe checks pass at 1366, 1024, 390 and 320px: no document overflow, zero A/AA violations, 52px header, exact desktop panel alignment, and phone action bottom at 461.75px. Read [the recorded checks](wordmark-evidence/checks.json).
+
+Independent source/static/control and fresh motion review returned **ship** after correcting offscreen-header replay and the scrolled cue's text collision. Both corrections received a targeted browser/render recheck; the approved layout and motion timing remained intact.
+
+Representative original implementation captures: [opening-wordmark-flare-20261208-085856-6fe67b.png](wordmark-evidence/opening-wordmark-flare-20261208-085856-6fe67b.png) and [phone-full-wordmark-20261208-085856-4b3698.png](wordmark-evidence/phone-full-wordmark-20261208-085856-4b3698.png). The opening image pauses the Web Animations timeline at exact contact; sequential natural-time normal/reduced captures were reviewed separately. These show sample data, not payment evidence. Headless screenshot timing includes capture overhead, so this is not a target-device frame-rate claim. Earlier cinematic evidence documents the approved baseline.

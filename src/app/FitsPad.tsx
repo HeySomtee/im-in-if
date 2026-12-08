@@ -6,23 +6,23 @@ type Offer<T extends string> = { id: T; name: string; initials: string; short: s
 const layout = [{ x: 4, y: 30 }, { x: 28, y: 12 }, { x: 52, y: 30 }, { x: 76, y: 12 }, { x: 28, y: 60 }];
 const paths = ["M220 114H246Q250 114 250 110V71Q250 67 254 67H280", "M460 67H486Q490 67 490 71V110Q490 114 494 114H520", "M700 114H726Q730 114 730 110V71Q730 67 734 67H760"];
 
-export function FitsPad<T extends string>({ offers, selected, connected, bid, onSelect }: { offers: Offer<T>[]; selected: T; connected: boolean; bid: number; onSelect: (id: T) => void }) {
+export function FitsPad<T extends string>({ offers, selected, connected, bid, gap, isFit, onSelect }: { offers: Offer<T>[]; selected: T; connected: boolean; bid: number; gap: number; isFit: boolean; onSelect: (id: T) => void }) {
   const [material, setMaterial] = useState<"mat" | "plan">("mat");
   const [motion, setMotion] = useState<"still" | "link" | "fit">("still");
   const [take, setTake] = useState(0);
-  const previous = useRef({ connected, bid });
-  const gap = 50 - (connected ? bid : 0);
+  const previous = useRef({ connected, bid, isFit });
   useEffect(() => {
     const changed = previous.current.connected !== connected || previous.current.bid !== bid;
-    previous.current = { connected, bid };
+    const formedFit = !previous.current.isFit && isFit;
+    previous.current = { connected, bid, isFit };
     if (!changed || !connected) { setMotion("still"); return; }
     setTake(n => n + 1);
-    setMotion(gap === 0 ? "fit" : "link");
+    setMotion(formedFit ? "fit" : "link");
     const timer = window.setTimeout(() => setMotion("still"), 1250);
     return () => window.clearTimeout(timer);
-  }, [connected, bid, gap]);
+  }, [connected, bid, isFit]);
 
-  return <div className={`fits-pad fp-${material}${connected ? " is-linked" : ""}${gap === 0 ? " is-complete" : ""}`}>
+  return <div className={`fits-pad fp-${material}${connected ? " is-linked" : ""}${isFit ? " is-complete" : ""}`}>
     <div className="fp-scroll" tabIndex={0} role="region" aria-label="Fits pad">
       <div className="fp-stage" data-motion={motion} key={take} aria-label="Proposed relationships: Sam to Maya, Maya to Ari, Ari to Jules; the repair shop bids for Maya’s dock">
         <svg className="fp-drawing" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
@@ -37,8 +37,7 @@ export function FitsPad<T extends string>({ offers, selected, connected, bid, on
           <g className="fp-network">{paths.map((d, i) => <path key={d} d={d} className={selected === offers[i].id || selected === offers[i + 1].id ? "is-selected" : ""} />)}</g>
           <path className="fp-dock-route" d={connected ? "M370 103V156" : "M370 103V120M370 139V156"} />
           <g className="fp-ports">{[[220,114],[280,67],[460,67],[520,114],[700,114],[760,67],[370,103],[370,156]].map(([x,y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.8" />)}</g>
-          {connected && <path className="fp-link-trace" d="M370 156V103" pathLength="1" />}
-          {gap === 0 && <g className="fp-fit-boundary"><path d="M31 157V76Q31 69 38 69H269V27Q269 22 276 22H947Q953 22 953 28V105H711V157H469V235H271V157Z" /></g>}
+          {isFit && <g className="fp-fit-boundary"><path d="M31 157V76Q31 69 38 69H269V27Q269 22 276 22H947Q953 22 953 28V105H711V157H469V235H271V157Z" /></g>}
         </svg>
         {offers.map((offer,i) => <button key={offer.id} className={`fp-node${selected === offer.id ? " is-selected" : ""}${i === 4 ? " fp-independent" : ""}`} style={{ "--fp-x": `${layout[i].x}%`, "--fp-y": `${layout[i].y}%` } as CSSProperties} onClick={() => onSelect(offer.id)} aria-label={`Inspect ${offer.name}`} aria-pressed={selected === offer.id}>
           <span className="fp-node-surface" aria-hidden="true" />
@@ -46,7 +45,7 @@ export function FitsPad<T extends string>({ offers, selected, connected, bid, on
           <span className="fp-resource">{offer.short}</span>
           <span className="fp-terms">{i === 0 ? "$450 offer" : i === 1 ? "Trade + $300" : i === 2 ? "Trade + $400" : i === 3 ? "Asking price" : `$${bid} bid · ${connected ? "linked" : "open"}`}</span>
         </button>)}
-        <div className="fp-opening">{gap === 0 ? <><span className="fp-joined-mark" aria-hidden="true" /> Fit ready to review</> : <><span className="fp-open-mark" aria-hidden="true" /> ${gap} opening</>}</div>
+        <div className="fp-opening">{isFit ? <><span className="fp-joined-mark" aria-hidden="true" /> Fit ready to review</> : <><span className="fp-open-mark" aria-hidden="true" /> {gap > 0 ? `$${gap} opening` : "Terms still unmatched"}</>}</div>
       </div>
     </div>
     <div className="fp-rail"><span>Proposed relationships</span><div role="group" aria-label="Fits pad background"><button aria-pressed={material === "mat"} onClick={() => setMaterial("mat")}>Work mat</button><button aria-pressed={material === "plan"} onClick={() => setMaterial("plan")}>Schematic</button></div></div>

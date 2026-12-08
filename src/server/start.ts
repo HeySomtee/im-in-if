@@ -6,7 +6,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
-import { Conflict, Denied, Store } from "./store.ts";
+import { Conflict, Denied, NotFound, Store } from "./store.ts";
 import { field, InputError } from "../matching/model.ts";
 
 const data = resolve(process.env.IF_DATA_DIR ?? ".data");
@@ -30,7 +30,9 @@ const dev = process.argv.includes("--dev");
 const http = createServer((req, res) => {
   void handle(req, res).catch((err) => {
     const code =
-      err instanceof Denied
+      err instanceof NotFound
+        ? 404
+        : err instanceof Denied
         ? 403
         : err instanceof Conflict
           ? 409
@@ -98,12 +100,14 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://" + host);
   if (url.pathname.startsWith("/api/")) {
     const actor = identity(req, res);
+    if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor});
+    if(req.method==='GET' && url.pathname==='/api/rooms')return json(res,200,store.listRooms({q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),limit:Number(url.searchParams.get('limit')??20)}));
     if (req.method === "GET" && url.pathname === "/api/board")
       return json(
         res,
         200,
         store.snapshot(actor, url.searchParams.get("room") || undefined,
-          url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined),
+          url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined, {q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),mine:url.searchParams.get('mine')==='1',agreementOffset:Number(url.searchParams.get('agreementOffset')??0),matches:url.searchParams.get('matches')!=='0'}),
       );
     if (req.method === "GET" && url.pathname === "/api/wallet") return json(res,200,walletProofs.snapshot(actor));
     if (req.method === "GET" && url.pathname === "/api/fiber")
@@ -135,7 +139,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         fiber.confirmHandover(actor, field(input.agreement, "agreement", 2048));
         break;
       case "/api/rooms":
-        return json(res, 201, store.createRoom(input.name));
+        return json(res, 201, store.createRoom(input.name,{actor,requestId:input.requestId,description:input.description}));
       case "/api/orders":
         return json(res, 201, store.publish(actor, input));
       case "/api/withdraw":

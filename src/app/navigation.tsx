@@ -1,0 +1,68 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Action, WorkspaceShell } from '../design/system';
+import { FiberWallet } from './FiberPayments';
+
+export async function api<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`/api/${path}`, { signal, ...(data === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }) });
+  const value = await response.json();
+  if (!response.ok) throw new Error(value.error || 'The request could not be completed.');
+  return value as T;
+}
+// One bootstrap request, even under StrictMode, establishes the identity cookie before parallel reads.
+let session: Promise<{ actor: string }> | undefined;
+export function establishSession() { return session ??= api<{ actor: string }>('session').catch(error => { session = undefined; throw error; }); }
+export function useRemote<T>(path: string, poll = 0) {
+  const [result, setResult] = useState<{ path: string; value: T } | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
+  const sequence = useRef(0);
+  const refresh = useCallback(() => setRevision(n => n + 1), []);
+  useEffect(() => {
+    let controller: AbortController | undefined;
+    const read = async () => {
+      controller?.abort(); controller = new AbortController();
+      const ticket = ++sequence.current;
+      setLoading(true);
+      try {
+        const value = await api<T>(path, undefined, controller.signal);
+        if (ticket === sequence.current) { setResult({ path, value }); setError(''); }
+      } catch (err) {
+        if (ticket === sequence.current && !controller.signal.aborted) setError((err as Error).message);
+      } finally { if (ticket === sequence.current) setLoading(false); }
+    };
+    setError(''); void read();
+    const timer = poll ? setInterval(() => void read(), poll) : undefined;
+    return () => { sequence.current++; controller?.abort(); clearInterval(timer); };
+  }, [path, revision, poll]);
+  return { data: result?.path === path ? result.value : null, error, loading, refresh };
+}
+export function roomUrl(id: string) { return `#rooms/${encodeURIComponent(id)}`; }
+export function fitUrl(room: string, id: string) { return `${roomUrl(room)}/fit/${encodeURIComponent(id)}`; }
+export function updateQuery(patch: Record<string, string | number | undefined>) {
+  const [path, query] = location.hash.split('?');
+  const params = new URLSearchParams(query);
+  for (const [key, value] of Object.entries(patch)) value === undefined || value === '' || value === 0 ? params.delete(key) : params.set(key, String(value));
+  location.hash = path + (params.size ? `?${params}` : '');
+}
+export function readDraft<T>(key: string, fresh: () => T): T {
+  try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fresh(); } catch { return fresh(); }
+}
+export function writeDraft(key: string, value: unknown) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable; the current form still works. */ } }
+export function removeDraft(key: string) { try { localStorage.removeItem(key); } catch { /* See writeDraft. */ } }
+export function AppShell({ children, home = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
+  return <WorkspaceShell ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><a href="#" aria-current={home ? 'page' : undefined}>Home</a><a href="#rooms" aria-current={!home ? 'page' : undefined}>Rooms</a></>} controls={ready ? <FiberWallet /> : undefined}>{children}</WorkspaceShell>;
+}
+export function SearchBox({ value, onSearch, label, placeholder }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string }) {
+  const [text, setText] = useState(value);
+  const callback = useRef(onSearch); callback.current = onSearch;
+  useEffect(() => setText(value), [value]);
+  useEffect(() => { if (text === value) return; const timer = setTimeout(() => callback.current(text), 300); return () => clearTimeout(timer); }, [text, value]);
+  return <form className="app-search" role="search" onSubmit={e => { e.preventDefault(); callback.current(text); }}><label className="sr-only" htmlFor="browse-search">{label}</label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="browse-search" type="search" autoComplete="off" maxLength={80} value={text} onChange={e => setText(e.target.value)} placeholder={placeholder} />{text && <button type="button" onClick={() => { setText(''); callback.current(''); }}>Clear</button>}<button type="submit" className="sr-only">Search</button></form>;
+}
+export function Pagination({ total, offset, limit, change, disabled = false }: { total: number; offset: number; limit: number; change: (offset: number) => void; disabled?: boolean }) {
+  return <nav className="app-pagination" aria-label="Result pages"><span role="status">{total ? offset >= total ? `No results on this page · ${total.toLocaleString()} total` : `${offset + 1}–${Math.min(offset + limit, total)} of ${total.toLocaleString()}` : '0 results'}</span>{(offset > 0 || total > limit) && <div><Action disabled={disabled || offset === 0} onClick={() => change(Math.max(0, Math.min(offset - limit, Math.floor((total - 1) / limit) * limit)))}>Previous</Action><Action disabled={disabled || offset + limit >= total} onClick={() => change(offset + limit)}>Next</Action></div>}</nav>;
+}
+export function ErrorNotice({ message, retry }: { message: string; retry?: () => void }) { return <div className="live-error" role="alert"><span>{message}</span>{retry && <Action onClick={retry}>Retry</Action>}</div>; }
+export function PageFooter() { return <footer className="live-footer"><span>Testnet app · identity saved in this browser · no account recovery yet</span><a href="#design">Design library</a></footer>; }

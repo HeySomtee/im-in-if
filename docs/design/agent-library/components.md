@@ -33,3 +33,7 @@ The caller, not the visual component, determines ownership, validity and actual 
 ## Wallet and payment components
 
 FiberWallet owns the compact Wallets popover; CkbWallet is loaded on demand and uses CCC adapters with native shared controls. FiberPayments presents persisted per-leg state, destination-aware authorization and individual receipts. Keep native CKB wallet identity separate from the server-operated local Fiber node. Show 1,210 gross / 10 fee / 1,200 net before approval, and never derive a paid badge from an approval or client timer.
+
+## Discovery and navigation
+
+`src/app/navigation.tsx` shares AppShell, SearchBox, Pagination, ErrorNotice and draft/API helpers. Application.tsx owns dedicated room/new IF/review routes; URL query parameters preserve search and pagination. Landing uses the same identity, control, typography and cinematic components. Never reintroduce room selection as an unbounded select or overlay creation forms on the board.

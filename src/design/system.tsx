@@ -20,13 +20,13 @@ export function amount(lot: Lot) {
 export function Lots({ items }: { items: Lot[] }) {
   return <span className="ui-lots">{items.map(lot => <span key={lot.resource}>{amount(lot)}</span>)}</span>;
 }
-export function WorkspaceShell({ children, controls, library = false, ready = true, fitValid = false, proposalKey = 'library' }: { children: ReactNode; controls?: ReactNode; library?: boolean; ready?: boolean; fitValid?: boolean; proposalKey?: string }) {
+export function WorkspaceShell({ children, controls, navigation, library = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'library' }: { children: ReactNode; controls?: ReactNode; navigation?: ReactNode; library?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
   const [replay, setReplay] = useState(0);
   return <div className={`compact-preview cp-signature live-workspace${fitValid ? ' is-fit' : ''}`}>
-    {ready && <OpeningSequence replayToken={replay} targetSelector=".live-workspace .identity-target" fitValid={fitValid} proposalKey={proposalKey} />}
+    {ready && <OpeningSequence replayToken={replay} targetSelector=".live-workspace .identity-target" fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} />}
     <header className="cp-header">
       <button className="cp-identity-replay" aria-label="I’m In If — replay opening" onClick={() => setReplay(n => n + 1)}><ExchangeIdentity className="identity-target" /></button>
-      <nav aria-label="Workspace"><a href="#board" aria-current={!library ? 'page' : undefined}>Exchange</a><>{controls ?? <a href="#design" aria-current={library ? 'page' : undefined}>Design library</a>}</></nav>
+      <nav aria-label="Workspace">{navigation ?? <a href="#board" aria-current={!library ? 'page' : undefined}>Exchange</a>}{controls ?? (!navigation && <a href="#design" aria-current={library ? 'page' : undefined}>Design library</a>)}</nav>
       <div className="cp-header-end"><button className="cp-replay-header" onClick={() => setReplay(n => n + 1)}>Replay opening</button><span className="cp-preview-label">Local workspace</span></div>
     </header>
     {children}

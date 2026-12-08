@@ -97,7 +97,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return json(
         res,
         200,
-        store.snapshot(actor, url.searchParams.get("room") || undefined),
+        store.snapshot(actor, url.searchParams.get("room") || undefined,
+          url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined),
       );
     if (req.method !== "POST")
       return json(res, 405, { error: "Unsupported method." });

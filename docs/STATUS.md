@@ -1,27 +1,26 @@
 # Current handoff — December 8, 2026
 
-## Verified
-
-- Private repo: https://github.com/HeySomtee/im-in-if . Supplied kit preserved; every subsequent slice uses feature/fix → dev PR → main PR, with merge commits.
-- Node 24.14.0: `npm.cmd run check` passes typecheck, 11 tests and the production build. Two new regression tests cover the preview's shared matcher and invalid noncash conditions.
-- The owner approved the current cinematic Fits pad design and opening, requesting only the supplied full wordmark and adapted opening/valid-Fit flare. Preserve its compact scale, colors, glass and drawing surface. Landing direction remains open.
-- The Thinh Dinh guide and workflow docs remain restored and integrated. Reference projects supply selected patterns. Payment remains unverified; previews save no transactions or approvals.
-
 ## Current implementation
 
-Open `http://127.0.0.1:4173/#preview` after `npm.cmd run demo`. The full stacked I’m In / italic If wordmark meets a blue-white flare, opens the approved drafting shutters and settles into the measured header. Click the logo or Replay opening. Skip/Escape work; the opening runs once per session. Reduced motion skips cinematic movement and flash.
+The owner approved the current design for actual implementation. The default route and `/#board` now use stored rooms/IFs, a data-driven proposal graph, exact transfer review and persisted per-participant approvals. `/#design` is the interactive shared component library. `/#preview` preserves the approved sample; the unselected prior landing is archived at `/#landing-archive`.
 
-The sample proposal now uses the same `verifyFit` matcher as stored IFs. Disconnected is $50 short; connected $35 stays $15 short without flashing; connected $50 forms a verified Fit and gets the 890ms corner cue. Initial valid state, unchanged state, approval, selection and material changes do not create a cue. Invalidation cancels it; one shared cooldown limits contact flashes. Valid cash rows come from the actual matcher's transfers. This remains a labeled sample, separate from stored approvals and Fiber payment.
+The live flow creates rooms, publishes immutable offers, links/unlinks a bounded proposal, explains missing units, finds cross-room Fits, withdraws owned IFs and records unanimous agreements. Room/proposal preference survives refresh. Each approval belongs to the browser's HttpOnly session; samples are labeled and cannot be impersonated. Committing a Fit invalidates alternatives sharing its IFs. The completed inspector preserves exact saved transfers and says payment/handover unverified.
 
-The wordmark/flare refinement preserves the 52px header, operational type, offer arrangement, glass and exact desktop panel alignment. Phone bid action still ends at y=461.75px. Footer replay reveals the header before landing and restores visible focus; a Fit while scrolled keeps a light-only corner cue visible without moving the viewport or covering confirmation text with a duplicate logo.
+Shared glass, compact type, white/sand/glacier wordmark, schematic canvas, custom scroll rail and cinematic opening are reused. Only a verified invalid-to-valid draft transition produces the short flare. Initial loading, switching Fits and approvals do not. Thinh's source guide remains intact; [AI design library](design/AI_DESIGN_LIBRARY.md) and component contracts are linked from AGENTS and the UI agent profile. Its companion ZIP/catalog were not available locally.
 
-Local browser checks pass: desktop/tablet/390px/320px layout, no overflow, zero axe A/AA violations; partial/full bids, approval non-triggering, rapid retry cooldown, replay/skip/Escape/focus, once-session, resize/preference cancellation, and scrolled phone replay/Fit. Normal/reduced sequential frames and a precisely paused contact frame were inspected. Headless screenshot timing includes capture overhead and does not establish target-device frame rate. No Impeccable detector ran because its runtime was unavailable. See [current design record](design/studies/wordmark-fit-flare.md); older cinematic evidence documents the approved baseline.
+## Verification
 
-## Scrollbar and identity refinement
+- Node 24.14.0: `npm.cmd run check` passed typecheck, 13 tests and production build. New tests cover exact explicit proposals, cross-room anchoring, stale/duplicate members and expiry-safe publish retries.
+- Isolated three-browser flow passed room creation, publication, exact cap/minimum allocation, valid-connection flare, independent approvals, refresh persistence, agreement completion, competing-Fit invalidation and own withdrawal.
+- Desktop/390px, aligned panel edges, keyboard board scrolling, reduced-motion entrance, focus restoration, stale-network lockout and refresh recovery passed. Zero axe A/AA violations in tested desktop, phone and composer states; no page errors. Independent reviewer returned Ship.
+- Tests used an isolated SQLite directory; synthetic test actors are not customer research. Bulk captures and scripts remain ignored under scratch. See [live workspace study](design/studies/live-workspace.md) for representative evidence.
+- Prior cinematic and scroll studies retain sequential motion/interruption evidence. The Impeccable launcher was unavailable; no detector run is claimed.
 
-Global and native panel scrollbars now use a graphite channel, metal thumb and center grip. The overflowing Fits pad has an etched horizontal scale, a glass handle proportional to the visible content, page-step arrows and a real visible-window percentage. It retains native wheel/touch scrolling and keyboard controls, hides when content fits, and restores native scrollbars in forced colors. Italic If is glacier blue beside the white stack in all identity instances. The apostrophe uses the existing beige accent (#d6c6a9) in the header, opening and Fit cue, with CanvasText in forced colors.
+## Fiber priority and fee policy
 
-`npm.cmd run check` passes all 11 tests, typecheck and build. Rendered 1366/1024/880/390px checks have no errors, overflow or axe A/AA violations. Drag, arrows/Home/End, native-scroll synchronization, resize, partial/full bids, smooth steps, touch swipe and vertical-wheel propagation pass. Independent review returned ship. See [scroll instruments](design/studies/scroll-instruments.md).
+The user explicitly clarified that Fiber must be central to the product. Posting IFs is free. A disclosed protocol success fee becomes payable for a unanimously agreed Fit, collected through an authorized Fiber payment. Fee rate and payer allocation remain undecided. No fee is charged in this build.
+
+The current adapter still only observes payments. The next required slice is the in-app invoice, authorization, per-leg recovery and verified-receipt flow; a CLI observer alone does not meet the hackathon requirement. Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md). No real Fiber transfer, fee collection or receipt is claimed yet.
 
 ## Local workspace
 
@@ -33,9 +32,8 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-1. Keep the approved app direction; finish selecting the landing screen.
-2. Prove two-node testnet connectivity and approved payment; agree receipt contract.
-3. Port selected UI to real stored offers/approvals, preserving sample-state separation.
-4. Close hosting, research, recording, registration/quest and judge-access gaps.
+1. Make Fiber the core agreement completion path: two funded nodes, pinned RPC, bound invoice, explicit authorization, retry/restart recovery and persisted receipt.
+2. Decide fee rate/payer allocation before enabling collection; retain free IF posting.
+3. Close hosting, identity/invite, research, recording, registration/quest and judge-access gaps; select the landing screen without reopening the approved app direction.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12–14; official close Dec 19 00:59 Lagos.

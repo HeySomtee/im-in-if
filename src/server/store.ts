@@ -65,8 +65,6 @@ export class Store {
       name: field(data.name, "IF title", 80),
       ...parseTerms(data),
     };
-    if (order.until && order.until <= new Date().toISOString())
-      throw new Conflict("Choose a future expiry.");
     const key =
       data.requestId == null ? null : field(data.requestId, "request ID");
     return this.transaction(() => {
@@ -97,6 +95,8 @@ export class Store {
           return { ...order, id: String(previous.id) };
         }
       }
+      if (order.until && order.until <= new Date().toISOString())
+        throw new Conflict("Choose a future expiry.");
       this.insert(order);
       if (key)
         this.db
@@ -166,7 +166,7 @@ export class Store {
       }
     });
   }
-  snapshot(actor: string, room?: string) {
+  snapshot(actor: string, room?: string, proposalIds?: string[]) {
     const orders = this.open().filter(
       (o) => !o.until || o.until > new Date().toISOString(),
     );
@@ -178,6 +178,10 @@ export class Store {
       list.push(String(row.actor));
       ballots.set(key, list);
     }
+    const proposed = proposalIds && proposalIds.length <= 24
+      ? orders.filter((o) => proposalIds.includes(o.id)) : [];
+    const candidate = proposalIds && proposed.length === proposalIds.length &&
+      (!room || proposed.some((o) => o.room === room)) ? verifyFit(proposed) : null;
     const agreements = this.db
       .prepare("SELECT record FROM deals ORDER BY rowid DESC")
       .all()
@@ -191,6 +195,7 @@ export class Store {
       orders,
       fits: fits.map((f) => ({ ...f, voters: ballots.get(f.id) ?? [] })),
       truncated,
+      proposal: candidate ? { ...candidate, voters: ballots.get(candidate.id) ?? [] } : null,
       agreements,
     };
   }

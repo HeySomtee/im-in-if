@@ -1,0 +1,31 @@
+﻿# Component contracts
+
+Import the working system from `src/design/system.tsx`. Material values are shared with the approved reference through `src/design/system.css`; do not fork a second near-identical theme.
+
+| Component / source | Use | State and accessibility contract |
+| --- | --- | --- |
+| WorkspaceShell / design/system.tsx | Real app and library shell | Header, navigation, replayable identity; `ready` delays initial motion baseline until data arrives. `fitValid` must come from matching; `proposalKey` changes when switching proposals. |
+| Action / design/system.tsx | Explicit commands | Native button, type=button by default, primary variant, disabled and ref forwarding; caller supplies pending text and submission type. |
+| GlassPanel / design/system.tsx | Selected terms and review | Named aside, shared specular material and aligned frame. One dominant glass surface per workspace. |
+| Lots + amount / design/system.tsx | Quantities | Integer quantities preserved. Only resource `usd cent` formats as dollars; all other named units remain explicit. Never silently reinterpret other currencies. |
+| ExchangeIdentity / app/ExchangeIdentity.tsx | Header and cinematic wordmark | Accessible full product name; white stack, beige apostrophe, glacier italic. Forced colors preserve visibility. |
+| OpeningSequence / app/OpeningSequence.tsx | Opening and valid-Fit cue | Measured anchor, replay/skip/Escape, cancellation and reduced motion. Do not add a second timer/flash system. |
+| ScrollSurface / design/ScrollSurface.tsx | Wide board or diagram | Native touch/wheel, keyboard range, proportional handle, actual visible-window readout, forced-colors fallback. Supply a unique descriptive label. |
+| ExchangeCanvas / app/ExchangeCanvas.tsx | Live proposal graph | Arbitrary stored members and verified transfers. Coordinates affect presentation only. Full terms available in inspector/ledger when node labels truncate. |
+| Composer / app/Composer.tsx | Publish an immutable IF | Resource/unit labels, integer validation, availability window, stable retry key, disabled fields while saving. `save` reports persistence success; no actor override. |
+| Workspace / app/Workspace.tsx | Stored exchange flow | Room and proposal preference persist locally. API sequence guard, four-second refresh, stale/error handling, exact transfers and per-actor approval. |
+
+The older `components.tsx` and `tokens.css` support the retained landing/archive. New product screens use the approved system above. The shared CSS imports the original approved preview styles deliberately; migrate selectors only with same-state evidence, not as incidental cleanup.
+
+## Example
+
+```tsx
+<GlassPanel label="Review proposal">
+  <Lots items={exactOutgoingLots} />
+  <Action primary disabled={saving || !canApprove} onClick={approve}>
+    {saving ? 'Saving approval…' : 'Approve these exact transfers'}
+  </Action>
+</GlassPanel>
+```
+
+The caller, not the visual component, determines ownership, validity and actual transfer quantities. Add domain verification when behavior changes; use rendered checks for low-impact visual refinements.

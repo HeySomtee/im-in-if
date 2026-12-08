@@ -1,6 +1,6 @@
 # Design exploration contract
 
-Status: **cinematic Fits pad design and opening approved by the owner on December 8**. The remaining requested refinement is the full stacked I’m In / italic If wordmark and its opening/valid-Fit flare, adapted to the approved palette. Preserve the compact layout and materials. The three original oversized directions remain rejected; a landing direction is still unselected. See [the refinement contract](docs/design/studies/wordmark-fit-flare.md).
+Status: **approved for actual app implementation on December 8**. The owner is satisfied with the compact cinematic direction and will refine it as the product grows. The full white I’m In stack, sand apostrophe, glacier italic If, glass, drafting canvas, opening and scroll instruments are shared product primitives. See [AI design library](docs/design/AI_DESIGN_LIBRARY.md) and [live workspace study](docs/design/studies/live-workspace.md). The three oversized directions remain rejected; a landing direction is still unselected.
 
 ## Brief and rejected candidates
 
@@ -20,9 +20,9 @@ The default `/#preview` opens the [cinematic Fits pad](docs/CINEMATIC_FITS_PAD.m
 
 One 52px header, 22px desktop room title, short offer nodes and rows, a 300px inspector, and the real action in view. On phones put selected terms and the bid action before the ledger; the diagram is optional. No large serif statement, oversized whitespace, stacked marketing headers or promotional footer in the workspace. Scale the composition itself; never shrink the whole page with zoom or transform.
 
-This is the approved app preview direction. Porting it to stored offers/approvals remains a separate implementation slice; this narrow identity refinement does not restyle the production app or landing page.
+The approved direction is now implemented at `/#board` with stored IFs, real matching, exact transfers and saved approvals. `/#design` renders its shared components. `/#preview` stays a labeled sample reference. The default route opens the live workspace; the old landing is archived at `/#landing-archive`.
 
-The Fits pad uses a 260px drawing surface and 32px background-selector rail. Work mat has fine/major grids, registration and drafting guides; Schematic adds quiet architectural geometry. Staggered cut-corner glass offers connect through stepped routes and explicit ports. Preserve only the real Sam–Maya–Ari–Jules and Maya–shop relationships. The desktop page is 947px tall; core actions still fit the initial 900px viewport. Phone diagram remains optional and internally scrollable.
+The Fits pad uses a 260px drawing surface and 32px background-selector rail. Work mat has fine/major grids, registration and drafting guides; Schematic adds quiet architectural geometry. Staggered cut-corner glass offers connect through stepped routes and explicit ports. The sample keeps its real story relationships; the live canvas derives every connection from the selected Fit’s actual transfer plan. The desktop page is 947px tall; core actions still fit the initial 900px viewport. Phone diagram remains optional and internally scrollable.
 
 The inspector has a translucent slate material over a patterned backing, with an upper-left rim fading before the midpoint and a quieter lower-right return. Cards use 7px blur and the inspector 18px, with opaque/reduced-transparency alternatives. The identity uses white stacked DM Sans I’m In beside a glacier-blue (`#9ed8ec`) Spectral italic If, adapted from the owner's supplied reference. Desktop panels share top and bottom baselines.
 

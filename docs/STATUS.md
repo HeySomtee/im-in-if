@@ -19,7 +19,7 @@ Local browser checks pass: desktop/tablet/390px/320px layout, no overflow, zero 
 
 ## Scrollbar and identity refinement
 
-Global and native panel scrollbars now use a graphite channel, metal thumb and center grip. The overflowing Fits pad has an etched horizontal scale, a glass handle proportional to the visible content, page-step arrows and a real visible-window percentage. It retains native wheel/touch scrolling and keyboard controls, hides when content fits, and restores native scrollbars in forced colors. Italic If is glacier blue beside the sand stack in all identity instances. The apostrophe uses the existing beige accent (#d6c6a9) in the header, opening and Fit cue, with CanvasText in forced colors.
+Global and native panel scrollbars now use a graphite channel, metal thumb and center grip. The overflowing Fits pad has an etched horizontal scale, a glass handle proportional to the visible content, page-step arrows and a real visible-window percentage. It retains native wheel/touch scrolling and keyboard controls, hides when content fits, and restores native scrollbars in forced colors. Italic If is glacier blue beside the white stack in all identity instances. The apostrophe uses the existing beige accent (#d6c6a9) in the header, opening and Fit cue, with CanvasText in forced colors.
 
 `npm.cmd run check` passes all 11 tests, typecheck and build. Rendered 1366/1024/880/390px checks have no errors, overflow or axe A/AA violations. Drag, arrows/Home/End, native-scroll synchronization, resize, partial/full bids, smooth steps, touch swipe and vertical-wheel propagation pass. Independent review returned ship. See [scroll instruments](design/studies/scroll-instruments.md).
 

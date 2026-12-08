@@ -1,0 +1,150 @@
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { randomBytes, createHash } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import { Conflict, Denied, Store } from "./store.ts";
+import { field, InputError } from "../matching/model.ts";
+
+const data = resolve(process.env.IF_DATA_DIR ?? ".data");
+mkdirSync(data, { recursive: true });
+const store = new Store(resolve(data, "board.db"));
+const root = resolve("dist");
+const port = Number(process.env.PORT ?? 4173);
+const allowed = new Set(
+  ["localhost", "127.0.0.1"].map((host) => host + ":" + port),
+);
+const types: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".woff2": "font/woff2",
+};
+const dev = process.argv.includes("--dev");
+const http = createServer((req, res) => {
+  void handle(req, res).catch((err) => {
+    const code =
+      err instanceof Denied
+        ? 403
+        : err instanceof Conflict
+          ? 409
+          : err instanceof InputError
+            ? 400
+            : 500;
+    if (code === 500) console.error(err);
+    json(res, code, {
+      error: code === 500 ? "Local server error." : err.message,
+    });
+  });
+});
+const vite = dev
+  ? await (
+      await import("vite")
+    ).createServer({
+      server: { middlewareMode: true, hmr: { server: http } },
+      appType: "spa",
+    })
+  : null;
+function json(res: ServerResponse, status: number, body: unknown) {
+  res.writeHead(status, {
+    "content-type": "application/json",
+    "cache-control": "no-store",
+  });
+  res.end(JSON.stringify(body));
+}
+function identity(req: IncomingMessage, res: ServerResponse) {
+  let token = req.headers.cookie?.match(
+    /(?:^|;\s*)if_session=([a-f0-9]{64})(?:;|$)/,
+  )?.[1];
+  if (!token) {
+    token = randomBytes(32).toString("hex");
+    res.setHeader(
+      "Set-Cookie",
+      "if_session=" +
+        token +
+        "; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000",
+    );
+  }
+  return createHash("sha256").update(token).digest("hex");
+}
+async function body(req: IncomingMessage) {
+  if (!req.headers["content-type"]?.startsWith("application/json"))
+    throw new InputError("Expected JSON.");
+  const chunks: Buffer[] = [];
+  let length = 0;
+  for await (const chunk of req) {
+    length += chunk.length;
+    if (length > 32768) throw new InputError("Request too large.");
+    chunks.push(Buffer.from(chunk));
+  }
+  try {
+    const value = JSON.parse(Buffer.concat(chunks).toString());
+    if (!value || typeof value !== "object" || Array.isArray(value))
+      throw Error();
+    return value as Record<string, unknown>;
+  } catch {
+    throw new InputError("Enter a valid JSON object.");
+  }
+}
+async function handle(req: IncomingMessage, res: ServerResponse) {
+  const host = req.headers.host ?? "";
+  if (!allowed.has(host)) throw new Denied("Use the local board address.");
+  const url = new URL(req.url ?? "/", "http://" + host);
+  if (url.pathname.startsWith("/api/")) {
+    const actor = identity(req, res);
+    if (req.method === "GET" && url.pathname === "/api/board")
+      return json(
+        res,
+        200,
+        store.snapshot(actor, url.searchParams.get("room") || undefined),
+      );
+    if (req.method !== "POST")
+      return json(res, 405, { error: "Unsupported method." });
+    if (req.headers.origin && req.headers.origin !== "http://" + host)
+      throw new Denied("Foreign origin.");
+    const input = await body(req);
+    switch (url.pathname) {
+      case "/api/rooms":
+        return json(res, 201, store.createRoom(input.name));
+      case "/api/orders":
+        return json(res, 201, store.publish(actor, input));
+      case "/api/withdraw":
+        store.withdraw(actor, field(input.id, "IF"));
+        break;
+      case "/api/approve":
+        store.approve(actor, field(input.id, "Fit", 2048));
+        break;
+      default:
+        return json(res, 404, { error: "Unknown command." });
+    }
+    return json(res, 200, { ok: true });
+  }
+  if (vite) {
+    vite.middlewares(req, res);
+    return;
+  }
+  if (req.method !== "GET" && req.method !== "HEAD")
+    return json(res, 405, { error: "Unsupported method." });
+  const file =
+    url.pathname === "/"
+      ? resolve(root, "index.html")
+      : resolve(root, "." + url.pathname);
+  if (
+    file !== resolve(root, "index.html") &&
+    !file.startsWith(resolve(root, "assets") + sep)
+  )
+    return json(res, 404, { error: "Missing page." });
+  try {
+    const bytes = await readFile(file);
+    res.writeHead(200, {
+      "content-type": types[extname(file)] ?? "application/octet-stream",
+    });
+    res.end(req.method === "HEAD" ? undefined : bytes);
+  } catch {
+    return json(res, 404, { error: "Run npm run build first." });
+  }
+}
+http.listen(port, "127.0.0.1", () =>
+  console.log("I’m In If → http://127.0.0.1:" + port),
+);

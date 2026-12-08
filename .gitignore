@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.data/
+.env
+.env.*
+!.env.example
+*.log
+
+# Local credentials, wallet state and Fiber data
+*.pem
+*.key
+*.p12
+*.keystore
+/.fiber/
+/wallet-data/
+/secrets/
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+
+# Reproducible output and local review material
+/coverage/
+/test-results/
+/playwright-report/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+/private/
+/scratch/
+/recordings/raw/
+/docs/briefs/
+/docs/design/logo-study.html
+.codex/*
+!.codex/agents/

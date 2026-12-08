@@ -1,0 +1,91 @@
+.landing {
+  padding-top: clamp(40px, 7vw, 90px);
+}
+.landingHero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 6vw, 80px);
+}
+.landingHero h1 {
+  max-width: 12ch;
+  margin: 0 0 22px;
+  text-wrap: balance;
+}
+.landingHero .lead {
+  font-size: clamp(17px, 2vw, 22px);
+}
+.landingHero p {
+  max-width: 52ch;
+}
+.enter {
+  display: inline-flex;
+  text-decoration: none;
+  margin-top: 10px;
+}
+.landingLink {
+  color: var(--sand);
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.tradeStudy {
+  padding: clamp(18px, 3.5vw, 38px);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--sand);
+  background: var(--panel);
+}
+.studyTitle,
+.contributions div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.studyTitle {
+  margin-bottom: 22px;
+}
+.contributions div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.contributions dt {
+  color: inherit;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.contributions dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.total strong {
+  font: clamp(30px, 4vw, 46px) var(--serif);
+}
+.studyNote {
+  color: var(--signal);
+}
+.landingDetails {
+  margin-top: clamp(50px, 8vw, 100px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 7%;
+}
+.landingDetails section {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.landingDetails h2 {
+  margin-bottom: 8px;
+}
+.landingDetails p {
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .landingHero,
+  .landingDetails {
+    grid-template-columns: 1fr;
+  }
+  .landingHero h1 {
+    max-width: 15ch;
+  }
+}

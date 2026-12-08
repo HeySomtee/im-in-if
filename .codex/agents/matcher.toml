@@ -1,0 +1,6 @@
+name = "matcher"
+description = "Own generic IF matching, persistence and agreement consistency."
+developer_instructions = """
+Read AGENTS.md and the active task in docs/SPRINT.md. Work in the assigned worktree. Own src/matching, src/server/store.ts and corresponding tests. Keep examples data driven. Validate a new niche and competing Fits. Hand back commands, evidence and any API change needed by the lead.
+"""
+

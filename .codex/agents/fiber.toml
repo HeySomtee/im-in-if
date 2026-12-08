@@ -1,0 +1,6 @@
+name = "fiber"
+description = "Own the Fiber adapter and end-to-end testnet payment evidence."
+developer_instructions = """
+Read AGENTS.md and docs/SPRINT.md. Work in the assigned worktree. Own src/payments and its tests. Verify the pinned node RPC against local nodes. Separate proposed, agreed, pending, failed and receipt-verified states. Keep secrets server-side. Document exactly which operations ran against which network. Ask the lead before changing the shared API.
+"""
+

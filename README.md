@@ -19,13 +19,13 @@ Open http://127.0.0.1:4173 for the live exchange (also /#board). /#design is the
 2. In a second browser publish “Bea translates.” Give 20 translated lines and ask for 2 kiln passes.
 3. In a third browser publish “Chen fires ceramics.” Give 2 kiln passes and ask for 1 press hour. Use the same resource labels and units. You can put this IF in another room.
 4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
-5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every four seconds. The UI labels payment unverified.
+5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every four seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
 
 The laptop and concert rooms are seeded once as examples. Sample actors cannot approve. New rooms and offers use the same engine and persist. For the concert with 32 of 40 seats spoken for, one IF can supply five admission credits and request five seats. Another can take three. The number of distinct fans is immaterial.
 
 ## Supported terms
 
-Each IF specifies up to 12 resources on either side, integer quantities, and an optional shared availability window. Supply is a maximum. Every requested unit must be allocated. The matcher uses resource labels normalized for case and whitespace. Give a specific event, location, asset or denomination its own label. For smaller units use names such as “USD cent” or “studio minute.” One IF per actor may participate in a particular Fit. Separate IFs are separate commitments.
+Each IF specifies up to 12 resources on either side, integer base-unit quantities (enter CKB with up to eight decimals), and an optional shared availability window. Supply is a maximum. Every requested unit must be allocated. The matcher uses resource labels normalized for case and whitespace. Give a specific event, location, asset or denomination its own label. For smaller units use names such as “USD cent” or “studio minute.” One IF per actor may participate in a particular Fit. Separate IFs are separate commitments.
 
 The search grows a group by its unmet resource and stops that branch when it is funded. It ranks candidate Fits by fewest IFs, then ID, and deduplicates reordered members. It checks actor uniqueness, time overlap, transfer quantities and connectedness. It looks for self-contained alternatives and uses one deterministic transfer plan per group. Some feasible supersets or alternative allocations can be omitted. Search is bounded to 12,000 distinct states and 24 parties per branch. The board reports when a bound is reached. It does not interpret free text, verify physical delivery or reserve stock across different IFs from the same person. This is a local, single-process product foundation. Public identities, inventory reservations and measured production capacity are separate work.
 
@@ -37,7 +37,7 @@ The search grows a group by its unmet resource and stops that branch when it is 
 | src/design | Shared components, typography, colors and controls. Preview at /#design |
 | src/matching | Validated terms, allocation, candidate search and verification |
 | src/server | HTTP, SQLite, local sessions and isolated example fixtures |
-| src/payments | Read-only Fiber RPC observer and CLI |
+| src/payments | Bound Fiber invoices, authorization, recovery, receipts and CKB wallet proofs |
 | tests | Native Node tests for matching, storage and Fiber observations |
 | .codex/agents | Scoped UI, matcher, Fiber and independent reviewer instructions |
 | .github/workflows/check.yml | One pull-request check |
@@ -68,13 +68,16 @@ Feature freeze is December 11, 2026 at 23:59 Lagos; December 12–14 is the veri
 
 No Docker, wallet, remote service or test framework is required to exercise the local exchange. npm ci requires access to the dependency registry. After installation the product runs locally, including fonts.
 
-## Fiber status
+## Fiber and wallets
 
-The local board records unanimous agreement. The optional CLI queries a sender and receiver by payment hash and reports their respective statuses. It does not initiate, authorize or settle payments and does not attach receipts to the board. No real transaction was performed to produce this kit. For a funded local testnet set FIBER_SENDER_RPC and FIBER_RECEIVER_RPC to the local endpoints of the respective nodes, then run:
+The app now includes per-agreement CKB invoices, explicit payment authorization and saved-hash recovery. Posting IFs stays free. The 10 CKB success fee belongs to the primary CKB recipient and is disclosed before approval: 1,200 net requires 1,210 gross. Collection is enabled only after all CKB payouts and participant completion confirmations; the recipient explicitly authorizes the fee separately. No atomic settlement or physical-delivery guarantee is claimed.
+
+Open Wallets to connect JoyID, UTXO Global or other CCC-supported wallets, inspect a testnet address/balance and optionally prove ownership. These wallets do not automatically fund or control the local Fiber nodes. [Wallet support and verification limits](docs/WALLETS.md).
+
+Configure three distinct loopback testnet nodes using [FIBER_SETUP.md](docs/FIBER_SETUP.md). Without configuration, existing receipts remain visible and new payments are unavailable. The current implementation and real-versus-simulated evidence are recorded in [STATUS.md](docs/STATUS.md). No completed application payment should be claimed solely from passing test doubles or funded channels.
+
+The read-only observer remains available with FIBER_SENDER_RPC and FIBER_RECEIVER_RPC:
 
 ```sh
 npm run fiber:observe -- 0xYOUR_64_HEX_DIGITS
 ```
-
-The CLI supports unauthenticated loopback RPC. Configure authenticated remote nodes separately. Before treating a receipt as evidence for a specific leg, bind the invoice to that approved leg, verify network, asset, amount and recipient, and persist the result exactly once. Never claim multi-leg atomic settlement from a successful single payment. [Pinned Fiber RPC reference](https://github.com/nervosnetwork/fiber/blob/v0.11.0-rc1/crates/fiber-lib/src/rpc/README.md)
-

@@ -1,26 +1,35 @@
-﻿# Fiber is the exchange completion path
+﻿# Fiber settlement and fee contract
 
-Owner decision, December 8: posting an IF is free. The product earns a success fee for an agreed Fit, paid over Fiber. A suggested match, a connection on the pad or posting an offer never charges a fee.
+Owner-confirmed policy, 8 December 2026:
 
-Implementation interpretation: all participants must approve the exact terms before a fee becomes payable. Show payer, recipient, asset, amount and protocol/routing fees before authorization. Persist one fee obligation per agreed Fit; retries and page refreshes must not create new charges. Fee rate and payer allocation remain undecided and must not be invented or silently enabled.
+- Posting IFs is free.
+- One flat **10 CKB** protocol fee applies to a successfully completed Fit with a native CKB payout. Unsettled Fits and exchanges without a CKB payout carry no fee.
+- The primary CKB recipient pays from their gross payout. Jules is that recipient in the laptop story; the repair shop contributes to completing the Fit.
+- Before approval, display gross payout, 10 CKB fee and net payout. A minimum of **1,200 CKB net requires 1,210 CKB gross**. The matcher reserves the fee and checks the original minimum against net.
+- For generic multi-recipient Fits, primary means the largest requested CKB minimum, with immutable IF ID breaking ties. Secondary recipients retain their full minima. This deterministic selection is disclosed through the named fee quote.
 
-Fiber is the payment network; the fee is denominated in a supported asset such as CKB. Routing fees paid to forwarding nodes are separate from this app's protocol fee. [Fiber overview](https://www.fiber.world/docs) · [Routing](https://www.fiber.world/docs/concept/routing/multi-hop).
+CKB is the asset; Fiber is the payment network. Routing fees are separate. This demo permits **zero routing fee** and uses direct channels. It never silently converts USD or another resource into CKB. Enter `CKB` with at most eight decimals; storage uses integer `ckb shannon`. The original USD preview remains illustrative and incurs no protocol fee.
 
-## Required core flow
+## Approval, payouts and completion
 
-1. Publish IFs for free and verify a candidate Fit from stored terms.
-2. Disclose exact item/cash transfers and the proposed success fee before approval.
-3. Record every participant's approval against those immutable terms.
-4. Produce a per-leg payment plan inside the agreement, with a clearly labeled testnet conversion where applicable.
-5. The recipient creates a bound Fiber invoice; the payer explicitly authorizes its exact asset, amount, recipient and routing-fee allowance.
-6. Persist attempt/hash before sending. Recover the existing attempt on timeout/restart before considering a retry.
-7. Only matching sender Success plus recipient Paid and verified invoice terms establish a receipt. Keep pending, failure and unknown outcomes visible.
-8. Show aggregate confirmed legs and the protocol-fee receipt. A single successful leg cannot claim the whole exchange settled; pickup remains separate.
+1. Verify a proposal using immutable stored IFs, reserve 10 CKB in the primary recipient's gross requirement, and show the quote before each participant approves.
+2. Record unanimous approval. The `ckb10:` Fit identity versions fee-bearing terms; old pending approvals cannot approve the new quote. Previously recorded agreements are preserved without retroactive fees.
+3. Derive each native CKB leg from the persisted transfer plan. The recipient prepares an invoice. The payer explicitly authorizes its exact amount, recipient IF/node, payment hash and routing allowance.
+4. Save the hash and secret preimage before invoice creation, and save the send attempt before RPC. Recover using the same hash after lost responses or restart. An uncertain result blocks another send. Only a definitively failed attempt with an open invoice may retry that invoice.
+5. Mark a receipt paid only when the pinned sender reports Success and the recipient reports Paid for the bound invoice and a zero routing fee. Persist node keys, network/version, statuses and verification time. Never expose preimages or node credentials.
+6. Once all CKB payouts are verified, each participant confirms that the synthetic/demo exchange or real agreed obligations have completed. These confirmations are assertions, not independent proof of delivery.
+7. Only then may the primary recipient prepare and explicitly authorize the separate 10 CKB treasury invoice. No fee is taken merely for posting, finding, connecting or approving a Fit.
 
-The lead demonstration is a repair shop paying Maya for the spare dock that closes the exchange's opening. The supplied brief's test convention is $100 story value = 1 test CKB; $50 becomes 0.5 test CKB. This is a demo scale, never an exchange rate. The user must see both units.
+Payout and fee are sequential independent payments. The recipient initially receives gross and sends the fee afterward; there is no automatic deduction, escrow or atomic swap. A recipient could decline that later authorization. The app must not claim trustless enforcement or atomic physical fulfillment.
 
-## Current boundary
+## Wallets and custody boundary
 
-The live UI/approval slice records agreements; it still collects no payments or fees. `src/payments/observe.ts` is a read-only observer. The next implementation must move invoice, authorization, recovery and receipt state into the main agreement flow. An observer CLI or decorative Fiber badge does not satisfy the product/hackathon goal.
+The CKB wallet chooser uses CCC adapters for JoyID, UTXO Global, REI, OKX, UniSat, Xverse and compatible EVM wallets. Availability depends on browser providers and wallet network support. Connections expose a testnet address and on-chain balance; optional, nonce-bound ownership proofs are verified on the server. A proof does not authorize a transfer, replace the browser identity or enable account recovery.
 
-Use separate local/team-hosted testnet nodes, pin the running version and keep keys/RPC credentials server-side. Public/mainnet value, account recovery, custody policy and fee economics are outside the current local demonstration.
+Fiber currently uses separately paired, server-operated local testnet nodes. Connecting a CKB wallet does not fund a channel or turn those nodes into a self-custodial wallet. External wallet channel funding/signing is not implemented. Do not present wallet connection as a completed Fiber payment.
+
+## RPC and evidence
+
+Pinned node: Fiber v0.11.0-rc1. Native CKB testnet only. The server accepts loopback RPC, checks node identity/chain/version, and rejects duplicate node identities/endpoints. Paid receipts remain visible without live configuration. Observational polling does not queue behind already-running work.
+
+See [local setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [current status](STATUS.md). Source: [pinned RPC](https://github.com/nervosnetwork/fiber/blob/v0.11.0-rc1/crates/fiber-lib/src/rpc/README.md), [Fiber overview](https://www.fiber.world/docs).

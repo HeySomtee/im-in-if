@@ -1,3 +1,5 @@
+import { CKB_RESOURCE, SHANNONS_PER_CKB } from "./fee.ts";
+import type { FeeQuote } from "./fee.ts";
 export interface Lot {
   resource: string;
   quantity: number;
@@ -21,6 +23,7 @@ export interface Transfer {
   quantity: number;
 }
 export interface Fit {
+  fee?: FeeQuote;
   id: string;
   orders: string[];
   transfers: Transfer[];
@@ -44,16 +47,21 @@ function lots(value: unknown): Lot[] {
   if (!Array.isArray(value) || !value.length || value.length > 12)
     throw new InputError("Use 1–12 resources on each side.");
   const result = value.map((row) => {
-    const resource = resourceKey(field(row?.resource, "resource"));
-    const quantity: unknown = row?.quantity;
+    const label = resourceKey(field(row?.resource, "resource"));
+    const resource = label === 'ckb' ? CKB_RESOURCE : label;
+    const input: unknown = row?.quantity;
+    const quantity: unknown = label === 'ckb' && typeof input === 'number' && Number.isFinite(input) && Number(input.toFixed(8)) === input
+      ? Math.round(input * SHANNONS_PER_CKB) : input;
+    if (label === 'ckb' && (typeof input !== 'number' || !Number.isFinite(input) || Number(input.toFixed(8)) !== input))
+      throw new InputError('CKB amounts support up to eight decimal places.');
     if (
       typeof quantity !== "number" ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
-      quantity > 1_000_000_000
+      quantity > 1_000_000_000_000
     )
       throw new InputError(
-        "Quantities must be whole units from 1 through 1 billion.",
+        "Quantities must be whole base units from 1 through 1 trillion.",
       );
     return { resource, quantity };
   });

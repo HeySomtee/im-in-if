@@ -5,7 +5,7 @@
   --ps-ink: #e8ddc9;
   --ps-muted: #b9b4a7;
   --ps-line: #484940;
-  --ps-accent: #2f6bff;
+  --ps-accent: #285ee6;
   --ps-accent-ink: #fff;
   --ps-link: #a8bfff;
   --ps-ready: #b7d5a5;
@@ -67,6 +67,7 @@
 .ps-button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 18px !important; border-radius: 7px; font-size: 13px !important; transition: background 150ms ease, transform 150ms ease; }
 .ps-button-primary { background: var(--ps-accent) !important; color: var(--ps-accent-ink) !important; }
 .ps-button-primary:hover { filter: brightness(1.08); }
+.ps-obsidian .ps-button-primary:hover { filter: none; background: #2456d4 !important; }
 .ps-button:active { transform: translateY(1px); }
 .ps-button-quiet { background: var(--ps-raised) !important; border: 1px solid var(--ps-line) !important; }
 .ps-text-button { display: inline-flex; align-items: center; gap: 12px; font-size: 13px !important; min-height: 36px; }
@@ -91,7 +92,6 @@
 .ps-network-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ps-network-mobile-lines { display: none; }
 .ps-wire { fill: none; stroke: var(--ps-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.ps-wire-return { opacity: .65; }
 .ps-dock-wire { fill: none; stroke: var(--ps-muted); stroke-width: 1.2; stroke-dasharray: 3 5; opacity: .7; vector-effect: non-scaling-stroke; transition: stroke 350ms, opacity 350ms; }
 .ps-dock-wire.is-connected { stroke: var(--ps-link); stroke-dasharray: none; opacity: 1; stroke-width: 1.5; }
 .ps-junction { fill: var(--ps-bg); stroke: var(--ps-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }

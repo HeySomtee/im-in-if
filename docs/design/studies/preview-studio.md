@@ -6,7 +6,7 @@ Open `/#preview/obsidian/landing` after `npm run dev`. The studio compares three
 
 | Direction | Composition and materials | Tradeoff to evaluate |
 | --- | --- | --- |
-| Obsidian Exchange | Charcoal `#1e1e1c`, sand, electric-blue action. A broad exchange map; compact workspace rail; translucent selected terms. | Closest to the requested luxury/terminal blend. Does the restrained schematic feel sufficiently distinctive? |
+| Obsidian Exchange | Charcoal `#1e1e1c`, sand, blue action `#285ee6` with darker hover `#2456d4` for readable white labels. The reference electric blue `#2f6bff` stays in the studio swatch. A broad exchange map; compact workspace rail; translucent selected terms. | Closest to the requested luxury/terminal blend. Does the restrained schematic feel sufficiently distinctive? |
 | Petrol Observatory | Petrol `#0c2529`, mineral `#dbefe9`, mint `#a0e6d7`. Landing mechanism beside the proposition; participant rail around a dotted diagram. | Strongest technical direction. Does its denser diagram still explain the trade quickly? |
 | Ivory Instrument | Warm paper `#ece6d9`, ink `#292820`, bronze. Editorial Spectral headline; paper terms; dark review surface. | Most pronounced luxury/editorial alternative. Does it retain enough technical character? |
 

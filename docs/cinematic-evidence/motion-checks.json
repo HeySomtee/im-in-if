@@ -1,0 +1,204 @@
+{
+  "report": [
+    {
+      "mode": "normal",
+      "opening": [
+        {
+          "targetMs": 0,
+          "captureStartMs": 0
+        },
+        {
+          "targetMs": 450,
+          "captureStartMs": 558
+        },
+        {
+          "targetMs": 1100,
+          "captureStartMs": 1115
+        },
+        {
+          "targetMs": 1700,
+          "captureStartMs": 1712
+        },
+        {
+          "targetMs": 2200,
+          "captureStartMs": 2203
+        },
+        {
+          "targetMs": 2800,
+          "captureStartMs": 2804
+        }
+      ],
+      "fit": [
+        {
+          "targetMs": 0,
+          "captureStartMs": 0
+        },
+        {
+          "targetMs": 150,
+          "captureStartMs": 258
+        },
+        {
+          "targetMs": 400,
+          "captureStartMs": 425
+        },
+        {
+          "targetMs": 750,
+          "captureStartMs": 759
+        },
+        {
+          "targetMs": 1250,
+          "captureStartMs": 1253
+        }
+      ],
+      "errors": [],
+      "controls": "once-session/replay/skip/Escape/focus/preserved bid passed",
+      "limitations": "Sequential headless screenshots; timing includes capture overhead, not a target-device frame-rate guarantee"
+    },
+    {
+      "mode": "reduced",
+      "opening": [
+        {
+          "targetMs": 0,
+          "captureStartMs": 0
+        },
+        {
+          "targetMs": 450,
+          "captureStartMs": 461
+        },
+        {
+          "targetMs": 1100,
+          "captureStartMs": 1107
+        },
+        {
+          "targetMs": 1700,
+          "captureStartMs": 1703
+        },
+        {
+          "targetMs": 2200,
+          "captureStartMs": 2205
+        },
+        {
+          "targetMs": 2800,
+          "captureStartMs": 2802
+        }
+      ],
+      "fit": [
+        {
+          "targetMs": 0,
+          "captureStartMs": 0
+        },
+        {
+          "targetMs": 150,
+          "captureStartMs": 153
+        },
+        {
+          "targetMs": 400,
+          "captureStartMs": 412
+        },
+        {
+          "targetMs": 750,
+          "captureStartMs": 763
+        },
+        {
+          "targetMs": 1250,
+          "captureStartMs": 1253
+        }
+      ],
+      "errors": [],
+      "controls": "once-session/replay/skip/Escape/focus/preserved bid passed",
+      "limitations": "Sequential headless screenshots; timing includes capture overhead, not a target-device frame-rate guarantee"
+    }
+  ],
+  "geometry": [
+    {
+      "state": "exchange",
+      "width": 1366,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "review",
+      "width": 1366,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "offers-only",
+      "width": 1366,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "exchange",
+      "width": 1024,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "review",
+      "width": 1024,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "offers-only",
+      "width": 1024,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "exchange",
+      "width": 800,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "review",
+      "width": 800,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "offers-only",
+      "width": 800,
+      "overflow": false,
+      "delta": 0
+    },
+    {
+      "state": "exchange",
+      "width": 390,
+      "overflow": false,
+      "delta": 542.890625
+    },
+    {
+      "state": "review",
+      "width": 390,
+      "overflow": false,
+      "delta": 542.890625
+    },
+    {
+      "state": "offers-only",
+      "width": 390,
+      "overflow": false,
+      "delta": 542.890625
+    },
+    {
+      "state": "exchange",
+      "width": 320,
+      "overflow": false,
+      "delta": 624.453125
+    },
+    {
+      "state": "review",
+      "width": 320,
+      "overflow": false,
+      "delta": 641.84375
+    },
+    {
+      "state": "offers-only",
+      "width": 320,
+      "overflow": false,
+      "delta": 641.84375
+    }
+  ]
+}

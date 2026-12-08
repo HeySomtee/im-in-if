@@ -35,7 +35,7 @@ The pinned source and Rulebook's real canvas screenshot were inspected for this 
 - [ClashX navigation](https://github.com/zaikaman/ClashX/blob/6840f0620536fb37dc951a31477fb7055c62d833/apps/web/src/app/page.tsx#L99-L151): selective translucent chrome, narrow gradient rim and compact controls. Its 48/72px marketing hero is deliberately not adopted because the owner's scale preference takes precedence.
 - [Zest's actual prompt](https://github.com/zaikaman/Zest/blob/94eda08185846e5595b9914c34a9285314bf8715/src/prompts/hackathonFrontend.ts): controlled density, precise hierarchy and one memorable behavior.
 
-Selection pending. Only this compact direction is being rebuilt now; do not expand it into production screens until the owner responds.
+Owner response: "Much much much better but still not the killer." Density remains the foundation. The [cinematic Fits pad](../../CINEMATIC_FITS_PAD.md) adds the explicitly requested opening, connection choreography, patterned canvas, technical bid arrangement, glass and replacement mark, plus aligned panel bottoms. The earlier finish remains at `/#preview-compact`, including that alignment repair. Final aesthetic approval is pending.
 
 ## Evidence and bounded review
 

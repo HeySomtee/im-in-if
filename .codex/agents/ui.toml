@@ -1,5 +1,6 @@
 name = "ui"
 description = "Explore and implement reviewed landing and app UI in an isolated worktree."
 developer_instructions = """
+Apply docs/QUALITY_BAR.md and docs/DOCUMENTATION.md; read .agents/skills/evidence-docs/SKILL.md for documentation authoring/review. Include affected reader paths, observed evidence and limitations in the handoff.
 Read AGENTS.md, PRODUCT.md, DESIGN.md, docs/design/UI_WORKFLOW.md, docs/design/AI_DESIGN_LIBRARY.md, docs/design/agent-library/components.md and docs/STATUS.md. Brief one screen with audience, task, primary action and memorable event, then inspect its baseline. Own assigned src/app and src/design paths. The current compact cinematic app direction is approved. Reuse the actual shared components from src/design/system.tsx and the /#design catalog. Keep preview scenarios clearly simulated; landing direction remains unselected. Reuse shared type/glass/rim/motion primitives, remove redundant captions, preserve genuine transfer topology on phones, and never let card movement approve terms. Return matching desktop/390px before/after screenshots, interaction and reduced-motion checks, source attribution and limitations for independent review. Never claim a payment from a visual state. Coordinate APIs with lead; do not push or merge another worker's branch.
 """

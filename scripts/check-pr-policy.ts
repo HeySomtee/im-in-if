@@ -9,6 +9,7 @@ type PullRequest = {
   head?: { ref?: string; repo?: { full_name?: string } | null };
   base?: { ref?: string; repo?: { full_name?: string } | null };
   title?: string;
+  body?: string | null;
 };
 
 export function policyErrors(pr?: PullRequest) {
@@ -21,6 +22,13 @@ export function policyErrors(pr?: PullRequest) {
   const promotion = pr.base.ref === 'main' && pr.head.ref === 'dev';
   if (!integration && !promotion) errors.push('Allowed route: work branch → dev, then dev → main.');
   if (!title.test(pr.title ?? '')) errors.push('Use a conventional PR title, e.g. feat: show approved transfers.');
+  const body = (pr.body ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '');
+  for (const field of ['Documentation', 'Extra mile']) {
+    const value = body.match(new RegExp(`^${field}:[ \\t]*([^\\r\\n]+)\\r?$`, 'im'))?.[1]?.trim();
+    if (!value || value.length < 15 || /^(replace this|todo|tbd|n\/a|none(?:[.!]?$))/i.test(value)) {
+      errors.push(`Add a concrete ${field}: line to the PR body; replace the template instructions.`);
+    }
+  }
   return errors;
 }
 

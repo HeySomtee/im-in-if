@@ -22,7 +22,13 @@ The demo workflow now requires explicit Fiber capability callouts whenever a dem
 
 The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only; a fresh-checkout, full-journey and hosted release rehearsal remains required.
 
+## Local credential setup
+
+A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API keys; the local `.env` remains ignored. App launch commands and the read-only Fiber observer load an optional `.env` through Node. Existing runtime defaults and Fiber configuration are unchanged. API adapters, provider selection and live-key validation remain pending; this setup sends no model requests or payments.
+
 ## Verification
+
+- Environment setup, December 9: the example parses as four empty fields; native optional loading succeeds with both present and absent files; Git ignores the local `.env`. All 45 tests, typecheck, build, documentation checks and isolated startup pass. No live credentials were validated and no API or payment calls were made.
 
 - Documentation workflow, December 9: required reader paths, local links and npm references pass; all **45 tests**, typecheck and build pass. The isolated smoke check verified startup, HTML and both default rooms, then removed its temporary database. Skill frontmatter validation passed. These runs used the existing local dependency installation, not a fresh checkout. Final release rehearsal remains open.
 

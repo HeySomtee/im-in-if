@@ -9,6 +9,7 @@ import { DesignLibrary } from './DesignLibrary';
 import { CompactPreview } from './CompactPreview';
 import { PreviewStudio } from './PreviewStudio';
 import { Landing } from './Landing';
+import { NegotiationPreview } from './NegotiationPreview';
 function Site() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -17,6 +18,6 @@ function Site() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  return hash.startsWith('#preview-archive') ? <PreviewStudio /> : hash.startsWith('#preview') ? <CompactPreview signature={!hash.startsWith('#preview-compact')} /> : hash === '#design' ? <DesignLibrary /> : hash === '#landing-archive' ? <Landing /> : <Application hash={hash} />;
+  return hash.startsWith('#preview-negotiation') ? <NegotiationPreview /> : hash.startsWith('#preview-archive') ? <PreviewStudio /> : hash.startsWith('#preview') ? <CompactPreview signature={!hash.startsWith('#preview-compact')} /> : hash === '#design' ? <DesignLibrary /> : hash === '#landing-archive' ? <Landing /> : <Application hash={hash} />;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><Site /></React.StrictMode>);

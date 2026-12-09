@@ -7,17 +7,17 @@
     "node": ">=24.12.0 <25"
   },
   "scripts": {
-    "dev": "node --watch src/server/start.ts --dev",
-    "demo": "npm run build && node src/server/start.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/server/start.ts --dev",
+    "demo": "npm run build && node --env-file-if-exists=.env src/server/start.ts",
     "test": "node --test tests/*.test.ts",
     "test:match": "node --test tests/matching.test.ts",
     "test:fiber": "node --test tests/payments.test.ts tests/fees.test.ts tests/fiber-service.test.ts tests/wallet-proofs.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
     "check": "npm run docs:check && npm run typecheck && npm test && npm run build",
-    "preview": "node src/server/start.ts",
+    "preview": "node --env-file-if-exists=.env src/server/start.ts",
     "test:store": "node --test tests/store.test.ts",
-    "fiber:observe": "node src/payments/cli.ts",
+    "fiber:observe": "node --env-file-if-exists=.env src/payments/cli.ts",
     "docs:check": "node scripts/check-docs.ts",
     "docs:smoke": "node scripts/smoke-docs.ts"
   },

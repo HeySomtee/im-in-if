@@ -15,6 +15,14 @@ npm run demo
 
 Open http://127.0.0.1:4173 for the landing page. /#me gathers your IFs, relevant Fits, agreements and local drafts. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
+## Local API credentials
+
+Copy [.env.example](.env.example) to `.env` if the local file does not exist. Fill in `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` there; keep the tracked example blank. The two `MARKET_DATA_*_API_KEY` fields are reserved until providers and asset coverage are selected. AI and live pricing adapters are not connected yet; adding a key does not enable those features.
+
+`npm run dev`, `npm run demo`, `npm run preview` and `npm run fiber:observe` load `.env` if present, using the pinned Node runtime. Existing process environment values take precedence. Restart the process after editing credentials. Missing or empty provider credentials leave the current local exchange available. Runtime overrides such as `PORT`, `IF_DATA_DIR` and `FIBER_CONFIG` are omitted so their existing defaults stay intact.
+
+The local `.env` is ignored by Git. Keep secrets server-side and never give them a `VITE_` prefix, which exposes variables to browser code. Never put API keys in screenshots, PR descriptions or the example file.
+
 ## Try a niche nobody seeded
 
 1. Create a room called Print studio. In your first browser publish “Ari offers press time.” Give 1 press hour and ask for 20 translated lines.

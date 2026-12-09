@@ -2,6 +2,8 @@
 
 Publish an offer for an exchange you would join if your terms can be met. The board finds combinations of offers and shows who would give what to whom. Create a room for any niche. A room organizes the board. A compatible offer from another room can complete a Fit.
 
+For reviewers, start with the [evidence guide](docs/REVIEW_GUIDE.md). Contributors follow the [documentation standard](docs/DOCUMENTATION.md) and [project quality bar](docs/QUALITY_BAR.md).
+
 ## Run locally
 
 Install Node 24.14.0 (pinned in .nvmrc), clone the private repository and open it in VS Code. Use `npm.cmd` in PowerShell if execution policy blocks `npm.ps1`.
@@ -64,6 +66,8 @@ Feature freeze is December 11, 2026 at 23:59 Lagos; December 12–14 is the veri
 | Matching changes | npm run test:match |
 | Approval or persistence changes | npm run test:store |
 | Receipt observation changes | npm run test:fiber |
+| Documentation links and commands | npm run docs:check |
+| Setup or run-instruction changes, after build | npm run docs:smoke |
 | Before merge or recording | npm run check |
 
 No Docker, wallet, remote service or test framework is required to exercise the local exchange. npm ci requires access to the dependency registry. After installation the product runs locally, including fonts.

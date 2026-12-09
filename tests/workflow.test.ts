@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { policyErrors } from '../scripts/check-pr-policy.ts';
 
 function pr(head = 'feat/payment-receipt', base = 'dev', title = 'feat: bind receipt to approved leg', repo = 'owner/product') {
-  return { head: { ref: head, repo: { full_name: repo } }, base: { ref: base, repo: { full_name: 'owner/product' } }, title };
+  return { head: { ref: head, repo: { full_name: repo } }, base: { ref: base, repo: { full_name: 'owner/product' } }, title, body: 'Documentation: docs/STATUS.md records the verified outcome and remaining gates.\nExtra mile: Restart recovery was checked after losing the initial response.' };
 }
 
 test('delivery accepts work into dev and dev promotion, rejecting bypasses and forks', () => {
@@ -18,4 +18,15 @@ test('delivery accepts work into dev and dev promotion, rejecting bypasses and f
   assert.ok(policyErrors(pr('feat/task', 'dev', 'feat: valid title', 'stranger/fork')).length);
   assert.ok(policyErrors(pr('feat/task', 'dev', 'WIP')).length);
   assert.ok(policyErrors(undefined).length);
+});
+
+
+test('delivery requires substantive documentation and extra-mile fields, including promotions', () => {
+  const valid = pr();
+  for (const body of [undefined, '', 'Documentation:\nExtra mile: An otherwise valid description of the observed improvement.', 'Documentation: TODO\nExtra mile: TBD',
+    'Documentation: Replace this sentence with paths.\nExtra mile: Replace this sentence with results.',
+    '<!-- Documentation: This is an example hidden in a comment.\nExtra mile: This is an example hidden in a comment. -->']) {
+    assert.ok(policyErrors({...valid, body}).length);
+  }
+  assert.deepEqual(policyErrors({...valid, body: 'Documentation: No user behavior changed; docs/STATUS.md explains why current instructions remain valid.\nExtra mile: Checked the missing-configuration path and documented recovery.'}), []);
 });

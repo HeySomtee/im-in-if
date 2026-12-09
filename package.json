@@ -14,10 +14,12 @@
     "test:fiber": "node --test tests/payments.test.ts tests/fees.test.ts tests/fiber-service.test.ts tests/wallet-proofs.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
-    "check": "npm run typecheck && npm test && npm run build",
+    "check": "npm run docs:check && npm run typecheck && npm test && npm run build",
     "preview": "node src/server/start.ts",
     "test:store": "node --test tests/store.test.ts",
-    "fiber:observe": "node src/payments/cli.ts"
+    "fiber:observe": "node src/payments/cli.ts",
+    "docs:check": "node scripts/check-docs.ts",
+    "docs:smoke": "node scripts/smoke-docs.ts"
   },
   "dependencies": {
     "@ckb-ccc/ccc": "1.3.8",

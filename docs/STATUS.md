@@ -18,11 +18,17 @@ The personal journey now has `/#me` for owned IFs, relevant Fits, saved approval
 
 The demo workflow now requires explicit Fiber capability callouts whenever a demonstrated feature uses Fiber, while identifying simulations and future integration. The cheeky provider narration is retained in [the preview study](design/studies/negotiation-preview.md).
 
+## Documentation and quality workflow
+
+The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only; a fresh-checkout, full-journey and hosted release rehearsal remains required.
+
 ## Verification
+
+- Documentation workflow, December 9: required reader paths, local links and npm references pass; all **45 tests**, typecheck and build pass. The isolated smoke check verified startup, HTML and both default rooms, then removed its temporary database. Skill frontmatter validation passed. These runs used the existing local dependency installation, not a fresh checkout. Final release rehearsal remains open.
 
 - Negotiation preview: 41 tests/typecheck/build pass; 1366/768/390/320 layouts have no document overflow; ten initial axe scans and one correction scan have zero violations. No API calls or page errors. The independent reviewer scored all five corrections resolved and returned **Ship as the explicitly simulated local preview**.
 
-- Node 24.14.0: `npm.cmd run check` passes typecheck, **41 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
+- Prior app verification on Node 24.14.0: `npm.cmd run check` passed typecheck, **41 tests** and production build before the documentation checks were added. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
 - Default-room verification covers fresh/repeated initialization, legacy migration, preserved custom room content, prepared proposal gaps, full Fits, sample approval rejection and isolation from real matches. Laptop: 60 CKB final contribution gives 1,210 gross / 10 fee / 1,200 net. Hall: eight final admissions, no CKB fee.
 - Payment service tests use an explicit fake adapter. They cover lost invoice/send responses, restart, concurrent retries, contradictory evidence, zero routing fees, persisted node bindings, nonqueued polling and receipts surviving unavailable configuration. They do not prove a real Fiber transfer.
 - Real local UI flow passes publication, pre-approval gross/fee/net review, independent approvals and fee-locked unpaid plans. Desktop and 390px wallet/payment states have zero axe A/AA violations and no page errors. No payments were sent.

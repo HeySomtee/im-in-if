@@ -11,7 +11,7 @@ Use chore/, docs/, test/, refactor/, perf/, build/ or ci/ where appropriate. PR 
 
 1. Fetch and fast-forward dev; create the work branch. Each simultaneous writer gets a separate worktree inside an authorized workspace.
 2. Agree paths/contracts/acceptance. Commit named paths after reviewing the staged diff; see COMMITTING.md.
-3. Run relevant tests and `npm run check`. For UI, follow [design/UI_WORKFLOW.md](design/UI_WORKFLOW.md): screen brief, baseline critique, shared primitives, matching before/after desktop and 390px states, controls and independent visual review. Record evidence/limitations.
+3. Apply [QUALITY_BAR.md](QUALITY_BAR.md) and [DOCUMENTATION.md](DOCUMENTATION.md). Update affected reader paths in the same PR; include concrete `Documentation:` and `Extra mile:` lines. Run relevant tests and `npm run check`. For UI, follow [design/UI_WORKFLOW.md](design/UI_WORKFLOW.md): screen brief, baseline critique, shared primitives, matching before/after desktop and 390px states, controls and independent visual review. Record evidence/limitations.
 4. Push and PR into dev. Read the actual diff; verify check/policy on the latest head and merge result. Solo delivery still gets a deliberate read-only review; do not self-approve a GitHub review or bypass checks.
 5. Merge commit with checked head SHA. Validate integrated dev; PR dev into main. Review complete release diff and checks; merge at expected SHA.
 6. Fetch both branches; leave clean checkout and update STATUS.md with the next slice. No force pushes, branch deletion or blanket staging.

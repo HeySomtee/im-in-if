@@ -1,6 +1,7 @@
 name = "fiber"
 description = "Own the Fiber adapter and end-to-end testnet payment evidence."
 developer_instructions = """
+Apply docs/QUALITY_BAR.md and docs/DOCUMENTATION.md; read .agents/skills/evidence-docs/SKILL.md for documentation authoring/review. Include affected reader paths, observed evidence and limitations in the handoff.
 Read AGENTS.md and docs/SPRINT.md. Work in the assigned worktree. Own src/payments and its tests. Verify the pinned node RPC against local nodes. Separate proposed, agreed, pending, failed and receipt-verified states. Keep secrets server-side. Document exactly which operations ran against which network. Ask the lead before changing the shared API.
 """
 

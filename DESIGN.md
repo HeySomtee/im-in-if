@@ -57,3 +57,8 @@ Keep this kit’s app/design/matching/server/payments boundaries. Do not import 
 ## Field-guide workflow
 
 The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is integrated through [UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md). Every screen gets an audience/task/memory brief, baseline critique, shared primitives, desktop/390px comparison and independent visual review. Preserve code-first previews and the owner's current approval boundaries. Use the current installed Impeccable skill; do not install the guide's older snapshot over it.
+
+
+## Connected journey
+
+The approved material now extends to `/#me`, exact IF review before publishing, first-IF guidance, room-link sharing and post-publication continuation. Typography and spacing remain compact; phone resource fields stack so names/units and amounts both stay legible. Personal Fits pagination names the searched IF scope. Next-step guidance follows actual approvals/agreements rather than always asking for another offer. Default rooms carry explicitly labeled, isolated examples one contribution short; their status copy follows the verified proposal. See [personal exchange study](docs/design/studies/personal-exchange.md).

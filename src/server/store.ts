@@ -5,12 +5,14 @@ import { field, parseTerms, InputError } from "../matching/model.ts";
 import type { Fit, Order, Room } from "../matching/model.ts";
 import { findFits, verifyFit } from "../matching/search.ts";
 import { offers, rooms } from "./seeds.ts";
+import { preparedOffers, preparedRooms, isExample } from "./examples.ts";
 
 export class Conflict extends Error {}
 export class Denied extends Error {}
 export class NotFound extends Error {}
-export interface BrowseQuery { q?: string; offset?: number; limit?: number; mine?: boolean; agreementOffset?: number; matches?: boolean }
+export interface BrowseQuery { q?: string; offset?: number; limit?: number; mine?: boolean; agreementOffset?: number; matches?: boolean; personal?: boolean }
 const activeSql = "o.state='open' AND o.actor NOT LIKE 'sample-%' AND (json_extract(o.terms,'$.until') IS NULL OR json_extract(o.terms,'$.until')>?)";
+const roomActiveSql = activeSql.replace("o.actor NOT LIKE 'sample-%'", "(o.actor NOT LIKE 'sample-%' OR (o.actor LIKE 'sample-example-%' AND o.room IN ('exchange','concert')))");
 const visibleRoomSql = "(r.sample=0 OR EXISTS(SELECT 1 FROM offers own WHERE own.room=r.id AND own.actor NOT LIKE 'sample-%'))";
 function readOrders(rows: Record<string, unknown>[]): Order[] { return rows.map(({terms,...row})=>({...row,...JSON.parse(String(terms))}) as Order); }
 function pageQuery(query: BrowseQuery, fallback = 24) {
@@ -71,6 +73,10 @@ export class Store {
           description=CASE WHEN rooms.description='' THEN excluded.description ELSE rooms.description END`);
       for (const room of rooms) upsert.run(room.id, room.name, room.description);
       this.db.prepare("INSERT OR IGNORE INTO meta VALUES('default-rooms-v1')").run();
+      if (!this.db.prepare("SELECT key FROM meta WHERE key='prepared-rooms-v1'").get()) {
+        for (const offer of preparedOffers) if (!this.db.prepare('SELECT id FROM offers WHERE id=?').get(offer.id)) this.insert(offer);
+        this.db.prepare("INSERT INTO meta VALUES('prepared-rooms-v1')").run();
+      }
     });
   }
   createRoom(name: unknown, options: { actor?: string; requestId?: unknown; description?: unknown } = {}) {
@@ -87,18 +93,18 @@ export class Store {
   room(id:string) {
     const row=this.db.prepare(`SELECT r.id,r.name,r.description FROM rooms r WHERE r.id=? AND ${visibleRoomSql}`).get(id);
     if(!row)throw new NotFound('This room is unavailable. Search rooms to find another exchange.');
-    return row as unknown as Room & {description:string};
+    return {...row as unknown as Room & {description:string}, example: preparedRooms[id] ?? null};
   }
   listRooms(query:BrowseQuery={}) {
     const {q,offset,limit}=pageQuery(query,20),now=new Date().toISOString();
     const where=`${visibleRoomSql} AND instr(lower(r.name||' '||r.description),lower(?))>0`;
     const total=Number(this.db.prepare(`SELECT count(*) total FROM rooms r WHERE ${where}`).get(q)!.total);
-    const items=this.db.prepare(`SELECT r.id,r.name,r.description,(SELECT count(*) FROM offers o WHERE o.room=r.id AND ${activeSql}) offerCount FROM rooms r WHERE ${where} ORDER BY r.rowid DESC LIMIT ? OFFSET ?`).all(now,q,limit,offset) as unknown as (Room & {description:string;offerCount:number})[];
-    return {items,total,offset,limit,hasNext:offset+items.length<total};
+    const items=this.db.prepare(`SELECT r.id,r.name,r.description,(SELECT count(*) FROM offers o WHERE o.room=r.id AND ${roomActiveSql}) offerCount FROM rooms r WHERE ${where} ORDER BY r.rowid DESC LIMIT ? OFFSET ?`).all(now,q,limit,offset) as unknown as (Room & {description:string;offerCount:number})[];
+    return {items:items.map(item=>({...item,example:!!preparedRooms[item.id]})),total,offset,limit,hasNext:offset+items.length<total};
   }
-  private byIds(ids:string[],now=new Date().toISOString()) {
+  private byIds(ids:string[],now=new Date().toISOString(),exampleRoom?:string) {
     if(!ids.length)return [];
-    return readOrders(this.db.prepare(`SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o WHERE ${activeSql} AND o.id IN (${ids.map(()=>'?').join(',')})`).all(now,...ids));
+    return readOrders(this.db.prepare(`SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o WHERE ${exampleRoom ? roomActiveSql : activeSql} AND o.id IN (${ids.map(()=>'?').join(',')})`).all(now,...ids)).filter(o=>!isExample(o)||o.room===exampleRoom);
   }
   private candidatePool(anchors:Order[],now:string) {
     const pool=new Map(anchors.map(o=>[o.id,o]));let limited=false;
@@ -201,6 +207,8 @@ export class Store {
         return;
       }
       const ids = new Set(fitMembers(id));
+      if ([...ids].some(id => String(this.db.prepare('SELECT actor FROM offers WHERE id=?').get(id)?.actor ?? '').startsWith('sample-')))
+        throw new Denied('Example participants cannot approve or send payments. Create your own IFs for a real exchange.');
       const members = this.byIds([...ids]);
       const fit = verifyFit(members);
       if (!fit || fit.id !== id)
@@ -227,26 +235,31 @@ export class Store {
   snapshot(actor:string,room?:string,proposalIds?:string[],query:BrowseQuery={}) {
     const {q,offset,limit}=pageQuery(query),now=new Date().toISOString();
     const roomInfo=room?this.room(room):null;
-    const clauses=[activeSql],args:(string|number)[]=[now];
+    const clauses=[roomInfo?.example ? roomActiveSql : activeSql],args:(string|number)[]=[now];
     if(room){clauses.push('o.room=?');args.push(room);}
-    if(query.mine){clauses.push('o.actor=?');args.push(actor);}
+    if(query.mine || query.personal){clauses.push('o.actor=?');args.push(actor);}
     if(q){clauses.push("(instr(lower(o.name),lower(?))>0 OR EXISTS(SELECT 1 FROM offer_lots l WHERE l.offer_id=o.id AND instr(lower(l.resource),lower(?))>0))");args.push(q,q);}
     const where=clauses.join(' AND ');
     const total=Number(this.db.prepare(`SELECT count(*) total FROM offers o WHERE ${where}`).get(...args)!.total);
     const page=readOrders(this.db.prepare(`SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o WHERE ${where} ORDER BY o.rowid DESC LIMIT ? OFFSET ?`).all(...args,limit,offset));
-    const proposed=proposalIds&&proposalIds.length<=24?this.byIds(proposalIds,now):[];
-    const candidate=proposalIds&&new Set(proposalIds).size===proposalIds.length&&proposed.length===proposalIds.length&&(!room||proposed.some(o=>o.room===room))?verifyFit(proposed,now):null;
+    const proposed=proposalIds&&proposalIds.length<=24?this.byIds(proposalIds,now,roomInfo?.example ? room : undefined):[];
+    const candidate=proposalIds&&new Set(proposalIds).size===proposalIds.length&&proposed.length===proposalIds.length&&(!room||proposed.some(o=>o.room===room))&&(!proposed.some(isExample)||proposed.every(isExample))?verifyFit(proposed,now):null;
     const anchors=[...new Map([...page,...proposed].map(o=>[o.id,o])).values()];
-    const pool=query.matches===false?{orders:anchors,limited:false}:this.candidatePool(anchors,now);
-    const found=query.matches===false?{fits:[],truncated:false}:findFits(pool.orders,{room,budget:3000,now});
+    const pool=query.matches===false?{orders:anchors,limited:false}:this.candidatePool(anchors.filter(o=>!isExample(o)),now);
+    const examples=anchors.filter(isExample);
+    if(examples.length) pool.orders.push(...this.byIds(preparedOffers.filter(o=>o.room===room).map(o=>o.id),now,room));
+    const found=query.matches===false?{fits:[],truncated:false}:findFits(pool.orders.filter(o=>!isExample(o)),{room,budget:3000,now});
+    if (query.matches!==false && examples.length) found.fits.push(...findFits(pool.orders.filter(isExample),{room,budget:3000,now}).fits);
     const anchorIds=new Set(page.map(o=>o.id));
     const relevant=found.fits.filter(f=>f.orders.some(id=>anchorIds.has(id)));
     const fits=relevant.slice(0,12).map(f=>({...f,voters:this.voters(f.id)}));
     const needed=new Set([...page.map(o=>o.id),...proposed.map(o=>o.id),...fits.flatMap(f=>f.orders)]);
-    const orders=pool.orders.filter(o=>needed.has(o.id));
+    const orders=[...new Map(pool.orders.filter(o=>needed.has(o.id)).map(o=>[o.id,o])).values()];
     const agreementOffset=pageQuery({offset:query.agreementOffset??0,limit:10}).offset;
-    const dealWhere=room?"WHERE EXISTS(SELECT 1 FROM json_each(record,'$.members') m WHERE json_extract(m.value,'$.room')=?)":'';
-    const dealArgs=room?[room]:[];
+    const dealClauses: string[] = [], dealArgs: string[] = [];
+    if (room) { dealClauses.push("EXISTS(SELECT 1 FROM json_each(record,'$.members') m WHERE json_extract(m.value,'$.room')=?)"); dealArgs.push(room); }
+    if (query.personal) { dealClauses.push("EXISTS(SELECT 1 FROM json_each(record,'$.members') m WHERE json_extract(m.value,'$.actor')=?)"); dealArgs.push(actor); }
+    const dealWhere = dealClauses.length ? 'WHERE ' + dealClauses.join(' AND ') : '';
     const agreementTotal=Number(this.db.prepare(`SELECT count(*) total FROM deals ${dealWhere}`).get(...dealArgs)!.total);
     const agreements=this.db.prepare(`SELECT record FROM deals ${dealWhere} ORDER BY rowid DESC LIMIT 10 OFFSET ?`).all(...dealArgs,agreementOffset).map(r=>JSON.parse(String(r.record)) as Agreement);
     let selectedAgreement:Agreement|null=null;

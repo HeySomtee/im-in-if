@@ -2,6 +2,12 @@
 
 Read [PRODUCT.md](PRODUCT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/SPRINT.md](docs/SPRINT.md) first. Before UI work read [DESIGN.md](DESIGN.md) and [docs/design/UI_WORKFLOW.md](docs/design/UI_WORKFLOW.md), which integrates the owner's Thinh Dinh field guide. Read [docs/WORKFLOW.md](docs/WORKFLOW.md) before Git operations. Current user instructions supersede historical briefs.
 
+## Quality and documentation
+
+The owner requires us to go the extra mile on every slice. Apply [docs/QUALITY_BAR.md](docs/QUALITY_BAR.md): examine ten quality lenses, address material gaps and deliver the most valuable overlooked improvement within scope. Preserve the feature freeze and existing authorization boundaries.
+
+Documentation is part of completion. Read [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) and the project [evidence-docs skill](.agents/skills/evidence-docs/SKILL.md) when behavior, setup, contracts or release claims change. Update reader-facing docs with code; keep current evidence in STATUS. Run `npm run docs:check`; setup changes also need the documented isolated smoke check. Each PR includes `Documentation:` and `Extra mile:` with specific results and limitations. Review the strongest claim against implementation and observed evidence. [docs/REVIEW_GUIDE.md](docs/REVIEW_GUIDE.md) is the judge's navigation path.
+
 ## Delivery
 
 - Every feature/fix starts from current `dev` on `feat/<task>` or `fix/<task>`. Use `chore/`, `docs/`, `test/`, `refactor/`, `perf/`, `build/`, or `ci/` for corresponding work.

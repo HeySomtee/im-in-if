@@ -21,6 +21,10 @@ Judging includes completeness, UX, Fiber/CKB relevance, technical quality, usabi
 
 Final deliverables quest opens in the last week. Campaign returned a loading shell during research: exact prompts, limits, upload formats and later changes remain unverified. Recheck before recording/submission and record changes here. Do not claim full compliance while gates remain open.
 
+## Documentation evidence gate
+
+Use [REVIEW_GUIDE.md](REVIEW_GUIDE.md) to map judging areas to inspectable evidence. [DOCUMENTATION.md](DOCUMENTATION.md) requires documentation alongside code, reproducible instructions, honest capability labels and a final fresh-checkout rehearsal. The author and reviewer prompts live in the project [skill](../.agents/skills/evidence-docs/SKILL.md). This is part of delivery, not a final-day writing task.
+
 ## Fiber evidence gate
 
 Use local/team-hosted funded testnet nodes; no shared public LSP. Verify RPC against the version actually run. Local nodes run verified v0.11.0-rc1; that installation alone is not payment evidence. Capture sanitized version, network, amount, asset, recipient, approved Fit/leg, hash, sender Success and receiver Paid. Never publish keys, preimages, RPC secrets or authorization headers.

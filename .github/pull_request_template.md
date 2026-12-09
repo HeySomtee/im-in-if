@@ -9,6 +9,12 @@ Describe trigger and resulting behavior, including sample/local/testnet limitati
 - Shared primitives/motion changes, reference attribution and visual-review outcome:
 - Payment evidence and failure/retry coverage when relevant:
 
+## Documentation and extra mile
+
+Documentation: Replace this sentence with affected reader paths, checks run and limits; explain unchanged docs where applicable.
+
+Extra mile: Replace this sentence with the overlooked risk/opportunity, improvement and observed result.
+
 ## Delivery
 
 - [ ] Work branch targets dev, or this is a dev → main promotion.

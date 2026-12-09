@@ -19,6 +19,10 @@ A judge should be able to clone the project, run it and trace a meaningful produ
 
 AI-assisted work is eligible under the published rules. Review and run generated code, preserve required credits, and answer any tooling or allowance question accurately. A public Git history can omit private conversations while still showing how the work was done.
 
+## Documentation belongs with the change
+
+Follow [DOCUMENTATION.md](DOCUMENTATION.md) and [QUALITY_BAR.md](QUALITY_BAR.md). Commit the relevant reader explanation and evidence with the behavior. Preserve limitations; a generated paragraph without source inspection or verification is not evidence. Avoid duplicating mutable status or filling documentation with unexecuted claims.
+
 ## Before each commit
 
 Use git status --short and stage named paths or use git add -p. Inspect git diff --cached --stat and git diff --cached. Open staged images or recordings to check what is visible. An ignore rule affects new untracked files. Inspect anything already tracked separately. Use focused tests for behavior, and a visual check for a material or layout change.

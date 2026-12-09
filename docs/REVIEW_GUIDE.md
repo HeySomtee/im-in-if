@@ -1,0 +1,46 @@
+# Reviewer entry point
+
+I’m In If connects conditional offers into compatible exchanges. This guide is a route into the implementation and evidence, not a claim that every submission gate is complete. [STATUS](STATUS.md) owns current verification results and blockers; [hackathon requirements](HACKATHON.md) owns submission requirements.
+
+## Reproduce the local foundation
+
+Follow [README](../README.md) for Node, installation and the three-person print-studio exchange. Use separate browser profiles for separate people. The two prepared rooms contain isolated examples that cannot approve or pay. The negotiation preview is an explicitly simulated concept, with no LLM or live conversion service connected.
+
+```sh
+npm ci
+npm run check
+npm run docs:smoke
+npm run demo
+```
+
+The check suite verifies local behavior with test doubles where stated. The smoke command starts a separate app with a temporary database and unavailable Fiber configuration, reads its landing and rooms API, stops the process and removes its temporary directory. The final command opens the normal local app workflow; stop with Ctrl+C. Actual wallet/provider/network verification is a separate gate.
+
+## Inspect the judging evidence
+
+The judging areas below paraphrase the [official rubric](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371). Evidence links are entry points, not awarded scores.
+
+| Area | Inspect | Boundary or next proof |
+| --- | --- | --- |
+| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Persistent Openings, AI and provider conversion remain future integration work. |
+| Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
+| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [adapter](../src/payments/rpc.ts), [service](../src/payments/service.ts) | Funded channels and fake-adapter tests are not completed application payments. See STATUS for actual evidence. |
+| Technical soundness | [Matcher](../src/matching/search.ts), [fee checks](../tests/fees.test.ts), [recovery tests](../tests/fiber-service.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
+| Ease of use | [Personal journey](design/studies/personal-exchange.md), [input audit](design/studies/landing-presence.md) | Automated accessibility results do not replace task-based user observation. |
+| Market viability | [Product audience](../PRODUCT.md), [compliance gates](HACKATHON.md) | Repair-shop pilot and demand are hypotheses until real users supply evidence. |
+| Documentation | [Reader map and standard](DOCUMENTATION.md), [checks](../scripts/check-docs.ts) | Link existence cannot prove an explanation accurate; reproduce and challenge it. |
+| Practical utility | [Unseeded exchange tutorial](../README.md), [matching tests](../tests/matching.test.ts) | User acceptance and physical fulfillment are separate from mathematical compatibility. |
+| Future potential | [Next work](STATUS.md), [asset contract](ASSET_SUPPORT.md) | Roadmap statements are plans, not shipped integrations. |
+
+## Challenge the important claims
+
+- **A complete Fit:** inspect the [matching verifier](../src/matching/search.ts) and [tests](../tests/matching.test.ts). Discovery is bounded; a selected proposal is checked independently. A visual connection alone proves nothing.
+- **1,210 gross / 10 fee / 1,200 net:** inspect the [fee policy](../src/matching/fee.ts) and [boundary tests](../tests/fees.test.ts). Collection is a separately authorized later payment; approval does not establish collection.
+- **Recoverable payments:** inspect [service tests](../tests/fiber-service.test.ts) for lost responses, restarts and duplicate attempts. These use fake adapters. Real testnet receipts must identify their exact leg and both sides' evidence.
+- **Wallet compatibility:** inspect [wallet support](WALLETS.md) and [ownership proof tests](../tests/wallet-proofs.test.ts). A simulated provider does not verify an installed extension or a JoyID passkey session.
+- **AI and conversion:** inspect [the preview study](design/studies/negotiation-preview.md) and [asset support](ASSET_SUPPORT.md). Provider branches, live pricing, LLM tools and cross-asset settlement are not established by the preview.
+
+## Submission rehearsal
+
+At the release revision, clone into a new directory, install the pinned runtime/dependencies, run the documented commands, and complete an unfamiliar exchange. Record the revision and actual outcomes. Recheck hosted UI, private judge access, recordings and the declared working/simulated boundaries. Link sanitized testnet evidence only after authorized execution and verification. Never publish keys, cookies, preimages or unreviewed RPC dumps.
+
+The video should identify the Fiber capability at each real integration and state when a sequence is local or simulated. Keep the demo, submission answers, README and STATUS consistent. The [delivery window](SPRINT.md) protects time for this rehearsal.

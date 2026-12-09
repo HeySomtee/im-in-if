@@ -70,3 +70,7 @@ Reviewer questions:
 ## 6. Direct the demo from real behavior
 
 Storyboard short shots with action, narration, start state, end state and the evidence each proves. A possible opening puts IF on the spoken word "if", then cuts to an actual offer. Let the last independent IF complete a Fit before introducing the next concept. Show proposal → participant approval → individually authorized Fiber leg → verified receipt separately. The actual transaction and its limitations take priority over cinematic polish. A local loop, render or simulated approval cannot stand in for live Fiber evidence.
+
+
+### Fiber callouts in the demo video
+Owner instruction, December 9: whenever a demonstrated feature integrates Fiber, explicitly name that integration in the narration or a concise on-screen callout. Tie the primitive to the visible benefit: invoice/payment tracking for a bound payout, multi-hop routing for reaching a recipient, dry-run for route/fee preflight, hold invoices for conditional payment release, supported UDT channels for token legs. Mention only primitives actually exercised by that feature. Identify preview simulations and proposed integrations clearly; never narrate a local animation as a network result. A token provider's exchange quote is application logic, while each supported-asset payment leg uses Fiber. Keep the cheeky liquidity-provider line in the negotiation study for the later storyboard.

@@ -12,9 +12,17 @@ The landing was revised after the owner rejected its first composition as basic 
 
 The personal journey now has `/#me` for owned IFs, relevant Fits, saved approvals, agreements and local drafts. Dedicated IF creation includes exact review/edit before publication; success leads to discovery/sharing. Empty rooms explain the first action with measured spacing. Next actions follow actual approvals and agreements. See [personal exchange](design/studies/personal-exchange.md).
 
+## Negotiation feature preview
+
+`/#preview-negotiation` adds an isolated, interactive concept for Counteroffers, a currency provider and payment readiness. Sample terms recalculate local alternatives through the existing matcher; constraints protect Jules's net minimum and include the 10 CKB fee. A fictional DEMO USD quote illustrates provider inventory, spread, gross/net and expiry. Route checks, held commitments, cancellations and releases are explicitly simulated. No LLM, live quote provider, wallet action, Fiber RPC or persistence is connected to this route. Production matching/payment behavior is unchanged.
+
+The demo workflow now requires explicit Fiber capability callouts whenever a demonstrated feature uses Fiber, while identifying simulations and future integration. The cheeky provider narration is retained in [the preview study](design/studies/negotiation-preview.md).
+
 ## Verification
 
-- Node 24.14.0: `npm.cmd run check` passes typecheck, **38 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
+- Negotiation preview: 41 tests/typecheck/build pass; 1366/768/390/320 layouts have no document overflow; ten initial axe scans and one correction scan have zero violations. No API calls or page errors. The independent reviewer scored all five corrections resolved and returned **Ship as the explicitly simulated local preview**.
+
+- Node 24.14.0: `npm.cmd run check` passes typecheck, **41 tests** and production build. Fee tests cover 1,210 gross / 10 fee / 1,200 net, precision/caps, deterministic primary recipient, old votes and legacy fee-free agreements.
 - Default-room verification covers fresh/repeated initialization, legacy migration, preserved custom room content, prepared proposal gaps, full Fits, sample approval rejection and isolation from real matches. Laptop: 60 CKB final contribution gives 1,210 gross / 10 fee / 1,200 net. Hall: eight final admissions, no CKB fee.
 - Payment service tests use an explicit fake adapter. They cover lost invoice/send responses, restart, concurrent retries, contradictory evidence, zero routing fees, persisted node bindings, nonqueued polling and receipts surviving unavailable configuration. They do not prove a real Fiber transfer.
 - Real local UI flow passes publication, pre-approval gross/fee/net review, independent approvals and fee-locked unpaid plans. Desktop and 390px wallet/payment states have zero axe A/AA violations and no page errors. No payments were sent.

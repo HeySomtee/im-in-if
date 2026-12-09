@@ -33,3 +33,7 @@ Fiber currently uses separately paired, server-operated local testnet nodes. Con
 Pinned node: Fiber v0.11.0-rc1. Native CKB testnet only. The server accepts loopback RPC, checks node identity/chain/version, and rejects duplicate node identities/endpoints. Paid receipts remain visible without live configuration. Observational polling does not queue behind already-running work.
 
 See [local setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [current status](STATUS.md). Source: [pinned RPC](https://github.com/nervosnetwork/fiber/blob/v0.11.0-rc1/crates/fiber-lib/src/rpc/README.md), [Fiber overview](https://www.fiber.world/docs).
+
+## Requested cross-asset Fits
+
+The owner wants CKB contributions with USDT received by the IF creator. This is recorded in [asset support](ASSET_SUPPORT.md). It requires a verified asset and conversion provider; it is not implemented by the current native-CKB adapter. Preserve exact per-asset minima and existing fee policy. No app balance or automatic currency conversion is implied.

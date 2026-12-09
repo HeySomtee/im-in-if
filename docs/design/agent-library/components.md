@@ -41,3 +41,11 @@ FiberWallet owns the compact Wallets popover; CkbWallet is loaded on demand and 
 SearchBox keeps local typing separate from its last submitted URL value, debounces discovery, restores focus after Clear and follows browser back. Its wrapper owns one inset focus boundary; never restore a separate input outline. Search submit/Clear are visible 44px phone targets. Ordinary fields share the same 1px boundary, with 2px forced-colors fallback.
 
 The public landing uses real room search/results and honest empty/error states. Its etched-glass identity is conceptual geometry, not a matcher result. Library and sample routes remain directly available, outside product navigation.
+
+
+## Personal journey additions
+
+- `MyExchange` / `#me`: cookie-owned IFs, bounded relevant Fits, approvals and agreements. Fit-list pagination explicitly counts searched IF anchors. Next action considers pending approvals and agreements; do not invent settlement status from either.
+- `Composer`: conditions → exact review → publish, preserving draft/retry identity. No POST on the review step. Phone resource/quantity fields stack, with 44px form actions.
+- `Journey`: first-IF guidance, room-link copy/fallback, owned publication notice and truthful approval/payment progress. Prefer one useful next action over repeating the same instruction across two panels.
+- `Workspace`: server-verified proposal drives valid state and cinematic cue. Prepared default examples initialize once, without replacing nonempty user drafts; explicit Clear persists. Sample and real offers cannot form one Fit.

@@ -11,7 +11,7 @@ npm ci
 npm run demo
 ```
 
-Open http://127.0.0.1:4173 for the landing page. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
+Open http://127.0.0.1:4173 for the landing page. /#me gathers your IFs, relevant Fits, agreements and local drafts. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
 ## Try a niche nobody seeded
 
@@ -21,7 +21,7 @@ Open http://127.0.0.1:4173 for the landing page. /#rooms opens searchable rooms 
 4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
 5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every five seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
 
-Every app startup ensures two default rooms: Laptop exchange and Saturday at the hall. Their stable links survive restarts without creating duplicates. Create additional rooms and post your own IFs in any room. Historical sample offers remain preserved but hidden from live browsing and matching; existing user rooms and offers stay intact. The scripted laptop/concert offers remain in the explicitly labeled preview and domain tests.
+Every app startup ensures two default rooms: Laptop exchange and Saturday at the hall. Their stable links survive restarts without creating duplicates. Create additional rooms and post your own IFs in any room. Each default room includes labeled example participants, prepared one connection short. Link the repair shop for 1,210 CKB gross / 10 fee / 1,200 net, or the final eight admissions at the hall. Examples cannot approve or pay and cannot match real IFs. Existing user content and older hidden samples stay intact. Clear preserves your choice; Reset example restores the starting proposal.
 
 ## Supported terms
 
@@ -81,3 +81,5 @@ The read-only observer remains available with FIBER_SENDER_RPC and FIBER_RECEIVE
 ```sh
 npm run fiber:observe -- 0xYOUR_64_HEX_DIGITS
 ```
+
+Cross-currency request: CKB contribution / USDT received requires a verified token and conversion provider. It is not enabled in the current CKB-only payment adapter. See [asset support and integration contract](docs/ASSET_SUPPORT.md).

@@ -103,6 +103,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     const actor = identity(req, res);
     if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor});
     if(req.method==='GET' && url.pathname==='/api/rooms')return json(res,200,store.listRooms({q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),limit:Number(url.searchParams.get('limit')??20)}));
+    if (req.method === "GET" && url.pathname === "/api/activity") return json(res, 200,
+      store.snapshot(actor, undefined, undefined, { personal: true, q: url.searchParams.get('q') ?? '', offset: Number(url.searchParams.get('offset') ?? 0), agreementOffset: Number(url.searchParams.get('agreementOffset') ?? 0), matches: url.searchParams.get('matches') !== '0' }));
     if (req.method === "GET" && url.pathname === "/api/board")
       return json(
         res,

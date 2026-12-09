@@ -132,9 +132,9 @@
   .live-room-form label { flex-basis: 100%; max-width: none; }
   .live-workspace .composer { padding: 16px; }
   .live-workspace .composer .dates { grid-template-columns: 1fr; }
-  .live-workspace .lotRow { flex-wrap: wrap; }
+  .live-workspace .lotRow { display:grid; grid-template-columns:minmax(0,1fr); }
   .live-workspace .lotRow > input:first-child { min-width: 100px; }
-  .live-workspace .lotRow > input[type=number] { width: 200px; }
+  .live-workspace .lotRow > input[type=number] { width: 100%; }
   .live-workspace .lotRow:has(> button) { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
   .live-workspace .lotRow:has(> button) > input:first-child { grid-column: 1 / -1; }
   .live-workspace .lotRow:has(> button) > input[type=number] { width: 100%; }

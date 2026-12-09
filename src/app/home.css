@@ -129,3 +129,5 @@
 }
 @media(prefers-reduced-transparency:reduce) { .landing-plane-front { backdrop-filter: none; background: #263c47; } .landing-plane-back,.landing-plane-middle { background: #203039; } }
 @media(forced-colors:active) { .landing-plane { background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none; backdrop-filter: none; } .landing-plane-front::before,.landing-plane-front::after,.landing-glass::before { display: none; } .landing-plane-front .exchange-identity { filter: none; } .landing-paths,.landing-ports { stroke: CanvasText; } .product-network i { background: CanvasText; } }
+
+@media(min-width:761px) and (max-width:1000px) { .landing-glass { width:100%; } .landing-plane-back { transform:translate(20px,-24px) rotate(-14deg) rotateY(-14deg); } }

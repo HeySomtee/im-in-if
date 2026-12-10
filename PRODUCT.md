@@ -22,7 +22,7 @@ Fiber is the required exchange-completion path. The app derives CKB payment legs
 
 CCC connects JoyID, UTXO Global and other supported CKB wallets for testnet address/balance and optional server-verified ownership proofs. Fiber uses separate server-operated local nodes; external wallet channel funding and production account recovery remain unimplemented.
 
-The currency desk cross-checks CoinGecko and CoinPaprika and computes base-unit reference conversions with a provider fee capped at 5%. These prices do not identify executable Fiber token assets or reserve liquidity. Native CKB remains the configured payment path; multi-currency provider fulfillment is separate integration work.
+The currency desk cross-checks CoinGecko and CoinPaprika and computes base-unit reference conversions with a provider fee capped at 5%. These prices do not identify executable Fiber token assets or reserve liquidity. Native CKB remains the configured payment path; provider IFs now publish multiple currency branches with one shared output pool per person, immutable quotes and expiring reservations. Those are planning commitments against declared capacity. Multi-currency Fiber fulfillment remains separate integration work.
 
 ## Vocabulary and workflow
 

@@ -1,3 +1,4 @@
+import { CurrencyNavigation } from "./CurrencyNavigation";
 import { useEffect, useState } from "react";
 import { PRICE_ASSETS } from "../market/prices";
 import type {
@@ -29,17 +30,19 @@ export function CurrencyChoice({
   value,
   change,
   exclude,
+  options = assets,
 }: {
   label: string;
   value: PriceAsset;
   change: (value: PriceAsset) => void;
   exclude?: PriceAsset;
+  options?: PriceAsset[];
 }) {
   return (
     <fieldset className="market-choice">
       <legend>{label}</legend>
       <div>
-        {assets
+        {options
           .filter((asset) => asset !== exclude)
           .map((asset) => (
             <label key={asset}>
@@ -96,6 +99,7 @@ export function Market() {
           </div>
           <span className="assist-label">Reference prices</span>
         </div>
+        <CurrencyNavigation section="rates" />
         <div className="market-layout">
           <section
             className="market-rates"

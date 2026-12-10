@@ -1,0 +1,321 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve, sep } from "node:path";
+import { Store, Conflict, Denied, NotFound } from "../src/server/store.ts";
+import { Providers } from "../src/market/providers.ts";
+import type { PriceSnapshot } from "../src/market/prices.ts";
+import { InputError } from "../src/matching/model.ts";
+function setup(path = ":memory:") {
+  let now = Date.parse("2026-12-10T12:00:00Z"),
+    reads = 0;
+  const store = new Store(path),
+    prices = {
+      read: async (): Promise<PriceSnapshot> => {
+        reads++;
+        return {
+          checkedAt: new Date(now).toISOString(),
+          expiresAt: new Date(now + 60000).toISOString(),
+          referenceOnly: true,
+          assets: (["CKB", "USDT", "USDC"] as const).map((asset) => ({
+            asset,
+            status: "confirmed",
+            disagreementBps: 0,
+            reference: {
+              provider: "CoinGecko",
+              usdE12: "1000000000000",
+              updatedAt: new Date(now).toISOString(),
+            },
+            sources: (["CoinGecko", "CoinPaprika"] as const).map(
+              (provider) => ({
+                provider,
+                usdE12: "1000000000000",
+                updatedAt: new Date(now).toISOString(),
+              }),
+            ),
+          })),
+        };
+      },
+    };
+  const service = new Providers(store, prices, () => now);
+  const payload = {
+    name: "Cross-currency provider",
+    note: "One shared pool",
+    inputs: ["CKB", "USDT", "USDC"],
+    outputs: [
+      { asset: "USDT", capacity: "10000000" },
+      { asset: "USDC", capacity: "10000000" },
+    ],
+    feeBps: 100,
+    requestId: randomUUID(),
+  };
+  const provider = service.save("provider", payload);
+  const request = (from = "CKB", to = "USDT", amount = "600000000") => ({
+    id: provider.id,
+    version: provider.version,
+    from,
+    to,
+    amount,
+    minimum: "0",
+    requestId: randomUUID(),
+  });
+  return {
+    store,
+    prices,
+    service,
+    provider,
+    payload,
+    request,
+    clock: () => now,
+    advance: (ms: number) => {
+      now += ms;
+    },
+    reads: () => reads,
+  };
+}
+test("provider IFs have multiple branches but one owned inventory pool, exact inputs and paginated search", (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  assert.equal(f.provider.inputs.length, 3);
+  assert.equal(f.provider.outputs.length, 2);
+  assert.equal(f.service.save("provider", f.payload).id, f.provider.id);
+  assert.throws(
+    () => f.service.save("provider", { ...f.payload, requestId: randomUUID() }),
+    Conflict,
+  );
+  assert.throws(
+    () =>
+      f.service.save("other", {
+        ...f.payload,
+        id: f.provider.id,
+        version: 1,
+        requestId: randomUUID(),
+      }),
+    Denied,
+  );
+  assert.throws(
+    () =>
+      f.service.save("sample-example-test", {
+        ...f.payload,
+        requestId: randomUUID(),
+      }),
+    Denied,
+  );
+  assert.throws(
+    () =>
+      f.service.save("bad", {
+        ...f.payload,
+        feeBps: 501,
+        requestId: randomUUID(),
+      }),
+    InputError,
+  );
+  for (let i = 0; i < 24; i++)
+    f.service.save("provider-" + i, {
+      ...f.payload,
+      name: `Desk ${i}`,
+      requestId: randomUUID(),
+    });
+  const first = f.service.list("viewer", {
+      q: "Desk",
+      from: "CKB",
+      to: "USDC",
+    }),
+    second = f.service.list("viewer", { q: "Desk", offset: 20 });
+  assert.equal(first.total, 24);
+  assert.equal(first.items.length, 20);
+  assert.equal(second.items.length, 4);
+  assert.equal(
+    new Set([...first.items, ...second.items].map((p) => p.id)).size,
+    24,
+  );
+  assert.equal(f.service.list("viewer", { q: "%" }).total, 0);
+});
+test("market quote conserves output, uses capped provider fee, preserves net minimum and stays non-executable", async (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const input = f.request();
+  const quote = await f.service.estimate("buyer", input);
+  assert.equal(quote.conversion.grossOutput, "6000000");
+  assert.equal(quote.conversion.providerFee, "60000");
+  assert.equal(quote.conversion.netOutput, "5940000");
+  assert.equal(quote.settlementEnabled, false);
+  assert.equal(quote.state, "quoted");
+  assert.equal(f.service.get("buyer", f.provider.id).outputs[0].reserved, "0");
+  assert.equal((await f.service.estimate("buyer", input)).id, quote.id);
+  assert.equal(f.reads(), 1);
+  await assert.rejects(
+    () => f.service.estimate("buyer", { ...input, amount: "1" }),
+    Conflict,
+  );
+  await assert.rejects(
+    () => f.service.estimate("buyer", { ...f.request(), minimum: "5940001" }),
+    /minimum/,
+  );
+  await assert.rejects(
+    () => f.service.estimate("provider", f.request()),
+    Denied,
+  );
+  assert.throws(() => f.service.quote("stranger", quote.id), NotFound);
+});
+test("competing branches reserve the same output capacity atomically and retry without double counting", async (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const [a, b] = await Promise.all([
+    f.service.estimate("a", f.request()),
+    f.service.estimate("b", f.request("USDC", "USDT", "6000000")),
+  ]);
+  const reserve = { id: a.id, confirm: true, requestId: randomUUID() };
+  f.service.reserve("a", reserve);
+  assert.equal(f.service.reserve("a", reserve).id, a.id);
+  assert.equal(
+    f.service.get("provider", f.provider.id).outputs[0].available,
+    "4060000",
+  );
+  assert.equal(f.service.quote("b", b.id).canReserve, false);
+  assert.throws(
+    () =>
+      f.service.reserve("b", {
+        id: b.id,
+        confirm: true,
+        requestId: randomUUID(),
+      }),
+    /shared capacity/,
+  );
+  assert.throws(
+    () =>
+      f.service.save("provider", {
+        ...f.payload,
+        id: f.provider.id,
+        version: 1,
+        outputs: [{ asset: "USDT", capacity: "1" }],
+        requestId: randomUUID(),
+      }),
+    /reservations/,
+  );
+  assert.throws(
+    () => f.service.cancel("stranger", { id: a.id, requestId: randomUUID() }),
+    NotFound,
+  );
+  f.service.cancel("provider", { id: a.id, requestId: randomUUID() });
+  assert.equal(
+    f.service.get("provider", f.provider.id).outputs[0].available,
+    "10000000",
+  );
+  assert.equal(
+    f.service.reserve("b", { id: b.id, confirm: true, requestId: randomUUID() })
+      .state,
+    "held",
+  );
+});
+test("stale edits and pause block new holds while existing quote terms remain immutable and cancellable", async (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const a = await f.service.estimate("a", f.request());
+  const b = await f.service.estimate("b", f.request("CKB", "USDC"));
+  f.service.reserve("a", { id: a.id, confirm: true, requestId: randomUUID() });
+  f.service.save("provider", {
+    ...f.payload,
+    id: f.provider.id,
+    version: 1,
+    feeBps: 500,
+    requestId: randomUUID(),
+  });
+  assert.equal(f.service.quote("a", a.id).conversion.feeBps, 100);
+  assert.equal(f.service.quote("a", a.id).state, "held");
+  assert.equal(f.service.quote("b", b.id).canReserve, false);
+  assert.throws(
+    () =>
+      f.service.reserve("b", {
+        id: b.id,
+        confirm: true,
+        requestId: randomUUID(),
+      }),
+    /terms changed/,
+  );
+  assert.throws(
+    () =>
+      f.service.pause("provider", {
+        id: f.provider.id,
+        version: 1,
+        paused: true,
+        requestId: randomUUID(),
+      }),
+    Conflict,
+  );
+  f.service.pause("provider", {
+    id: f.provider.id,
+    version: 2,
+    paused: true,
+    requestId: randomUUID(),
+  });
+  assert.equal(f.service.list("buyer").total, 0);
+  assert.equal(f.service.quote("a", a.id).canCancel, true);
+  f.advance(60001);
+  assert.equal(f.service.quote("a", a.id).state, "expired");
+  assert.equal(
+    f.service.get("provider", f.provider.id).outputs[0].reserved,
+    "0",
+  );
+});
+test("reservations and requester access survive restart; expiry releases capacity and retry never renews it", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "if-provider-"));
+  let reopened: Store | undefined;
+  t.after(() => {
+    reopened?.db.close();
+    const target = resolve(directory);
+    if (!target.startsWith(resolve(tmpdir()) + sep))
+      throw Error("Invalid temporary cleanup path");
+    rmSync(target, { recursive: true, force: true });
+  });
+  const f = setup(join(directory, "board.db"));
+  const quote = await f.service.estimate("buyer", f.request());
+  const input = { id: quote.id, confirm: true, requestId: randomUUID() };
+  f.service.reserve("buyer", input);
+  f.store.db.close();
+  reopened = new Store(join(directory, "board.db"));
+  const service = new Providers(reopened, f.prices, f.clock);
+  assert.equal(service.quote("buyer", quote.id).state, "held");
+  assert.equal(service.quotes("stranger").total, 0);
+  assert.equal(service.quotes("provider").total, 1);
+  f.advance(60001);
+  assert.equal(service.reserve("buyer", input).state, "expired");
+  assert.equal(
+    service.get("buyer", f.provider.id).outputs[0].available,
+    "10000000",
+  );
+  assert.throws(
+    () => service.reserve("buyer", { ...input, requestId: randomUUID() }),
+    /expired/,
+  );
+});
+test("provider changes while rates load are checked again before an immutable quote is created", async (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => {
+    release = r;
+  });
+  const service = new Providers(
+    f.store,
+    {
+      read: async () => {
+        await gate;
+        return f.prices.read();
+      },
+    },
+    f.clock,
+  );
+  const pending = service.estimate("buyer", f.request());
+  f.service.pause("provider", {
+    id: f.provider.id,
+    version: 1,
+    paused: true,
+    requestId: randomUUID(),
+  });
+  release();
+  await assert.rejects(pending, /changed while prices loaded/);
+  assert.equal(service.quotes("buyer").total, 0);
+});

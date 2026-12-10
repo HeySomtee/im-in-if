@@ -18,7 +18,7 @@ The personal journey now has `/#me` for owned IFs, relevant Fits, saved approval
 
 ## Clear glass checkbox refinement
 
-The owner requested almost transparent checkboxes with little or no frost. All native checkboxes now share an 18px clear surface, crisp tick and thin focus cue; no blur. Desktop/390px comparison, keyboard and forced-colors checks pass, with unchanged layout. Independent verdict: Ship for this refinement. [Evidence](design/studies/clear-glass-checkboxes.md).
+The owner requested almost transparent checkboxes with little or no frost. All native checkboxes now share an 18px fully transparent surface, crisp tick and thin focus cue; no fill, gradient or blur in any state. Archived approval indicators follow the same material. The requirement is mandatory in AGENTS, DESIGN, component contracts and UI/reviewer profiles. Desktop/390px comparison, keyboard and forced-colors checks pass, with unchanged layout. Independent verdict: Ship for this refinement. [Evidence](design/studies/clear-glass-checkboxes.md).
 
 ## Account access
 

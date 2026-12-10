@@ -18,6 +18,10 @@ Connect to a CKB **testnet** account, inspect its address and balance, optionall
 
 The server stores signed identity, scheme and verification time, not a private key or complete signature. A successful proof does not certify a client-supplied CKB address, migrate existing IFs to a new identity, authorize a payment, fund a channel or recover a browser session. Fiber remains a separate explicitly paired local node until a self-custodial funding/signing flow is implemented.
 
+## Account access
+
+The separate [account flow](ACCOUNTS.md) uses explicit link/sign-in messages to restore the same persisted account. It reuses the CCC chooser but does not reuse ownership-proof challenges. A linked wallet may be removed with the saved recovery key; removal revokes other sessions. Signing an account message does not authorize a payment or fund a channel.
+
 ## Dependencies
 
 The initial connector package brought an unused P2P stack; the app instead uses the smaller adapter/controller package. `ws` is pinned through an override to 8.23.0 to remove its reported high-severity advisory. Remaining low-severity `elliptic` advisories are transitive through JoyID/CKB utilities; no patched upstream replacement is currently selected. Do not run a forced major-version downgrade to silence the audit. Review upstream releases before public/mainnet deployment.

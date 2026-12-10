@@ -289,3 +289,6 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Keep signer subtitles readable on both resting and hovered shared buttons. */
+.live-workspace .ckb-wallet-options .ui-action small { color: inherit; }

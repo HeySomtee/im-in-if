@@ -1,3 +1,4 @@
+import { Account } from "./Account";
 import { ProviderDirectory, MyProvider, ProviderDetail, ProviderQuoteReview, ProviderRequests } from './Providers';
 import { Market } from './Market';
 import { Openings, ShareOpening, OpeningDetail, ConnectOpening, CounterOpening } from './Openings';
@@ -31,14 +32,14 @@ function NewIf({ room }: { room: string }) {
   return <AppShell><main className="app-page app-create"><a className="app-back" href={roomUrl(room)}>Back to {remote.data?.room?.name ?? 'room'}</a><div className="app-heading"><div><h1>Write an IF.</h1><p>Set your terms. A Fit must satisfy every participant’s conditions.</p></div></div>{remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}{!remote.data && !remote.error && <p role="status">Opening your draft…</p>}{remote.data && <AssistedComposer room={room} resources={[...new Set(remote.data.orders.flatMap(o => [...o.give, ...o.need].map(l => l.resource)))]} close={() => { location.hash = roomUrl(room); }} save={async value => { const posted = await api<{ id: string }>('orders', { ...value, room }); location.hash = `${roomUrl(room)}?mine=1&posted=${encodeURIComponent(posted.id)}`; return true; }} />}</main></AppShell>;
 }
 export function Application({ hash }: { hash: string }) {
-  const [ready, setReady] = useState(false), [error, setError] = useState('');
-  function bootstrap() { setError(''); void establishSession().then(() => setReady(true)).catch(err => setError(err.message)); }
+  const [ready, setReady] = useState(false), [error, setError] = useState(''), [sessionEnded,setSessionEnded]=useState(false);
+  function bootstrap() { setError(''); void establishSession().then(() => setReady(true)).catch(err => {setError(err.message);setSessionEnded(err.code==='SESSION_ENDED');}); }
   useEffect(bootstrap, []);
   const [path, query] = hash.replace(/^#\/?/, '').split('?');
   let parts: string[] = [];
   try { parts = path.split('/').map(decodeURIComponent); } catch { /* Render a safe not-found view for malformed URLs. */ }
   const params = new URLSearchParams(query);
-  if (!ready) return <AppShell ready={false} home={!path}><main className="app-page">{error ? <ErrorNotice message={error} retry={bootstrap} /> : <p className="app-loading" role="status">Opening I’m In If…</p>}</main></AppShell>;
+  if (!ready) return <AppShell ready={false} home={!path}><main className="app-page">{error ? <><ErrorNotice message={error} retry={bootstrap} />{sessionEnded&&<div className="app-empty"><p>Your saved exchange remains intact. Continue to sign in with your recovery key or linked wallet.</p><button className="ui-action ui-primary" onClick={()=>void api('session/start',{confirm:true}).then(()=>{location.hash='#account';location.reload();}).catch(e=>setError(e.message))}>Start a new session</button></div>}</> : <p className="app-loading" role="status">Opening I’m In If…</p>}</main></AppShell>;
   if (!path || path === 'landing') return <Home />;
   if (path === 'openings') return <Openings params={params}/>;
   if (path === 'openings/new') return <ShareOpening key={hash} params={params}/>;
@@ -54,6 +55,7 @@ export function Application({ hash }: { hash: string }) {
   if (parts.length === 3 && parts[0] === 'providers' && parts[1] === 'quote') return <ProviderQuoteReview key={parts[2]} id={parts[2]}/>;
   if (parts.length === 2 && parts[0] === 'providers') return <ProviderDetail key={parts[1]} id={parts[1]}/>;
   if (path === 'market') return <Market/>;
+  if (path === 'account') return <Account/>;
   if (path === 'me') return <MyExchange params={params} />;
   if (path === 'rooms' || path === 'board') return <Rooms params={params} />;
   if (path === 'rooms/new') return <NewRoom intent={params.get('intent') ?? undefined} />;

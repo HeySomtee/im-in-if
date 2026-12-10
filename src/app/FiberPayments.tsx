@@ -1,3 +1,4 @@
+import { api } from "./navigation";
 import {
   lazy,
   Suspense,
@@ -12,21 +13,7 @@ import type { FiberSnapshot } from "../payments/service";
 import { CKB_RESOURCE } from "../matching/fee";
 import { Action, amount } from "../design/system";
 import "./fiber-payments.css";
-async function fiberApi<T>(path = "", data?: unknown): Promise<T> {
-  const response = await fetch(
-    "/api/fiber" + path,
-    data === undefined
-      ? undefined
-      : {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(data),
-        },
-  );
-  const value = await response.json();
-  if (!response.ok) throw Error(value.error ?? "Fiber is unavailable.");
-  return value;
-}
+function fiberApi<T>(path = "", data?: unknown): Promise<T> { return api<T>("fiber"+path,data); }
 const CkbWallet = lazy(() => import("./CkbWallet"));
 export function FiberWallet() {
   const [showWallets, setShowWallets] = useState(false);
@@ -75,6 +62,7 @@ export function FiberWallet() {
       </summary>
       <div className="fiber-wallet-popover ps-specular">
         <h2>Your wallets</h2>
+        <a className="ui-action" href="#account" onClick={e => e.currentTarget.closest("details")?.removeAttribute("open")}>Account access & recovery</a>
         {showWallets ? (
           <Suspense fallback={<p>Loading CKB wallets...</p>}>
             <CkbWallet />

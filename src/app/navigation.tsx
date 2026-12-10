@@ -4,15 +4,27 @@ import { Action, WorkspaceShell } from '../design/system';
 import { FiberWallet } from './FiberPayments';
 import './product-shell.css';
 
+let activeActor = '';
+export const draftPrefix = () => `im-in-if.account.${activeActor}.`;
+function adoptDrafts(actor: string) {
+  activeActor = actor;
+  try {
+    if(localStorage.getItem('im-in-if.drafts-migrated')) return;
+    const keys=Object.keys(localStorage).filter(key => key.startsWith('im-in-if.') && !key.startsWith('im-in-if.account.') && !key.includes('opening-seen'));
+    for(const key of keys) { const value=localStorage.getItem(key); if(value!==null && localStorage.getItem(draftPrefix()+key)===null)localStorage.setItem(draftPrefix()+key,value); }
+    localStorage.setItem('im-in-if.drafts-migrated',actor);
+    // Originals remain intact; all current reads use the account namespace.
+  } catch { /* Storage is optional. */ }
+}
 export async function api<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/${path}`, { signal, ...(data === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }) });
+  const response = await fetch(`/api/${path}`, { signal, headers: { ...(activeActor ? { 'x-if-actor': activeActor } : {}), ...(data===undefined?{}:{'content-type':'application/json'}) }, ...(data === undefined ? {} : { method: 'POST', body: JSON.stringify(data) }) });
   const value = await response.json();
-  if (!response.ok) throw new Error(value.error || 'The request could not be completed.');
+  if (!response.ok) throw Object.assign(new Error(value.error || 'The request could not be completed.'),{code:value.code});
   return value as T;
 }
 // One bootstrap request, even under StrictMode, establishes the identity cookie before parallel reads.
 let session: Promise<{ actor: string }> | undefined;
-export function establishSession() { return session ??= api<{ actor: string }>('session').catch(error => { session = undefined; throw error; }); }
+export function establishSession() { return session ??= api<{ actor: string }>('session').then(value => { adoptDrafts(value.actor); return value; }).catch(error => { session = undefined; throw error; }); }
 export function useRemote<T>(path: string | null, poll = 0) {
   const [result, setResult] = useState<{ path: string | null; value: T } | null>(null);
   const [error, setError] = useState('');
@@ -50,10 +62,10 @@ export function updateQuery(patch: Record<string, string | number | undefined>) 
   location.hash = path + (params.size ? `?${params}` : '');
 }
 export function readDraft<T>(key: string, fresh: () => T): T {
-  try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fresh(); } catch { return fresh(); }
+  try { const value = localStorage.getItem(draftPrefix()+key); return value ? JSON.parse(value) as T : fresh(); } catch { return fresh(); }
 }
-export function writeDraft(key: string, value: unknown) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable; the current form still works. */ } }
-export function removeDraft(key: string) { try { localStorage.removeItem(key); } catch { /* See writeDraft. */ } }
+export function writeDraft(key: string, value: unknown) { try { localStorage.setItem(draftPrefix()+key, JSON.stringify(value)); } catch { /* Storage may be unavailable; the current form still works. */ } }
+export function removeDraft(key: string) { try { localStorage.removeItem(draftPrefix()+key); } catch { /* See writeDraft. */ } }
 export function AppShell({ children, home = false, personal = false, openings = false, market = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; personal?: boolean; openings?: boolean; market?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
   const links = <><a className="product-home-link" href="#" aria-label="Home" aria-current={home ? 'page' : undefined}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg><span>Home</span></a><a href="#me" aria-current={personal ? 'page' : undefined}>Your exchange</a><a href="#rooms" aria-current={!home && !personal && !openings && !market ? 'page' : undefined}>Rooms</a><a href="#openings" aria-current={openings ? 'page' : undefined}>Openings</a><a href="#market" aria-current={market ? 'page' : undefined}>Currencies</a></>;
   return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><div className="product-nav-links">{links}</div><details className="product-nav-menu" onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}><summary>{market ? 'Currencies' : openings ? 'Openings' : personal ? 'Your exchange' : home ? 'Explore' : 'Rooms'}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><div className="product-menu-links" onClick={e => { if ((e.target as Element).closest('a')) e.currentTarget.parentElement?.removeAttribute('open'); }}>{links}</div></details></>} controls={ready ? <FiberWallet /> : undefined}>{children}</WorkspaceShell>;
@@ -72,4 +84,4 @@ export function Pagination({ total, offset, limit, change, disabled = false, sco
   return <nav className="app-pagination" aria-label="Result pages"><span role="status">{scope && <>{scope} · </>}{total ? offset >= total ? `No results on this page · ${total.toLocaleString()} total` : `${offset + 1}–${Math.min(offset + limit, total)} of ${total.toLocaleString()}` : '0 results'}</span>{(offset > 0 || total > limit) && <div><Action disabled={disabled || offset === 0} onClick={() => change(Math.max(0, Math.min(offset - limit, Math.floor((total - 1) / limit) * limit)))}>Previous</Action><Action disabled={disabled || offset + limit >= total} onClick={() => change(offset + limit)}>Next</Action></div>}</nav>;
 }
 export function ErrorNotice({ message, retry }: { message: string; retry?: () => void }) { return <div className="live-error" role="alert"><span>{message}</span>{retry && <Action onClick={retry}>Retry</Action>}</div>; }
-export function PageFooter() { return <footer className="product-footer"><a href="#">I’m In If</a><span className="product-network"><i aria-hidden="true"/>CKB Testnet</span><details><summary>Using this browser</summary><p>Your IFs and approvals belong to this browser’s cookies. Keep them to return; account recovery is not yet available. Payments run on testnet and require separate authorization.</p></details></footer>; }
+export function PageFooter() { return <footer className="product-footer"><a href="#">I’m In If</a><span className="product-network"><i aria-hidden="true"/>CKB Testnet</span><a href="#account">Account access</a><details><summary>Using this browser</summary><p>Your IFs and approvals belong to this browser’s cookies. Keep them to return; save a recovery key or link a wallet in Account access to return from another browser. Payments run on testnet and require separate authorization.</p></details></footer>; }

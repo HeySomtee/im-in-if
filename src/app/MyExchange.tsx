@@ -1,3 +1,4 @@
+import { draftPrefix } from "./navigation";
 import { useEffect, useState } from 'react';
 import type { Board } from '../server/store';
 import { GlassPanel, Lots } from '../design/system';
@@ -9,10 +10,12 @@ function localDrafts(): LocalDraft[] {
   const result: LocalDraft[] = [];
   try {
     for (let index = 0; index < Math.min(localStorage.length, 500) && result.length < 8; index++) {
-      const key = localStorage.key(index);
+      const storedKey = localStorage.key(index);
+      if(!storedKey?.startsWith(draftPrefix()))continue;
+      const key=storedKey.slice(draftPrefix().length);
       if (!key || !(key === 'im-in-if.room-draft' || key.startsWith('im-in-if.if-draft.'))) continue;
       try {
-        const draft = JSON.parse(localStorage.getItem(key) ?? 'null');
+        const draft = JSON.parse(localStorage.getItem(storedKey) ?? 'null');
         if (!draft || typeof draft !== 'object') continue;
         const title = typeof draft.name === 'string' ? draft.name.trim().slice(0, 80) : '';
         const hasTerms = ['give', 'need'].some(side => Array.isArray(draft[side]) && draft[side].some((row: { resource?: unknown }) => typeof row?.resource === 'string' && row.resource.trim()));

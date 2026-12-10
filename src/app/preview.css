@@ -232,7 +232,7 @@
 .ps-approvals strong { display: block; font-size: 12px; font-weight: 400; }
 .ps-approvals small { display: block; font-size: 12px; margin-top: 2px; }
 .ps-checkbox { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--ps-line); border-radius: 5px; }
-.ps-checkbox.is-checked { background: var(--ps-accent); color: var(--ps-accent-ink); border-color: var(--ps-accent); }
+.ps-checkbox.is-checked { background: transparent; color: var(--ps-link); border-color: var(--ps-accent); }
 .ps-approval-result { display: flex; align-items: center; gap: 10px; padding: 18px 0; border-top: 1px solid var(--ps-line); margin-top: 4px; font-size: 12px; }
 .ps-approval-result > svg { color: var(--ps-link); }
 .ps-approval-result small { font-size: 12px; }

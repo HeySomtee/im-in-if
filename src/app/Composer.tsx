@@ -60,14 +60,16 @@ export function Rows({
   );
 }
 const freshDraft = () => ({ requestId: crypto.randomUUID(), name: '', give: [blank()], need: [blank()], from: '', until: '' });
+export function draftFromTerms(initial?: { name: string } & Terms) {
+  if (!initial) return freshDraft();
+  const rows = (lots: Terms['give']) => lots.map(lot => ({ resource: lot.resource === 'ckb shannon' ? 'CKB' : lot.resource, quantity: String(lot.quantity / (lot.resource === 'ckb shannon' ? 1e8 : 1)) }));
+  const local = (date: string | null) => date ? new Date(Date.parse(date) - new Date(date).getTimezoneOffset() * 60000).toISOString().slice(0, 23) : '';
+  return { requestId: crypto.randomUUID(), name: initial.name, give: rows(initial.give), need: rows(initial.need), from: local(initial.from), until: local(initial.until) };
+}
+
 export function Composer({ room, resources, save, close, initial, draftKey, counter = false }: { room: string; resources: string[]; save: (v: Record<string, unknown>) => Promise<boolean>; close: () => void; initial?: { name: string } & Terms; draftKey?: string; counter?: boolean }) {
   const key = draftKey ?? `im-in-if.if-draft.${room}`;
-  const fresh = () => {
-    if (!initial) return freshDraft();
-    const rows = (lots: Terms['give']) => lots.map(lot => ({ resource: lot.resource === 'ckb shannon' ? 'CKB' : lot.resource, quantity: String(lot.quantity / (lot.resource === 'ckb shannon' ? 1e8 : 1)) }));
-    const local = (date: string | null) => date ? new Date(Date.parse(date) - new Date(date).getTimezoneOffset() * 60000).toISOString().slice(0, 23) : '';
-    return { requestId: crypto.randomUUID(), name: initial.name, give: rows(initial.give), need: rows(initial.need), from: local(initial.from), until: local(initial.until) };
-  };
+  const fresh = () => draftFromTerms(initial);
   const [draft, setDraft] = useState(() => readDraft(key, fresh));
   const [review, setReview] = useState<{ name: string; terms: Terms; payload: Record<string, unknown> } | null>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);

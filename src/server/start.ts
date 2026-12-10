@@ -1,3 +1,6 @@
+import { Models, AiUnavailable } from '../ai/models.ts';
+import { Assistance } from '../ai/service.ts';
+import { MarketPrices, PriceUnavailable, priceAsset, referenceConversion } from '../market/prices.ts';
 import { Negotiation } from './negotiation.ts';
 import { WalletProofs } from '../payments/wallet-proofs.ts';
 import { FiberService, readFiberConfig } from "../payments/service.ts";
@@ -15,6 +18,8 @@ mkdirSync(data, { recursive: true });
 const store = new Store(resolve(data, "board.db"));
 store.ensureDefaultRooms();
 const negotiation = new Negotiation(store);
+const assistance = new Assistance(store, negotiation, new Models({ openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY }));
+const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY });
 const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const root = resolve("dist");
@@ -33,7 +38,9 @@ const dev = process.argv.includes("--dev");
 const http = createServer((req, res) => {
   void handle(req, res).catch((err) => {
     const code =
-      err instanceof NotFound
+      err instanceof AiUnavailable || err instanceof PriceUnavailable
+        ? 503
+        : err instanceof NotFound
         ? 404
         : err instanceof Denied
         ? 403
@@ -103,6 +110,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://" + host);
   if (url.pathname.startsWith("/api/")) {
     const actor = identity(req, res);
+    if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,assistance.available());
+    if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
+    if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
     if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
     if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor});
@@ -125,6 +135,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       throw new Denied("Foreign origin.");
     const input = await body(req);
     switch (url.pathname) {
+      case '/api/ai/draft': return json(res,202,assistance.start(actor,'draft',input));
+      case '/api/ai/research': return json(res,202,assistance.start(actor,'research',input));
+      case '/api/market/estimate': return json(res,200,referenceConversion(await prices.read(),{from:priceAsset(input.from),to:priceAsset(input.to),amount:field(input.amount,'amount'),feeBps:typeof input.feeBps==='number'?input.feeBps:NaN}));
       case '/api/openings/share': return json(res,201,negotiation.share(actor,input));
       case '/api/openings/connect': return json(res,200,negotiation.connect(actor,input));
       case '/api/openings/counter': return json(res,201,negotiation.counter(actor,input));

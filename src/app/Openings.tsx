@@ -1,3 +1,4 @@
+import type { AiRun } from '../ai/service';
 import { useEffect, useRef, useState } from "react";
 import type { OpeningList, OpeningPage } from "../server/negotiation";
 import type { Board } from "../server/store";
@@ -566,6 +567,7 @@ export function OpeningDetail({ id }: { id: string }) {
                       </a>
                     )
                   )}
+                  {opening.state === 'open' && !opening.stale && <a className="ui-action" href={`${openingUrl(id)}/assistant`}>Find a way · AI</a>}
                   <a
                     className="ui-action"
                     href={`${roomUrl(opening.room)}/new-if`}
@@ -916,10 +918,16 @@ export function ConnectOpening({
     </AppShell>
   );
 }
-export function CounterOpening({ id, target }: { id: string; target: string }) {
+export function CounterOpening({ id, target, params }: { id: string; target: string; params: URLSearchParams }) {
+  const suggestionId = params.get('suggestion');
+  const suggestion = useRemote<AiRun>(suggestionId ? `ai/run?id=${encodeURIComponent(suggestionId)}` : null);
+  const suggestionIndex = Number(params.get('index'));
+  const result = suggestion.data?.result?.kind === 'research' ? suggestion.data.result : null;
+  const candidate = Number.isInteger(suggestionIndex) && suggestionIndex >= 0 ? result?.counteroffers[suggestionIndex] : undefined;
   const remote = useRemote<OpeningPage>(`opening?id=${encodeURIComponent(id)}`),
     row = remote.data?.opening;
   const original = row?.members.find((o) => o.id === target);
+  const validSuggestion = !suggestionId || (candidate?.target === target && result?.opening === id && result.version === row?.version && !suggestion.data?.stale && suggestion.data?.state === 'complete');
   return (
     <AppShell openings>
       <main className="app-page app-create">
@@ -937,7 +945,7 @@ export function CounterOpening({ id, target }: { id: string; target: string }) {
         {remote.error && (
           <ErrorNotice message={remote.error} retry={remote.refresh} />
         )}{" "}
-        {row && original && !row.stale && row.state === "open" ? (
+        {suggestionId && !suggestion.data ? (suggestion.error ? <ErrorNotice message={suggestion.error} retry={suggestion.refresh}/> : <p role="status">Checking the AI proposal…</p>) : row && original && !row.stale && row.state === "open" && validSuggestion ? (
           <>
             <details className="opening-original">
               <summary>{original.name} · Original conditions</summary>
@@ -958,10 +966,10 @@ export function CounterOpening({ id, target }: { id: string; target: string }) {
               <Availability terms={original} />
             </details>
             <Composer
-              key={`${row.version}:${target}`}
+              key={`${row.version}:${target}:${suggestionId ?? "manual"}`}
               counter
-              initial={original}
-              draftKey={`im-in-if.counter.${id}.${row.version}.${target}`}
+              initial={candidate ? { name: original.name, ...candidate.terms } : original}
+              draftKey={`im-in-if.counter.${id}.${row.version}.${target}${suggestionId ? `.ai.${suggestionId}.${suggestionIndex}` : ""}`}
               room={row.room}
               resources={[
                 ...new Set(

@@ -1,3 +1,4 @@
+import { Negotiation } from './negotiation.ts';
 import { WalletProofs } from '../payments/wallet-proofs.ts';
 import { FiberService, readFiberConfig } from "../payments/service.ts";
 import { createServer } from "node:http";
@@ -13,6 +14,7 @@ const data = resolve(process.env.IF_DATA_DIR ?? ".data");
 mkdirSync(data, { recursive: true });
 const store = new Store(resolve(data, "board.db"));
 store.ensureDefaultRooms();
+const negotiation = new Negotiation(store);
 const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const root = resolve("dist");
@@ -101,6 +103,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://" + host);
   if (url.pathname.startsWith("/api/")) {
     const actor = identity(req, res);
+    if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
+    if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
     if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor});
     if(req.method==='GET' && url.pathname==='/api/rooms')return json(res,200,store.listRooms({q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),limit:Number(url.searchParams.get('limit')??20)}));
     if (req.method === "GET" && url.pathname === "/api/activity") return json(res, 200,
@@ -121,6 +125,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       throw new Denied("Foreign origin.");
     const input = await body(req);
     switch (url.pathname) {
+      case '/api/openings/share': return json(res,201,negotiation.share(actor,input));
+      case '/api/openings/connect': return json(res,200,negotiation.connect(actor,input));
+      case '/api/openings/counter': return json(res,201,negotiation.counter(actor,input));
+      case '/api/openings/respond': return json(res,200,negotiation.respond(actor,input));
+      case '/api/openings/close': return json(res,200,negotiation.close(actor,input));
       case "/api/wallet/challenge":
         return json(res,200,walletProofs.challenge(actor,'http://'+host));
       case "/api/wallet/verify":

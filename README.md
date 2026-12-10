@@ -95,3 +95,13 @@ npm run fiber:observe -- 0xYOUR_64_HEX_DIGITS
 ```
 
 Cross-currency request: CKB contribution / USDT received requires a verified token and conversion provider. It is not enabled in the current CKB-only payment adapter. See [asset support and integration contract](docs/ASSET_SUPPORT.md).
+
+## Share an Opening and negotiate
+
+Use separate browser profiles for separate participants. In a room, publish real IFs and link your own IF with the offers you want to explore. Choose **Share Opening**, review the selected participants, give it a title and publish. Private browser proposals never appear in the Openings directory automatically. Prepared example participants cannot be shared.
+
+**Openings** searches and pages through explicitly shared proposals. Each shows missing resources and possible surplus; surplus is not a guaranteed payout. Open one and choose **Connect your IF** to search your own offers, or **Counteroffer** beside a participant to propose revised conditions. Review and send the alternative; the original IF remains unchanged until its owner accepts.
+
+The owner sees the original and proposed terms together. Acceptance withdraws the original and creates a new immutable IF. The resulting Fit has a new identity and requires fresh participant approvals. No counteroffer or connection sends a payment. A stale revision is rejected: reload, compare the latest terms and submit a fresh proposal. Lost responses can be retried without creating duplicates. Closing an Opening does not withdraw its IFs.
+
+Implementation: [negotiation service](src/server/negotiation.ts), [regression checks](tests/negotiation.test.ts), [screen contract](docs/design/studies/shared-negotiation.md).

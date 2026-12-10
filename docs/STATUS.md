@@ -1,4 +1,4 @@
-# Current handoff — December 9, 2026
+# Current handoff — December 10, 2026
 
 ## Current implementation
 
@@ -12,6 +12,12 @@ The landing was revised after the owner rejected its first composition as basic 
 
 The personal journey now has `/#me` for owned IFs, relevant Fits, saved approvals, agreements and local drafts. Dedicated IF creation includes exact review/edit before publication; success leads to discovery/sharing. Empty rooms explain the first action with measured spacing. Next actions follow actual approvals and agreements. See [personal exchange](design/studies/personal-exchange.md).
 
+## Shared negotiation
+
+Openings and Counteroffers now use SQLite state and dedicated routes: `/#openings`, an individual Opening, connect-own-IF search, sharing and counteroffer review. Only explicitly shared proposals enter discovery. Owner acceptance publishes an immutable replacement and withdraws the old IF; prior Fit approvals cannot carry over. Version checks prevent overwriting newer proposals, and retry keys recover lost replies. Samples remain excluded. Phone navigation uses a compact native disclosure with 44px links and Escape support.
+
+Local verification on December 10: six new negotiation regression cases pass. The isolated two-browser journey covers sharing, searchable contribution, counteroffer review, owner-only acceptance, persisted reload, zero inherited approvals, search/focus recovery, failed-read Retry and the real invalid-to-valid flare. Fifteen desktop/tablet/phone views at 1366/768/390/320 report zero document/header overflow, no page errors and no axe WCAG A/AA violations after correcting the first narrow-header failure. The full local check suite (51 tests), typecheck, build, documentation checks and isolated startup pass. The independent review required five fixes: owner action discovery, full availability comparisons, expired proposal capabilities, cross-room review links and readable narrow search. The independent focused verdict scores all five resolved: Ship for the reviewed shared-negotiation scope. No application payment was sent.
+
 ## Negotiation feature preview
 
 `/#preview-negotiation` adds an isolated, interactive concept for Counteroffers, a currency provider and payment readiness. Sample terms recalculate local alternatives through the existing matcher; constraints protect Jules's net minimum and include the 10 CKB fee. A fictional DEMO USD quote illustrates provider inventory, spread, gross/net and expiry. Route checks, held commitments, cancellations and releases are explicitly simulated. No LLM, live quote provider, wallet action, Fiber RPC or persistence is connected to this route. Production matching/payment behavior is unchanged.
@@ -24,7 +30,7 @@ The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines te
 
 ## Local credential setup
 
-A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API keys; the local `.env` remains ignored. App launch commands and the read-only Fiber observer load an optional `.env` through Node. Existing runtime defaults and Fiber configuration are unchanged. API adapters, provider selection and live-key validation remain pending; this setup sends no model requests or payments.
+A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API keys; the local `.env` remains ignored. App launch commands and the read-only Fiber observer load an optional `.env` through Node. Existing runtime defaults and Fiber configuration are unchanged. The adapters remain pending. Separate December 9 connectivity checks passed for OpenAI gpt-6.2-sol, Claude Haiku 5.5, authenticated CoinGecko Demo prices and keyless CoinPaprika prices for CKB/USDT/USDC. These were tiny model requests and read-only prices, not application AI or exchange integration. Secrets remain local.
 
 ## Verification
 
@@ -68,7 +74,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-0. Implement the requested shared Openings and Counteroffers from the explored contracts in the personal-exchange study. CKB contribution / USDT received is separately requested: verify the exact token, conversion provider and both asset legs before exposing that choice. See [asset support](ASSET_SUPPORT.md); the current adapter is CKB-only and is not an automatic swap service.
+0. Integrate AI-assisted drafting/negotiation, two-source prices and provider offers into the persistent Openings/Counteroffers flow. CKB contribution / USDT received is separately requested: verify the exact token, conversion provider and both asset legs before exposing that choice. See [asset support](ASSET_SUPPORT.md); the current adapter is CKB-only and is not an automatic swap service.
 
 1. Obtain the pending explicit approval, run the two exact testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
 2. Test JoyID and UTXO Global with actual owner-controlled wallets. Decide the production wallet-to-Fiber custody/funding architecture before claiming self-custody.

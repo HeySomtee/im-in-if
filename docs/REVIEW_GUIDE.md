@@ -21,7 +21,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 
 | Area | Inspect | Boundary or next proof |
 | --- | --- | --- |
-| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings and Counteroffers are persistent; AI and provider conversion remain integration work. |
+| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings, Counteroffers and verified AI assistance are persistent. Reference prices are live; token fulfillment remains separate integration work. |
 | Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
 | Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [adapter](../src/payments/rpc.ts), [service](../src/payments/service.ts) | Funded channels and fake-adapter tests are not completed application payments. See STATUS for actual evidence. |
 | Technical soundness | [Matcher](../src/matching/search.ts), [fee checks](../tests/fees.test.ts), [recovery tests](../tests/fiber-service.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
@@ -30,6 +30,10 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 | Documentation | [Reader map and standard](DOCUMENTATION.md), [checks](../scripts/check-docs.ts) | Link existence cannot prove an explanation accurate; reproduce and challenge it. |
 | Practical utility | [Unseeded exchange tutorial](../README.md), [matching tests](../tests/matching.test.ts) | User acceptance and physical fulfillment are separate from mathematical compatibility. |
 | Future potential | [Next work](STATUS.md), [asset contract](ASSET_SUPPORT.md) | Roadmap statements are plans, not shipped integrations. |
+
+## AI and market path
+
+Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orchestration](../src/ai/service.ts), [two-source price policy](../src/market/prices.ts) and their failure/precision tests. AI operates through real database search and deterministic matching, with explicit review before mutation. Live market prices are reference data; they do not prove funded Fiber token routes.
 
 ## Challenge the important claims
 

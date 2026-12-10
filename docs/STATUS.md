@@ -18,6 +18,14 @@ Openings and Counteroffers now use SQLite state and dedicated routes: `/#opening
 
 Local verification on December 10: six new negotiation regression cases pass. The isolated two-browser journey covers sharing, searchable contribution, counteroffer review, owner-only acceptance, persisted reload, zero inherited approvals, search/focus recovery, failed-read Retry and the real invalid-to-valid flare. Fifteen desktop/tablet/phone views at 1366/768/390/320 report zero document/header overflow, no page errors and no axe WCAG A/AA violations after correcting the first narrow-header failure. The full local check suite (51 tests), typecheck, build, documentation checks and isolated startup pass. The independent review required five fixes: owner action discovery, full availability comparisons, expired proposal capabilities, cross-room review links and readable narrow search. The independent focused verdict scores all five resolved: Ship for the reviewed shared-negotiation scope. No application payment was sent.
 
+## AI and market assistance
+
+Live optional AI now drafts editable IFs and researches shared Openings through real database queries and the deterministic matcher. Proposed counteroffers preserve minimums, resource identities and availability; only owner acceptance changes an IF. Actor-scoped runs survive reload, retries preserve request IDs, interrupted runs recover as explicit errors, and changed or withdrawn participants invalidate old results. The user-facing summary comes from verification rather than model prose. OpenAI gpt-6.2-sol is primary, with Claude Haiku 5.5 transport/format fallback; refusals are not bypassed.
+
+The currency desk compares CoinGecko Demo with keyless CoinPaprika for CKB/USDT/USDC. Two fresh agreeing sources are required for an integer reference estimate; the independent provider fee is capped at 5% even at tiny precision. Estimates do not reserve funds or enable token payments. The 10 CKB Fit success fee remains separate. [Behavior, privacy and recovery](AI_MARKET.md).
+
+December 10 evidence: live synthetic AI draft, three-person stored-offer Fit, constrained counteroffer and direct Claude structured output passed. Live prices from both sources passed. The browser journey exercised editable handoff, counteroffer send/owner acceptance, stale actions, lost-response Retry, disabled duplicate request, reload, changed estimate inputs, fee rejection, keyboard access and simulated cache expiry. Fourteen desktop/tablet/phone views pass overflow and axe A/AA checks; the small-phone glass text was separately inspected in a scrolled viewport. Full checks pass with 64 tests, plus isolated documentation startup. [Design study and evidence](design/studies/ai-market-assistance.md). Independent finish review: Ship for this AI/reference-price scope, with no material defects remaining after the recorded corrections. Actual asset routes, production identity and Fiber receipts remain separate gates.
+
 ## Negotiation feature preview
 
 `/#preview-negotiation` adds an isolated, interactive concept for Counteroffers, a currency provider and payment readiness. Sample terms recalculate local alternatives through the existing matcher; constraints protect Jules's net minimum and include the 10 CKB fee. A fictional DEMO USD quote illustrates provider inventory, spread, gross/net and expiry. Route checks, held commitments, cancellations and releases are explicitly simulated. No LLM, live quote provider, wallet action, Fiber RPC or persistence is connected to this route. Production matching/payment behavior is unchanged.
@@ -30,7 +38,7 @@ The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines te
 
 ## Local credential setup
 
-A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API keys; the local `.env` remains ignored. App launch commands and the read-only Fiber observer load an optional `.env` through Node. Existing runtime defaults and Fiber configuration are unchanged. The adapters remain pending. Separate December 9 connectivity checks passed for OpenAI gpt-6.2-sol, Claude Haiku 5.5, authenticated CoinGecko Demo prices and keyless CoinPaprika prices for CKB/USDT/USDC. These were tiny model requests and read-only prices, not application AI or exchange integration. Secrets remain local.
+A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API keys; the local `.env` remains ignored. App launch commands and the read-only Fiber observer load an optional `.env` through Node. Existing runtime defaults and Fiber configuration are unchanged. The AI and reference-price adapters are now connected; see [their contracts](AI_MARKET.md). Separate December 9 connectivity checks passed for OpenAI gpt-6.2-sol, Claude Haiku 5.5, authenticated CoinGecko Demo prices and keyless CoinPaprika prices for CKB/USDT/USDC. These were tiny model requests and read-only prices, not application AI or exchange integration. Secrets remain local.
 
 ## Verification
 
@@ -74,7 +82,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-0. Integrate AI-assisted drafting/negotiation, two-source prices and provider offers into the persistent Openings/Counteroffers flow. CKB contribution / USDT received is separately requested: verify the exact token, conversion provider and both asset legs before exposing that choice. See [asset support](ASSET_SUPPORT.md); the current adapter is CKB-only and is not an automatic swap service.
+0. Complete multi-branch provider offers and inventory/quote workflow. AI-assisted drafting/negotiation and two-source reference prices are implemented. CKB contribution / USDT received is separately requested: verify the exact token, conversion provider and both asset legs before exposing that choice. See [asset support](ASSET_SUPPORT.md); the current adapter is CKB-only and is not an automatic swap service.
 
 1. Obtain the pending explicit approval, run the two exact testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
 2. Test JoyID and UTXO Global with actual owner-controlled wallets. Decide the production wallet-to-Fiber custody/funding architecture before claiming self-custody.

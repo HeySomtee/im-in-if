@@ -37,7 +37,7 @@ Committed inventory cannot be cancelled as a planning hold while money might be 
 - An expired, paused, changed or capacity-constrained quote cannot become a new reservation. Refresh the provider and request a fresh quote.
 - The server rechecks provider revision and capacity after fetching prices; a change during network latency does not create an outdated commitment.
 - Same actor/request ID/payload recovers the existing mutation. Changed payload with the same ID is rejected. A retry after expiry returns the expired reservation; it never silently renews it.
-- Request IDs survive local page reload. A lost reservation reply is resolved from persisted status; retry does not create a second hold. Quotes and reservation details are visible only to their requester and provider.
+- Request IDs survive local page reload. A lost reservation reply is resolved from persisted status; retry does not create a second hold. Private quote history is visible only to the requester and provider. Preparing a currency Fit shares its exact quote terms with all selected Fit participants; its review link remains participant-only.
 - Quote requests are capped at 100 per browser identity per hour. Browser identities and declared capacity are not production authentication, proof of funds, custody or abuse prevention.
 - Switching the output currency clears the numeric recipient minimum, including when choosing an input implicitly changes the output. Check it again in the final review.
 

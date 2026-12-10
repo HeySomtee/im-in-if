@@ -42,7 +42,7 @@ The owner wants CKB contributions with USDT received by the IF creator. This is 
 
 An operator-configured token binds its CKB testnet network, complete type script and integer precision. Canonical resources are derived from that identity, not the display symbol. Reserved symbols—including configured aliases—cannot enter the database as ordinary barter resources. Every monetary leg in a multi-person provider Fit is checked, including assets outside the quoted pair.
 
-Before approval and again before sending, Fiber dry-run must find a route within the zero-fee allowance. A successful dry-run reserves nothing. Channel balances are informative; they do not prove a future payment will succeed. `/#network` shows configured assets and only the current participant’s paired channels.
+Provider currency-Fit approvals check every monetary route with Fiber dry-run. Ordinary Fit approval commits terms without checking routes. Every live payment checks its own route within the zero-fee allowance immediately before sending. A successful dry-run reserves nothing. Channel balances are informative; they do not prove a future payment will succeed. `/#network` shows configured assets and only the current participant’s paired channels.
 
 The recipient may explicitly renew an expired invoice **only** after both bound nodes establish that it was never sent. Previous hashes remain in history; duplicate renewals recover the same replacement. Lost invoice-creation replies can recover the expired original before renewal. Any prior send, pending or uncertain outcome blocks replacement. Previously sent terminal-failed invoices that subsequently expire still need operator diagnosis; they are not automatically replaced.
 

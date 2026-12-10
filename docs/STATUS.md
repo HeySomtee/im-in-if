@@ -52,7 +52,7 @@ The demo workflow now requires explicit Fiber capability callouts whenever a dem
 
 ## Documentation and quality workflow
 
-The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only; a fresh-checkout, full-journey and hosted release rehearsal remains required.
+The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only. The later clean-checkout/full-journey rehearsal below now passes; hosting stays local by owner instruction.
 
 ## Local credential setup
 
@@ -94,12 +94,18 @@ The adapter binds testnet UDT scripts and precision into invoices and persisted 
 
 `/#network` shows exact configured assets and the current account’s paired channels. Actual read-only native CKB dry-run/channel inspection passed. Payment routes are checked again before sending and never described as reserved liquidity. Never-sent expired invoices can be explicitly renewed after both nodes verify their unsent status; old hashes persist, including recovery after a lost creation reply. Previously sent or uncertain expired invoices are not automatically replaced. Barter agreements finish through participant completion without money or fee.
 
-Independent backend review returned **Ship for the local backend scope** after 25 focused payment/asset tests passed. It closed normalized aliases, third-asset routes, asynchronous stale terms, provider/protocol fee accounting, actionable route errors and lost-response/expiry recovery. Full local checks pass: **90 tests**, typecheck, build, 45-page documentation validation and isolated startup. The corrected22-view browser run has zero axe A/AA findings, overflow or page errors and exercises lost replies, persistent errors, keyboard jumps and archived asset metadata. Final UI review and release checks are recorded in [the settlement study](design/studies/currency-settlement.md). No genuine USDT/USDC transfer, atomicity, external wallet funding or production custody claim follows from these tests.
+Independent backend review returned **Ship for the local backend scope** after 25 focused payment/asset tests passed. It closed normalized aliases, third-asset routes, asynchronous stale terms, provider/protocol fee accounting, actionable route errors and lost-response/expiry recovery. Full local checks pass: **90 tests**, typecheck, build, 45-page documentation validation and isolated startup. The corrected 22-view browser run has zero axe A/AA findings, overflow or page errors and exercises lost replies, persistent errors, keyboard jumps and archived asset metadata. Independent UI review also returned **Ship** after verifying 320/390/1366 layouts, 44px phone actions and stale-modal safeguards with zero payment requests. Release checks are recorded in [the settlement study](design/studies/currency-settlement.md). No genuine USDT/USDC transfer, atomicity, external wallet funding or production custody claim follows from these tests.
 
 
 Wallets opens a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody remain open; local account recovery is implemented.
 
 Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md), [setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [payment/wallet study](design/studies/fiber-wallets.md). Private node data, codes, cookies and test databases remain ignored.
+
+## Clean-checkout release rehearsal
+
+Candidate `7490bac81db249a63908fc6597fcd2c83d7d6e3c` was checked out into a new detached worktree on Node 24.14.0. A fresh `npm ci`, all 90 tests, typecheck, production build, documentation checks and isolated startup passed. No `.env`, node store or database was copied into that checkout. The known optional wallet chunk size advisory and 20 low-severity dependency findings remain; no high/moderate/critical dependency finding was reported.
+
+Four independent browser contexts created an unfamiliar Community projection night room and four IFs through the UI. Three participants exchanged a projector loan, catering trays and venue hours, approved the exact Fit and confirmed completion. The competing fourth Fit became unavailable. No monetary leg or protocol fee was created. The completed agreement survived a process restart and read-only lookup. [Sanitized rehearsal record](evidence/fresh-release-20261210.json). Real native CKB receipt restart evidence is recorded separately above; no additional transfers were made.
 
 ## Local workspace
 
@@ -113,6 +119,6 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 1. External integration: verify genuine token identities and funded directional routes before any real cross-currency rehearsal. Additional transfers need their own explicit authorization. Existing native payout/fee evidence is complete.
 2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this local node architecture.
-3. Release/submission: fresh-checkout rehearsal and final UI review are being completed for this slice. Keep hosting local as requested. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
+3. Release/submission: fresh-checkout rehearsal and final UI review are complete for this local slice. Keep hosting local as requested. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

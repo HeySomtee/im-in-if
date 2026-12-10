@@ -36,6 +36,10 @@ Impeccable context loading was unavailable earlier in the session; no detector r
 - [verified-fiber-receipts-desktop-20261210-133144-1cb1c9.png](settlement-evidence/verified-fiber-receipts-desktop-20261210-133144-1cb1c9.png)
 - [fiber-network-readiness-phone-20261210-133144-58871e.png](settlement-evidence/fiber-network-readiness-phone-20261210-133144-58871e.png)
 
-All 90 repository tests, typecheck, production build, 45-page documentation check and isolated documentation startup pass. The backend reviewer independently passed25 focused payment/asset cases and returned Ship for the local backend scope. UI review verdict and fresh-checkout revision are recorded in STATUS after their final checks.
+All 90 repository tests, typecheck, production build, 45-page documentation check and isolated documentation startup pass. The backend reviewer independently passed 25 focused payment/asset cases and returned Ship for the local backend scope. UI review verdict and fresh-checkout revision are recorded in STATUS after their final checks.
 
-The first review captures remain intact for comparison: [initial desktop decision](settlement-evidence/currency-fit-review-desktop-20261210-132121-9e7b0f.png) and [initial completed phone](settlement-evidence/currency-fit-synthetic-complete-phone-20261210-132121-1b8dd7.png). The13:31 packet above supersedes them.
+The first review captures remain intact for comparison: [initial desktop decision](settlement-evidence/currency-fit-review-desktop-20261210-132121-9e7b0f.png) and [initial completed phone](settlement-evidence/currency-fit-synthetic-complete-phone-20261210-132121-1b8dd7.png). The 13:31 packet above supersedes them.
+
+## Independent final review
+
+The UI reviewer returned **Ship for the reviewed currency-settlement UI scope**. Independent headless Edge checks covered 320/390/1366 layouts, 44px phone actions, 16px decision headings and focused keyboard jumps. GET-only response overrides verified that an already-paid hash closes authorization, a changed hash requires fresh review, and expiry disables Pay. Those checks sent **zero payment requests**. No material UI findings remained; physical-device and installed-wallet verification are still outside that evidence.

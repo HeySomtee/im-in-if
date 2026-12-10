@@ -31,6 +31,10 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 | Practical utility | [Unseeded exchange tutorial](../README.md), [matching tests](../tests/matching.test.ts) | User acceptance and physical fulfillment are separate from mathematical compatibility. |
 | Future potential | [Next work](STATUS.md), [asset contract](ASSET_SUPPORT.md) | Roadmap statements are plans, not shipped integrations. |
 
+## Account access path
+
+Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. Challenge session revocation, wallet replacement and preservation of IF ownership in [the account checks](../tests/accounts.test.ts). This remains a local testnet application with server-operated Fiber nodes.
+
 ## AI and market path
 
 Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orchestration](../src/ai/service.ts), [two-source price policy](../src/market/prices.ts) and their failure/precision tests. AI operates through real database search and deterministic matching, with explicit review before mutation. Inspect [provider IFs](PROVIDER_IFS.md) and [capacity/restart tests](../tests/providers.test.ts) for multi-branch reservation accounting. Live market prices and declared capacity do not prove funded Fiber token routes.

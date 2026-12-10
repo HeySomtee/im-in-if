@@ -1,0 +1,29 @@
+# Keep access to your exchange
+
+Open **Wallets → Account access & recovery**, or `/#account`. You can start using the app without signing in. Before changing browsers, save a recovery method.
+
+## Recovery key
+
+Generate a key, copy it into a password manager, confirm that you saved it, then activate it. The key appears only while you are saving it; the server stores its SHA-256 digest. The key grants access to the account and any paired server-operated testnet node. Treat it as a password. Never include it in screenshots, URLs, logs or source control.
+
+In another browser open Account access, enter the saved key and explicitly switch accounts. Published IFs, approvals, provider records and node pairing belong to the recovered account. Accounts are never merged. Unpublished drafts are stored only on the device, scoped by account. The first upgraded browser session adopts its existing cookie identity and local drafts without changing published records.
+
+A replacement key invalidates the old key. Saving is versioned and retry-safe: retry the same key after a lost reply; refresh if another tab changed access. Recovery does not silently log out other devices. Use **Sign out other browsers** when needed.
+
+## Wallet sign in
+
+Link a supported signing wallet from Account access while you still have access to your original account. The message explicitly says **account wallet link**, includes origin, testnet, nonce and five-minute expiry, and does not authorize payment. Connecting a wallet or signing the separate ownership proof in Wallets does not link an account.
+
+On another device select **Sign in with linked wallet** and sign its new account message. An unlinked wallet cannot recover existing IFs. One wallet can be linked to one account; one account has one linked wallet. To replace a lost or compromised wallet, recover with your saved key, open **Replace or remove this wallet**, enter that key and remove the old wallet. Removal also signs out other browsers. Then link the replacement.
+
+Actual JoyID passkey/installed-extension prompts still require owner-controlled testing. Regression tests use real signatures from ephemeral unfunded CKB keys; those tests do not prove every wallet adapter.
+
+## Sessions and recovery limits
+
+Sessions last 30 days and are revocable on the server. Signing out retains published records. A revoked or expired cookie cannot reclaim its old account; the app asks you to explicitly start a new session and sign back in. Stale tabs cannot submit commands under a newly switched account. Pending wallet verification is rejected if its session ends.
+
+Five failed signatures exhaust a challenge. Account wallet challenges and recovery attempts are bounded per account/hour. This local-only app is not an internet-scale abuse-resistant authentication service. Keep it on loopback; do not expose its HTTP port through a public tunnel. Recovery keys are bearer credentials, not multi-factor authentication. Lost browser access plus lost recovery key and linked wallet means the app cannot recover the account for you.
+
+The existing database contains account ownership, recovery digests, pairing bindings and payment secrets. Back it up together with private Fiber node stores. This feature does not make the server-operated Fiber nodes self-custodial, and sign-in never authorizes a payment.
+
+Implementation: [accounts](../src/server/accounts.ts), [account regressions](../tests/accounts.test.ts), [screen study](design/studies/account-access.md). [Wallet boundary](WALLETS.md).

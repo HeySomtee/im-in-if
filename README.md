@@ -13,7 +13,7 @@ npm ci
 npm run demo
 ```
 
-Open http://127.0.0.1:4173 for the landing page. /#me gathers your IFs, relevant Fits, agreements and local drafts. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie identifies each browser profile. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
+Open http://127.0.0.1:4173 for the landing page. /#me gathers your IFs, relevant Fits, agreements and local drafts. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie holds a revocable account session. Save a recovery key or link a signing wallet at /#account before changing browsers; [account access](docs/ACCOUNTS.md) explains recovery and session management. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
 ## Local API credentials
 

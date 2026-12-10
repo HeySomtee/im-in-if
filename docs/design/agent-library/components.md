@@ -49,3 +49,7 @@ The public landing uses real room search/results and honest empty/error states. 
 - `Composer`: conditions → exact review → publish, preserving draft/retry identity. No POST on the review step. Phone resource/quantity fields stack, with 44px form actions.
 - `Journey`: first-IF guidance, room-link copy/fallback, owned publication notice and truthful approval/payment progress. Prefer one useful next action over repeating the same instruction across two panels.
 - `Workspace`: server-verified proposal drives valid state and cinematic cue. Prepared default examples initialize once, without replacing nonempty user drafts; explicit Clear persists. Sample and real offers cannot form one Fit.
+
+## Checkboxes
+
+Use native `input[type="checkbox"]` and the shared `system.css` rule. The face is fully transparent in unchecked, checked, indeterminate, hover, focus and disabled states. No fill, gradient, backdrop/filter blur, shadow or frosted panel material. A thin directional rim and crisp tick provide the glass effect. Keep the label at least 44px on phones, Space-key activation and a separate focus cue. Forced-colors native rendering is the accessibility exception. Review computed background/filter values and rendered results across states; never add a local override. This owner constraint takes precedence over general glass-panel recipes.

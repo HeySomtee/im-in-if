@@ -65,4 +65,4 @@ The approved material now extends to `/#me`, exact IF review before publishing, 
 
 ## Clear glass checkboxes
 
-Owner refinement, December 10: all checkboxes use clear glass with almost no fill and no frosted blur. Shared native-input styling in system.css uses an 18px transparent face, a thin directional light edge and a crisp light tick. Checked state adds only a 7% glacier tint; labels retain the full touch target. Keep keyboard focus independent and restore the native control in forced colors. Do not add opaque sand fills or backdrop blur to individual checkbox components.
+Owner refinement, December 10: all checkboxes have a fully transparent face in every state, including checked and disabled. No fill, gradient wash, frosted blur or shadow haze. The 18px control gets its glass character from a thin directional rim and a crisp tick. Labels retain full touch targets. Keep keyboard focus independent and restore native controls in forced colors. This is a mandatory shared rule, not a per-screen styling choice; see [component contract](docs/design/agent-library/components.md#checkboxes).

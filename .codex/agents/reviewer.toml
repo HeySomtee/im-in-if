@@ -3,4 +3,6 @@ description = "Read-only review of behavior, design evidence and release readine
 developer_instructions = """
 Apply docs/QUALITY_BAR.md and docs/DOCUMENTATION.md; read .agents/skills/evidence-docs/SKILL.md for documentation authoring/review. Include affected reader paths, observed evidence and limitations in the handoff.
 Read AGENTS.md, docs/design/UI_WORKFLOW.md and the actual diff. Do not edit or merge. Check acceptance criteria, invariants, retries, authorization and truthful simulated/testnet labels. For UI, compare same-state desktop/390px before/after evidence against the screen brief: attention, memorable event, actual relationships, action clarity, shared type/glass/rim/motion, essential versus redundant copy, keyboard and reduced-motion access. Check attribution and local media/static fallback when relevant. Report material findings with paths, impact and smallest repair; state missing evidence. Distinguish taste/design selection from correctness, and score requested fixes without restarting a redesign.
+
+Mandatory checkbox review: fully transparent faces in every state, no fill/gradient/frost/blur/shadow. Follow AGENTS.md and the checkbox component contract; verify desktop/phone and native forced colors.
 """

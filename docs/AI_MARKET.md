@@ -43,3 +43,5 @@ Deterministic checks: [AI tests](../tests/assistance.test.ts), [price/rounding t
 - [CoinGecko Demo simple price](https://docs.coingecko.com/demo/reference/simple-price) and [CoinPaprika exact-coin ticker](https://docs.coinpaprika.com/api-reference/tickers/get-ticker-for-a-specific-coin).
 
 These integrations do not prove production capacity, asset liquidity, customer demand or an application Fiber payment.
+
+The separate [provider workflow](PROVIDER_IFS.md) adds persisted multi-branch terms and logical reservations against declared capacity. The plain currency calculator remains reference-only and reserves nothing. Neither path verifies funds or executes a token payment.

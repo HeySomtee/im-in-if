@@ -1,3 +1,4 @@
+import { Providers } from '../market/providers.ts';
 import { Models, AiUnavailable } from '../ai/models.ts';
 import { Assistance } from '../ai/service.ts';
 import { MarketPrices, PriceUnavailable, priceAsset, referenceConversion } from '../market/prices.ts';
@@ -20,6 +21,7 @@ store.ensureDefaultRooms();
 const negotiation = new Negotiation(store);
 const assistance = new Assistance(store, negotiation, new Models({ openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY }));
 const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY });
+const providers = new Providers(store, prices);
 const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const root = resolve("dist");
@@ -112,6 +114,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     const actor = identity(req, res);
     if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,assistance.available());
     if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
+    if(req.method==='GET' && url.pathname==='/api/providers')return json(res,200,providers.list(actor,{q:url.searchParams.get('q')??'',from:url.searchParams.has('from')?priceAsset(url.searchParams.get('from')):undefined,to:url.searchParams.has('to')?priceAsset(url.searchParams.get('to')):undefined,offset:Number(url.searchParams.get('offset')??0)}));
+    if(req.method==='GET' && url.pathname==='/api/providers/mine')return json(res,200,{provider:providers.mine(actor)});
+    if(req.method==='GET' && url.pathname==='/api/provider')return json(res,200,providers.get(actor,field(url.searchParams.get('id'),'provider IF')));
+    if(req.method==='GET' && url.pathname==='/api/providers/quotes')return json(res,200,providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0)));
+    if(req.method==='GET' && url.pathname==='/api/providers/quote')return json(res,200,providers.quote(actor,field(url.searchParams.get('id'),'quote')));
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
     if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
@@ -135,6 +142,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       throw new Denied("Foreign origin.");
     const input = await body(req);
     switch (url.pathname) {
+      case '/api/providers/save': return json(res,201,providers.save(actor,input));
+      case '/api/providers/pause': return json(res,200,providers.pause(actor,input));
+      case '/api/providers/estimate': return json(res,201,await providers.estimate(actor,input));
+      case '/api/providers/reserve': return json(res,200,providers.reserve(actor,input));
+      case '/api/providers/cancel': return json(res,200,providers.cancel(actor,input));
       case '/api/ai/draft': return json(res,202,assistance.start(actor,'draft',input));
       case '/api/ai/research': return json(res,202,assistance.start(actor,'research',input));
       case '/api/market/estimate': return json(res,200,referenceConversion(await prices.read(),{from:priceAsset(input.from),to:priceAsset(input.to),amount:field(input.amount,'amount'),feeBps:typeof input.feeBps==='number'?input.feeBps:NaN}));

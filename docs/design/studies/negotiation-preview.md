@@ -19,7 +19,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Natural-language interpretation is not wired to an LLM. User-adjustable structured terms drive real local candidate calculations.
 
 ## Demo narration to retain
-“One person has CKB. Another wants a different currency. A third says, ‘I’m in—if I earn the spread.’ Fiber connects the payments. We gave the currency mismatch a seat at the table.”
+“One person has CKB. Another wants a different currency. A third says, ‘I’m in—if I earn the fee.’ Fiber connects the payments. We gave the currency mismatch a seat at the table.”
 Use only alongside behavior actually implemented at recording time. Label illustrative tokens and simulated flows.
 
 

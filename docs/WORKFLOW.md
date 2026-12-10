@@ -27,3 +27,9 @@ Attempt remote branch protection requiring check/policy and blocking deletion/fo
 Node is pinned in .nvmrc. PowerShell can use npm.cmd when npm.ps1 is blocked; do not alter execution policy. For sandbox Git ownership warnings, use `git -c safe.directory=<exact checkout> ...`, never wildcard trust.
 
 The supplied kit was committed once to seed empty main/dev. All subsequent setup/previews/fixes/releases go through PRs. Preserve true authorship/dates; never reconstruct a fictional history.
+
+## Temporary local CI
+
+The owner authorized a temporary repository-scoped Windows runner after exhausting hosted Actions usage. Both workflows retain their actual checks and select runner labels from the `IF_CI_RUNNER` repository variable; without it they use `ubuntu-latest`. The temporary label set is `["self-hosted","Windows","X64","im-in-if-release"]`. Bash is supplied by Git for Windows; Node remains pinned by `.nvmrc`. Fork PRs cannot execute these jobs, and checkout does not persist its token.
+
+Run only reviewed same-repository code on this machine. Do not install the runner as a permanent service, include application credentials in its working checkout, or publish runner diagnostics. The registration and credentials stay in ignored private storage. Remove the runner registration and clear `IF_CI_RUNNER` when release work finishes. This is real CI execution, not a manually fabricated check status. Hosted Linux verification can resume when account usage is available; Windows checks do not establish Linux deployment success.

@@ -17,7 +17,7 @@ Open http://127.0.0.1:4173 for the landing page. /#me gathers your IFs, relevant
 
 ## Local API credentials
 
-Copy [.env.example](.env.example) to `.env` if the local file does not exist. Fill in `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` there; keep the tracked example blank. The two `MARKET_DATA_*_API_KEY` fields are reserved until providers and asset coverage are selected. AI and live pricing adapters are not connected yet; adding a key does not enable those features.
+Copy [.env.example](.env.example) to `.env` if the local file does not exist. Fill in `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` there; keep the tracked example blank. Use a CoinGecko Demo key for `MARKET_DATA_PRIMARY_API_KEY`. CoinPaprika is the keyless secondary feed; leave `MARKET_DATA_SECONDARY_API_KEY` blank. The app uses OpenAI for structured drafting/search planning and Claude as a transport/format fallback. Both AI providers are optional; manual exchange flows work without keys. See [AI and market contracts](docs/AI_MARKET.md).
 
 `npm run dev`, `npm run demo`, `npm run preview` and `npm run fiber:observe` load `.env` if present, using the pinned Node runtime. Existing process environment values take precedence. Restart the process after editing credentials. Missing or empty provider credentials leave the current local exchange available. Runtime overrides such as `PORT`, `IF_DATA_DIR` and `FIBER_CONFIG` are omitted so their existing defaults stay intact.
 
@@ -47,6 +47,8 @@ The search grows a group by its unmet resource and stops that branch when it is 
 | src/design | Shared components, typography, colors and controls. Preview at /#design |
 | src/matching | Validated terms, allocation, candidate search and verification |
 | src/server | HTTP, SQLite, local sessions and isolated example fixtures |
+| src/ai | Actor-scoped AI runs, structured models, real search tools and constrained alternatives |
+| src/market | Two-source reference prices and exact base-unit conversion |
 | src/payments | Bound Fiber invoices, authorization, recovery, receipts and CKB wallet proofs |
 | tests | Native Node tests for matching, storage and Fiber observations |
 | .codex/agents | Scoped UI, matcher, Fiber and independent reviewer instructions |
@@ -105,3 +107,11 @@ Use separate browser profiles for separate participants. In a room, publish real
 The owner sees the original and proposed terms together. Acceptance withdraws the original and creates a new immutable IF. The resulting Fit has a new identity and requires fresh participant approvals. No counteroffer or connection sends a payment. A stale revision is rejected: reload, compare the latest terms and submit a fresh proposal. Lost responses can be retried without creating duplicates. Closing an Opening does not withdraw its IFs.
 
 Implementation: [negotiation service](src/server/negotiation.ts), [regression checks](tests/negotiation.test.ts), [screen contract](docs/design/studies/shared-negotiation.md).
+
+## Ask the assistant; review the result
+
+In **Write an IF**, open **Describe your IF**, state quantities and units on both sides, and choose **Draft with AI**. Answer any clarification by editing your description. **Use these conditions** replaces the editable form only after you choose it. Review and publish separately.
+
+On a real shared Opening, choose **Find a way · AI**. The model plans resource searches, the app searches stored offers and verifies candidate Fits, then validates proposed give-limit changes against unchanged minimums and availability. Review a Fit or review/send a counteroffer through the existing flow. The IF owner still decides whether to accept. Results, actual search counts and model provenance survive reload; changed Opening revisions disable old result actions. No model can publish, approve or pay.
+
+Open **Currencies** to compare CoinGecko and CoinPaprika and calculate a reference estimate. Both assets need two fresh sources within 2%; stale or disputed prices block an estimate. Provider fees are 0–5%, rounded down to the output base unit. The separate 10 CKB Fit fee is not part of this reference calculator. USDT/USDC price support does not enable a Fiber token route. [Failure recovery, limits and sources](docs/AI_MARKET.md).

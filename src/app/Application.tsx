@@ -1,8 +1,9 @@
+import { Market } from './Market';
 import { Openings, ShareOpening, OpeningDetail, ConnectOpening, CounterOpening } from './Openings';
 import { useEffect, useState } from 'react';
 import type { Store, Board } from '../server/store';
 import { Action } from '../design/system';
-import { Composer } from './Composer';
+import { AssistedComposer, OpeningAssistant } from './Assistance';
 import { Workspace } from './Workspace';
 import { Home } from './Home';
 import { MyExchange } from './MyExchange';
@@ -26,7 +27,7 @@ function NewRoom({ intent }: { intent?: string }) {
 }
 function NewIf({ room }: { room: string }) {
   const remote = useRemote<Board>(`board?${new URLSearchParams({ room, matches: '0' })}`);
-  return <AppShell><main className="app-page app-create"><a className="app-back" href={roomUrl(room)}>Back to {remote.data?.room?.name ?? 'room'}</a><div className="app-heading"><div><h1>Write an IF.</h1><p>Set your terms. A Fit must satisfy every participant’s conditions.</p></div></div>{remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}{!remote.data && !remote.error && <p role="status">Opening your draft…</p>}{remote.data && <Composer room={room} resources={[...new Set(remote.data.orders.flatMap(o => [...o.give, ...o.need].map(l => l.resource)))]} close={() => { location.hash = roomUrl(room); }} save={async value => { const posted = await api<{ id: string }>('orders', { ...value, room }); location.hash = `${roomUrl(room)}?mine=1&posted=${encodeURIComponent(posted.id)}`; return true; }} />}</main></AppShell>;
+  return <AppShell><main className="app-page app-create"><a className="app-back" href={roomUrl(room)}>Back to {remote.data?.room?.name ?? 'room'}</a><div className="app-heading"><div><h1>Write an IF.</h1><p>Set your terms. A Fit must satisfy every participant’s conditions.</p></div></div>{remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}{!remote.data && !remote.error && <p role="status">Opening your draft…</p>}{remote.data && <AssistedComposer room={room} resources={[...new Set(remote.data.orders.flatMap(o => [...o.give, ...o.need].map(l => l.resource)))]} close={() => { location.hash = roomUrl(room); }} save={async value => { const posted = await api<{ id: string }>('orders', { ...value, room }); location.hash = `${roomUrl(room)}?mine=1&posted=${encodeURIComponent(posted.id)}`; return true; }} />}</main></AppShell>;
 }
 export function Application({ hash }: { hash: string }) {
   const [ready, setReady] = useState(false), [error, setError] = useState('');
@@ -43,8 +44,10 @@ export function Application({ hash }: { hash: string }) {
   if (parts[0] === 'openings' && parts[1]) {
     if (parts.length === 2) return <OpeningDetail key={parts[1]} id={parts[1]}/>;
     if (parts.length === 3 && parts[2] === 'connect') return <ConnectOpening key={parts[1]} id={parts[1]} params={params}/>;
-    if (parts.length === 4 && parts[2] === 'counter') return <CounterOpening key={parts[1] + parts[3]} id={parts[1]} target={parts[3]}/>;
+    if (parts.length === 3 && parts[2] === 'assistant') return <OpeningAssistant key={parts[1]} id={parts[1]}/>;
+    if (parts.length === 4 && parts[2] === 'counter') return <CounterOpening key={hash} id={parts[1]} target={parts[3]} params={params}/>;
   }
+  if (path === 'market') return <Market/>;
   if (path === 'me') return <MyExchange params={params} />;
   if (path === 'rooms' || path === 'board') return <Rooms params={params} />;
   if (path === 'rooms/new') return <NewRoom intent={params.get('intent') ?? undefined} />;

@@ -188,7 +188,7 @@ export class FiberService {
       network: "CKB testnet",
       configured: !!this.config,
       assets: this.assets,
-      missing: ["USDT", "USDC"].filter(
+      missing: ["USDT", "USDC", "CWBTC"].filter(
         (symbol) => !this.assets.some((a) => a.symbol === symbol),
       ),
       custody: "server-operated",

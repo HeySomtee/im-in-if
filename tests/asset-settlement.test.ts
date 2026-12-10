@@ -494,7 +494,7 @@ test("a barter agreement completes through participant confirmations with no fee
 test("normalized reserved assets cannot bypass publishing, counteroffers, acceptance or legacy completion", async (t) => {
   const f = fixture(t, false),
     room = f.store.createRoom("Reserved asset validation").id;
-  for (const resource of ["USDT", "ＵＳＤＴ", "FIBER:" + "a".repeat(64)])
+  for (const resource of ["USDT", "ＵＳＤＴ", "CWBTC", "ＣＷＢＴＣ", "FIBER:" + "a".repeat(64)])
     assert.throws(
       () =>
         f.store.publish("buyer", {
@@ -543,15 +543,12 @@ test("normalized reserved assets cannot bypass publishing, counteroffers, accept
         .record,
     ),
   );
-  saved.fit.transfers[0].resource = "usdt";
-  f.store.db
-    .prepare("UPDATE deals SET record=? WHERE id=?")
-    .run(JSON.stringify(saved), fit.id);
-  assert.equal(
-    (await f.fiber.snapshot("buyer", fit.id)).agreement!.paymentsComplete,
-    false,
-  );
-  assert.throws(() => f.fiber.confirmHandover("buyer", fit.id), Conflict);
+  for (const resource of ["usdt", "cwbtc", "ＣＷＢＴＣ"]) {
+    saved.fit.transfers[0].resource = resource;
+    f.store.db.prepare("UPDATE deals SET record=? WHERE id=?").run(JSON.stringify(saved), fit.id);
+    assert.equal((await f.fiber.snapshot("buyer", fit.id)).agreement!.paymentsComplete, false);
+    assert.throws(() => f.fiber.confirmHandover("buyer", fit.id), Conflict);
+  }
 });
 test("a third monetary asset is bound and route-checked in a multi-person Fit", async (t) => {
   const usdc = {

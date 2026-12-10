@@ -1,3 +1,4 @@
+import { TestAssetNotice } from "./TestAssetNotice";
 import { humanUnits } from "../market/units";
 import { PRICE_ASSETS } from "../market/prices";
 import { AssetIdentity } from "./AssetIdentity";
@@ -175,6 +176,7 @@ export function PrepareCurrencyFit({
                 An Opening’s full transfers are checked in the next review.
               </p>
             </section>
+            <TestAssetNotice symbols={[remote.data.conversion.from,remote.data.conversion.to]} />
             {missing.length > 0 && (
               <div className="currency-notice">
                 <h2>{missing.join(" / ")} is not ready for payment.</h2>
@@ -537,6 +539,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
                     </li>
                   ))}
                 </ul>
+                <TestAssetNotice symbols={p.assets.map(a=>a.symbol)} />
                 <details className="currency-asset-set">
                   <summary>Exact asset identities</summary>
                   {p.assets.map((a) => (

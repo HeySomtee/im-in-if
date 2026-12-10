@@ -1,5 +1,9 @@
 # Current handoff — December 10, 2026
 
+## Verified provider cross-currency settlement
+
+The authorized cWBTC rehearsal completed: 321 test-token base units, 110 test CKB gross and a separate 10 test CKB fee all have sender Success / recipient Paid. The quote reservation became fulfilled; repeated inventory reconciliation deducts once. The original native rehearsal was rechecked without replay. See [exact evidence and limitations](evidence/CWBTC_REHEARSAL.md). The test token uses a labeled BTC price reference and has no monetary value. Stablecoin routes remain unverified.
+
 ## Current implementation
 
 The owner approved the current design for actual implementation. The default route is the new public landing. `/#rooms` (also `/#board`) searches stored rooms, with server-side pagination; each room has searchable offers, Suggested Fits and Agreements sections. Creation and exact Fit review use separate routes. `/#design` is the interactive shared component library. `/#preview` preserves the approved sample; the unselected prior landing is archived at `/#landing-archive`.
@@ -38,11 +42,11 @@ December 10 evidence: live synthetic AI draft, three-person stored-offer Fit, co
 
 ## Multi-branch provider IFs
 
-Provider discovery, dedicated creation/review, branch quoting, exact reservation review and private request history are implemented. Each browser identity has one provider IF with up to three accepted and three output currencies. Branches releasing the same asset share one declared capacity pool. Market reference rates and a transparent 0–5% provider fee determine net output; a stated recipient minimum is checked after that fee. A quote is immutable and expires with its source snapshot. Reserving is explicit, atomic at the local database level and retry-safe. Either side may release; restart preserves holds and expiry restores capacity. Pause stops new reservations; edits cannot remove reserved inventory. None of these actions sends money or collects the 10 CKB Fit fee.
+Provider discovery, dedicated creation/review, branch quoting, exact reservation review and private request history are implemented. Each browser identity has one provider IF with up to four accepted and four output currencies. Branches releasing the same asset share one declared capacity pool. Market reference rates and a transparent 0–5% provider fee determine net output; a stated recipient minimum is checked after that fee. A quote is immutable and expires with its source snapshot. Reserving is explicit, atomic at the local database level and retry-safe. Either side may release; restart preserves holds and expiry restores capacity. Pause stops new reservations; edits cannot remove reserved inventory. None of these actions sends money or collects the 10 CKB Fit fee.
 
 December 10 evidence: six provider regressions and the full 70-test suite pass, with typecheck/build/docs checks. The three-browser journey used live prices with synthetic counterparties and exercised publication, search, currency changes, exact review, competing branches, lost/late responses, cancellation failure/retry, reload, provider release, pause and capacity-edit rejection. Twenty-two responsive views at 1366 and 390/320×844 pass accessibility/overflow checks; native keyboard controls reach and activate the explicit reserve action. Independent read-only verdict: Ship for this provider-planning scope, no material defects remaining. [Provider contract](PROVIDER_IFS.md) and [study/evidence](design/studies/provider-ifs.md).
 
-Capacity is declared, not proof of funds or channel liquidity. The later exact-asset settlement slice below adds a separate review/approval path for configured assets. This local deployment still has native CKB only; genuine token routes remain unverified. The reference calculator remains separate and does not reserve anything.
+Capacity is declared, not proof of funds or channel liquidity. The later exact-asset settlement slice below adds a separate review/approval path for configured assets. The subsequent official testnet cWBTC rehearsal now verifies a token route; genuine USDT/USDC routes remain unverified. The reference calculator remains separate and does not reserve anything.
 
 ## Negotiation feature preview
 
@@ -90,7 +94,7 @@ The in-app invoice, authorization, saved-hash recovery and receipt path is imple
 
 Held provider quotes can become direct currency Fits or complete a searchable existing Opening. Every participant reviews exact transfer terms and asset identities and approves independently. Approval checks every monetary route, revalidates after awaits and commits immutable IFs. Capacity cannot expire or be released while approved payments may be in flight; reconciliation deducts released provider inventory exactly once after verified payouts.
 
-The adapter binds testnet UDT scripts and precision into invoices and persisted receipts. Normalized reserved names and historical configured aliases cannot masquerade as barter resources. CKB input includes the extra 10 CKB needed to preserve the provider’s net; CKB output preserves the provider fee and checks the recipient’s minimum after both fees. Missing assets and routes block the corresponding actions. This code path is fixture-tested; the installed real configuration still contains **native CKB only**.
+The adapter binds testnet UDT scripts and precision into invoices and persisted receipts. Normalized reserved names and historical configured aliases cannot masquerade as barter resources. CKB input includes the extra 10 CKB needed to preserve the provider’s net; CKB output preserves the provider fee and checks the recipient’s minimum after both fees. Missing assets and routes block the corresponding actions. This code path has deterministic fixtures and the later [actual cWBTC provider rehearsal](evidence/CWBTC_REHEARSAL.md). Bare CWBTC and normalized/full-width aliases cannot bypass token payment requirements even on a fresh unconfigured installation.
 
 `/#network` shows exact configured assets and the current account’s paired channels. Actual read-only native CKB dry-run/channel inspection passed. Payment routes are checked again before sending and never described as reserved liquidity. Never-sent expired invoices can be explicitly renewed after both nodes verify their unsent status; old hashes persist, including recovery after a lost creation reply. Previously sent or uncertain expired invoices are not automatically replaced. Barter agreements finish through participant completion without money or fee.
 
@@ -117,7 +121,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-1. External integration: verify genuine token identities and funded directional routes before any real cross-currency rehearsal. Additional transfers need their own explicit authorization. Existing native payout/fee evidence is complete.
+1. External integration: the authorized native and official testnet cWBTC rehearsals are complete; preserve their receipt hashes and do not replay them. Genuine USDT/USDC routes remain outside the verified asset set.
 2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this local node architecture.
 3. Release/submission: fresh-checkout rehearsal and final UI review are complete for this local slice. Keep hosting local as requested. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 

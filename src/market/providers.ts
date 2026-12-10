@@ -2,7 +2,7 @@ import { FIT_FEE } from "../matching/fee.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { field, InputError } from "../matching/model.ts";
 import { Store, Conflict, Denied, NotFound } from "../server/store.ts";
-import { priceAsset, referenceConversion } from "./prices.ts";
+import { PRICE_ASSETS, priceAsset, referenceConversion } from "./prices.ts";
 import type { PriceAsset, PriceSnapshot } from "./prices.ts";
 
 type Input = Record<string, unknown>;
@@ -71,8 +71,8 @@ function units(value: unknown, zero = false): string {
   return String(n);
 }
 function array(value: unknown, label: string): unknown[] {
-  if (!Array.isArray(value) || !value.length || value.length > 3)
-    throw new InputError(`Choose one to three ${label}.`);
+  if (!Array.isArray(value) || !value.length || value.length > Object.keys(PRICE_ASSETS).length)
+    throw new InputError(`Choose one to ${Object.keys(PRICE_ASSETS).length} ${label}.`);
   return value;
 }
 function revision(value: unknown) {
@@ -298,7 +298,7 @@ export class Providers {
           throw new Conflict(
             "This provider IF changed. Refresh before editing.",
           );
-        for (const asset of ["CKB", "USDT", "USDC"] as const) {
+        for (const asset of Object.keys(PRICE_ASSETS) as PriceAsset[]) {
           const reserved = this.reserved(row.id, asset),
             capacity = BigInt(
               inventory.find((o) => o.asset === asset)?.capacity ?? "0",

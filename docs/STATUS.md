@@ -12,6 +12,10 @@ The landing was revised after the owner rejected its first composition as basic 
 
 The personal journey now has `/#me` for owned IFs, relevant Fits, saved approvals, agreements and local drafts. Dedicated IF creation includes exact review/edit before publication; success leads to discovery/sharing. Empty rooms explain the first action with measured spacing. Next actions follow actual approvals and agreements. See [personal exchange](design/studies/personal-exchange.md).
 
+## Clear glass checkbox refinement
+
+The owner requested almost transparent checkboxes with little or no frost. All native checkboxes now share an 18px clear surface, crisp tick and thin focus cue; no blur. Desktop/390px comparison, keyboard and forced-colors checks pass, with unchanged layout. Independent verdict: Ship for this refinement. [Evidence](design/studies/clear-glass-checkboxes.md).
+
 ## Account access
 
 Local account sessions, recovery keys, wallet link/sign-in and replacement are implemented. Existing cookie identities retain their IFs; recovered accounts retain approvals, providers and paired nodes. Browser drafts are isolated by account. Session revocation and explicit expired-session restart prevent stale tabs from changing the active account. Wallet ownership proofs remain separate from account signatures and payment authorization. [Account guide](ACCOUNTS.md).

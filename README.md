@@ -123,3 +123,7 @@ Open **Currencies → Provider IFs → Your provider IF** to choose accepted cur
 Capacity is declared, not verified funds. From a held quote, choose **Prepare a currency Fit** to exchange directly or search your shared Openings. Review exact transfers, asset identities and the separate success fee, then collect each participant’s approval. Payments have their own authorizations and receipts; no atomic swap is implied. Missing assets block settlement, and the verified local configuration supports native CKB and official testnet cWBTC. The latter has no monetary value; BTC market prices are a demonstration reference only.
 
 **Wallets → Network readiness** shows your paired node’s channels and configured assets. It makes no deposits or payments. [Real authorized CKB payout and fee evidence](docs/evidence/FIBER_REHEARSAL.md) and [actual provider-driven cWBTC receipts](docs/evidence/CWBTC_REHEARSAL.md) are separate from the synthetic token regression/browser fixtures. [Demo runbook](docs/DEMO_RUNBOOK.md) records the correct integration callouts and remaining submission gates.
+
+## Hosted release
+
+The prepared [Render deployment](docs/HOSTING.md) keeps SQLite and private Fiber node state on a persistent disk. Hosted participants use one-use invitations and account recovery; guests can browse. The owner approved the Standard + 2 GB plan, but a running public release must still be verified before judge access or the final owner E2E. No keys or database contents belong in Git.

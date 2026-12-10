@@ -7,11 +7,13 @@ import {
   PageFooter,
   useRemote,
 } from "./navigation";
+import type { ParticipantStatus } from "../server/participants";
 import type { AccountSnapshot } from "../server/accounts";
 import "./account.css";
 const Wallet = lazy(() => import("./CkbWallet"));
 export function Account() {
-  const state = useRemote<AccountSnapshot>("account"),
+  const state = useRemote<AccountSnapshot & { participation: ParticipantStatus }>("account"),
+    [invitation, setInvitation] = useState(""),
     [key, setKey] = useState(""),
     [saved, setSaved] = useState(false),
     [restore, setRestore] = useState(""),
@@ -63,6 +65,7 @@ export function Account() {
     setSaved(false);
   }
   const walletPanel = useRef<HTMLElement>(null);
+  const returnHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (walletMode) {
       walletPanel.current?.focus();
@@ -93,6 +96,24 @@ export function Account() {
         )}
         {!account && !state.error && (
           <p role="status">Checking account access…</p>
+        )}
+        {account?.participation.required && (
+          <section className="account-participation" aria-labelledby="participation-title">
+            <div>
+              <h2 id="participation-title">{account.participation.admitted ? "Participant access active" : "Join this testnet release"}</h2>
+              <p>{account.participation.admitted ? "Save a recovery method below to keep your access on another device." : "You can browse freely. Enter your invitation to post IFs, use AI and approve your own exchanges."}</p>
+            </div>
+            {!account.participation.admitted && <form onSubmit={event => {
+              event.preventDefault();
+              void act("join", () => api("participants/claim", {code:invitation.trim()}), true);
+            }}>
+              <label className="account-field">Participant invitation
+                <input type="password" required autoComplete="off" maxLength={64} spellCheck={false} value={invitation} onChange={event => setInvitation(event.target.value)} disabled={!!busy} />
+              </label>
+              <Action type="submit" primary disabled={!!busy || !invitation.trim()}>{busy === "join" ? "Joining…" : "Join release"}</Action>
+              <p>Already joined? <button type="button" className="account-signin-jump" onClick={() => { returnHeading.current?.focus(); returnHeading.current?.scrollIntoView({block:"start"}); }}>Sign in</button> to recover your existing access.</p>
+            </form>}
+          </section>
         )}
         {account && (
           <div className="account-grid">
@@ -250,7 +271,7 @@ export function Account() {
               className="account-secondary"
               aria-label="Return and manage sessions"
             >
-              <h2>Return to your account</h2>
+              <h2 ref={returnHeading} tabIndex={-1} className="account-return-heading">Return to your account</h2>
               <p>
                 Sign in switches this browser to your existing account. Accounts
                 are never merged. Save access to this account first if you need

@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { IncomingMessage } from "node:http";
+import { hosting, RequestBudget } from "../src/server/hosting.ts";
+import { Participants } from "../src/server/participants.ts";
+import { Accounts } from "../src/server/accounts.ts";
+import { Store } from "../src/server/store.ts";
+const request = (headers: Record<string,string>) => ({headers}) as IncomingMessage;
+const environment = {IF_PUBLIC_ORIGIN:"https://exchange.example",IF_DATA_DIR:join(tmpdir(),"hosted-data"),PORT:"4173"};
+test("hosted origin is explicit, HTTPS-only and independent of forwarding headers", () => {
+  const h=hosting(environment);
+  assert.equal(h.bind,"0.0.0.0");
+  assert.equal(h.origin(request({host:"exchange.example","x-forwarded-host":"evil.example","x-forwarded-proto":"http"})),"https://exchange.example");
+  assert.throws(()=>h.origin(request({host:"evil.example","x-forwarded-host":"exchange.example"})));
+  assert.throws(()=>h.mutation(request({}),h.publicOrigin));
+  assert.throws(()=>h.mutation(request({origin:"https://evil.example"}),h.publicOrigin));
+  assert.doesNotThrow(()=>h.mutation(request({origin:h.publicOrigin}),h.publicOrigin));
+  assert.match(h.cookie("a".repeat(64)),/; Secure$/);
+  assert.throws(()=>hosting({...environment,IF_PUBLIC_ORIGIN:"http://exchange.example"}));
+  assert.throws(()=>hosting({...environment,IF_PUBLIC_ORIGIN:"https://exchange.example/path"}));
+  assert.throws(()=>hosting({...environment,IF_DATA_DIR:".data"}));
+  assert.throws(()=>hosting({NODE_ENV:"production"}));
+});
+test("local development retains loopback and original cookie behavior",()=>{
+  const h=hosting({PORT:"4173"});
+  assert.equal(h.bind,"127.0.0.1");
+  assert.equal(h.origin(request({host:"localhost:4173"})),"http://localhost:4173");
+  assert.doesNotThrow(()=>h.mutation(request({}),"http://localhost:4173"));
+  assert.throws(()=>h.origin(request({host:"evil.example"})));
+  assert.doesNotMatch(h.cookie("a".repeat(64)),/Secure/);
+  assert.throws(()=>hosting({IF_BIND_ADDRESS:"0.0.0.0"}));
+});
+test("request budgets bound anonymous sessions without trusting proxy addresses",()=>{
+  let now=0;const b=new RequestBudget(()=>now);
+  for(let i=0;i<60;i++) b.take("session");
+  assert.throws(()=>b.take("session"),/busy/);
+  b.take("read");now=60000;b.take("session");
+});
+test("invites survive recovery/restart, reject reuse and remain revoked",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"im-in-if-invites-"));
+  let store=new Store(join(dir,"board.db"));
+  try {
+    let now=1000;
+    let p=new Participants(store,true,()=>now);
+    let accounts=new Accounts(store,()=>now);
+    const first=accounts.session(),second=accounts.session();
+    assert.equal(accounts.recognizes(first.token),true);
+    assert.equal(accounts.recognizes("b".repeat(64)),false);
+    const issued=p.issue(2,1);
+    assert.equal(p.status(first.actor).admitted,false);
+    assert.throws(()=>p.require(first.actor));
+    assert.equal(p.claim(first.actor,issued.codes[0]).admitted,true);
+    assert.equal(p.claim(first.actor,issued.codes[0]).admitted,true);
+    assert.throws(()=>p.claim(second.actor,issued.codes[0]),/already used/);
+    const revision=accounts.snapshot(first).revision;
+    accounts.saveRecovery(first,{key:"c".repeat(64),revision,confirm:true});
+    const restored=accounts.restore(second,{key:"c".repeat(64),confirm:true});
+    assert.equal(restored.actor,first.actor);
+    assert.equal(p.status(restored.actor).admitted,true);
+    store.db.close();store=new Store(join(dir,"board.db"));
+    p=new Participants(store,true,()=>now);accounts=new Accounts(store,()=>now);
+    assert.equal(p.status(accounts.session(restored.token).actor).admitted,true);
+    p.revoke(issued.codes[0]);
+    assert.equal(p.status(first.actor).admitted,false);
+    assert.throws(()=>p.claim(first.actor,issued.codes[1]),/revoked/);
+    now+=3600001;
+    assert.throws(()=>p.claim("new-actor",issued.codes[1]),/expired/);
+    assert.equal(new Participants(store,false).status("local").admitted,true);
+  } finally {store.db.close();rmSync(dir,{recursive:true,force:true});}
+});

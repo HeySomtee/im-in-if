@@ -8,8 +8,8 @@ Verified December 8, 2026 against the [official announcement](https://talk.nervo
 | --- | --- | --- |
 | New user-facing product, no repurposed project | Truthful provenance | Owner confirmed kit started for event on/after Dec 4; references supply patterns only |
 | Individual/team CKBoost registration and submission | Registration and final quest | Not yet verified |
-| Functional demo and hosted UI | Reachable interface, reproducible run | Local app exists; owner chose local hosting on Dec 10; public judge/demo access remains a submission gate |
-| Fiber relevance and video demonstrating functionality | Approved real testnet leg and verifiable persisted receipt | Authorized native payout + success fee verified; [sanitized evidence](evidence/FIBER_REHEARSAL.md); recording pending |
+| Functional demo and hosted UI | Reachable interface, reproducible run | Owner approved Render Standard + 2 GB on Dec 10; [prepared deployment](HOSTING.md), public origin and judge access remain a verification gate |
+| Fiber relevance and video demonstrating functionality | Approved real testnet leg and verifiable persisted receipt | Authorized native and provider-driven cWBTC payouts/fees verified; [native evidence](evidence/FIBER_REHEARSAL.md), [token evidence](evidence/CWBTC_REHEARSAL.md); recording pending |
 | Source access | Public code OR private access for judges | Private repo created; judge access pending organizer identities |
 | Summary, team, technical explanation | Truthful submission answers | Prepare against actual implementation |
 | Audience, research, validation, acquisition, viability | Real observations with hypotheses identified | Repair-shop pilot proposed/unvalidated |

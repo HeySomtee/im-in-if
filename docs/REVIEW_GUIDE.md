@@ -51,6 +51,6 @@ Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orche
 
 ## Submission rehearsal
 
-At the release revision, clone into a new directory, install the pinned runtime/dependencies, run the documented commands, and complete an unfamiliar exchange. Record the revision and actual outcomes. The owner currently requests local hosting. Recheck any later hosted UI, private judge access, recordings and the declared working/simulated boundaries. Use the [sanitized native testnet evidence](evidence/FIBER_REHEARSAL.md); additional payments require their own authorization. Never publish keys, cookies, preimages or unreviewed RPC dumps.
+At the release revision, clone into a new directory, install the pinned runtime/dependencies, run the documented commands, and complete an unfamiliar exchange. Record the revision and actual outcomes. The owner now approved Render hosting; [the prepared release](HOSTING.md) still requires actual public-origin verification. Recheck hosted UI, private judge access, recordings and the declared working/simulated boundaries. Use the [sanitized native testnet evidence](evidence/FIBER_REHEARSAL.md); additional payments require their own authorization. Never publish keys, cookies, preimages or unreviewed RPC dumps.
 
 The video should identify the Fiber capability at each real integration and state when a sequence is local or simulated. Keep the demo, submission answers, README and STATUS consistent. The [delivery window](SPRINT.md) protects time for this rehearsal.

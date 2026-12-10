@@ -1,3 +1,5 @@
+import { hosting, RequestBudget, TooManyRequests } from "./hosting.ts";
+import { Participants } from "./participants.ts";
 import { ProviderSettlements } from "../market/settlement.ts";
 import { Accounts, SessionEnded, type Session } from "./accounts.ts";
 import { Providers } from '../market/providers.ts';
@@ -15,11 +17,14 @@ import { resolve, extname, sep } from "node:path";
 import { Conflict, Denied, NotFound, Store } from "./store.ts";
 import { field, InputError } from "../matching/model.ts";
 
+const transport = hosting();
+const budget = new RequestBudget();
 const data = resolve(process.env.IF_DATA_DIR ?? ".data");
 mkdirSync(data, { recursive: true });
 const store = new Store(resolve(data, "board.db"));
 store.ensureDefaultRooms();
 const accounts = new Accounts(store);
+const participants = new Participants(store, transport.hosted);
 const negotiation = new Negotiation(store);
 const assistance = new Assistance(store, negotiation, new Models({ openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY }));
 const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY });
@@ -28,10 +33,7 @@ const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
 const root = resolve("dist");
-const port = Number(process.env.PORT ?? 4173);
-const allowed = new Set(
-  ["localhost", "127.0.0.1"].map((host) => host + ":" + port),
-);
+const port = transport.port;
 const types: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -41,9 +43,10 @@ const types: Record<string, string> = {
 };
 const dev = process.argv.includes("--dev");
 const http = createServer((req, res) => {
+  transport.headers(res);
   void handle(req, res).catch((err) => {
     const code =
-      err instanceof AiUnavailable || err instanceof PriceUnavailable
+      err instanceof TooManyRequests ? 429 : err instanceof AiUnavailable || err instanceof PriceUnavailable
         ? 503
         : err instanceof NotFound
         ? 404
@@ -54,9 +57,10 @@ const http = createServer((req, res) => {
           : err instanceof InputError
             ? 400
             : 500;
-    if (code === 500) console.error(err);
+    if (code === 429) res.setHeader("Retry-After", "60");
+    if (code === 500) console.error("Request failed:", err instanceof Error ? err.name : "unknown error");
     json(res, code, {
-      error: code === 500 ? "Local server error." : err.message,
+      error: code === 500 ? "Server error. Please retry." : err.message,
       ...(err instanceof SessionEnded ? {code:"SESSION_ENDED"}:{}),
     });
   });
@@ -77,11 +81,12 @@ function json(res: ServerResponse, status: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 function sessionCookie(res: ServerResponse, session: Session) {
-  res.setHeader("Set-Cookie", `if_session=${session.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000`);
+  res.setHeader("Set-Cookie", transport.cookie(session.token));
 }
 function identity(req: IncomingMessage) {
   const raw=req.headers.cookie?.match(/(?:^|;\s*)if_session=([a-f0-9]{64})(?:;|$)/)?.[1];
   if(accounts.ended(raw))throw new SessionEnded("This browser session ended. Reload this page, then start a new session.");
+  if (transport.hosted && !accounts.recognizes(raw)) budget.take("session");
   const session=accounts.session(raw);
   return session;
 }
@@ -105,12 +110,18 @@ async function body(req: IncomingMessage) {
   }
 }
 async function handle(req: IncomingMessage, res: ServerResponse) {
-  const host = req.headers.host ?? "";
-  if (!allowed.has(host)) throw new Denied("Use the local board address.");
-  const url = new URL(req.url ?? "/", "http://" + host);
+  // Health checks need no identity and may use the internal service hostname.
+  if (req.method === "GET" && req.url === "/healthz") {
+    store.db.prepare("SELECT 1").get();
+    return json(res,200,{ok:true});
+  }
+  const origin = transport.origin(req);
+  const url = new URL(req.url ?? "/", origin);
+  if (req.method === "POST") transport.mutation(req, origin);
   if (url.pathname.startsWith("/api/")) {
+    if (transport.hosted) budget.take(req.method === "POST" ? "write" : "read");
     if(url.pathname==="/api/session/start" && req.method==="POST") {
-      if(req.headers.origin && req.headers.origin!=="http://"+host)throw new Denied("Foreign origin.");
+      if (transport.hosted) budget.take("session");
       const input=await body(req);if(input.confirm!==true)throw new InputError("Confirm starting a new browser session.");
       const next=accounts.session();sessionCookie(res,next);return json(res,200,{ok:true});
     }
@@ -122,7 +133,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/currency-fit')return json(res,200,currencyFits.get(actor,field(url.searchParams.get('id'),'currency Fit')));
     if(req.method==='GET' && url.pathname==='/api/fiber/assets')return json(res,200,fiber.capabilities());
     if(req.method==='GET' && url.pathname==='/api/fiber/liquidity')return json(res,200,await fiber.liquidity(actor));
-    if(req.method==='GET' && url.pathname==='/api/account')return json(res,200,accounts.snapshot(session));
+    if(req.method==='GET' && url.pathname==='/api/account')return json(res,200,{...accounts.snapshot(session),participation:participants.status(actor)});
     if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,assistance.available());
     if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
     if(req.method==='GET' && url.pathname==='/api/providers')return json(res,200,providers.list(actor,{q:url.searchParams.get('q')??'',from:url.searchParams.has('from')?priceAsset(url.searchParams.get('from')):undefined,to:url.searchParams.has('to')?priceAsset(url.searchParams.get('to')):undefined,offset:Number(url.searchParams.get('offset')??0)}));
@@ -133,7 +144,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
     if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
-    if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor,assets:fiber.assets});
+    if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor,assets:fiber.assets,participation:participants.status(actor)});
     if(req.method==='GET' && url.pathname==='/api/rooms')return json(res,200,store.listRooms({q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),limit:Number(url.searchParams.get('limit')??20)}));
     if (req.method === "GET" && url.pathname === "/api/activity") return json(res, 200,
       store.snapshot(actor, undefined, undefined, { personal: true, q: url.searchParams.get('q') ?? '', offset: Number(url.searchParams.get('offset') ?? 0), agreementOffset: Number(url.searchParams.get('agreementOffset') ?? 0), matches: url.searchParams.get('matches') !== '0' }));
@@ -149,10 +160,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return json(res, 200, await fiber.snapshot(actor, url.searchParams.get("agreement") || undefined));
     if (req.method !== "POST")
       return json(res, 405, { error: "Unsupported method." });
-    if (req.headers.origin && req.headers.origin !== "http://" + host)
-      throw new Denied("Foreign origin.");
+    if (url.pathname !== "/api/participants/claim" && !url.pathname.startsWith("/api/account/") && !url.pathname.startsWith("/api/wallet/")) participants.require(actor);
     const input = await body(req);
+    if (transport.hosted && ["/api/account/signout", "/api/account/restore", "/api/account/wallet/verify"].includes(url.pathname)) budget.take("session");
     switch (url.pathname) {
+      case "/api/participants/claim": return json(res,200,participants.claim(actor,input.code));
       case '/api/currency-fits/create': return json(res,201,currencyFits.create(actor,input));
       case '/api/currency-fits/approve': return json(res,200,await currencyFits.approve(actor,input));
       case '/api/currency-fits/readiness': return json(res,200,await currencyFits.readiness(actor,field(input.id,'currency Fit')));
@@ -163,7 +175,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       case '/api/account/wallet/remove': return json(res,200,accounts.unlinkWallet(session,input));
       case '/api/account/revoke': return json(res,200,accounts.revokeOthers(session));
       case '/api/account/signout': { const next=accounts.signOut(session,input.confirm); sessionCookie(res,next); return json(res,200,{ok:true}); }
-      case '/api/account/wallet/challenge': return json(res,200,accounts.challenge(session,'http://'+host,input.mode));
+      case '/api/account/wallet/challenge': return json(res,200,accounts.challenge(session,origin,input.mode));
       case '/api/account/wallet/verify': { const next=await accounts.verifyWallet(session,field(input.id,'account challenge'),input.signature); if(next.fresh)sessionCookie(res,next); return json(res,200,{ok:true}); }
 
       case '/api/providers/save': return json(res,201,providers.save(actor,input));
@@ -180,7 +192,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       case '/api/openings/respond': return json(res,200,negotiation.respond(actor,input));
       case '/api/openings/close': return json(res,200,negotiation.close(actor,input));
       case "/api/wallet/challenge":
-        return json(res,200,walletProofs.challenge(actor,'http://'+host));
+        return json(res,200,walletProofs.challenge(actor,origin));
       case "/api/wallet/verify":
         return json(res,200,await walletProofs.verify(actor,field(input.id,'wallet challenge'),input.signature));
       case "/api/wallet/disconnect":
@@ -243,6 +255,13 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return json(res, 404, { error: "Run npm run build first." });
   }
 }
-http.listen(port, "127.0.0.1", () =>
-  console.log("I’m In If → http://127.0.0.1:" + port),
-);
+http.headersTimeout = 15000;
+http.requestTimeout = 30000;
+http.maxRequestsPerSocket = 200;
+http.listen(port, transport.bind, () => console.log("I’m In If → " + (transport.publicOrigin || "http://127.0.0.1:" + port)));
+function shutdown() {
+  http.close(() => { store.db.close(); process.exit(0); });
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

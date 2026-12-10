@@ -1,3 +1,5 @@
+import { configureAssetDisplay } from "./asset-display";
+import type { FiberAsset } from "../payments/assets";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Action, WorkspaceShell } from '../design/system';
@@ -24,7 +26,7 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
 }
 // One bootstrap request, even under StrictMode, establishes the identity cookie before parallel reads.
 let session: Promise<{ actor: string }> | undefined;
-export function establishSession() { return session ??= api<{ actor: string }>('session').then(value => { adoptDrafts(value.actor); return value; }).catch(error => { session = undefined; throw error; }); }
+export function establishSession() { return session ??= api<{ actor: string; assets?:FiberAsset[] }>('session').then(value => { configureAssetDisplay(value.assets??[]);adoptDrafts(value.actor); return value; }).catch(error => { session = undefined; throw error; }); }
 export function useRemote<T>(path: string | null, poll = 0) {
   const [result, setResult] = useState<{ path: string | null; value: T } | null>(null);
   const [error, setError] = useState('');

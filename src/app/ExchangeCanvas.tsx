@@ -27,8 +27,8 @@ export function ExchangeCanvas({ orders, fit, selected, onSelect, agreed = false
             return <g key={`${leg.from}-${leg.to}-${leg.resource}`} className="live-wire"><path className={selected === leg.from || selected === leg.to ? 'is-selected' : ''} d={`M${ax} ${ay}h${forward ? 12 : -12}V${track}H${bx + (forward ? -12 : 12)}V${by}H${bx}`} markerEnd={`url(#${marker})`} /><circle cx={ax} cy={ay} r="2" /><circle cx={bx} cy={by} r="2" /></g>;
           })}
         </svg>
-        {orders.map((order, i) => <button key={order.id} className={`fp-node live-node${selected === order.id ? ' is-selected' : ''}`} style={{ left: positions.get(order.id)!.x, top: positions.get(order.id)!.y }} onClick={() => onSelect(order.id)} aria-pressed={selected === order.id} aria-label={`Inspect ${order.name}`}>
-          <span className="fp-node-surface" /><span className="fp-person"><span className="fp-initial">{String(i + 1).padStart(2, '0')}</span><span>{order.name}</span></span>
+        {orders.map((order, i) => <button key={order.id} className={`fp-node live-node${selected === order.id ? ' is-selected' : ''}`} style={{ left: positions.get(order.id)!.x, top: positions.get(order.id)!.y }} onClick={() => onSelect(order.id)} aria-pressed={selected === order.id}>
+          <span className="sr-only">Inspect </span><span className="fp-node-surface" /><span className="fp-person"><span className="fp-initial" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{order.name}</span></span>
           <span className="fp-resource">{amount(order.need[0])}</span><span className="fp-terms">{amount(order.give[0])}{order.give.length > 1 ? ` + ${order.give.length - 1} more` : ''}</span>
         </button>)}
         {!orders.length && <p className="live-canvas-empty">Connect an IF below to begin a proposal.</p>}

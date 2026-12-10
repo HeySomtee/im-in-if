@@ -27,10 +27,16 @@ Set `FIBER_CONFIG` to use another private config path. `.fiber/` is ignored. `IF
 
 ## Existing local environment
 
-Three nodes were installed from the verified Windows release and funded with 10,000 faucet CKB each. Payer-to-recipient and recipient-to-treasury channels are ready. Their configured capacities were 5,000 CKB and 500 CKB respectively; reserves reduce immediately spendable amounts. Setup/funding is not evidence of an application payment. No transfer receipt is claimed until both authoritative endpoints verify one.
+Three nodes were installed from the verified Windows release and funded with 10,000 faucet CKB each. Payer-to-recipient and recipient-to-treasury channels are ready. Their configured capacities were 5,000 CKB and 500 CKB respectively; reserves reduce immediately spendable amounts. The authorized native-CKB payout and fee are now recorded in [the rehearsal evidence](evidence/FIBER_REHEARSAL.md). Setup/funding alone would not establish that result.
 
 On this computer the app config, node passwords and private pairing codes are under the ignored `.fiber/` directory. Do not print them in logs or commit them. After restart, reconnect peers if needed, inspect channel state and resume saved attempts. Do not blindly recreate channels or invoices.
 
 ## Recovery
 
-Reload/status checks recover the same saved payment hash. Pending/uncertain attempts cannot be resent. A confirmed route failure may retry the same open invoice; an expired invoice requires an explicit future recovery workflow and is not silently replaced. Original node identities/network/version stay bound to the attempt. Restore the original configuration if it changes. Verified receipts remain visible offline.
+Reload/status checks recover the same saved payment hash. Pending/uncertain attempts cannot be resent. A confirmed route failure may retry the same open invoice; an expired, never-sent invoice can be explicitly renewed only after both nodes confirm its unsent state. Lost creation replies recover the same original before renewal; old hashes remain in history. Previously sent or uncertain expired invoices cannot be replaced automatically. Original node identities/network/version stay bound to the attempt. Restore the original configuration if it changes. Verified receipts remain visible offline.
+
+## Optional exact token configuration
+
+The real local configuration currently has no token assets. Add an `assets` array only after verifying an issuance independently. Each entry requires `symbol` (unique uppercase symbol), `label`, `decimals` (0–18), `network: "CKB testnet"`, `source` (public HTTPS provenance URL), and `typeScript: { code_hash, hash_type, args }`. Use the actual CKB type script; never paste the synthetic values from tests. The app derives the canonical resource identity and serializes the script into invoice validation. Provider branches currently require the reference desk’s exact CKB/USDT/USDC precision.
+
+Restart, inspect **Wallets → Network readiness**, and compare the displayed identity to the verified source. Fund matching testnet asset channels independently. **Check route** is read-only and reserves no liquidity; it is repeated before actual authorization. Real token transfer evidence is still absent in this deployment. See [asset support](ASSET_SUPPORT.md).

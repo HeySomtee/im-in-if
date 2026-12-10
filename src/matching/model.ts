@@ -37,6 +37,7 @@ export interface Room {
 export function resourceKey(label: string) {
   return label.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
 }
+export const isPaymentResource = (value: string) => /^(usdt|usdc)$/.test(resourceKey(value)) || resourceKey(value).startsWith("fiber:");
 export class InputError extends Error {}
 export function field(value: unknown, label: string, max = 64): string {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max)
@@ -47,7 +48,7 @@ function lots(value: unknown): Lot[] {
   if (!Array.isArray(value) || !value.length || value.length > 12)
     throw new InputError("Use 1–12 resources on each side.");
   const result = value.map((row) => {
-    const label = resourceKey(field(row?.resource, "resource"));
+    const label = resourceKey(field(row?.resource, "resource", 128));
     const resource = label === 'ckb' ? CKB_RESOURCE : label;
     const input: unknown = row?.quantity;
     const quantity: unknown = label === 'ckb' && typeof input === 'number' && Number.isFinite(input) && Number(input.toFixed(8)) === input

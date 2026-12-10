@@ -84,7 +84,7 @@ No Docker, wallet, remote service or test framework is required to exercise the 
 
 ## Fiber and wallets
 
-The app now includes per-agreement CKB invoices, explicit payment authorization and saved-hash recovery. Posting IFs stays free. The 10 CKB success fee belongs to the primary CKB recipient and is disclosed before approval: 1,200 net requires 1,210 gross. Collection is enabled only after all CKB payouts and participant completion confirmations; the recipient explicitly authorizes the fee separately. No atomic settlement or physical-delivery guarantee is claimed.
+The app now includes per-agreement exact-asset invoices, explicit payment authorization and saved-hash recovery. Posting IFs stays free. The 10 CKB success fee belongs to the primary CKB recipient and is disclosed before approval: 1,200 net requires 1,210 gross. Collection is enabled only after all monetary payouts and participant completion confirmations; the recipient explicitly authorizes the fee separately. No atomic settlement or physical-delivery guarantee is claimed.
 
 Open Wallets to connect JoyID, UTXO Global or other CCC-supported wallets, inspect a testnet address/balance and optionally prove ownership. These wallets do not automatically fund or control the local Fiber nodes. [Wallet support and verification limits](docs/WALLETS.md).
 
@@ -96,7 +96,7 @@ The read-only observer remains available with FIBER_SENDER_RPC and FIBER_RECEIVE
 npm run fiber:observe -- 0xYOUR_64_HEX_DIGITS
 ```
 
-Cross-currency request: CKB contribution / USDT received requires a verified token and conversion provider. It is not enabled in the current CKB-only payment adapter. See [asset support and integration contract](docs/ASSET_SUPPORT.md).
+Cross-currency request: CKB contribution / USDT received requires a verified token and conversion provider. The adapter and provider-to-Fit path are implemented; actual USDT/USDC settlement stays unavailable in this local configuration until genuine token identities and funded routes are verified. See [asset support and integration contract](docs/ASSET_SUPPORT.md).
 
 ## Share an Opening and negotiate
 
@@ -118,6 +118,8 @@ Open **Currencies** to compare CoinGecko and CoinPaprika and calculate a referen
 
 ## Offer several currency branches
 
-Open **Currencies → Provider IFs → Your provider IF** to choose accepted currencies, shared output capacities and a market-rate fee of 0–5%. Review before publishing. In a separate browser profile, search that desk, review an exact quote and explicitly reserve declared capacity. Every branch releasing the same currency uses one pool; either side can release a reservation and expiry returns its capacity. **Your requests** keeps the history. [Full walkthrough and recovery contract](docs/PROVIDER_IFS.md).
+Open **Currencies → Provider IFs → Your provider IF** to choose accepted currencies, shared output capacities and a market-rate fee of 0–5%. Review before publishing. In a separate browser profile, search that desk, review an exact quote and explicitly reserve declared capacity. Every branch releasing the same currency uses one pool; either side can release a planning reservation and expiry returns its capacity. Approved Fits keep capacity committed until receipts reconcile it. **Your requests** keeps the history. [Full walkthrough and recovery contract](docs/PROVIDER_IFS.md).
 
-These are persistent planning offers using real reference prices. Capacity is declared, not verified funds. Token settlement remains disabled until exact CKB assets and funded Fiber routes are verified; no reservation pays a fee or creates a payable Fit. The separate 10 CKB Fit fee is excluded from planning quotes and remains required by the actual matcher.
+Capacity is declared, not verified funds. From a held quote, choose **Prepare a currency Fit** to exchange directly or search your shared Openings. Review exact transfers, asset identities and the separate success fee, then collect each participant’s approval. Payments have their own authorizations and receipts; no atomic swap is implied. Missing assets block settlement, and the real local configuration currently supports native CKB only.
+
+**Wallets → Network readiness** shows your paired node’s channels and configured assets. It makes no deposits or payments. [Real authorized CKB payout and fee evidence](docs/evidence/FIBER_REHEARSAL.md) is separate from the synthetic token regression/browser fixtures. [Demo runbook](docs/DEMO_RUNBOOK.md) records the correct integration callouts and remaining submission gates.

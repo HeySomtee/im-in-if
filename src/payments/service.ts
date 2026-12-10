@@ -1,19 +1,31 @@
+import {
+  assetRegistry,
+  nativeCkb,
+  sameAsset,
+  scriptBytes,
+  type FiberAsset,
+} from "./assets.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Agreement } from "../server/store.ts";
 import { Store, Conflict, Denied } from "../server/store.ts";
-import { CKB_RESOURCE } from "../matching/fee.ts";
 import {
   liveFiber,
   verifyInvoice,
+  invoiceExpiry,
   normalizePubkey,
   TESTNET_CHAIN,
   FIBER_VERSION,
 } from "./rpc.ts";
 import type { FiberAdapter, Wallet } from "./rpc.ts";
 
-type Config = { wallets: Wallet[]; protocolWallet: string };
+export type Config = {
+  wallets: Wallet[];
+  protocolWallet: string;
+  assets?: unknown[];
+};
 type State =
+  | "expired"
   | "preparing"
   | "invoice_ready"
   | "sending"
@@ -28,6 +40,8 @@ interface Binding {
   version: string;
 }
 interface Attempt extends Binding {
+  asset?: FiberAsset;
+  expiresAt?: string;
   sentAt: string | null;
   senderStatus: string | null;
   recipientStatus: string | null;
@@ -47,6 +61,7 @@ interface Attempt extends Binding {
   error: string | null;
 }
 interface Leg {
+  asset: FiberAsset;
   fromIf: string;
   toIf: string;
   id: string;
@@ -83,6 +98,7 @@ export function readFiberConfig(path: string): Config | null {
         throw Error("Invalid Fiber wallet.");
     }
     validateIdentities(config);
+    assetRegistry(config.assets);
     return config;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
@@ -127,6 +143,7 @@ export class FiberService {
   private store: Store;
   private config: Config | null;
   private adapter: FiberAdapter;
+  readonly assets: FiberAsset[];
   constructor(
     store: Store,
     config: Config | null,
@@ -136,9 +153,15 @@ export class FiberService {
     this.store = store;
     this.config = config;
     this.adapter = adapter;
+    this.assets = assetRegistry(config?.assets);
+    this.store.configureAssets(
+      this.assets.map((a) => a.resource),
+      this.assets.filter((a) => a.typeScript).map((a) => a.symbol),
+    );
     store.db
       .exec(`CREATE TABLE IF NOT EXISTS fiber_wallets(actor TEXT PRIMARY KEY,wallet TEXT UNIQUE NOT NULL);
       CREATE TABLE IF NOT EXISTS fiber_attempts(id TEXT PRIMARY KEY,record TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS fiber_invoice_history(hash TEXT PRIMARY KEY,leg TEXT NOT NULL,record TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS handovers(agreement TEXT,actor TEXT,PRIMARY KEY(agreement,actor));`);
   }
   private agreement(actor: string, id: string): Agreement {
@@ -159,6 +182,87 @@ export class FiberService {
             .prepare("SELECT wallet FROM fiber_wallets WHERE actor=?")
             .get(actor)?.wallet;
     return this.config?.wallets.find((w) => w.id === id);
+  }
+  capabilities() {
+    return {
+      network: "CKB testnet",
+      configured: !!this.config,
+      assets: this.assets,
+      missing: ["USDT", "USDC"].filter(
+        (symbol) => !this.assets.some((a) => a.symbol === symbol),
+      ),
+      custody: "server-operated",
+      atomic: false,
+    };
+  }
+  async checkRoute(
+    from: string,
+    to: string,
+    amount: number,
+    asset: FiberAsset,
+  ) {
+    const sender = this.wallet(from),
+      recipient = this.wallet(to);
+    if (!sender || !recipient)
+      throw new Conflict("Both participants must pair a Fiber node.");
+    if (!this.assets.some((a) => sameAsset(a, asset)))
+      throw new Conflict("This exact asset is not configured.");
+    if (!this.adapter.route)
+      throw new Conflict("Route checks are unavailable.");
+    try {
+      await Promise.all([
+        this.adapter.check(sender),
+        this.adapter.check(recipient),
+      ]);
+      await this.adapter.route(sender, recipient, amount, asset);
+    } catch {
+      throw new Conflict(
+        "A zero-fee route is unavailable for this exact asset and amount. Check paired nodes and channel liquidity, then retry. No payment was sent.",
+      );
+    }
+    return {
+      checkedAt: new Date().toISOString(),
+      asset: asset.resource,
+      amount,
+      routingFee: "0",
+      reserved: false,
+    };
+  }
+  async liquidity(actor: string) {
+    const wallet = this.wallet(actor);
+    if (!wallet)
+      return {
+        paired: false,
+        channels: [],
+        checkedAt: new Date().toISOString(),
+      };
+    if (!this.adapter.channels)
+      throw new Conflict("Channel inspection is unavailable.");
+    await this.adapter.check(wallet);
+    const channels = await this.adapter.channels(wallet);
+    return {
+      paired: true,
+      checkedAt: new Date().toISOString(),
+      channels: channels.map((c) => {
+        const asset = c.funding_udt_type_script
+          ? this.assets.find(
+              (a) =>
+                a.typeScript &&
+                scriptBytes(a.typeScript) ===
+                  scriptBytes(c.funding_udt_type_script!),
+            )
+          : nativeCkb;
+        return {
+          id: c.channel_id,
+          asset: asset ?? null,
+          state: c.state.state_name,
+          enabled: c.enabled,
+          local: c.local_balance,
+          remote: c.remote_balance,
+          pending: c.offered_tlc_balance,
+        };
+      }),
+    };
   }
   pair(actor: string, walletId: string, code: string) {
     const wallet = this.config?.wallets.find(
@@ -183,7 +287,8 @@ export class FiberService {
   private legs(agreement: Agreement): Leg[] {
     const name = (id: string) => agreement.members.find((o) => o.id === id)!;
     const legs: Leg[] = agreement.fit.transfers.flatMap((t, i) =>
-      t.resource !== CKB_RESOURCE
+      !this.assets.some((a) => a.resource === t.resource) &&
+      !this.attempt(digest(agreement.fit.id + ":payout:" + i))?.asset
         ? []
         : [
             {
@@ -193,6 +298,10 @@ export class FiberService {
               fromIf: t.from,
               toIf: t.to,
               amount: t.quantity,
+              asset:
+                this.attempt(digest(agreement.fit.id + ":payout:" + i))
+                  ?.asset ??
+                this.assets.find((a) => a.resource === t.resource)!,
               from: name(t.from).actor,
               to: name(t.to).actor,
               fromName: name(t.from).name,
@@ -209,6 +318,7 @@ export class FiberService {
         fromIf: fee.recipient,
         toIf: "protocol-treasury",
         amount: fee.amount,
+        asset: nativeCkb,
         from: name(fee.recipient).actor,
         to: "protocol",
         fromName: name(fee.recipient).name,
@@ -247,6 +357,20 @@ export class FiberService {
       .all(id)
       .map((r) => String(r.actor));
   }
+  private paymentsComplete(agreement: Agreement) {
+    if (
+      agreement.fit.transfers.some(
+        (t) =>
+          this.store.isMonetary(t.resource) &&
+          !this.assets.some((a) => a.resource === t.resource) &&
+          !this.legs(agreement).some((l) => l.asset.resource === t.resource),
+      )
+    )
+      return false;
+    return this.legs(agreement)
+      .filter((l) => l.kind === "payout")
+      .every((l) => this.attempt(l.id)?.state === "paid");
+  }
   private cashPaid(agreement: Agreement) {
     const legs = this.legs(agreement).filter((l) => l.kind === "payout");
     return (
@@ -256,14 +380,15 @@ export class FiberService {
   private feeReady(agreement: Agreement) {
     return (
       this.cashPaid(agreement) &&
+      this.paymentsComplete(agreement) &&
       this.handovers(agreement.fit.id).length === agreement.members.length
     );
   }
   confirmHandover(actor: string, id: string) {
     const agreement = this.agreement(actor, id);
-    if (!this.cashPaid(agreement))
+    if (!this.paymentsComplete(agreement))
       throw new Conflict(
-        "Verify every CKB payout before confirming completion.",
+        "Verify every supported asset payout before confirming completion.",
       );
     this.store.db
       .prepare("INSERT OR IGNORE INTO handovers VALUES(?,?)")
@@ -287,11 +412,19 @@ export class FiberService {
       if (!received) throw Error("The recipient cannot locate this invoice.");
       verifyInvoice(
         received.invoice,
-        { hash: attempt.hash, amount: attempt.amount, recipient },
+        {
+          hash: attempt.hash,
+          amount: attempt.amount,
+          recipient,
+          asset: attempt.asset ?? nativeCkb,
+        },
         true,
       );
       if (sent && sent.payment_hash.toLowerCase() !== attempt.hash)
         throw Error("The sender returned a different payment.");
+      attempt.expiresAt = new Date(
+        invoiceExpiry(received.invoice),
+      ).toISOString();
       attempt.senderStatus = sent?.status ?? null;
       attempt.recipientStatus = received.status ?? null;
       attempt.routingFee = sent?.fee ?? null;
@@ -319,6 +452,15 @@ export class FiberService {
       ) {
         attempt.state = "pending";
         attempt.error = null;
+      } else if (
+        !sent &&
+        attempt.sentAt === null &&
+        (received.status === "Expired" || received.status === "Open") &&
+        invoiceExpiry(received.invoice) <= Date.now()
+      ) {
+        attempt.state = "expired";
+        attempt.error =
+          "This unsent invoice expired. The recipient can renew it after both nodes confirm it was never sent.";
       } else if (
         !sent &&
         received.status === "Open" &&
@@ -371,6 +513,21 @@ export class FiberService {
       agreement: {
         id,
         cashPaid,
+        paymentsComplete: this.paymentsComplete(agreement),
+        completed:
+          this.paymentsComplete(agreement) &&
+          confirmed.length === agreement.members.length &&
+          (!agreement.fit.fee ||
+            legs
+              .filter((l) => l.kind === "protocol-fee")
+              .every((l) => this.attempt(l.id)?.state === "paid")),
+        unsupportedAssets: agreement.fit.transfers
+          .filter(
+            (t) =>
+              this.store.isMonetary(t.resource) &&
+              !legs.some((l) => l.asset.resource === t.resource),
+          )
+          .map((t) => t.resource),
         handovers: confirmed.length,
         parties: agreement.members.length,
         handoverConfirmed: confirmed.includes(actor),
@@ -400,6 +557,22 @@ export class FiberService {
               (leg.to === actor ||
                 (leg.kind === "protocol-fee" && leg.from === actor)),
             canPay: ready && leg.from === actor,
+            expiresAt: a?.expiresAt ?? null,
+            canRenew:
+              ready &&
+              a?.state === "expired" &&
+              a.sentAt === null &&
+              (leg.to === actor ||
+                (leg.kind === "protocol-fee" && leg.from === actor)),
+            previousInvoices: this.store.db
+              .prepare(
+                "SELECT hash,json_extract(record,'$.expiresAt') expiredAt FROM fiber_invoice_history WHERE leg=? ORDER BY rowid",
+              )
+              .all(leg.id)
+              .map((row) => ({
+                hash: String(row.hash),
+                expiredAt: String(row.expiredAt),
+              })),
             maxRoutingFee: 0,
           };
         }),
@@ -413,13 +586,99 @@ export class FiberService {
       throw new Conflict("This payment is not part of the approved Fit.");
     if (leg.kind === "protocol-fee" && !this.feeReady(agreement))
       throw new Conflict(
-        "No fee is collected until every CKB payout and participant completion is confirmed.",
+        "No fee is collected until every supported payout and participant completion is confirmed.",
       );
     const sender = this.wallet(leg.from),
       recipient = this.wallet(leg.to);
     if (!sender || !recipient)
       throw new Conflict("Both parties must pair their testnet wallets first.");
+    if (!this.assets.some((asset) => sameAsset(asset, leg.asset)))
+      throw new Conflict(
+        "Restore the original asset configuration before sending this payment.",
+      );
     return { leg, sender, recipient };
+  }
+  async renew(
+    actor: string,
+    agreementId: string,
+    id: string,
+    previousHash: string,
+  ) {
+    await this.exclusive(id, async () => {
+      const { leg, sender, recipient } = this.leg(actor, agreementId, id);
+      if (
+        actor !== leg.to &&
+        !(leg.kind === "protocol-fee" && actor === leg.from)
+      )
+        throw new Denied("Only the invoice recipient can renew this payment.");
+      const a = this.attempt(id);
+      if (a?.hash !== previousHash) {
+        if (
+          this.store.db
+            .prepare(
+              "SELECT hash FROM fiber_invoice_history WHERE hash=? AND leg=?",
+            )
+            .get(previousHash, id)
+        )
+          return;
+        throw new Conflict("The invoice changed. Refresh before renewing.");
+      }
+      if (a.sentAt !== null || !a.invoice)
+        throw new Conflict(
+          "A previously sent or uncertain invoice cannot be replaced.",
+        );
+      assertBinding(a, sender, recipient);
+      await Promise.all([
+        this.adapter.check(sender),
+        this.adapter.check(recipient),
+      ]);
+      const [sent, received] = await Promise.all([
+        this.adapter.payment(sender, a.hash),
+        this.adapter.invoice(recipient, a.hash),
+      ]);
+      if (
+        sent ||
+        !received ||
+        !["Open", "Expired"].includes(received.status ?? "")
+      )
+        throw new Conflict(
+          "Both nodes must confirm the invoice was never sent before renewal.",
+        );
+      verifyInvoice(
+        received.invoice,
+        { hash: a.hash, amount: a.amount, recipient, asset: leg.asset },
+        true,
+      );
+      if (invoiceExpiry(received.invoice) > Date.now())
+        throw new Conflict(
+          "This invoice is still valid. Keep its existing payment reference.",
+        );
+      a.expiresAt = new Date(invoiceExpiry(received.invoice)).toISOString();
+      const preimage = randomBytes(32);
+      this.store.transaction(() => {
+        this.store.db
+          .prepare("INSERT INTO fiber_invoice_history VALUES(?,?,?)")
+          .run(a.hash, id, JSON.stringify(a));
+        this.save({
+          ...a,
+          hash: "0x" + createHash("sha256").update(preimage).digest("hex"),
+          preimage: "0x" + preimage.toString("hex"),
+          invoice: null,
+          state: "preparing",
+          expiresAt: undefined,
+          senderStatus: null,
+          recipientStatus: null,
+          routingFee: null,
+          confirmedAt: null,
+          error: null,
+        });
+      });
+    });
+    await this.prepare(actor, agreementId, id);
+  }
+  async readiness(actor: string, agreementId: string, id: string) {
+    const { leg } = this.leg(actor, agreementId, id);
+    return this.checkRoute(leg.from, leg.to, leg.amount, leg.asset);
   }
   async prepare(actor: string, agreementId: string, id: string) {
     return this.exclusive(id, async () => {
@@ -466,25 +725,38 @@ export class FiberService {
             a.preimage,
             a.amount,
             `I’m In If ${leg.kind} ${leg.id}`,
+            leg.asset,
           ));
-        verifyInvoice(invoice.invoice, {
-          hash: a.hash,
-          amount: a.amount,
-          recipient,
-        });
+        verifyInvoice(
+          invoice.invoice,
+          {
+            hash: a.hash,
+            amount: a.amount,
+            recipient,
+            asset: leg.asset,
+          },
+          true,
+        );
         const parsed = await this.adapter.parse(
           sender,
           invoice.invoice_address,
         );
-        verifyInvoice(parsed.invoice, {
-          hash: a.hash,
-          amount: a.amount,
-          recipient,
-        });
+        verifyInvoice(
+          parsed.invoice,
+          {
+            hash: a.hash,
+            amount: a.amount,
+            recipient,
+            asset: leg.asset,
+          },
+          true,
+        );
+        a.expiresAt = new Date(invoiceExpiry(invoice.invoice)).toISOString();
         a.invoice = invoice.invoice_address;
         a.state = "invoice_ready";
         a.error = null;
         this.save(a);
+        await this.observe(a);
       } catch {
         a.error =
           "Could not prepare the bound invoice. Retry preparation to recover this same payment hash.";
@@ -529,7 +801,10 @@ export class FiberService {
         hash: a.hash,
         amount: a.amount,
         recipient,
+        asset: leg.asset,
       });
+      if (this.adapter.route)
+        await this.checkRoute(leg.from, leg.to, a.amount, leg.asset);
       a.state = "sending";
       a.sentAt = new Date().toISOString();
       a.error = null;

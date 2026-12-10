@@ -1,3 +1,4 @@
+import { ProviderSettlements } from "../market/settlement.ts";
 import { Accounts, SessionEnded, type Session } from "./accounts.ts";
 import { Providers } from '../market/providers.ts';
 import { Models, AiUnavailable } from '../ai/models.ts';
@@ -25,6 +26,7 @@ const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY }
 const providers = new Providers(store, prices);
 const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
+const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
 const root = resolve("dist");
 const port = Number(process.env.PORT ?? 4173);
 const allowed = new Set(
@@ -116,6 +118,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.headers["x-if-actor"] && req.headers["x-if-actor"]!==actor)throw new Conflict("Your account changed in another tab. Reload this page before continuing.");
     if(session.fresh && req.headers.cookie?.includes("if_session=") && url.pathname!=="/api/session")throw new Denied("This browser session ended. Reload to continue.");
     if(session.fresh)sessionCookie(res,session);
+    if(req.method==='GET' && url.pathname==='/api/currency-fits')return json(res,200,currencyFits.list(actor,Number(url.searchParams.get("offset")??0)));
+    if(req.method==='GET' && url.pathname==='/api/currency-fit')return json(res,200,currencyFits.get(actor,field(url.searchParams.get('id'),'currency Fit')));
+    if(req.method==='GET' && url.pathname==='/api/fiber/assets')return json(res,200,fiber.capabilities());
+    if(req.method==='GET' && url.pathname==='/api/fiber/liquidity')return json(res,200,await fiber.liquidity(actor));
     if(req.method==='GET' && url.pathname==='/api/account')return json(res,200,accounts.snapshot(session));
     if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,assistance.available());
     if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
@@ -127,7 +133,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
     if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
-    if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor});
+    if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor,assets:fiber.assets});
     if(req.method==='GET' && url.pathname==='/api/rooms')return json(res,200,store.listRooms({q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),limit:Number(url.searchParams.get('limit')??20)}));
     if (req.method === "GET" && url.pathname === "/api/activity") return json(res, 200,
       store.snapshot(actor, undefined, undefined, { personal: true, q: url.searchParams.get('q') ?? '', offset: Number(url.searchParams.get('offset') ?? 0), agreementOffset: Number(url.searchParams.get('agreementOffset') ?? 0), matches: url.searchParams.get('matches') !== '0' }));
@@ -147,6 +153,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       throw new Denied("Foreign origin.");
     const input = await body(req);
     switch (url.pathname) {
+      case '/api/currency-fits/create': return json(res,201,currencyFits.create(actor,input));
+      case '/api/currency-fits/approve': return json(res,200,await currencyFits.approve(actor,input));
+      case '/api/currency-fits/readiness': return json(res,200,await currencyFits.readiness(actor,field(input.id,'currency Fit')));
+      case '/api/currency-fits/cancel': return json(res,200,currencyFits.cancel(actor,field(input.id,'currency Fit')));
+      case '/api/currency-fits/reconcile': return json(res,200,await currencyFits.reconcile(actor,field(input.id,'currency Fit')));
       case '/api/account/recovery': return json(res,200,accounts.saveRecovery(session,input));
       case '/api/account/restore': { const next=accounts.restore(session,input); sessionCookie(res,next); return json(res,200,{ok:true}); }
       case '/api/account/wallet/remove': return json(res,200,accounts.unlinkWallet(session,input));
@@ -177,6 +188,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       case "/api/fiber/pair":
         fiber.pair(actor, field(input.wallet, "wallet"), field(input.code, "pairing code", 128));
         break;
+      case "/api/fiber/renew":
+        await fiber.renew(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment leg"),field(input.hash,"payment hash",66));break;
+      case "/api/fiber/readiness":
+        return json(res,200,await fiber.readiness(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment leg")));
       case "/api/fiber/invoice":
         await fiber.prepare(actor, field(input.agreement, "agreement", 2048), field(input.leg, "payment leg"));
         break;

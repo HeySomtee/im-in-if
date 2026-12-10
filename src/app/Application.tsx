@@ -1,3 +1,4 @@
+import { CurrencyFits, CurrencyFitReview, PrepareCurrencyFit, NetworkReadiness } from "./CurrencyFits";
 import { Account } from "./Account";
 import { ProviderDirectory, MyProvider, ProviderDetail, ProviderQuoteReview, ProviderRequests } from './Providers';
 import { Market } from './Market';
@@ -49,6 +50,10 @@ export function Application({ hash }: { hash: string }) {
     if (parts.length === 3 && parts[2] === 'assistant') return <OpeningAssistant key={parts[1]} id={parts[1]}/>;
     if (parts.length === 4 && parts[2] === 'counter') return <CounterOpening key={hash} id={parts[1]} target={parts[3]} params={params}/>;
   }
+  if (path === 'currency-fits') return <CurrencyFits params={params}/>;
+  if (path === 'currency-fits/new') return <PrepareCurrencyFit key={params.get('quote')??''} quote={params.get('quote')??''} params={params}/>;
+  if (parts.length===2 && parts[0]==='currency-fits') return <CurrencyFitReview key={parts[1]} id={parts[1]}/>;
+  if (path === 'network') return <NetworkReadiness/>;
   if (path === 'providers') return <ProviderDirectory params={params}/>;
   if (path === 'providers/mine') return <MyProvider/>;
   if (path === 'providers/requests') return <ProviderRequests params={params}/>;

@@ -12,6 +12,12 @@ The landing was revised after the owner rejected its first composition as basic 
 
 The personal journey now has `/#me` for owned IFs, relevant Fits, saved approvals, agreements and local drafts. Dedicated IF creation includes exact review/edit before publication; success leads to discovery/sharing. Empty rooms explain the first action with measured spacing. Next actions follow actual approvals and agreements. See [personal exchange](design/studies/personal-exchange.md).
 
+## Account access
+
+Local account sessions, recovery keys, wallet link/sign-in and replacement are implemented. Existing cookie identities retain their IFs; recovered accounts retain approvals, providers and paired nodes. Browser drafts are isolated by account. Session revocation and explicit expired-session restart prevent stale tabs from changing the active account. Wallet ownership proofs remain separate from account signatures and payment authorization. [Account guide](ACCOUNTS.md).
+
+Focused account tests pass with real ephemeral CKB signatures, key rotation, session expiry/revocation, wallet replacement and interrupted verification. The full 75-test suite, typecheck, build and isolated documentation startup pass. Seven desktop/390/320 rendered states have zero axe WCAG A/AA findings or document overflow. Two-browser E2E verifies recovery, retained IFs, revocation, stale requests without replacement cookies, account-isolated drafts, sign out/restore and keyboard controls. Independent review returned Ship for local account access after closing cookie races, wallet replacement, spacing and chooser focus/contrast findings. The owner explicitly authorized the existing 1,210 testnet CKB payout and later 10 testnet CKB fee on December 10; execution remains pending. Hosting stays local at the owner's request.
+
 ## Shared negotiation
 
 Openings and Counteroffers now use SQLite state and dedicated routes: `/#openings`, an individual Opening, connect-own-IF search, sharing and counteroffer review. Only explicitly shared proposals enter discovery. Owner acceptance publishes an immutable replacement and withdraws the old IF; prior Fit approvals cannot carry over. Version checks prevent overwriting newer proposals, and retry keys recover lost replies. Samples remain excluded. Phone navigation uses a compact native disclosure with 44px links and Escape support.
@@ -74,9 +80,9 @@ A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API ke
 
 The fee is confirmed: **10 CKB per successfully completed Fit with a native CKB payout**, paid by the primary recipient from gross. Jules needs 1,210 gross for 1,200 net. Posting, unsettled Fits and no-CKB exchanges carry no fee. All payouts and every participant's completion confirmation must precede the separately authorized fee payment. The app does not enforce an atomic deduction or independently prove physical handover.
 
-The in-app invoice, authorization, saved-hash recovery and receipt path is implemented against pinned Fiber v0.11.0-rc1. Three actual native testnet nodes are funded and their two channels are ChannelReady. An application payout/fee has **not** been sent or verified. Automatic approval review blocked the proposed 1,210 CKB payout plus 10 CKB fee rehearsal because explicit transfer authorization was missing; the owner approval question is pending. Do not bypass that gate or invent receipts.
+The in-app invoice, authorization, saved-hash recovery and receipt path is implemented against pinned Fiber v0.11.0-rc1. Three actual native testnet nodes are funded and their two channels are ChannelReady. An application payout/fee has **not** been sent or verified. Automatic approval review blocked the proposed 1,210 CKB payout plus 10 CKB fee rehearsal because explicit transfer authorization was missing; the owner explicitly authorized these two testnet transfers on December 10; resume the existing rehearsal. Do not bypass that gate or invent receipts.
 
-Wallets opens a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody and account recovery remain open.
+Wallets opens a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody remain open; local account recovery is implemented.
 
 Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md), [setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [payment/wallet study](design/studies/fiber-wallets.md). Private node data, codes, cookies and test databases remain ignored.
 
@@ -92,7 +98,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 0. Verify exact token identities, provider liquidity and both Fiber asset legs before enabling cross-currency fulfillment. AI-assisted drafting/negotiation, two-source reference prices and multi-branch provider planning/reservations are implemented. CKB contribution / USDT received remains gated on the actual token and route evidence. See [asset support](ASSET_SUPPORT.md); the current adapter is CKB-only and is not an automatic swap service.
 
-1. Obtain the pending explicit approval, run the two exact testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
+1. Run the two explicitly authorized testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
 2. Test JoyID and UTXO Global with actual owner-controlled wallets. Decide the production wallet-to-Fiber custody/funding architecture before claiming self-custody.
 3. Close hosting, identity/invite, research, recording, registration/quest and judge-access gaps; collect feedback on the new landing without reopening the approved app direction.
 

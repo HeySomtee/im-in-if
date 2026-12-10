@@ -1,3 +1,4 @@
+import { Accounts, SessionEnded, type Session } from "./accounts.ts";
 import { Providers } from '../market/providers.ts';
 import { Models, AiUnavailable } from '../ai/models.ts';
 import { Assistance } from '../ai/service.ts';
@@ -7,7 +8,6 @@ import { WalletProofs } from '../payments/wallet-proofs.ts';
 import { FiberService, readFiberConfig } from "../payments/service.ts";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { randomBytes, createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
@@ -18,6 +18,7 @@ const data = resolve(process.env.IF_DATA_DIR ?? ".data");
 mkdirSync(data, { recursive: true });
 const store = new Store(resolve(data, "board.db"));
 store.ensureDefaultRooms();
+const accounts = new Accounts(store);
 const negotiation = new Negotiation(store);
 const assistance = new Assistance(store, negotiation, new Models({ openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY }));
 const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY });
@@ -54,6 +55,7 @@ const http = createServer((req, res) => {
     if (code === 500) console.error(err);
     json(res, code, {
       error: code === 500 ? "Local server error." : err.message,
+      ...(err instanceof SessionEnded ? {code:"SESSION_ENDED"}:{}),
     });
   });
 });
@@ -72,20 +74,14 @@ function json(res: ServerResponse, status: number, body: unknown) {
   });
   res.end(JSON.stringify(body));
 }
-function identity(req: IncomingMessage, res: ServerResponse) {
-  let token = req.headers.cookie?.match(
-    /(?:^|;\s*)if_session=([a-f0-9]{64})(?:;|$)/,
-  )?.[1];
-  if (!token) {
-    token = randomBytes(32).toString("hex");
-    res.setHeader(
-      "Set-Cookie",
-      "if_session=" +
-        token +
-        "; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000",
-    );
-  }
-  return createHash("sha256").update(token).digest("hex");
+function sessionCookie(res: ServerResponse, session: Session) {
+  res.setHeader("Set-Cookie", `if_session=${session.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000`);
+}
+function identity(req: IncomingMessage) {
+  const raw=req.headers.cookie?.match(/(?:^|;\s*)if_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+  if(accounts.ended(raw))throw new SessionEnded("This browser session ended. Reload this page, then start a new session.");
+  const session=accounts.session(raw);
+  return session;
 }
 async function body(req: IncomingMessage) {
   if (!req.headers["content-type"]?.startsWith("application/json"))
@@ -111,7 +107,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (!allowed.has(host)) throw new Denied("Use the local board address.");
   const url = new URL(req.url ?? "/", "http://" + host);
   if (url.pathname.startsWith("/api/")) {
-    const actor = identity(req, res);
+    if(url.pathname==="/api/session/start" && req.method==="POST") {
+      if(req.headers.origin && req.headers.origin!=="http://"+host)throw new Denied("Foreign origin.");
+      const input=await body(req);if(input.confirm!==true)throw new InputError("Confirm starting a new browser session.");
+      const next=accounts.session();sessionCookie(res,next);return json(res,200,{ok:true});
+    }
+    const session = identity(req), actor = session.actor;
+    if(req.headers["x-if-actor"] && req.headers["x-if-actor"]!==actor)throw new Conflict("Your account changed in another tab. Reload this page before continuing.");
+    if(session.fresh && req.headers.cookie?.includes("if_session=") && url.pathname!=="/api/session")throw new Denied("This browser session ended. Reload to continue.");
+    if(session.fresh)sessionCookie(res,session);
+    if(req.method==='GET' && url.pathname==='/api/account')return json(res,200,accounts.snapshot(session));
     if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,assistance.available());
     if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
     if(req.method==='GET' && url.pathname==='/api/providers')return json(res,200,providers.list(actor,{q:url.searchParams.get('q')??'',from:url.searchParams.has('from')?priceAsset(url.searchParams.get('from')):undefined,to:url.searchParams.has('to')?priceAsset(url.searchParams.get('to')):undefined,offset:Number(url.searchParams.get('offset')??0)}));
@@ -142,6 +147,14 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       throw new Denied("Foreign origin.");
     const input = await body(req);
     switch (url.pathname) {
+      case '/api/account/recovery': return json(res,200,accounts.saveRecovery(session,input));
+      case '/api/account/restore': { const next=accounts.restore(session,input); sessionCookie(res,next); return json(res,200,{ok:true}); }
+      case '/api/account/wallet/remove': return json(res,200,accounts.unlinkWallet(session,input));
+      case '/api/account/revoke': return json(res,200,accounts.revokeOthers(session));
+      case '/api/account/signout': { const next=accounts.signOut(session,input.confirm); sessionCookie(res,next); return json(res,200,{ok:true}); }
+      case '/api/account/wallet/challenge': return json(res,200,accounts.challenge(session,'http://'+host,input.mode));
+      case '/api/account/wallet/verify': { const next=await accounts.verifyWallet(session,field(input.id,'account challenge'),input.signature); if(next.fresh)sessionCookie(res,next); return json(res,200,{ok:true}); }
+
       case '/api/providers/save': return json(res,201,providers.save(actor,input));
       case '/api/providers/pause': return json(res,200,providers.pause(actor,input));
       case '/api/providers/estimate': return json(res,201,await providers.estimate(actor,input));

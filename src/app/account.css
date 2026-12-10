@@ -1,0 +1,151 @@
+.live-workspace .account-page {
+  max-width: 1120px;
+}
+.live-workspace .account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.live-workspace .account-content {
+  padding: 0;
+}
+.live-workspace .account-grid h2 {
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+}
+.live-workspace .account-grid h3 {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 20px 0 8px;
+}
+.live-workspace .account-grid p {
+  font-size: 13px;
+  color: #b9cbd1;
+  line-height: 1.65;
+  max-width: 64ch;
+  margin: 0 0 16px;
+}
+.live-workspace .account-status {
+  margin: 18px 0 24px;
+  display: grid;
+  gap: 0;
+}
+.live-workspace .account-status > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #3d5059;
+  font-size: 12px;
+}
+.live-workspace .account-status dt {
+  color: #b9cbd1;
+}
+.live-workspace .account-status dd {
+  margin: 0;
+  color: #d6c6a9;
+}
+.live-workspace .account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.live-workspace .account-field input,
+.live-workspace .account-field textarea {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #60727b;
+  border-radius: 7px;
+  background: #10212a;
+  color: #edf2ef;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.live-workspace .account-field input:focus,
+.live-workspace .account-field textarea:focus {
+  border-color: #9ed8ec;
+  outline: none;
+  box-shadow: none;
+}
+.live-workspace .account-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  min-height: 44px;
+  margin: 10px 0 14px;
+  color: #cbd8dc;
+}
+.live-workspace .account-check input {
+  accent-color: #d6c6a9;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex-shrink: 0;
+}
+.live-workspace .account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.live-workspace .account-divider {
+  border-top: 1px solid #40535b;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.live-workspace .account-divider h3 {
+  margin-top: 0;
+}
+.live-workspace .account-secondary > form {
+  margin-bottom: 14px;
+}
+.live-workspace .account-notice {
+  color: #c9e6dc;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 16px 0;
+}
+.live-workspace .account-wallet {
+  max-width: 600px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid #40535b;
+  border-radius: 12px;
+  background: #16262d;
+}
+.live-workspace .account-wallet .ckb-wallet {
+  max-width: none;
+}
+.live-workspace .account-page .app-heading p {
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .live-workspace .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .live-workspace .account-content {
+    padding: 0;
+  }
+  .live-workspace .account-grid .ui-action {
+    min-height: 44px;
+  }
+  .live-workspace .account-wallet {
+    padding: 16px;
+  }
+  .live-workspace .account-field input {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .live-workspace .account-field input:focus,
+  .live-workspace .account-field textarea:focus {
+    outline: 2px solid Highlight;
+  }
+}

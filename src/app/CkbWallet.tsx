@@ -1,24 +1,14 @@
+import { api as appApi } from "./navigation";
 import { ccc } from "@ckb-ccc/ccc";
 import { useEffect, useRef, useState } from "react";
 import { Action } from "../design/system";
 type Choice = { wallet: string; info: ccc.SignerInfo };
 type Challenge = { id: string; message: string; expires: number };
-async function api(path: string, data?: unknown) {
-  const response = await fetch(
-    "/api/wallet" + path,
-    data === undefined
-      ? undefined
-      : {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(data),
-        },
-  );
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error ?? "Wallet service unavailable.");
-  return result;
+function api(path: string, data?: unknown, accountMode?: "link"|"signin"):Promise<any> {
+ return appApi((accountMode?"account/wallet":"wallet")+path,accountMode && path==="/challenge" ? {mode:accountMode} : data);
 }
-export default function CkbWallet() {
+export default function CkbWallet({ accountMode }: { accountMode?: "link" | "signin" } = {}) {
+  const call = (path: string, data?: unknown) => accountMode && path==="/disconnect" ? Promise.resolve({}) : api(path,data,accountMode);
   const [choices, setChoices] = useState<Choice[]>([]),
     [active, setActive] = useState<Choice | null>(null),
     [address, setAddress] = useState(""),
@@ -105,9 +95,9 @@ export default function CkbWallet() {
         setError(
           "Wallet account changed. Reconnect to review the new account.",
         );
-        void api("/disconnect", {}).catch(() => {});
+        void call("/disconnect", {}).catch(() => {});
       });
-      const next = await api("/challenge", {});
+      const next = await call("/challenge", {});
       if (ticket === epoch.current) setChallenge(next);
       void choice.info.signer
         .getBalance()
@@ -137,8 +127,11 @@ export default function CkbWallet() {
     try {
       const signature = await active.info.signer.signMessage(challenge.message);
       if (ticket !== epoch.current) return;
-      await api("/verify", { id: challenge.id, signature });
-      if (ticket === epoch.current) setVerified(true);
+      await call("/verify", { id: challenge.id, signature });
+      if (ticket === epoch.current) {
+        if(accountMode) { location.hash="#account"; location.reload(); }
+        else setVerified(true);
+      }
     } catch (err) {
       if (ticket === epoch.current) setError((err as Error).message);
     } finally {
@@ -162,7 +155,7 @@ export default function CkbWallet() {
     setBusy("");
     try {
       await old?.info.signer.disconnect().catch(() => {});
-      await api("/disconnect", {});
+      await call("/disconnect", {});
     } catch {
       setError(
         "Disconnected locally. Server proof could not be cleared; retry when online.",
@@ -204,9 +197,7 @@ export default function CkbWallet() {
         CKB testnet. JoyID, UTXO Global and compatible CKB wallets.
       </p>
       <p className="live-note">
-        Your wallet keeps its keys. This connection does not fund a channel or
-        send a payment. Fiber uses the separately paired local testnet node
-        below.
+        {accountMode ? "A message signature links or restores your account. It never authorizes a payment. Sign in switches accounts; it does not merge them." : "Your wallet keeps its keys. This connection does not fund a channel or send a payment. Fiber uses the separately paired local testnet node below."}
       </p>
       {error && (
         <p className="live-error" role="alert">
@@ -228,7 +219,7 @@ export default function CkbWallet() {
           <p className="live-note">
             {verified
               ? "Wallet ownership verified for this browser."
-              : "Connect only shares your address. Verify ownership with a message signature."}
+              : (accountMode ? "Review the account message in your wallet before signing." : "Connect only shares your address. Verify ownership with a message signature.")}
           </p>
           <div className="ckb-wallet-actions">
             {!verified &&
@@ -236,13 +227,13 @@ export default function CkbWallet() {
                 <Action disabled={!!busy} onClick={() => void prove()}>
                   {busy === "proof"
                     ? "Waiting for signature\u2026"
-                    : "Verify wallet ownership"}
+                    : (accountMode==="link" ? "Sign to link this wallet" : accountMode==="signin" ? "Sign in with this wallet" : "Verify wallet ownership")}
                 </Action>
               ) : (
                 <Action
                   disabled={!!busy}
                   onClick={() => {
-                    void api("/challenge", {})
+                    void call("/challenge", {})
                       .then(setChallenge)
                       .catch(() =>
                         setError("Could not prepare a wallet challenge."),

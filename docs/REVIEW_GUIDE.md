@@ -21,7 +21,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 
 | Area | Inspect | Boundary or next proof |
 | --- | --- | --- |
-| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Persistent Openings, AI and provider conversion remain future integration work. |
+| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings and Counteroffers are persistent; AI and provider conversion remain integration work. |
 | Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
 | Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [adapter](../src/payments/rpc.ts), [service](../src/payments/service.ts) | Funded channels and fake-adapter tests are not completed application payments. See STATUS for actual evidence. |
 | Technical soundness | [Matcher](../src/matching/search.ts), [fee checks](../tests/fees.test.ts), [recovery tests](../tests/fiber-service.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
@@ -38,6 +38,8 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 - **Recoverable payments:** inspect [service tests](../tests/fiber-service.test.ts) for lost responses, restarts and duplicate attempts. These use fake adapters. Real testnet receipts must identify their exact leg and both sides' evidence.
 - **Wallet compatibility:** inspect [wallet support](WALLETS.md) and [ownership proof tests](../tests/wallet-proofs.test.ts). A simulated provider does not verify an installed extension or a JoyID passkey session.
 - **AI and conversion:** inspect [the preview study](design/studies/negotiation-preview.md) and [asset support](ASSET_SUPPORT.md). Provider branches, live pricing, LLM tools and cross-asset settlement are not established by the preview.
+
+- **Counteroffer safety:** inspect [negotiation](../src/server/negotiation.ts) and [regressions](../tests/negotiation.test.ts). Acceptance belongs to the IF owner, creates a new immutable IF and does not carry approvals across terms. Revision conflicts, expiry, restart and a competing agreement are tested.
 
 ## Submission rehearsal
 

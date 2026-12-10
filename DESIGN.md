@@ -62,3 +62,7 @@ The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_F
 ## Connected journey
 
 The approved material now extends to `/#me`, exact IF review before publishing, first-IF guidance, room-link sharing and post-publication continuation. Typography and spacing remain compact; phone resource fields stack so names/units and amounts both stay legible. Personal Fits pagination names the searched IF scope. Next-step guidance follows actual approvals/agreements rather than always asking for another offer. Default rooms carry explicitly labeled, isolated examples one contribution short; their status copy follows the verified proposal. See [personal exchange study](docs/design/studies/personal-exchange.md).
+
+## Clear glass checkboxes
+
+Owner refinement, December 10: all checkboxes use clear glass with almost no fill and no frosted blur. Shared native-input styling in system.css uses an 18px transparent face, a thin directional light edge and a crisp light tick. Checked state adds only a 7% glacier tint; labels retain the full touch target. Keep keyboard focus independent and restore the native control in forced colors. Do not add opaque sand fills or backdrop blur to individual checkbox components.

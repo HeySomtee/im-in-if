@@ -318,6 +318,7 @@ export class Assistance {
       if (value.draft !== null && !questions.length) {
         const raw = object(value.draft);
         draft = { name: field(raw.name, "IF title", 80), ...parseTerms(raw) };
+        this.store.validateAssets(draft);
         if (
           [...draft.give, ...draft.need].some((lot) =>
             /\b(usdt|usdc|tether|usd coin)\b/i.test(lot.resource),
@@ -438,6 +439,7 @@ export class Assistance {
             );
           if (!original) throw Error();
           const terms = parseTerms(raw);
+          this.store.validateAssets(terms);
           if (lockedTerms(terms) !== lockedTerms(original)) throw Error();
           if (
             terms.give.length !== original.give.length ||

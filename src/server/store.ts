@@ -1,8 +1,8 @@
 import { fitMembers } from "../matching/fee.ts";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
-import { field, parseTerms, InputError } from "../matching/model.ts";
-import type { Fit, Order, Room } from "../matching/model.ts";
+import { field, parseTerms, InputError, isPaymentResource, resourceKey } from "../matching/model.ts";
+import type { Fit, Order, Room, Terms } from "../matching/model.ts";
 import { findFits, verifyFit } from "../matching/search.ts";
 import { offers, rooms } from "./seeds.ts";
 import { preparedOffers, preparedRooms, isExample } from "./examples.ts";
@@ -22,6 +22,19 @@ function pageQuery(query: BrowseQuery, fallback = 24) {
 }
 export class Store {
   db: DatabaseSync;
+  private assetResources = new Set<string>();
+  private assetSymbols = new Set<string>();
+  configureAssets(resources: string[], symbols: string[] = []) {
+    this.assetResources = new Set(resources);
+    this.db.exec("CREATE TABLE IF NOT EXISTS asset_aliases(symbol TEXT PRIMARY KEY)");
+    for(const symbol of symbols)this.db.prepare("INSERT OR IGNORE INTO asset_aliases VALUES(?)").run(resourceKey(symbol));
+    this.assetSymbols = new Set(this.db.prepare("SELECT symbol FROM asset_aliases").all().map(row=>String(row.symbol)));
+  }
+  isMonetary(resource: string) {return isPaymentResource(resource)||this.assetSymbols.has(resourceKey(resource));}
+  validateAssets(terms: Terms) {
+    if ([...terms.give, ...terms.need].some(lot => this.isMonetary(lot.resource) && !this.assetResources.has(lot.resource)))
+      throw new InputError("Choose a configured exact Fiber asset. Price symbols alone cannot be paid.");
+  }
   constructor(path: string, seed = false) {
     this.db = new DatabaseSync(path);
     this.db
@@ -138,6 +151,7 @@ export class Store {
       name: field(data.name, "IF title", 80),
       ...parseTerms(data),
     };
+    this.validateAssets(order);
     const key =
       data.requestId == null ? null : field(data.requestId, "request ID");
     return this.transaction(() => {
@@ -210,6 +224,7 @@ export class Store {
       if ([...ids].some(id => String(this.db.prepare('SELECT actor FROM offers WHERE id=?').get(id)?.actor ?? '').startsWith('sample-')))
         throw new Denied('Example participants cannot approve or send payments. Create your own IFs for a real exchange.');
       const members = this.byIds([...ids]);
+      members.forEach(member => this.validateAssets(member));
       const fit = verifyFit(members);
       if (!fit || fit.id !== id)
         throw new Conflict("This Fit changed. Refresh the board.");

@@ -1,4 +1,11 @@
-﻿import { paymentHash } from "./observe.ts";
+import { randomBytes } from "node:crypto";
+import {
+  nativeCkb,
+  scriptBytes,
+  type FiberAsset,
+  type TypeScript,
+} from "./assets.ts";
+import { paymentHash } from "./observe.ts";
 export const FIBER_VERSION = "0.11.0-rc1";
 export const normalizePubkey = (key: string) =>
   key.toLowerCase().replace(/^0x/, "");
@@ -37,7 +44,15 @@ export interface FiberAdapter {
     preimage: string,
     amount: number,
     description: string,
+    asset?: FiberAsset,
   ): Promise<Invoice>;
+  route?(
+    sender: Wallet,
+    recipient: Wallet,
+    amount: number,
+    asset: FiberAsset,
+  ): Promise<{ fee: string }>;
+  channels?(wallet: Wallet): Promise<Channel[]>;
   parse(
     wallet: Wallet,
     invoice: string,
@@ -90,7 +105,38 @@ async function optional<T>(
     throw error;
   }
 }
+export interface Channel {
+  channel_id: string;
+  pubkey: string;
+  funding_udt_type_script: TypeScript | null;
+  state: { state_name: string };
+  local_balance: string;
+  remote_balance: string;
+  offered_tlc_balance: string;
+  enabled: boolean;
+}
 export const liveFiber: FiberAdapter = {
+  async route(sender, recipient, amount, asset) {
+    const result = await rpc<Payment>(sender, "send_payment", [
+      {
+        target_pubkey: recipient.pubkey,
+        amount: "0x" + amount.toString(16),
+        payment_hash: "0x" + randomBytes(32).toString("hex"),
+        hash_algorithm: "sha256",
+        udt_type_script: asset.typeScript ?? undefined,
+        max_fee_amount: "0x0",
+        max_parts: "0x1",
+        dry_run: true,
+      },
+    ]);
+    if (!/^0x[0-9a-f]+$/i.test(result.fee) || BigInt(result.fee) !== 0n)
+      throw Error("No route within the zero-fee allowance.");
+    return { fee: result.fee };
+  },
+  async channels(wallet) {
+    return (await rpc<{ channels: Channel[] }>(wallet, "list_channels", [{}]))
+      .channels;
+  },
   async check(wallet) {
     const node = await rpc<{
       pubkey: string;
@@ -105,7 +151,7 @@ export const liveFiber: FiberAdapter = {
       throw Error("Node identity, testnet or pinned version does not match.");
   },
   invoice: (wallet, hash) => optional<Invoice>(wallet, "get_invoice", hash),
-  create: (wallet, preimage, amount, description) =>
+  create: (wallet, preimage, amount, description, asset = nativeCkb) =>
     rpc<Invoice>(wallet, "new_invoice", [
       {
         amount: "0x" + amount.toString(16),
@@ -114,6 +160,7 @@ export const liveFiber: FiberAdapter = {
         hash_algorithm: "sha256",
         expiry: "0xe10",
         description,
+        ...(asset.typeScript ? { udt_type_script: asset.typeScript } : {}),
       },
     ]),
   parse: (wallet, invoice) => rpc(wallet, "parse_invoice", [{ invoice }]),
@@ -130,25 +177,55 @@ export const liveFiber: FiberAdapter = {
 };
 export function verifyInvoice(
   invoice: Invoice["invoice"],
-  expected: { hash: string; amount: number; recipient: Wallet },
+  expected: {
+    hash: string;
+    amount: number;
+    recipient: Wallet;
+    asset?: FiberAsset;
+  },
   allowExpired = false,
 ) {
-  const attr = (key: string) => invoice.data.attrs.find((a) => key in a)?.[key];
+  const attr = (key: string) => {
+    const found = invoice.data.attrs.filter((a) => key in a);
+    if (found.length > 1) throw Error("Ambiguous invoice attribute.");
+    return found[0]?.[key];
+  };
+  const expectedScript = expected.asset?.typeScript
+    ? scriptBytes(expected.asset.typeScript)
+    : null;
+  const actualScript = attr("udt_script");
   if (
     invoice.currency !== "Fibt" ||
     invoice.amount === null ||
     BigInt(invoice.amount) !== BigInt(expected.amount) ||
     paymentHash(invoice.data.payment_hash) !== expected.hash ||
-    attr("udt_script") ||
-    attr("udt_type_script") ||
+    (expectedScript
+      ? typeof actualScript !== "string" ||
+        actualScript.toLowerCase() !== expectedScript
+      : !!actualScript) ||
+    !!attr("udt_type_script") ||
     attr("hash_algorithm") !== "sha256" ||
     normalizePubkey(String(attr("payee_public_key"))) !==
       normalizePubkey(expected.recipient.pubkey)
   )
-    throw Error("Invoice does not match the approved testnet CKB payment.");
+    throw Error(
+      "Invoice does not match the approved exact-asset testnet payment.",
+    );
   const expiry =
     Number(BigInt(invoice.data.timestamp)) +
     Number(BigInt(String(attr("expiry_time") ?? "0x0"))) * 1000;
   if (!allowExpired && (!Number.isFinite(expiry) || expiry <= Date.now()))
     throw Error("The invoice has expired.");
+}
+
+export function invoiceExpiry(invoice: Invoice["invoice"]) {
+  const values = invoice.data.attrs.filter((a) =>
+    Object.hasOwn(a, "expiry_time"),
+  );
+  if (values.length !== 1) throw Error("Invoice expiry is ambiguous.");
+  const result =
+    Number(BigInt(invoice.data.timestamp)) +
+    Number(BigInt(String(values[0].expiry_time))) * 1000;
+  if (!Number.isSafeInteger(result)) throw Error("Invalid invoice expiry.");
+  return result;
 }

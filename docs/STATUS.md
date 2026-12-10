@@ -20,7 +20,7 @@ The owner requested almost transparent checkboxes with little or no frost. All n
 
 Local account sessions, recovery keys, wallet link/sign-in and replacement are implemented. Existing cookie identities retain their IFs; recovered accounts retain approvals, providers and paired nodes. Browser drafts are isolated by account. Session revocation and explicit expired-session restart prevent stale tabs from changing the active account. Wallet ownership proofs remain separate from account signatures and payment authorization. [Account guide](ACCOUNTS.md).
 
-Focused account tests pass with real ephemeral CKB signatures, key rotation, session expiry/revocation, wallet replacement and interrupted verification. The full 75-test suite, typecheck, build and isolated documentation startup pass. Seven desktop/390/320 rendered states have zero axe WCAG A/AA findings or document overflow. Two-browser E2E verifies recovery, retained IFs, revocation, stale requests without replacement cookies, account-isolated drafts, sign out/restore and keyboard controls. Independent review returned Ship for local account access after closing cookie races, wallet replacement, spacing and chooser focus/contrast findings. The owner explicitly authorized the existing 1,210 testnet CKB payout and later 10 testnet CKB fee on December 10; execution remains pending. Hosting stays local at the owner's request.
+Focused account tests pass with real ephemeral CKB signatures, key rotation, session expiry/revocation, wallet replacement and interrupted verification. The full 75-test suite, typecheck, build and isolated documentation startup pass. Seven desktop/390/320 rendered states have zero axe WCAG A/AA findings or document overflow. Two-browser E2E verifies recovery, retained IFs, revocation, stale requests without replacement cookies, account-isolated drafts, sign out/restore and keyboard controls. Independent review returned Ship for local account access after closing cookie races, wallet replacement, spacing and chooser focus/contrast findings. The owner explicitly authorized the existing 1,210 testnet CKB payout and later 10 testnet CKB fee on December 10; both authorized transfers are now verified in [the receipt evidence](evidence/FIBER_REHEARSAL.md). Hosting stays local at the owner's request.
 
 ## Shared negotiation
 
@@ -42,7 +42,7 @@ Provider discovery, dedicated creation/review, branch quoting, exact reservation
 
 December 10 evidence: six provider regressions and the full 70-test suite pass, with typecheck/build/docs checks. The three-browser journey used live prices with synthetic counterparties and exercised publication, search, currency changes, exact review, competing branches, lost/late responses, cancellation failure/retry, reload, provider release, pause and capacity-edit rejection. Twenty-two responsive views at 1366 and 390/320×844 pass accessibility/overflow checks; native keyboard controls reach and activate the explicit reserve action. Independent read-only verdict: Ship for this provider-planning scope, no material defects remaining. [Provider contract](PROVIDER_IFS.md) and [study/evidence](design/studies/provider-ifs.md).
 
-Capacity is declared, not proof of funds or channel liquidity. Provider reservations do not enter payable Fits while exact token assets/routes and both payment legs remain unverified. Current settlement still supports native CKB only. The reference calculator remains separate and does not reserve anything.
+Capacity is declared, not proof of funds or channel liquidity. The later exact-asset settlement slice below adds a separate review/approval path for configured assets. This local deployment still has native CKB only; genuine token routes remain unverified. The reference calculator remains separate and does not reserve anything.
 
 ## Negotiation feature preview
 
@@ -52,7 +52,7 @@ The demo workflow now requires explicit Fiber capability callouts whenever a dem
 
 ## Documentation and quality workflow
 
-The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only; a fresh-checkout, full-journey and hosted release rehearsal remains required.
+The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only. The later clean-checkout/full-journey rehearsal below now passes; hosting stays local by owner instruction.
 
 ## Local credential setup
 
@@ -84,11 +84,28 @@ A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API ke
 
 The fee is confirmed: **10 CKB per successfully completed Fit with a native CKB payout**, paid by the primary recipient from gross. Jules needs 1,210 gross for 1,200 net. Posting, unsettled Fits and no-CKB exchanges carry no fee. All payouts and every participant's completion confirmation must precede the separately authorized fee payment. The app does not enforce an atomic deduction or independently prove physical handover.
 
-The in-app invoice, authorization, saved-hash recovery and receipt path is implemented against pinned Fiber v0.11.0-rc1. Three actual native testnet nodes are funded and their two channels are ChannelReady. An application payout/fee has **not** been sent or verified. Automatic approval review blocked the proposed 1,210 CKB payout plus 10 CKB fee rehearsal because explicit transfer authorization was missing; the owner explicitly authorized these two testnet transfers on December 10; resume the existing rehearsal. Do not bypass that gate or invent receipts.
+The in-app invoice, authorization, saved-hash recovery and receipt path is implemented against pinned Fiber v0.11.0-rc1. The owner-authorized 1,210 native testnet CKB payout and later 10 CKB fee both succeeded on December 10. Sender Success, recipient Paid and zero routing fee agree on both bound hashes. Two synthetic-obligation completion confirmations preceded the fee. The same receipts remained complete after app restart and read-only browser verification. [Sanitized evidence](evidence/FIBER_REHEARSAL.md). These two sends are complete; do not repeat them.
+
+## Exact-asset settlement and completion
+
+Held provider quotes can become direct currency Fits or complete a searchable existing Opening. Every participant reviews exact transfer terms and asset identities and approves independently. Approval checks every monetary route, revalidates after awaits and commits immutable IFs. Capacity cannot expire or be released while approved payments may be in flight; reconciliation deducts released provider inventory exactly once after verified payouts.
+
+The adapter binds testnet UDT scripts and precision into invoices and persisted receipts. Normalized reserved names and historical configured aliases cannot masquerade as barter resources. CKB input includes the extra 10 CKB needed to preserve the provider’s net; CKB output preserves the provider fee and checks the recipient’s minimum after both fees. Missing assets and routes block the corresponding actions. This code path is fixture-tested; the installed real configuration still contains **native CKB only**.
+
+`/#network` shows exact configured assets and the current account’s paired channels. Actual read-only native CKB dry-run/channel inspection passed. Payment routes are checked again before sending and never described as reserved liquidity. Never-sent expired invoices can be explicitly renewed after both nodes verify their unsent status; old hashes persist, including recovery after a lost creation reply. Previously sent or uncertain expired invoices are not automatically replaced. Barter agreements finish through participant completion without money or fee.
+
+Independent backend review returned **Ship for the local backend scope** after 25 focused payment/asset tests passed. It closed normalized aliases, third-asset routes, asynchronous stale terms, provider/protocol fee accounting, actionable route errors and lost-response/expiry recovery. Full local checks pass: **90 tests**, typecheck, build, 45-page documentation validation and isolated startup. The corrected 22-view browser run has zero axe A/AA findings, overflow or page errors and exercises lost replies, persistent errors, keyboard jumps and archived asset metadata. Independent UI review also returned **Ship** after verifying 320/390/1366 layouts, 44px phone actions and stale-modal safeguards with zero payment requests. Release checks are recorded in [the settlement study](design/studies/currency-settlement.md). No genuine USDT/USDC transfer, atomicity, external wallet funding or production custody claim follows from these tests.
+
 
 Wallets opens a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody remain open; local account recovery is implemented.
 
 Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md), [setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [payment/wallet study](design/studies/fiber-wallets.md). Private node data, codes, cookies and test databases remain ignored.
+
+## Clean-checkout release rehearsal
+
+Candidate `7490bac81db249a63908fc6597fcd2c83d7d6e3c` was checked out into a new detached worktree on Node 24.14.0. A fresh `npm ci`, all 90 tests, typecheck, production build, documentation checks and isolated startup passed. No `.env`, node store or database was copied into that checkout. The known optional wallet chunk size advisory and 20 low-severity dependency findings remain; no high/moderate/critical dependency finding was reported.
+
+Four independent browser contexts created an unfamiliar Community projection night room and four IFs through the UI. Three participants exchanged a projector loan, catering trays and venue hours, approved the exact Fit and confirmed completion. The competing fourth Fit became unavailable. No monetary leg or protocol fee was created. The completed agreement survived a process restart and read-only lookup. [Sanitized rehearsal record](evidence/fresh-release-20261210.json). Real native CKB receipt restart evidence is recorded separately above; no additional transfers were made.
 
 ## Local workspace
 
@@ -100,10 +117,8 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 ## Next gates
 
-0. Verify exact token identities, provider liquidity and both Fiber asset legs before enabling cross-currency fulfillment. AI-assisted drafting/negotiation, two-source reference prices and multi-branch provider planning/reservations are implemented. CKB contribution / USDT received remains gated on the actual token and route evidence. See [asset support](ASSET_SUPPORT.md); the current adapter is CKB-only and is not an automatic swap service.
-
-1. Run the two explicitly authorized testnet payments and record sanitized Fit-bound sender/recipient receipt evidence. Resume the existing rehearsal rather than creating duplicate transfers.
-2. Test JoyID and UTXO Global with actual owner-controlled wallets. Decide the production wallet-to-Fiber custody/funding architecture before claiming self-custody.
-3. Close hosting, identity/invite, research, recording, registration/quest and judge-access gaps; collect feedback on the new landing without reopening the approved app direction.
+1. External integration: verify genuine token identities and funded directional routes before any real cross-currency rehearsal. Additional transfers need their own explicit authorization. Existing native payout/fee evidence is complete.
+2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this local node architecture.
+3. Release/submission: fresh-checkout rehearsal and final UI review are complete for this local slice. Keep hosting local as requested. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

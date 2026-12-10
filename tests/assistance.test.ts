@@ -299,7 +299,7 @@ test("unsupported token extraction is rejected by business validation, not just 
   await f.service.wait(run.id);
   assert.equal(f.service.get("potter", run.id).state, "error");
   assert.equal(f.service.get("potter", run.id).result, null);
-  assert.match(f.service.get("potter", run.id).error, /verified asset/);
+  assert.match(f.service.get("potter", run.id).error, /configured exact Fiber asset/);
 });
 test("server recovery marks interrupted requests explicitly failed while completed results remain readable", async (t) => {
   const f = fixture([{ draft: null, questions: ["How many pieces?"] }]);

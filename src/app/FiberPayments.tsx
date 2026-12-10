@@ -1,3 +1,4 @@
+import { AssetIdentity } from "./AssetIdentity";
 import { api } from "./navigation";
 import {
   lazy,
@@ -10,10 +11,12 @@ import {
 } from "react";
 import type { FormEvent } from "react";
 import type { FiberSnapshot } from "../payments/service";
-import { CKB_RESOURCE } from "../matching/fee";
-import { Action, amount } from "../design/system";
+import { assetAmount } from "./asset-display";
+import { Action } from "../design/system";
 import "./fiber-payments.css";
-function fiberApi<T>(path = "", data?: unknown): Promise<T> { return api<T>("fiber"+path,data); }
+function fiberApi<T>(path = "", data?: unknown): Promise<T> {
+  return api<T>("fiber" + path, data);
+}
 const CkbWallet = lazy(() => import("./CkbWallet"));
 export function FiberWallet() {
   const [showWallets, setShowWallets] = useState(false);
@@ -62,7 +65,15 @@ export function FiberWallet() {
       </summary>
       <div className="fiber-wallet-popover ps-specular">
         <h2>Your wallets</h2>
-        <a className="ui-action" href="#account" onClick={e => e.currentTarget.closest("details")?.removeAttribute("open")}>Account access & recovery</a>
+        <a
+          className="ui-action"
+          href="#account"
+          onClick={(e) =>
+            e.currentTarget.closest("details")?.removeAttribute("open")
+          }
+        >
+          Account access & recovery
+        </a>
         {showWallets ? (
           <Suspense fallback={<p>Loading CKB wallets...</p>}>
             <CkbWallet />
@@ -72,6 +83,15 @@ export function FiberWallet() {
             Connect CKB wallet
           </Action>
         )}
+        <a
+          className="ui-action"
+          href="#network"
+          onClick={(e) =>
+            e.currentTarget.closest("details")?.removeAttribute("open")
+          }
+        >
+          Network readiness
+        </a>
         <h3 className="fiber-node-heading">Local Fiber node</h3>
         {error && (
           <p role="alert" className="live-error">
@@ -129,8 +149,9 @@ export function FiberWallet() {
   );
 }
 type Leg = NonNullable<FiberSnapshot["agreement"]>["legs"][number];
-const ckb = (quantity: number) => amount({ resource: CKB_RESOURCE, quantity });
+const legAmount = (leg: Leg) => assetAmount(leg.amount, leg.asset);
 const statusLabel: Record<string, string> = {
+  expired: "Unsent invoice expired",
   not_started: "Awaiting invoice",
   preparing: "Preparing invoice",
   invoice_ready: "Ready to authorize",
@@ -150,8 +171,16 @@ export function FiberPayments({
   const titleId = useId();
   const [state, setState] = useState<FiberSnapshot | null>(null),
     [error, setError] = useState(""),
+    [actionError, setActionError] = useState(""),
+    [failedAction, setFailedAction] = useState<{
+      path: string;
+      leg?: unknown;
+      hash?: unknown;
+    } | null>(null),
     [pending, setPending] = useState(""),
-    [confirm, setConfirm] = useState<Leg | null>(null);
+    [confirm, setConfirm] = useState<Leg | null>(null),
+    [reviewClock, setReviewClock] = useState(Date.now()),
+    [routeNote, setRouteNote] = useState<Record<string, string>>({});
   const dialog = useRef<HTMLDialogElement>(null),
     sequence = useRef(0);
   const refresh = useCallback(async () => {
@@ -181,21 +210,99 @@ export function FiberPayments({
     if (confirm) dialog.current?.showModal();
     else dialog.current?.close();
   }, [confirm]);
+  useEffect(() => {
+    if (!confirm) return;
+    setReviewClock(Date.now());
+    const timer = setInterval(() => setReviewClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [confirm]);
+  const latestConfirm = state?.agreement?.legs.find(
+    (leg) => leg.id === confirm?.id,
+  );
+  const confirmCurrent =
+    !!confirm &&
+    !!latestConfirm &&
+    state?.configured &&
+    latestConfirm.canPay &&
+    latestConfirm.walletsReady &&
+    !error &&
+    latestConfirm.hash === confirm.hash &&
+    latestConfirm.amount === confirm.amount &&
+    latestConfirm.asset.resource === confirm.asset.resource &&
+    latestConfirm.invoice === confirm.invoice &&
+    ["invoice_ready", "failed"].includes(latestConfirm.state) &&
+    !!latestConfirm.expiresAt &&
+    Date.parse(latestConfirm.expiresAt) > reviewClock;
+  useEffect(() => {
+    if (!confirm || !latestConfirm) return;
+    if (
+      latestConfirm.hash === confirm.hash &&
+      ["paid", "pending", "sending"].includes(latestConfirm.state)
+    ) {
+      setConfirm(null);
+      return;
+    }
+    if (
+      latestConfirm.hash !== confirm.hash ||
+      latestConfirm.amount !== confirm.amount ||
+      latestConfirm.asset.resource !== confirm.asset.resource
+    ) {
+      setConfirm(null);
+      setActionError(
+        "The invoice changed. Review the current payment reference before authorizing.",
+      );
+    }
+  }, [confirm, latestConfirm]);
   async function act(path: string, values: Record<string, unknown> = {}) {
     if (pending) return;
     setPending(path);
-    setError("");
+    setActionError("");
+    setFailedAction(null);
     try {
-      await fiberApi(path, { agreement: agreementId, ...values });
+      const result = await fiberApi<{ checkedAt?: string }>(path, {
+        agreement: agreementId,
+        ...values,
+      });
+      if (path === "/readiness" && result.checkedAt)
+        setRouteNote((notes) => ({
+          ...notes,
+          [String(values.leg)]:
+            "Route available at " +
+            new Date(result.checkedAt!).toLocaleTimeString() +
+            ". No funds reserved.",
+        }));
       await refresh();
       setConfirm(null);
     } catch (err) {
-      setError((err as Error).message);
+      setActionError((err as Error).message);
+      setFailedAction({ path, ...values });
     } finally {
       setPending("");
     }
   }
   const agreement = state?.agreement;
+  useEffect(() => {
+    if (!actionError || !failedAction || !agreement) return;
+    const leg = agreement.legs.find((l) => l.id === failedAction.leg);
+    const succeeded =
+      failedAction.path === "/handover"
+        ? agreement.handoverConfirmed
+        : failedAction.path === "/pay"
+          ? !!leg &&
+            leg.hash === failedAction.hash &&
+            ["paid", "pending"].includes(leg.state)
+          : failedAction.path === "/invoice"
+            ? !!leg?.invoice && leg.state === "invoice_ready"
+            : failedAction.path === "/renew"
+              ? !!leg?.invoice &&
+                leg.hash !== failedAction.hash &&
+                leg.state === "invoice_ready"
+              : false;
+    if (succeeded) {
+      setActionError("");
+      setFailedAction(null);
+    }
+  }, [agreement, actionError, failedAction]);
   const paid =
       agreement?.legs.filter((l) => l.kind === "payout" && l.state === "paid")
         .length ?? 0,
@@ -204,8 +311,8 @@ export function FiberPayments({
   useEffect(() => {
     if (agreement)
       onStatus?.(
-        fee?.state === "paid"
-          ? "Payouts + fee verified"
+        agreement.completed
+          ? "Exchange complete"
           : `${paid}/${payouts} payouts verified`,
       );
   }, [agreement, fee, paid, payouts, onStatus]);
@@ -214,35 +321,50 @@ export function FiberPayments({
       <div className="fiber-heading">
         <div>
           <h2 tabIndex={-1}>Complete the exchange.</h2>
-          <p className="live-note">CKB testnet / direct Fiber payments</p>
+          <p className="live-note">
+            CKB testnet / individually authorized payments
+          </p>
         </div>
         <span className="fiber-progress">
-          {paid}/{payouts} payouts verified
+          {agreement?.completed
+            ? "Exchange complete"
+            : payouts
+              ? `${paid}/${payouts} payouts verified`
+              : "Participant completion"}
         </span>
       </div>
-      {error && (
+      {(error || actionError) && (
         <div className="live-error" role="alert">
-          <span>{error}</span>
+          <span>{error || actionError}</span>
           <Action onClick={() => void refresh()}>Check status</Action>
         </div>
       )}
       {!state ? (
         <p className="live-note">Loading the payment plan…</p>
-      ) : !agreement || !agreement.legs.length ? (
-        <p className="live-note">
-          This agreement has no native CKB payout. No protocol fee applies.
-          Other assets and physical handover are not settled by this testnet
-          flow.
-        </p>
+      ) : !agreement ? (
+        <p className="live-note">This agreement is unavailable.</p>
       ) : (
         <>
-          {!state.configured && (
+          {agreement.unsupportedAssets.length > 0 && (
+            <p className="fiber-callout">
+              This agreement includes an unconfigured monetary asset. Completion
+              is blocked until its exact asset and receipts can be verified.{" "}
+              <a href="#network">Check network readiness</a>.
+            </p>
+          )}
+          {!agreement.legs.length && !agreement.unsupportedAssets.length && (
+            <p className="live-note">
+              No monetary payout is required. Each participant confirms their
+              own exchange obligations; no protocol fee applies.
+            </p>
+          )}
+          {!!agreement.legs.length && !state.configured && (
             <p className="fiber-callout">
               Fiber configuration is unavailable. Saved receipts remain visible;
               new payments are disabled.
             </p>
           )}
-          {state.configured && !state.wallet && (
+          {!!agreement.legs.length && state.configured && !state.wallet && (
             <p className="fiber-callout">
               Pair your wallet from <strong>Wallets</strong> in the header to
               authorize your payments.
@@ -261,7 +383,7 @@ export function FiberPayments({
                   <h3>
                     {leg.fromName} <span aria-label="to">→</span> {leg.toName}
                   </h3>
-                  <strong>{ckb(leg.amount)}</strong>
+                  <strong>{legAmount(leg)}</strong>
                 </div>
                 <div className="fiber-leg-state">
                   <span role="status">
@@ -274,6 +396,26 @@ export function FiberPayments({
                           : statusLabel[leg.state]}
                   </span>
                   <div>
+                    {leg.ready && leg.walletsReady && leg.state !== "paid" && (
+                      <Action
+                        disabled={!!pending}
+                        onClick={() => void act("/readiness", { leg: leg.id })}
+                      >
+                        {pending === "/readiness" ? "Checking…" : "Check route"}
+                      </Action>
+                    )}
+                    {leg.canRenew && (
+                      <Action
+                        disabled={!!pending}
+                        onClick={() =>
+                          void act("/renew", { leg: leg.id, hash: leg.hash })
+                        }
+                      >
+                        {pending === "/renew"
+                          ? "Verifying unsent invoice…"
+                          : "Renew unsent invoice"}
+                      </Action>
+                    )}
                     {leg.canInvoice && !leg.invoice && (
                       <Action
                         disabled={!!pending || !leg.walletsReady}
@@ -298,7 +440,7 @@ export function FiberPayments({
                         }
                         onClick={() => setConfirm(leg)}
                       >
-                        Authorize {ckb(leg.amount)}
+                        Authorize {legAmount(leg)}
                       </Action>
                     )}
                     {leg.invoice && leg.state !== "paid" && (
@@ -312,6 +454,28 @@ export function FiberPayments({
                   </div>
                 </div>
                 {leg.error && <p className="live-note">{leg.error}</p>}
+                {routeNote[leg.id] && (
+                  <p className="live-note" role="status">
+                    {routeNote[leg.id]}
+                  </p>
+                )}
+                {leg.previousInvoices.length > 0 && (
+                  <details className="fiber-receipt">
+                    <summary>Previous unsent invoices</summary>
+                    <ul>
+                      {leg.previousInvoices.map((i) => (
+                        <li key={i.hash}>
+                          <code>{i.hash}</code>
+                          <p>
+                            Expired without a send ·{" "}
+                            {new Date(i.expiredAt).toLocaleString()}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                {leg.asset.typeScript && <AssetIdentity asset={leg.asset} />}
                 {leg.hash && (
                   <details className="fiber-receipt">
                     <summary>
@@ -326,11 +490,13 @@ export function FiberPayments({
                       </div>
                       <div>
                         <dt>Asset / network</dt>
-                        <dd>CKB / testnet</dd>
+                        <dd>
+                          {leg.asset.label} / {leg.asset.network}
+                        </dd>
                       </div>
                       <div>
                         <dt>Amount</dt>
-                        <dd>{ckb(leg.amount)}</dd>
+                        <dd>{legAmount(leg)}</dd>
                       </div>
                       {leg.confirmedAt && (
                         <>
@@ -357,9 +523,9 @@ export function FiberPayments({
           <div className="fiber-completion">
             <div>
               <h3>
-                {fee?.state === "paid"
-                  ? "Exchange complete. Fee verified."
-                  : agreement.cashPaid
+                {agreement.completed
+                  ? "Exchange complete."
+                  : agreement.paymentsComplete
                     ? "Payouts verified. Confirm completion."
                     : "Payments come before completion."}
               </h3>
@@ -371,7 +537,9 @@ export function FiberPayments({
             </div>
             <Action
               disabled={
-                !!pending || !agreement.cashPaid || agreement.handoverConfirmed
+                !!pending ||
+                !agreement.paymentsComplete ||
+                agreement.handoverConfirmed
               }
               onClick={() => void act("/handover", { confirm: true })}
             >
@@ -398,7 +566,7 @@ export function FiberPayments({
       >
         {confirm && (
           <>
-            <h2 id={titleId}>Pay {ckb(confirm.amount)}?</h2>
+            <h2 id={titleId}>Pay {legAmount(confirm)}?</h2>
             <dl className="live-terms">
               <div>
                 <dt>To</dt>
@@ -428,16 +596,25 @@ export function FiberPayments({
               </div>
               <div>
                 <dt>Routing fee allowance</dt>
-                <dd>0 CKB · direct channel</dd>
+                <dd>0 base units · checked route</dd>
               </div>
             </dl>
+            {confirm.asset.typeScript && (
+              <AssetIdentity asset={confirm.asset} />
+            )}
             <p className="live-note">
-              This sends testnet CKB from your paired node. Review the recipient
-              and amount before authorizing.
+              This sends {confirm.asset.label} on CKB testnet from your paired
+              node. Review the recipient and amount before authorizing.
             </p>
-            {error && (
+            {(error || actionError) && (
               <p role="alert" className="live-error">
-                {error}
+                {error || actionError}
+              </p>
+            )}
+            {!confirmCurrent && (
+              <p className="live-error" role="status">
+                This payment is no longer ready for this authorization. Close
+                the review and check its current status.
               </p>
             )}
             <div className="fiber-confirm-actions">
@@ -446,8 +623,9 @@ export function FiberPayments({
               </Action>
               <Action
                 primary
-                disabled={!!pending}
+                disabled={!!pending || !confirmCurrent}
                 onClick={() =>
+                  confirmCurrent &&
                   void act("/pay", {
                     leg: confirm.id,
                     amount: confirm.amount,
@@ -458,7 +636,7 @@ export function FiberPayments({
               >
                 {pending === "/pay"
                   ? "Checking payment…"
-                  : `Pay ${ckb(confirm.amount)} on testnet`}
+                  : `Pay ${legAmount(confirm)} on testnet`}
               </Action>
             </div>
           </>

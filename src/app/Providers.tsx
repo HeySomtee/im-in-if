@@ -72,7 +72,7 @@ function PlanningNote() {
   return (
     <p className="provider-boundary">
       Planning terms · capacity is declared by the provider, not verified funds.
-      Token payments are not enabled.
+      Settlement requires configured exact assets and available Fiber routes.
     </p>
   );
 }
@@ -105,7 +105,8 @@ function Inventory({ provider }: { provider: Provider }) {
       </ul>
       <p>
         Every accepted input currency draws from these same output pools.
-        Reservations expire with their quotes.
+        Planning reservations expire with their quotes. Approved Fits keep
+        capacity held until payouts are verified.
       </p>
     </section>
   );
@@ -626,7 +627,7 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
           change={(to) => setDraft({ ...draft, to, minimum: "" })}
         />
         <label>
-          Minimum after fee · {draft.to}
+          Minimum after all fees · {draft.to}
           <input
             type="text"
             inputMode="decimal"
@@ -637,8 +638,10 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
           />
         </label>
         <p className="provider-boundary">
-          {provider.feeBps / 100}% provider fee. The separate 10 CKB Fit success
-          fee is excluded. A quote does not reserve capacity.
+          {provider.feeBps / 100}% provider fee. A CKB recipient pays the
+          separate 10 CKB success fee. CKB output minimums include both fees;
+          CKB input needs 10 CKB extra funding. A quote does not reserve
+          capacity.
         </p>
         {(error || action.error) && (
           <ErrorNotice message={error || action.error} />
@@ -850,7 +853,11 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                   ? "Not reserved"
                   : state === "cancelled"
                     ? "Released"
-                    : "Expired"}
+                    : state === "committed"
+                      ? "Committed to a Fit"
+                      : state === "fulfilled"
+                        ? "Payouts verified"
+                        : "Expired"}
             </span>
           )}
         </div>
@@ -873,11 +880,31 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                         : "You would pay"}
                     </dt>
                     <dd>
-                      {money(quote.conversion.input, quote.conversion.from)}
+                      {money(
+                        String(
+                          BigInt(quote.conversion.input) +
+                            (quote.conversion.from === "CKB"
+                              ? 1000000000n
+                              : 0n),
+                        ),
+                        quote.conversion.from,
+                      )}
                     </dd>
                   </div>
+                  {quote.conversion.from === "CKB" && (
+                    <>
+                      <div>
+                        <dt>Net CKB to provider</dt>
+                        <dd>{money(quote.conversion.input, "CKB")}</dd>
+                      </div>
+                      <div>
+                        <dt>Protocol fee from provider’s gross payout</dt>
+                        <dd>10 CKB</dd>
+                      </div>
+                    </>
+                  )}
                   <div>
-                    <dt>Gross output</dt>
+                    <dt>Reference output</dt>
                     <dd>
                       {money(quote.conversion.grossOutput, quote.conversion.to)}
                     </dd>
@@ -895,6 +922,29 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                       {money(quote.conversion.netOutput, quote.conversion.to)}
                     </dd>
                   </div>
+                  {quote.conversion.to === "CKB" && (
+                    <>
+                      <div>
+                        <dt>Protocol fee on success</dt>
+                        <dd>10 CKB</dd>
+                      </div>
+                      <div className="provider-net">
+                        <dt>Final recipient net</dt>
+                        <dd>
+                          {BigInt(quote.conversion.netOutput) > 1000000000n
+                            ? money(
+                                quote.recipientNet ??
+                                  String(
+                                    BigInt(quote.conversion.netOutput) -
+                                      1000000000n,
+                                  ),
+                                "CKB",
+                              )
+                            : "Below the success fee · request a new quote"}
+                        </dd>
+                      </div>
+                    </>
+                  )}
                   <div>
                     <dt>Recipient minimum</dt>
                     <dd>
@@ -943,6 +993,21 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                     </Action>
                   </form>
                 )}
+                {quote.own && state === "held" && (
+                  <a
+                    className="ui-action ui-primary"
+                    href={
+                      "#currency-fits/new?quote=" + encodeURIComponent(quote.id)
+                    }
+                  >
+                    Prepare a currency Fit
+                  </a>
+                )}
+                {(state === "committed" || state === "fulfilled") && (
+                  <a className="ui-action ui-primary" href="#currency-fits">
+                    Open your currency Fits
+                  </a>
+                )}
                 {quote.canCancel && !expired && (
                   <Action
                     disabled={action.pending || !!remote.error}
@@ -978,19 +1043,21 @@ export function ProviderQuoteReview({ id }: { id: string }) {
               </p>
               <p>
                 A reservation reduces the provider’s shared output capacity.
-                Either side can release it; expiry restores it automatically.
+                Either side can release a planning hold; expiry restores it
+                automatically. After everyone approves a Fit, capacity stays
+                committed until verified payouts.
               </p>
               <div className="market-boundary">
                 <h2>Payments remain separate.</h2>
                 <p>
-                  USDT/USDC here identify reference currencies, not verified CKB
-                  token issuances. Funded Fiber routes and both payment legs
-                  must be verified before this quote can join a payable Fit.
+                  Preparing a Fit requires configured exact assets. Approval
+                  checks each payment route; paying each leg still requires its
+                  own authorization.
                 </p>
                 <p>
-                  The separate 10 CKB Fit success fee is excluded. It will be
-                  shown against the primary CKB recipient’s net minimum when
-                  reviewing an actual Fit. No fee is taken here.
+                  The separate 10 CKB success fee is shown above when CKB is
+                  involved. It is collected only after verified payouts and
+                  participant completion. No fee is taken for reserving.
                 </p>
               </div>
               <details className="provider-price-evidence">

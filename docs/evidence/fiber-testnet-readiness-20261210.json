@@ -1,0 +1,22 @@
+{
+  "network": "CKB testnet",
+  "method": "send_payment",
+  "dryRun": true,
+  "amount": "100000000",
+  "asset": "native CKB",
+  "routingFee": "0x0",
+  "checkedAt": "2026-12-10T12:05:58.352Z",
+  "channels": [
+    {
+      "id": "0xed7ab280b4e357da9d815e07b98565a70406962125a36f71ae86981302498863",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "enabled": true,
+      "asset": "native CKB",
+      "local": "0x55ea1d2a00",
+      "remote": "0x1c2c297a00",
+      "pending": "0x0"
+    }
+  ]
+}

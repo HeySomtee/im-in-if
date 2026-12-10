@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-12-10T11:28:46.659Z",
+  "network": "CKB testnet",
+  "fiberVersion": "0.11.0-rc1",
+  "agreement": "ckb10:3dd42542-f80f-42f8-8ffa-722b784cfc8b~f77ceb93-8191-4116-8837-d3e85cfa3fd6",
+  "source": "actual pinned sender and recipient Fiber RPC through the application",
+  "syntheticObligation": true,
+  "atomic": false,
+  "cashPaid": true,
+  "completionConfirmations": 2,
+  "legs": [
+    {
+      "id": "7d67a818333115447c10c5ceea8138a264ca0dc40d1443fc272a93600ea5d31b",
+      "kind": "payout",
+      "asset": "native CKB",
+      "amountShannon": 121000000000,
+      "hash": "0x9f772ae92c778e88b1b13cfe7165e8bc9c013007eaf29885b2ce9b5c0f4a09c2",
+      "senderPubkey": "02a45e95fb2eb07fbeb0d0946949a0ac6bb6d95feefef91eeeb95f60592ec58275",
+      "recipientPubkey": "030cd4312180a98b0ba1910f1e06ce0d4a9193f2e3634037d7d48adb3c59953cfc",
+      "senderStatus": "Success",
+      "recipientStatus": "Paid",
+      "routingFee": "0x0",
+      "state": "paid",
+      "confirmedAt": "2026-12-10T11:28:45.471Z"
+    },
+    {
+      "id": "7d5eaf29f1e4bfb8698386bd178815bdbf1c9cee3d72e0aa3a24c1bb759af6ae",
+      "kind": "protocol-fee",
+      "asset": "native CKB",
+      "amountShannon": 1000000000,
+      "hash": "0x39aa12fd52ade2053e3ca84c22b47f496abbf1c127bb4191c7e31ba6ccd17d00",
+      "senderPubkey": "030cd4312180a98b0ba1910f1e06ce0d4a9193f2e3634037d7d48adb3c59953cfc",
+      "recipientPubkey": "0324f3b10de182ad3070a766f099a91627f40b89bd9ca3d2b272236422a981444a",
+      "senderStatus": "Success",
+      "recipientStatus": "Paid",
+      "routingFee": "0x0",
+      "state": "paid",
+      "confirmedAt": "2026-12-10T11:28:46.643Z"
+    }
+  ]
+}

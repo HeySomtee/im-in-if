@@ -1,0 +1,15 @@
+{
+  "revision": "7490bac81db249a63908fc6597fcd2c83d7d6e3c",
+  "node": "24.14.0",
+  "freshInstall": true,
+  "noCredentials": true,
+  "noFiberConfig": true,
+  "room": "389f1774-b6f7-465f-b117-f492635dcbbe",
+  "agreement": "0df1af1d-c55f-4137-8025-3e15f7047e8a~491a4e9c-b708-4f1b-92b0-803ae99b56ce~be28441c-9b45-4267-91aa-c83743dc460c",
+  "participants": 3,
+  "competingFitInvalidated": true,
+  "completed": true,
+  "paymentLegs": 0,
+  "errors": [],
+  "restartVerified": true
+}

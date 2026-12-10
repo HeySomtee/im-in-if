@@ -1,3 +1,4 @@
+import { resourceAmount } from "../app/asset-display";
 import { CKB_RESOURCE, SHANNONS_PER_CKB } from "../matching/fee";
 import { useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
@@ -15,6 +16,8 @@ export function GlassPanel({ children, label }: { children: ReactNode; label: st
   return <div className="cp-inspector-frame"><aside className="cp-inspector ps-specular" aria-label={label}>{children}</aside></div>;
 }
 export function amount(lot: Lot) {
+  const registered=resourceAmount(lot.resource,lot.quantity);
+  if(registered && lot.resource!==CKB_RESOURCE)return registered;
   return lot.resource === CKB_RESOURCE ? `${(lot.quantity / SHANNONS_PER_CKB).toLocaleString('en-US', { maximumFractionDigits: 8 })} CKB` : lot.resource === 'usd cent' ? `$${(lot.quantity / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `${lot.quantity.toLocaleString()} ${lot.resource}`;
 }
 export function Lots({ items }: { items: Lot[] }) {

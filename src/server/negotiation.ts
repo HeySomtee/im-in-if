@@ -303,6 +303,7 @@ export class Negotiation {
   counter(actor: string, input: Record<string, unknown>) {
     const terms = parseTerms(input),
       description = note(input.note);
+    this.store.validateAssets(terms);
     return this.once(actor, input, "counter", () => {
       const row = this.row(field(input.id, "Opening"));
       this.editable(row, input.version);
@@ -377,6 +378,7 @@ export class Negotiation {
       const members = JSON.parse(row.members) as string[];
       this.active(this.orders(members));
       const terms = parseTerms(JSON.parse(counter.terms));
+      this.store.validateAssets(terms);
       if (terms.until && terms.until <= new Date().toISOString())
         throw new Conflict("The proposed terms expired.");
       const replacement = randomUUID();

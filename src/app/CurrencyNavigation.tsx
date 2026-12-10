@@ -1,7 +1,7 @@
 export function CurrencyNavigation({
   section,
 }: {
-  section: "rates" | "providers" | "requests";
+  section: "rates" | "providers" | "requests" | "fits";
 }) {
   return (
     <nav className="app-tabs currency-tabs" aria-label="Currency desk sections">
@@ -19,6 +19,12 @@ export function CurrencyNavigation({
         aria-current={section === "requests" ? "page" : undefined}
       >
         Your requests
+      </a>
+      <a
+        href="#currency-fits"
+        aria-current={section === "fits" ? "page" : undefined}
+      >
+        Currency Fits
       </a>
     </nav>
   );

@@ -1,3 +1,4 @@
+import { FIT_FEE } from "../matching/fee.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { field, InputError } from "../matching/model.ts";
 import { Store, Conflict, Denied, NotFound } from "../server/store.ts";
@@ -36,14 +37,17 @@ export type ProviderQuote = {
   provider: string;
   providerName: string;
   providerVersion: number;
-  state: "quoted" | "held" | "cancelled" | "expired";
+  state:
+    "quoted" | "held" | "cancelled" | "expired" | "committed" | "fulfilled";
   conversion: ReturnType<typeof referenceConversion>;
   minimum: string;
   created: string;
   expiresAt: string;
   own: boolean;
   providerOwn: boolean;
-  settlementEnabled: false;
+  settlementEnabled: boolean;
+  heldOutput?: string;
+  recipientNet?: string;
   planningOnly: true;
   unavailableReason: string;
   canReserve: boolean;
@@ -154,7 +158,7 @@ export class Providers {
     return BigInt(
       this.store.db
         .prepare(
-          "SELECT coalesce(sum(CAST(json_extract(record,'$.conversion.netOutput') AS INTEGER)),0) n FROM provider_quotes WHERE provider=? AND state='held' AND json_extract(record,'$.conversion.to')=?",
+          "SELECT coalesce(sum(CAST(coalesce(json_extract(record,'$.heldOutput'),json_extract(record,'$.conversion.netOutput')) AS INTEGER)),0) n FROM provider_quotes WHERE provider=? AND state IN ('held','committed') AND json_extract(record,'$.conversion.to')=?",
         )
         .get(id, asset)!.n as number,
     );
@@ -482,9 +486,11 @@ export class Providers {
         { from, to, amount, feeBps: provider.feeBps },
         this.clock(),
       );
-      if (BigInt(conversion.netOutput) < BigInt(minimum))
+      const recipientNet =
+        BigInt(conversion.netOutput) - (to === "CKB" ? BigInt(FIT_FEE) : 0n);
+      if (recipientNet <= 0n || recipientNet < BigInt(minimum))
         throw new Conflict(
-          "The amount after the provider fee is below the recipient minimum.",
+          "The amount after the provider fee and any 10 CKB success fee is below the recipient minimum.",
         );
       if (
         BigInt(conversion.netOutput) >
@@ -500,6 +506,7 @@ export class Providers {
         providerVersion: version,
         state: "quoted",
         conversion,
+        recipientNet: String(recipientNet),
         minimum,
         created: new Date(this.clock()).toISOString(),
         expiresAt: conversion.expiresAt,
@@ -550,7 +557,7 @@ export class Providers {
       if (
         this.store.db
           .prepare(
-            "SELECT id FROM provider_quotes WHERE actor=? AND provider=? AND state='held'",
+            "SELECT id FROM provider_quotes WHERE actor=? AND provider=? AND state IN ('held','committed')",
           )
           .get(actor, provider.id)
       )
@@ -561,7 +568,7 @@ export class Providers {
         Number(
           this.store.db
             .prepare(
-              "SELECT count(*) n FROM provider_quotes WHERE actor=? AND state='held'",
+              "SELECT count(*) n FROM provider_quotes WHERE actor=? AND state IN ('held','committed')",
             )
             .get(actor)!.n,
         ) >= 5
@@ -588,6 +595,10 @@ export class Providers {
     const saved = this.once(actor, "cancel", input, () => {
       const row = this.quoteRow(field(input.id, "quote"));
       this.quote(actor, row.id);
+      if (row.state === "committed")
+        throw new Conflict(
+          "This quote is an approved Fit. Resolve its payment state before releasing capacity.",
+        );
       if (row.state === "held" || row.state === "quoted")
         this.store.db
           .prepare("UPDATE provider_quotes SET state='cancelled' WHERE id=?")

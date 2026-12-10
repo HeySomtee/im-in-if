@@ -24,7 +24,7 @@ CCC connects JoyID, UTXO Global and other supported CKB wallets for testnet addr
 
 ## Vocabulary and workflow
 
-Room → publish IF → inspect Fit/transfers → each participant approves → authorize individual payment → verify receipt → confirm physical handoff separately. An Opening denotes an unmet condition; do not imply the current matcher already computes every shortfall.
+Room → publish IF → inspect Fit/transfers → each participant approves → authorize individual payment → verify receipt → confirm physical handoff separately. An Opening is an explicitly shared proposal whose unmet conditions are computed from its selected IFs. Aggregate balance alone does not certify a Fit. Counteroffers preserve the original IF until its owner accepts a replacement; changed terms require new approvals.
 
 ## Evidence and provenance
 

@@ -1,3 +1,4 @@
+import { Openings, ShareOpening, OpeningDetail, ConnectOpening, CounterOpening } from './Openings';
 import { useEffect, useState } from 'react';
 import type { Store, Board } from '../server/store';
 import { Action } from '../design/system';
@@ -37,6 +38,13 @@ export function Application({ hash }: { hash: string }) {
   const params = new URLSearchParams(query);
   if (!ready) return <AppShell ready={false} home={!path}><main className="app-page">{error ? <ErrorNotice message={error} retry={bootstrap} /> : <p className="app-loading" role="status">Opening I’m In If…</p>}</main></AppShell>;
   if (!path || path === 'landing') return <Home />;
+  if (path === 'openings') return <Openings params={params}/>;
+  if (path === 'openings/new') return <ShareOpening key={hash} params={params}/>;
+  if (parts[0] === 'openings' && parts[1]) {
+    if (parts.length === 2) return <OpeningDetail key={parts[1]} id={parts[1]}/>;
+    if (parts.length === 3 && parts[2] === 'connect') return <ConnectOpening key={parts[1]} id={parts[1]} params={params}/>;
+    if (parts.length === 4 && parts[2] === 'counter') return <CounterOpening key={parts[1] + parts[3]} id={parts[1]} target={parts[3]}/>;
+  }
   if (path === 'me') return <MyExchange params={params} />;
   if (path === 'rooms' || path === 'board') return <Rooms params={params} />;
   if (path === 'rooms/new') return <NewRoom intent={params.get('intent') ?? undefined} />;

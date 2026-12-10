@@ -22,4 +22,6 @@ The broader CCH multi-asset implementation is still shown as an open PR when che
 
 The app currently implements native CKB testnet payments only, through separately paired server-operated nodes. Wallet connection does not create an app deposit balance. No USDT issuance, conversion provider, funded token channel or successful cross-asset settlement has been verified for this deployment. Keep unsupported assets unavailable in financial controls until those facts and failure/restart tests exist; never present a mock quote as executable.
 
+The [provider planning workflow](PROVIDER_IFS.md) now supports public multi-branch terms, real market-reference quotes and shared-capacity reservations. This does not enable any unsupported financial control or authenticate a token symbol; reservations cannot create payable Fits.
+
 Next integration: identify a genuine supported USDT issuance and provider, pin their asset identity and protocol, verify both payment legs on testnet, then expose the asset in a capability-driven searchable selector. No live funds have been moved for this research.

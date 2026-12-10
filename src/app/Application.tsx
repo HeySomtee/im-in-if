@@ -1,3 +1,4 @@
+import { ProviderDirectory, MyProvider, ProviderDetail, ProviderQuoteReview, ProviderRequests } from './Providers';
 import { Market } from './Market';
 import { Openings, ShareOpening, OpeningDetail, ConnectOpening, CounterOpening } from './Openings';
 import { useEffect, useState } from 'react';
@@ -47,6 +48,11 @@ export function Application({ hash }: { hash: string }) {
     if (parts.length === 3 && parts[2] === 'assistant') return <OpeningAssistant key={parts[1]} id={parts[1]}/>;
     if (parts.length === 4 && parts[2] === 'counter') return <CounterOpening key={hash} id={parts[1]} target={parts[3]} params={params}/>;
   }
+  if (path === 'providers') return <ProviderDirectory params={params}/>;
+  if (path === 'providers/mine') return <MyProvider/>;
+  if (path === 'providers/requests') return <ProviderRequests params={params}/>;
+  if (parts.length === 3 && parts[0] === 'providers' && parts[1] === 'quote') return <ProviderQuoteReview key={parts[2]} id={parts[2]}/>;
+  if (parts.length === 2 && parts[0] === 'providers') return <ProviderDetail key={parts[1]} id={parts[1]}/>;
   if (path === 'market') return <Market/>;
   if (path === 'me') return <MyExchange params={params} />;
   if (path === 'rooms' || path === 'board') return <Rooms params={params} />;

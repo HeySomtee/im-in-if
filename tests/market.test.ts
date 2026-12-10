@@ -148,6 +148,8 @@ test("conversion uses integer arithmetic, a real stablecoin price and the capped
 
 test("decimal input preserves exact base units and rejects exponent/precision/fee overflow", () => {
   assert.equal(baseUnits("0.00000001", 8), "1");
+  assert.equal(baseUnits("0.000000", 6, true), "0");
+  assert.throws(() => baseUnits("0", 6));
   assert.equal(baseUnits("1.000001", 6), "1000001");
   assert.equal(humanUnits("1000001", 6), "1.000001");
   assert.equal(humanUnits("0", 8), "0");

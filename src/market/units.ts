@@ -1,5 +1,9 @@
 import { InputError } from "../matching/model.ts";
-export function baseUnits(value: string, decimals: number): string {
+export function baseUnits(
+  value: string,
+  decimals: number,
+  allowZero = false,
+): string {
   const text = value.trim();
   if (!/^\d+(?:\.\d+)?$/.test(text))
     throw new InputError(
@@ -13,7 +17,7 @@ export function baseUnits(value: string, decimals: number): string {
   const result =
     BigInt(whole) * 10n ** BigInt(decimals) +
     BigInt(fraction.padEnd(decimals, "0"));
-  if (result < 1n || result > 1_000_000_000_000n)
+  if (result < (allowZero ? 0n : 1n) || result > 1_000_000_000_000n)
     throw new InputError(
       "The amount is outside the supported base-unit limit.",
     );

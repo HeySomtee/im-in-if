@@ -21,7 +21,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/src ./src
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/dist ./dist
-RUN mkdir -p /var/data && chown -R node:node /var/data /app
+RUN mkdir -p /var/data /home/node/.ssh \
+ && chmod 0700 /home/node/.ssh \
+ && chown -R node:node /var/data /app /home/node/.ssh
 USER node
 ENV NODE_ENV=production IF_DATA_DIR=/var/data/exchange FIBER_CONFIG=/var/data/fiber/app-config.json
 EXPOSE 10000

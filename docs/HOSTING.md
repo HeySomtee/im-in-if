@@ -8,7 +8,7 @@ The owner chose Render for the hosted app. The owner approved Standard plus a 2 
 
 Keep the existing SQLite database on this disk rather than introducing a PostgreSQL/Neon migration during the release. This is a single-instance invited testnet demo. Do not enable horizontal scaling. The same container can supervise the three private Fiber nodes; only the web port is exposed. Node RPC/P2P stay on loopback. Render's [persistent disks](https://render.com/docs/disks) preserve state across deploys and prevent simultaneous disk-owning instances; deploys can interrupt access briefly.
 
-The [Dockerfile](../Dockerfile) installs pinned Node 24.14.0 and checksum-verifies the official Fiber v0.11.0-rc1 Linux binary. Its allowlisted build context excludes `.env`, databases, node stores, screenshots and runner credentials. It runs as the unprivileged `node` user. Model keys are runtime environment secrets and never build arguments.
+The [Dockerfile](../Dockerfile) installs pinned Node 24.14.0 and checksum-verifies the official Fiber v0.11.0-rc1 Linux binary. Its allowlisted build context excludes `.env`, databases, node stores, screenshots and runner credentials. It runs as the unprivileged `node` user, with a private mode0700 home SSH directory for Render-managed shell access. Model keys are runtime environment secrets and never build arguments.
 
 ## First deployment
 

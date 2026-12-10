@@ -13,7 +13,7 @@ npm run docs:smoke
 npm run demo
 ```
 
-The check suite verifies local behavior with test doubles where stated. The smoke command starts a separate app with a temporary database and unavailable Fiber configuration, reads its landing and rooms API, stops the process and removes its temporary directory. The final command opens the normal local app workflow; stop with Ctrl+C. Actual installed-wallet and token-route verification remains a separate gate.
+The check suite verifies local behavior with test doubles where stated. The smoke command starts a separate app with a temporary database and unavailable Fiber configuration, reads its landing and rooms API, stops the process and removes its temporary directory. The final command opens the normal local app workflow; stop with Ctrl+C. Actual installed-wallet and genuine stablecoin-route verification remains a separate gate; official testnet cWBTC now has real receipt evidence.
 
 ## Inspect the judging evidence
 
@@ -21,9 +21,9 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 
 | Area | Inspect | Boundary or next proof |
 | --- | --- | --- |
-| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings, Counteroffers and verified AI assistance are persistent. Reference prices and provider capacity reservations are live/persistent; exact-asset settlement is implemented and tested synthetically; actual token routes remain unverified. |
+| Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings, Counteroffers and verified AI assistance are persistent. Reference prices and provider capacity reservations are live/persistent; exact-asset settlement has deterministic failure tests and actual [testnet cWBTC provider receipts](evidence/CWBTC_REHEARSAL.md). Genuine stablecoin routes remain unverified. |
 | Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
-| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [adapter](../src/payments/rpc.ts), [service](../src/payments/service.ts) | [Real native CKB receipts](evidence/FIBER_REHEARSAL.md) bind both authorized legs. Token fixtures do not prove a real cross-asset payment. |
+| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [adapter](../src/payments/rpc.ts), [service](../src/payments/service.ts) | [Real native CKB receipts](evidence/FIBER_REHEARSAL.md) bind both authorized legs. The separate [cWBTC receipts](evidence/CWBTC_REHEARSAL.md) prove the executed non-atomic testnet currency Fit. |
 | Technical soundness | [Matcher](../src/matching/search.ts), [fee checks](../tests/fees.test.ts), [recovery tests](../tests/fiber-service.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
 | Ease of use | [Personal journey](design/studies/personal-exchange.md), [input audit](design/studies/landing-presence.md) | Automated accessibility results do not replace task-based user observation. |
 | Market viability | [Product audience](../PRODUCT.md), [compliance gates](HACKATHON.md) | Repair-shop pilot and demand are hypotheses until real users supply evidence. |

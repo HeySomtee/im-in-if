@@ -86,7 +86,7 @@ export function Composer({ room, resources, save, close, initial, draftKey, coun
         const numeric = (rows: DraftLot[]) => rows.map(row => {
           const asset=knownAsset(row.resource);
           if(asset)return {resource:asset.resource,quantity:Number(baseUnits(row.quantity,asset.decimals))};
-          if(/^(usdt|usdc)$/i.test(row.resource.trim()))throw Error("This token is a price reference only. Its exact Fiber asset is not configured.");
+          if(/^(usdt|usdc|cwbtc)$/i.test(row.resource.normalize("NFKC").trim()))throw Error("This token is a price reference only. Its exact Fiber asset is not configured.");
           return {...row,quantity:Number(row.quantity)};
         });
         const payload = { ...draft, name: field(draft.name, 'IF title', 80), give: numeric(draft.give), need: numeric(draft.need), from: draft.from ? new Date(draft.from).toISOString() : null, until: draft.until ? new Date(draft.until).toISOString() : null };

@@ -4,6 +4,7 @@ export const PRICE_ASSETS = {
   CKB: { gecko: "nervos-network", paprika: "ckb-nervos-network", decimals: 8 },
   USDT: { gecko: "tether", paprika: "usdt-tether", decimals: 6 },
   USDC: { gecko: "usd-coin", paprika: "usdc-usd-coin", decimals: 6 },
+  CWBTC: { gecko: "bitcoin", paprika: "btc-bitcoin", decimals: 8 },
 } as const;
 export type PriceAsset = keyof typeof PRICE_ASSETS;
 export type PriceSource = {
@@ -42,14 +43,15 @@ function source(
     typeof price !== "number" ||
     !Number.isFinite(price) ||
     price <= 0 ||
+    price > 1_000_000_000 ||
     typeof updated !== "number" ||
     !Number.isFinite(updated) ||
     updated > now + 30_000 ||
     now - updated > FRESH_MS
   )
     return null;
-  const scaled = Math.round(price * 1e12);
-  if (!Number.isSafeInteger(scaled) || scaled < 1) return null;
+  const scaled = BigInt(price.toFixed(12).replace(".", ""));
+  if (scaled < 1n) return null;
   return {
     provider,
     usdE12: String(scaled),
@@ -107,7 +109,7 @@ export class MarketPrices {
     const symbols = Object.keys(PRICE_ASSETS) as PriceAsset[];
     const [gecko, ...paprika] = await Promise.all([
       this.json(
-        "https://api.coingecko.com/api/v3/simple/price?ids=nervos-network,tether,usd-coin&vs_currencies=usd&include_last_updated_at=true",
+        "https://api.coingecko.com/api/v3/simple/price?ids=nervos-network,tether,usd-coin,bitcoin&vs_currencies=usd&include_last_updated_at=true",
         this.key ? { "x-cg-demo-api-key": this.key } : {},
       ),
       ...symbols.map((asset) =>
@@ -131,7 +133,7 @@ export class MarketPrices {
         now,
       );
       const secondary =
-        p?.id === ids.paprika && p?.symbol === asset
+        p?.id === ids.paprika && p?.symbol === (asset === "CWBTC" ? "BTC" : asset)
           ? source(
               "CoinPaprika",
               object(object(p?.quotes).USD).price,
@@ -195,7 +197,7 @@ export function priceAsset(value: unknown): PriceAsset {
     !(value in PRICE_ASSETS) ||
     !Object.hasOwn(PRICE_ASSETS, value)
   )
-    throw new InputError("Choose CKB, USDT or USDC.");
+    throw new InputError("Choose CKB, USDT, USDC or testnet CWBTC.");
   return value as PriceAsset;
 }
 export function referenceConversion(

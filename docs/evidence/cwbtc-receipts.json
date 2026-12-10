@@ -1,0 +1,165 @@
+{
+  "recordedAt": "2026-12-10T18:37:52.269Z",
+  "network": "CKB testnet",
+  "fiberVersion": "0.11.0-rc1",
+  "syntheticTestTokens": true,
+  "atomic": false,
+  "provider": "d45fc29c-185e-458c-b396-5d650a30fa44",
+  "quote": "51220f1c-f03c-41cf-b8d9-46c3f167b4e3",
+  "currencyFit": "af8f3f65-eaca-431a-ba0a-4bb3af952584",
+  "agreement": "ckb10:ad304026-b91d-46bd-a172-6527210c9d35~d6a5a1bb-db81-4040-855c-2cdbb0a813ac",
+  "quoteTerms": {
+    "from": "CKB",
+    "to": "CWBTC",
+    "input": "10000000000",
+    "grossOutput": "321",
+    "providerFee": "0",
+    "netOutput": "321",
+    "feeBps": 0,
+    "expiresAt": "2026-12-10T18:36:02.354Z",
+    "prices": [
+      {
+        "asset": "CKB",
+        "status": "confirmed",
+        "reference": {
+          "provider": "CoinGecko",
+          "usdE12": "1527980000",
+          "updatedAt": "2026-12-10T18:34:29.000Z"
+        },
+        "sources": [
+          {
+            "provider": "CoinGecko",
+            "usdE12": "1527980000",
+            "updatedAt": "2026-12-10T18:34:29.000Z"
+          },
+          {
+            "provider": "CoinPaprika",
+            "usdE12": "1522489902",
+            "updatedAt": "2026-12-10T18:34:05.000Z"
+          }
+        ],
+        "disagreementBps": 36
+      },
+      {
+        "asset": "CWBTC",
+        "status": "confirmed",
+        "reference": {
+          "provider": "CoinGecko",
+          "usdE12": "47463000000000000",
+          "updatedAt": "2026-12-10T18:35:00.000Z"
+        },
+        "sources": [
+          {
+            "provider": "CoinGecko",
+            "usdE12": "47463000000000000",
+            "updatedAt": "2026-12-10T18:35:00.000Z"
+          },
+          {
+            "provider": "CoinPaprika",
+            "usdE12": "47483302475834236",
+            "updatedAt": "2026-12-10T18:31:05.000Z"
+          }
+        ],
+        "disagreementBps": 5
+      }
+    ],
+    "referenceOnly": true
+  },
+  "reservationState": "fulfilled",
+  "inventory": [
+    {
+      "asset": "CWBTC",
+      "capacity": "999999679",
+      "reserved": "0",
+      "available": "999999679"
+    }
+  ],
+  "legs": [
+    {
+      "id": "f3b535067b3bc6c582cd403fe93691158396ae8dec842e2a27312102aaac6960",
+      "kind": "payout",
+      "amount": 321,
+      "asset": {
+        "symbol": "CWBTC",
+        "label": "Testnet cWBTC (no monetary value)",
+        "decimals": 8,
+        "network": "CKB testnet",
+        "typeScript": {
+          "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+          "hash_type": "type",
+          "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+        },
+        "source": "https://www.fiber.world/docs/build/cwbtc-payment",
+        "resource": "fiber:f8c71381b85589e6da89461e519ffd003068f6d02aa0611a1036f177e7ad416a"
+      },
+      "hash": "0xec31f12da8222a84c07783d11083cc88fde2bc604aba63e077c06bdeb47c3c12",
+      "senderPubkey": "030cd4312180a98b0ba1910f1e06ce0d4a9193f2e3634037d7d48adb3c59953cfc",
+      "recipientPubkey": "02a45e95fb2eb07fbeb0d0946949a0ac6bb6d95feefef91eeeb95f60592ec58275",
+      "senderStatus": "Success",
+      "recipientStatus": "Paid",
+      "routingFee": "0x0",
+      "state": "paid",
+      "confirmedAt": "2026-12-10T18:35:03.789Z"
+    },
+    {
+      "id": "02e0551961df84f81cf0592cf5cce579434486d245cd52ad6d59d4f6cac68645",
+      "kind": "payout",
+      "amount": 11000000000,
+      "asset": {
+        "symbol": "CKB",
+        "label": "CKB",
+        "decimals": 8,
+        "resource": "ckb shannon",
+        "network": "CKB testnet",
+        "typeScript": null,
+        "source": "https://www.fiber.world/docs"
+      },
+      "hash": "0xa58131f0f3c32f3b6617d2fe4e292430250d0ab11754bd97e9678f90b12d4593",
+      "senderPubkey": "02a45e95fb2eb07fbeb0d0946949a0ac6bb6d95feefef91eeeb95f60592ec58275",
+      "recipientPubkey": "030cd4312180a98b0ba1910f1e06ce0d4a9193f2e3634037d7d48adb3c59953cfc",
+      "senderStatus": "Success",
+      "recipientStatus": "Paid",
+      "routingFee": "0x0",
+      "state": "paid",
+      "confirmedAt": "2026-12-10T18:35:04.960Z"
+    },
+    {
+      "id": "33c16bde553de60974cb7b9d7cd8544b93aeea1f000d8e8c1be3b9d26bbe56d9",
+      "kind": "protocol-fee",
+      "amount": 1000000000,
+      "asset": {
+        "symbol": "CKB",
+        "label": "CKB",
+        "decimals": 8,
+        "resource": "ckb shannon",
+        "network": "CKB testnet",
+        "typeScript": null,
+        "source": "https://www.fiber.world/docs"
+      },
+      "hash": "0x861929255bebebe7e3c998342f1fe99eb418fbc1726c146cefad13b1e4fa89c4",
+      "senderPubkey": "030cd4312180a98b0ba1910f1e06ce0d4a9193f2e3634037d7d48adb3c59953cfc",
+      "recipientPubkey": "0324f3b10de182ad3070a766f099a91627f40b89bd9ca3d2b272236422a981444a",
+      "senderStatus": "Success",
+      "recipientStatus": "Paid",
+      "routingFee": "0x0",
+      "state": "paid",
+      "confirmedAt": "2026-12-10T18:37:52.230Z"
+    }
+  ],
+  "completionConfirmations": 2,
+  "funding": {
+    "network": "CKB testnet",
+    "transaction": "0xc20f23cd071a2c436ddabafdb456ccd7fa679ffacb1223ad55eddb6c63a93923",
+    "status": "committed",
+    "channel": "0xd54f89334291eb1f2e3caf2bf8d0e944c127731e51607781f2f05c7c1aa748d4",
+    "capacityShannon": "37000000000",
+    "setupFeeShannon": "1118",
+    "asset": {
+      "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+      "hash_type": "type",
+      "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+    },
+    "amountBaseUnits": "1000000000",
+    "checkedAt": "2026-12-10T18:31:18.640Z"
+  }
+}

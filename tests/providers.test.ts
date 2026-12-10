@@ -19,7 +19,7 @@ function setup(path = ":memory:") {
           checkedAt: new Date(now).toISOString(),
           expiresAt: new Date(now + 60000).toISOString(),
           referenceOnly: true,
-          assets: (["CKB", "USDT", "USDC"] as const).map((asset) => ({
+          assets: (["CKB", "USDT", "USDC", "CWBTC"] as const).map((asset) => ({
             asset,
             status: "confirmed",
             disagreementBps: 0,
@@ -318,4 +318,20 @@ test("provider changes while rates load are checked again before an immutable qu
   release();
   await assert.rejects(pending, /changed while prices loaded/);
   assert.equal(service.quotes("buyer").total, 0);
+});
+
+
+test("cWBTC reservations protect the shared fourth-asset pool from shrink or removal", async (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const provider = f.service.save("cwbtc-provider", {
+    requestId: randomUUID(), name: "Test cWBTC desk", inputs: ["CKB", "USDT", "USDC", "CWBTC"],
+    outputs: [{asset:"CWBTC",capacity:"1000000000"}], feeBps: 0,
+  });
+  const quote = await f.service.estimate("buyer", {id:provider.id,version:provider.version,from:"CKB",to:"CWBTC",amount:"100000000",minimum:"1",requestId:randomUUID()});
+  f.service.reserve("buyer", {id:quote.id,confirm:true,requestId:randomUUID()});
+  for (const outputs of [[{asset:"CWBTC",capacity:"1"}],[{asset:"USDT",capacity:"1000000000"}]]) {
+    assert.throws(() => f.service.save("cwbtc-provider", {id:provider.id,version:provider.version,name:provider.name,inputs:provider.inputs,outputs,feeBps:0,requestId:randomUUID()}), Conflict);
+  }
+  assert.equal(f.service.get("buyer", provider.id).outputs[0].reserved,"100000000");
 });

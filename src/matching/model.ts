@@ -37,7 +37,7 @@ export interface Room {
 export function resourceKey(label: string) {
   return label.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
 }
-export const isPaymentResource = (value: string) => /^(usdt|usdc)$/.test(resourceKey(value)) || resourceKey(value).startsWith("fiber:");
+export const isPaymentResource = (value: string) => /^(usdt|usdc|cwbtc)$/.test(resourceKey(value)) || resourceKey(value).startsWith("fiber:");
 export class InputError extends Error {}
 export function field(value: unknown, label: string, max = 64): string {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max)

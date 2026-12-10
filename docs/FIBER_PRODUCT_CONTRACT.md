@@ -30,7 +30,7 @@ Fiber currently uses separately paired, server-operated local testnet nodes. Con
 
 ## RPC and evidence
 
-Pinned node: Fiber v0.11.0-rc1. The installed real nodes currently settle native CKB. The adapter also supports operator-configured exact testnet UDT identities; that path is verified with synthetic fixtures only. The server accepts loopback RPC, checks node identity/chain/version, and rejects duplicate node identities/endpoints. Paid receipts remain visible without live configuration. Observational polling does not queue behind already-running work.
+Pinned node: Fiber v0.11.0-rc1. The installed real nodes settle native CKB and the official testnet cWBTC identity. The latter now has actual provider-driven two-asset receipt evidence, alongside synthetic failure/recovery fixtures. The server accepts loopback RPC, checks node identity/chain/version, and rejects duplicate node identities/endpoints. Paid receipts remain visible without live configuration. Observational polling does not queue behind already-running work.
 
 See [local setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [current status](STATUS.md). Source: [pinned RPC](https://github.com/nervosnetwork/fiber/blob/v0.11.0-rc1/crates/fiber-lib/src/rpc/README.md), [Fiber overview](https://www.fiber.world/docs).
 
@@ -48,4 +48,4 @@ The recipient may explicitly renew an expired invoice **only** after both bound 
 
 No-money barter agreements finish through each participant’s completion confirmation and carry no protocol fee. Unsupported monetary obligations block completion rather than being treated as barter.
 
-Actual evidence: [authorized native-CKB rehearsal](evidence/FIBER_REHEARSAL.md). Code/test evidence: [exact-asset regressions](../tests/asset-settlement.test.ts).
+Actual evidence: [authorized native-CKB rehearsal](evidence/FIBER_REHEARSAL.md) and [provider cWBTC rehearsal](evidence/CWBTC_REHEARSAL.md). Code/test evidence: [exact-asset regressions](../tests/asset-settlement.test.ts).

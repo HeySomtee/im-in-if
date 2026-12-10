@@ -22,7 +22,7 @@ Fiber is the required exchange-completion path. The app derives configured exact
 
 CCC connects JoyID, UTXO Global and other supported CKB wallets for testnet address/balance and optional server-verified ownership proofs. Fiber uses separate server-operated local nodes; external wallet channel funding remains unimplemented. Local account recovery is implemented; public deployment authentication hardening remains separate.
 
-The currency desk cross-checks CoinGecko and CoinPaprika and computes base-unit reference conversions with a provider fee capped at 5%. These prices do not identify executable Fiber token assets or reserve liquidity. Native CKB remains the configured payment path; provider IFs now publish multiple currency branches with one shared output pool per person, immutable quotes and expiring reservations. Held quotes can become direct or multi-person exact-asset Fits with new individual approvals, all-leg route checks and separately authorized payments. Inventory remains locked through uncertain outcomes and reconciles from verified payouts. Genuine USDT/USDC channels and transfers remain an external verification gate; synthetic fixtures prove the code path only.
+The currency desk cross-checks CoinGecko and CoinPaprika and computes base-unit reference conversions with a provider fee capped at 5%. These prices do not identify executable Fiber token assets or reserve liquidity. Native CKB and official testnet cWBTC are verified local payment paths; provider IFs now publish multiple currency branches with one shared output pool per asset per person, immutable quotes and expiring reservations. Held quotes can become direct or multi-person exact-asset Fits with new individual approvals, all-leg route checks and separately authorized payments. Inventory remains locked through uncertain outcomes and reconciles from verified payouts. Genuine USDT/USDC channels and transfers remain an external verification gate; synthetic fixtures prove the code path only.
 
 ## Vocabulary and workflow
 
@@ -30,7 +30,7 @@ Room → publish IF → inspect Fit/transfers → each participant approves → 
 
 ## Evidence and provenance
 
-Owner confirmed on December 8 that this kit was started specifically for this hackathon on/after December 4. The initial Git commit preserves supplied work; its date is not the authorship date of every line. Reference apps supply patterns only. The authorized native-CKB payout and fee have verified application receipts; see [evidence](docs/evidence/FIBER_REHEARSAL.md). No customer interviews, genuine token transfer or pilot revenue is evidenced. Sample actors and preview scenarios must be labeled.
+Owner confirmed on December 8 that this kit was started specifically for this hackathon on/after December 4. The initial Git commit preserves supplied work; its date is not the authorship date of every line. Reference apps supply patterns only. The authorized native-CKB payout and fee have verified application receipts; see [evidence](docs/evidence/FIBER_REHEARSAL.md). The official testnet cWBTC transfer is also [verified](docs/evidence/CWBTC_REHEARSAL.md). No customer interviews, genuine USDT/USDC transfer or pilot revenue is evidenced. Sample actors and preview scenarios must be labeled.
 
 ## Principles and open decisions
 

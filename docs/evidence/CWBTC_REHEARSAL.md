@@ -16,6 +16,8 @@ The provider retains 100 CKB net. All three routing fees were zero. [Sanitized m
 
 The existing fee peer had to reconnect after a node restart. The preflight stopped the fee before sending. Recovery verified no sender payment and an Open recipient invoice, then reused that exact invoice after the route recovered. Neither successful payout was replayed. The prior [1,210 CKB rehearsal](FIBER_REHEARSAL.md) remains a separate completed agreement.
 
+On December 10 at 19:41 UTC, all three existing nodes and the app were restarted from their current local state. Each of these three bound hashes still had sender Success and recipient Paid; the application retained all three paid receipts. This was read-only verification with zero new sends. It does not establish Windows-to-Linux migration.
+
 ## Asset and funding provenance
 
 The [official cWBTC guide](https://www.fiber.world/docs/build/cwbtc-payment) and [faucet guide](https://faucet-cwbtc.ckb.dev/guide.html) identify an eight-decimal test token with **no monetary value**. It is not USDT, USDC, redeemable BTC or proof of a live cWBTC market. BTC market prices are a clearly labeled demonstration reference only.

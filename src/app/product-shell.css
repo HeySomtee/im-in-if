@@ -22,3 +22,7 @@
  .live-workspace .cp-header .product-menu-links > a[aria-current] { background: #31444e; border-radius: 4px; }
  .live-workspace .cp-header .product-menu-links > a[aria-current]::after { display: none; }
 }
+
+.participant-notice { max-width: 1180px; margin: 0 auto; padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 1.5; color: var(--cp-muted); }
+.participant-notice a { color: var(--cp-ice); flex-shrink: 0; }
+@media(max-width:760px) { .participant-notice { padding: 8px 16px 0; align-items: flex-start; } .participant-notice a { display: inline-flex; min-height: 44px; align-items: center; } }

@@ -22,8 +22,12 @@ Actual JoyID passkey/installed-extension prompts still require owner-controlled 
 
 Sessions last 30 days and are revocable on the server. Signing out retains published records. A revoked or expired cookie cannot reclaim its old account; the app asks you to explicitly start a new session and sign back in. Stale tabs cannot submit commands under a newly switched account. Pending wallet verification is rejected if its session ends.
 
-Five failed signatures exhaust a challenge. Account wallet challenges and recovery attempts are bounded per account/hour. This local-only app is not an internet-scale abuse-resistant authentication service. Keep it on loopback; do not expose its HTTP port through a public tunnel. Recovery keys are bearer credentials, not multi-factor authentication. Lost browser access plus lost recovery key and linked wallet means the app cannot recover the account for you.
+Five failed signatures exhaust a challenge. Account wallet challenges and recovery attempts are bounded per account/hour. Local mode stays on loopback. [Hosted mode](HOSTING.md) requires canonical HTTPS, secure sessions and an operator invitation for business mutations; its global session/write/read budgets protect the single-instance demo. It is not an internet-scale authentication service. Do not expose local mode through a tunnel. Recovery keys are bearer credentials, not multi-factor authentication. Lost browser access plus lost recovery key and linked wallet means the app cannot recover the account for you.
 
 The existing database contains account ownership, recovery digests, pairing bindings and payment secrets. Back it up together with private Fiber node stores. This feature does not make the server-operated Fiber nodes self-custodial, and sign-in never authorizes a payment.
 
 Implementation: [accounts](../src/server/accounts.ts), [account regressions](../tests/accounts.test.ts), [screen study](design/studies/account-access.md). [Wallet boundary](WALLETS.md).
+
+## Hosted participant access
+
+Guests can browse. An invited person opens Account access, claims their one-use invitation, then saves a recovery method. A returning person uses the direct Sign in jump. Admission belongs to the recovered account, not a browser cookie; an invitation cannot be claimed by a second account. Revoking participation prevents business mutations even after recovery. [Operator issuance and revocation](HOSTING.md#participant-access-and-recovery).

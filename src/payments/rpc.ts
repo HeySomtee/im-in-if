@@ -88,7 +88,7 @@ export async function rpc<T>(
   if (!response.ok) throw Error("The Fiber node is unavailable.");
   const message = await response.json();
   if (message.error) throw new RpcError(String(message.error.message));
-  if (!message.result)
+  if (!message.result && !(method === "connect_peer" && message.result === null))
     throw Error("The Fiber node returned an incomplete response.");
   return message.result as T;
 }

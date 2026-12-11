@@ -149,3 +149,15 @@
     outline: 2px solid Highlight;
   }
 }
+
+.account-participation { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 0 24px; margin-bottom: 28px; border-block: 1px solid var(--cp-line); }
+.account-participation h2 { margin: 0 0 8px; font-size: 16px; }
+.account-participation p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--cp-muted); }
+.account-participation form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: end; }
+.account-participation form p { grid-column: 1 / -1; font-size: 12px; }
+@media(max-width:760px) { .account-participation { grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; } .account-participation form { grid-template-columns: 1fr; } .account-participation .ui-action { min-height: 44px; } }
+
+.account-participation .account-field { margin-bottom: 0; }
+.account-signin-jump { color: var(--sand); background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.account-return-heading { scroll-margin-top: 76px; }
+@media (max-width: 680px) { .account-signin-jump { min-height: 44px; } }

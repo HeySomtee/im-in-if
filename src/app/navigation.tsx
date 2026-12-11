@@ -7,6 +7,7 @@ import { FiberWallet } from './FiberPayments';
 import './product-shell.css';
 
 let activeActor = '';
+let participation = {required:false, admitted:true};
 export const draftPrefix = () => `im-in-if.account.${activeActor}.`;
 function adoptDrafts(actor: string) {
   activeActor = actor;
@@ -26,7 +27,7 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
 }
 // One bootstrap request, even under StrictMode, establishes the identity cookie before parallel reads.
 let session: Promise<{ actor: string }> | undefined;
-export function establishSession() { return session ??= api<{ actor: string; assets?:FiberAsset[] }>('session').then(value => { configureAssetDisplay(value.assets??[]);adoptDrafts(value.actor); return value; }).catch(error => { session = undefined; throw error; }); }
+export function establishSession() { return session ??= api<{ actor: string; assets?:FiberAsset[]; participation?: {required:boolean;admitted:boolean} }>('session').then(value => { participation=value.participation??{required:false,admitted:true}; configureAssetDisplay(value.assets??[]);adoptDrafts(value.actor); return value; }).catch(error => { session = undefined; throw error; }); }
 export function useRemote<T>(path: string | null, poll = 0) {
   const [result, setResult] = useState<{ path: string | null; value: T } | null>(null);
   const [error, setError] = useState('');
@@ -70,7 +71,7 @@ export function writeDraft(key: string, value: unknown) { try { localStorage.set
 export function removeDraft(key: string) { try { localStorage.removeItem(draftPrefix()+key); } catch { /* See writeDraft. */ } }
 export function AppShell({ children, home = false, personal = false, openings = false, market = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; personal?: boolean; openings?: boolean; market?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
   const links = <><a className="product-home-link" href="#" aria-label="Home" aria-current={home ? 'page' : undefined}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg><span>Home</span></a><a href="#me" aria-current={personal ? 'page' : undefined}>Your exchange</a><a href="#rooms" aria-current={!home && !personal && !openings && !market ? 'page' : undefined}>Rooms</a><a href="#openings" aria-current={openings ? 'page' : undefined}>Openings</a><a href="#market" aria-current={market ? 'page' : undefined}>Currencies</a></>;
-  return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><div className="product-nav-links">{links}</div><details className="product-nav-menu" onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}><summary>{market ? 'Currencies' : openings ? 'Openings' : personal ? 'Your exchange' : home ? 'Explore' : 'Rooms'}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><div className="product-menu-links" onClick={e => { if ((e.target as Element).closest('a')) e.currentTarget.parentElement?.removeAttribute('open'); }}>{links}</div></details></>} controls={ready ? <FiberWallet /> : undefined}>{children}</WorkspaceShell>;
+  return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><div className="product-nav-links">{links}</div><details className="product-nav-menu" onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}><summary>{market ? 'Currencies' : openings ? 'Openings' : personal ? 'Your exchange' : home ? 'Explore' : 'Rooms'}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><div className="product-menu-links" onClick={e => { if ((e.target as Element).closest('a')) e.currentTarget.parentElement?.removeAttribute('open'); }}>{links}</div></details></>} controls={ready ? <FiberWallet /> : undefined}>{ready && participation.required && !participation.admitted && !location.hash.startsWith("#account") && <div className="participant-notice"><span>Explore the testnet release. An invitation enables participation.</span><a href="#account">Join or sign in</a></div>}{children}</WorkspaceShell>;
 }
 export function SearchBox({ value, onSearch, label, placeholder }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string }) {
   const [text, setText] = useState(value);

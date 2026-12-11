@@ -1,6 +1,6 @@
 # Record the product that actually runs
 
-Audience: hackathon judges assessing a user-facing Fiber product. Hosting remains local at the owner’s request. This is a shot plan, not a completed recording or submission. Confirm final quest requirements before recording; no organizer video-duration limit has been verified.
+Audience: hackathon judges assessing a user-facing Fiber product. Render hosting is approved and prepared; only call it live after public verification in STATUS. This is a shot plan, not a completed recording or submission. Confirm final quest requirements before recording; no organizer video-duration limit has been verified.
 
 | Shot | Visible action and proof | Narration / Fiber callout |
 | --- | --- | --- |
@@ -20,4 +20,4 @@ The two subtle Fiber capabilities worth showing accurately are **dry-run route/f
 
 Before capture: run the release checks, use the same UI revision as the evidence, close secret-bearing windows, and rehearse the participant-only pages. Record actual actions with normal motion; preserve reduced-motion access. A screenshot or stock animation cannot substitute for the real receipt. Keep the saved original recording and any exported copy separate.
 
-Submission packet still needs actual team/registration details, consented research observations (or explicit hypotheses), recording, organizer judge identities/access and any required hosted URL. Follow [requirements](HACKATHON.md), [reviewer guide](REVIEW_GUIDE.md) and [current status](STATUS.md). Do not publish the private repository or a public tunnel without a new instruction.
+Submission packet still needs actual team/registration details, consented research observations (or explicit hypotheses), recording, organizer judge identities/access and any required hosted URL. Follow [requirements](HACKATHON.md), [reviewer guide](REVIEW_GUIDE.md) and [current status](STATUS.md). Keep the repository private; grant judge access only to supplied organizer identities. Render hosting is authorized under the approved plan; a separate public tunnel is not part of this release.

@@ -184,6 +184,11 @@
 .network-layout {
   margin-top: 28px;
 }
+.network-layout > section > h2 + p {
+  margin-top: var(--ui-copy-gap);
+  color: var(--cp-muted);
+  line-height: 1.6;
+}
 .network-channels code {
   overflow-wrap: anywhere;
   font-size: 11px;

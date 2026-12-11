@@ -53,3 +53,12 @@ The public landing uses real room search/results and honest empty/error states. 
 ## Checkboxes
 
 Use native `input[type="checkbox"]` and the shared `system.css` rule. The face is fully transparent in unchecked, checked, indeterminate, hover, focus and disabled states. No fill, gradient, backdrop/filter blur, shadow or frosted panel material. A thin directional rim and crisp tick provide the glass effect. Keep the label at least 44px on phones, Space-key activation and a separate focus cue. Forced-colors native rendering is the accessibility exception. Review computed background/filter values and rendered results across states; never add a local override. This owner constraint takes precedence over general glass-panel recipes.
+
+
+## Text and action spacing
+
+Shared heading/margin resets are baselines. Keep their element selectors in `:where()` so a component role can override them regardless of import order; class-only role rules must also have sufficient specificity. Do not fix a collapse by adding repeated `!important` declarations.
+
+`app-empty` uses an 8px heading/copy gap and 16px copy/action clearance through `--ui-copy-gap` and `--ui-action-gap`. Keep actions at their natural width, copy within 65ch and long content wrappable. Exterior section padding is separate from these internal gaps. Room descriptions and inspector metadata keep their denser 5px/10px roles. Wallet actions form a spaced stack; node configuration is a separate section. Narrow provider choices reflow to two columns rather than compressing touch targets.
+
+Before shipping changes to shared typography, inspect empty states, long provider review names, definition lists, wallet popovers and desktop/390/320 layouts. Inspect actual computed margins and rendered copies, not only CSS declarations. See [the spacing study](../studies/app-spacing.md).

@@ -126,4 +126,6 @@ Capacity is declared, not verified funds. From a held quote, choose **Prepare a 
 
 ## Hosted release
 
+For the owner’s consolidated test pass, follow the [simple E2E guide](docs/E2E_GUIDE.md).
+
 Try the [hosted testnet app](https://im-in-if-8lka.onrender.com). Guests can browse; posting, AI and approvals require a private one-use participant invitation. Save a recovery method in Account access before switching browsers. The [Render deployment](docs/HOSTING.md) keeps SQLite and the three server-operated Fiber nodes on a persistent disk. [Current release evidence](docs/STATUS.md) covers migration, existing receipts, public access and redeploy continuity; installed-wallet signing and owner acceptance remain separate gates. No keys or database contents belong in Git.

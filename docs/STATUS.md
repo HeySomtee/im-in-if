@@ -1,5 +1,9 @@
 # Current handoff — December 11, 2026
 
+## Owner test pass
+
+The [simple E2E guide](E2E_GUIDE.md) covers one desktop journey and focused phone checks, using two independent accounts, a concrete notebook/pen negotiation, AI, provider reservations, existing receipt inspection and actual wallet prompts. It is a checklist for the owner, not evidence that owner acceptance has passed. Credentials remain in the private local handoff, outside Git.
+
 ## Demo opening requirement
 
 The owner requires a roughly 20-second animated story before app footage. The [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds) records the blocked laptop trade, later dock-buying offer, contextual IF/Fit vocabulary, explicit approval and provider-mediated Fiber payment travel into preferred supported tokens. “Bridge IF” is a naming proposal only. Storyboard and draft narration are written; animation and recording are not produced.

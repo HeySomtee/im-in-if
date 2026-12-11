@@ -1,0 +1,599 @@
+{
+  "checkedAt": "2026-12-11T13:15:50.463Z",
+  "environment": "Isolated local app, Edge via Playwright; no Fiber configuration or AI keys",
+  "baseRevision": "aac6e69381aaad94c2fdd8d1fcfbf5b4da2af7c3",
+  "scope": "CSS spacing and responsive layout; fixture offers/providers are local review data",
+  "layoutViews": [
+    {
+      "name": "requests",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "rooms",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-search-empty",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "new-room",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "my-exchange",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "providers",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "provider-editor",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "currency-fits",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "network",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "openings",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "account",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "market",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "landing",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "not-found",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-0",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-1",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "write-if",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "requests",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "rooms",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-search-empty",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "new-room",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "my-exchange",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "providers",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "provider-editor",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "currency-fits",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "network",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "openings",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "account",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "market",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "not-found",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-0",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-1",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "write-if",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "opening-directory",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "opening-detail",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "opening-counter",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "opening-assistant",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "opening-connect",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "provider-detail",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "provider-populated",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "own-exchange",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-real",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-fits-empty",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-agreements-empty",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "room-filter-empty",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "opening-directory",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "opening-detail",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "opening-counter",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "opening-assistant",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "opening-connect",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "provider-detail",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "provider-populated",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "own-exchange",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-real",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-fits-empty",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-agreements-empty",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "room-filter-empty",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "opening-directory",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "opening-detail",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "opening-counter",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "opening-assistant",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "opening-connect",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "provider-detail",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "provider-populated",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "own-exchange",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "room-real",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "room-fits-empty",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "room-agreements-empty",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "room-filter-empty",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "requests",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "rooms",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "network",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "provider-editor",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "write-if",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "name": "opening-directory",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "opening-detail",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "opening-counter",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "opening-assistant",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "opening-connect",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "provider-detail",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "provider-populated",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "own-exchange",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "room-real",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "room-fits-empty",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "room-agreements-empty",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "room-filter-empty",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "requests",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "rooms",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "network",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "provider-editor",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "write-if",
+      "width": 768,
+      "overflow": false
+    }
+  ],
+  "interactionViews": [
+    {
+      "name": "requests",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "account",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "market",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "network",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "opening-detail",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "counteroffer",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "composer",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "provider-narrow",
+      "width": 320,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "provider-review-long",
+      "width": 320,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "provider-review-long",
+      "width": 1366,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "search-error",
+      "width": 320,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "long-empty-copy",
+      "width": 320,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "empty-reflow-200-equivalent",
+      "width": 683,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "wallet-chooser",
+      "width": 320,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "wallet-popover",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "quote-review",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "quote-review",
+      "width": 1366,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "quote-review",
+      "width": 320,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "name": "request-populated",
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0
+    }
+  ],
+  "checks": [
+    "Keyboard toggles clear checkbox; no fill/blur/gradient/shadow",
+    "Search clear preserves focus and thin shared boundary",
+    "Recoverable error and successful retry",
+    "Wallet chooser fits narrow phone; JoyID/UTXO entries present; no wallet signing",
+    "Real local quote review from current public market feeds; no reservation or payment"
+  ],
+  "errors": [],
+  "paymentRequests": 0,
+  "limits": [
+    "683 CSS-pixel reflow approximates a 1366px desktop at 200%; not native browser-zoom evidence.",
+    "Wallet chooser checked; no installed-wallet signature.",
+    "No settlement behavior was changed or payment sent.",
+    "Screenshots capture stated fixture/data states, not every possible user dataset."
+  ]
+}

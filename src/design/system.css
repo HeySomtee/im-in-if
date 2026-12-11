@@ -3,7 +3,7 @@
 @import '../app/exchange-signature.css';
 @import '../app/fits-pad.css';
 /* The approved preview is the shared material source. No duplicate theme. */
-.live-workspace { --ui-danger: #ffd0c4; --ui-title-size: 22px; --ui-control-height: 34px; }
+.live-workspace { --ui-danger: #ffd0c4; --ui-title-size: 22px; --ui-control-height: 34px; --ui-copy-gap: 8px; --ui-action-gap: 16px; }
 .live-workspace .cp-header nav a { display: flex; align-items: center; position: relative; font-size: 12px; color: var(--cp-muted); }
 .live-workspace .cp-header nav a[aria-current] { color: var(--cp-ink); }
 .live-workspace .cp-header nav a[aria-current]::after { content: ''; position: absolute; bottom: 0; width: 100%; height: 1px; background: var(--cp-sand); }

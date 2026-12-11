@@ -2,6 +2,8 @@
 
 I’m In If connects conditional offers into compatible exchanges. This guide is a route into the implementation and evidence, not a claim that every submission gate is complete. [STATUS](STATUS.md) owns current verification results and blockers; [hackathon requirements](HACKATHON.md) owns submission requirements.
 
+Browse the [hosted testnet app](https://im-in-if-8lka.onrender.com); ask the operator for an individual invitation before posting or approving. [Deployment evidence](evidence/render-release-20261211.json) records existing receipt continuity and public checks without disclosing credentials.
+
 ## Reproduce the local foundation
 
 Follow [README](../README.md) for Node, installation and the three-person print-studio exchange. Use separate browser profiles for separate people. The two prepared rooms contain isolated examples that cannot approve or pay. The negotiation preview is an explicitly simulated concept, with no LLM or live conversion service connected.
@@ -33,7 +35,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 
 ## Account access path
 
-Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. Challenge session revocation, wallet replacement and preservation of IF ownership in [the account checks](../tests/accounts.test.ts). This remains a local testnet application with server-operated Fiber nodes.
+Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. Challenge session revocation, wallet replacement and preservation of IF ownership in [the account checks](../tests/accounts.test.ts). This is an invited testnet application with server-operated Fiber nodes; the hosted release retains account and receipt state across redeployment.
 
 ## AI and market path
 

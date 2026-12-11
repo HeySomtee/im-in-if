@@ -59,3 +59,11 @@ Preserve each original. Before sharing any image, make a separate copy named `<d
 ## Hackathon
 
 Follow docs/HACKATHON.md. Feature freeze: **11 December 2026, 23:59 Lagos**; Dec 12–14 is protected verification/demo buffer. Preserve truthful provenance, AI attribution, research evidence and incomplete-feature disclosures. Never present previews as live payments.
+
+## Demo story — mandatory
+
+Follow [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md). The owner requires approximately 20 seconds of simple, polished animated explanation before app footage: a blocked everyday exchange, a later independent offer that completes it, then approval and Fiber payment travel through a currency provider into supported preferred tokens. Introduce “IF” and “Fit” at the events that give them meaning; never lead with a glossary. Preserve the distinction between compatibility, authorization and separate payments. The opening is labeled concept illustration; real receipt proof comes from the app. “Bridge IF” is the proposed name for a provider offer with multiple currency routes, pending naming review. No video completion or universal token/atomic-swap claim without evidence.
+
+## Live state ownership
+
+The verified testnet Fiber identities now run on Render. Follow [HOSTING](docs/HOSTING.md) before release operations. Local `.fiber` and migration directories are preserved backups, not runnable peers; never start them alongside Render or restore stale state over newer channel updates. Use the existing receipt hashes for read-only checks, not repeated payouts.

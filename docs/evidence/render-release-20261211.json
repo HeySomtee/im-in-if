@@ -1,0 +1,380 @@
+{
+  "checkedAt": "2026-12-11T04:52:49.634Z",
+  "release": "0e48d3e3f56f1ce731b462bf1e3fb555090beba7",
+  "origin": "https://im-in-if-8lka.onrender.com",
+  "platform": "Render Standard, Linux amd64, Node 24.14.0, 2 GB disk",
+  "activationDeploy": "dep-dcdnvg8473hc739af1n0",
+  "persistenceDeploy": "dep-dcdo2e6k1f9s739atuo0",
+  "migration": {
+    "localSourceStoppedCleanly": true,
+    "transferredFilesHashVerified": 357,
+    "sqliteQuickCheck": "ok",
+    "runtimeUid": 1000,
+    "privateDirectoryMode": "0700",
+    "privateFileMode": "0600",
+    "originalBootstrapDatabasePreserved": true
+  },
+  "fiberAfterRedeploy": {
+    "checkedAt": "2026-12-11T04:52:49.634Z",
+    "platform": "Render Linux amd64",
+    "nodesVerified": 3,
+    "channels": [
+      {
+        "role": "shop",
+        "channels": [
+          {
+            "id": "0xd54f89334291eb1f2e3caf2bf8d0e944c127731e51607781f2f05c7c1aa748d4",
+            "state": {
+              "state_name": "ChannelReady"
+            }
+          },
+          {
+            "id": "0xed7ab280b4e357da9d815e07b98565a70406962125a36f71ae86981302498863",
+            "state": {
+              "state_name": "ChannelReady"
+            }
+          }
+        ]
+      },
+      {
+        "role": "recipient",
+        "channels": [
+          {
+            "id": "0xd54f89334291eb1f2e3caf2bf8d0e944c127731e51607781f2f05c7c1aa748d4",
+            "state": {
+              "state_name": "ChannelReady"
+            }
+          },
+          {
+            "id": "0xed7ab280b4e357da9d815e07b98565a70406962125a36f71ae86981302498863",
+            "state": {
+              "state_name": "ChannelReady"
+            }
+          },
+          {
+            "id": "0xafb3df4dc7f845cbc923eacac813afab4a755e1f96267ba8eb6a60837d98cf0e",
+            "state": {
+              "state_name": "ChannelReady"
+            }
+          }
+        ]
+      },
+      {
+        "role": "protocol",
+        "channels": [
+          {
+            "id": "0xafb3df4dc7f845cbc923eacac813afab4a755e1f96267ba8eb6a60837d98cf0e",
+            "state": {
+              "state_name": "ChannelReady"
+            }
+          }
+        ]
+      }
+    ],
+    "receipts": [
+      {
+        "hash": "0xec31f12da8222a84c07783d11083cc88fde2bc604aba63e077c06bdeb47c3c12",
+        "asset": "CWBTC",
+        "amount": 321,
+        "sender": "Success",
+        "recipient": "Paid"
+      },
+      {
+        "hash": "0xa58131f0f3c32f3b6617d2fe4e292430250d0ab11754bd97e9678f90b12d4593",
+        "asset": "CKB",
+        "amount": 11000000000,
+        "sender": "Success",
+        "recipient": "Paid"
+      },
+      {
+        "hash": "0x861929255bebebe7e3c998342f1fe99eb418fbc1726c146cefad13b1e4fa89c4",
+        "asset": "CKB",
+        "amount": 1000000000,
+        "sender": "Success",
+        "recipient": "Paid"
+      },
+      {
+        "hash": "0x9f772ae92c778e88b1b13cfe7165e8bc9c013007eaf29885b2ce9b5c0f4a09c2",
+        "asset": "CKB",
+        "amount": 121000000000,
+        "sender": "Success",
+        "recipient": "Paid"
+      },
+      {
+        "hash": "0x39aa12fd52ade2053e3ca84c22b47f496abbf1c127bb4191c7e31ba6ccd17d00",
+        "asset": "CKB",
+        "amount": 1000000000,
+        "sender": "Success",
+        "recipient": "Paid"
+      }
+    ],
+    "paymentsSent": 0
+  },
+  "applicationAfterRedeploy": {
+    "checkedAt": "2026-12-11T04:52:41.237Z",
+    "applicationPaidLegs": 3,
+    "providerInventory": [
+      {
+        "asset": "CWBTC",
+        "capacity": "999999679",
+        "reserved": "0",
+        "available": "999999679"
+      }
+    ],
+    "reservationState": "fulfilled",
+    "paymentsSent": 0
+  },
+  "accountAfterRedeploy": {
+    "checkedAt": "2026-12-11T04:52:39.407Z",
+    "secureSessionSurvived": true,
+    "participantAdmissionSurvived": true,
+    "recoveryMethodSurvived": true,
+    "approvedBarterSurvived": true,
+    "paymentsSent": 0
+  },
+  "publicBrowser": {
+    "checkedAt": "2026-12-11T04:48:22.270Z",
+    "origin": "https://im-in-if-8lka.onrender.com",
+    "views": [
+      {
+        "label": "landing",
+        "width": 1366,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "invitation",
+        "width": 1366,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "admitted-account",
+        "width": 1366,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "landing",
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "invitation",
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "admitted-account",
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "persisted-room",
+        "width": 1366,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "recovered-account",
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "recovered-account",
+        "width": 320,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "label": "wallet-chooser",
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      }
+    ],
+    "errors": [],
+    "checks": [
+      "public TLS, CSP-loaded app and secure session cookies",
+      "desktop and phone invitation entry",
+      "guest mutation denied",
+      "room creation form",
+      "independent non-monetary IFs matched",
+      "two approvals and idempotent retry",
+      "room reload",
+      "recovery retains owner and participant admission",
+      "JoyID and UTXO Global chooser visible (no installed-wallet signature)"
+    ],
+    "paymentsSent": 0,
+    "installedWalletSignatures": false,
+    "aiStatus": {
+      "configured": true,
+      "providers": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "acts": [
+        "Draft conditions",
+        "Search real IFs",
+        "Verify Fits",
+        "Propose counteroffers"
+      ],
+      "canApprove": false,
+      "canPay": false
+    },
+    "market": {
+      "assets": [
+        {
+          "asset": "CKB",
+          "status": "confirmed",
+          "reference": {
+            "provider": "CoinGecko",
+            "usdE12": "1450600000",
+            "updatedAt": "2026-12-11T04:48:53.000Z"
+          },
+          "sources": [
+            {
+              "provider": "CoinGecko",
+              "usdE12": "1450600000",
+              "updatedAt": "2026-12-11T04:48:53.000Z"
+            },
+            {
+              "provider": "CoinPaprika",
+              "usdE12": "1454141674",
+              "updatedAt": "2026-12-11T04:48:06.000Z"
+            }
+          ],
+          "disagreementBps": 25
+        },
+        {
+          "asset": "USDT",
+          "status": "confirmed",
+          "reference": {
+            "provider": "CoinGecko",
+            "usdE12": "999396000000",
+            "updatedAt": "2026-12-11T04:48:42.000Z"
+          },
+          "sources": [
+            {
+              "provider": "CoinGecko",
+              "usdE12": "999396000000",
+              "updatedAt": "2026-12-11T04:48:42.000Z"
+            },
+            {
+              "provider": "CoinPaprika",
+              "usdE12": "999530298608",
+              "updatedAt": "2026-12-11T04:47:06.000Z"
+            }
+          ],
+          "disagreementBps": 2
+        },
+        {
+          "asset": "USDC",
+          "status": "confirmed",
+          "reference": {
+            "provider": "CoinGecko",
+            "usdE12": "999704000000",
+            "updatedAt": "2026-12-11T04:48:42.000Z"
+          },
+          "sources": [
+            {
+              "provider": "CoinGecko",
+              "usdE12": "999704000000",
+              "updatedAt": "2026-12-11T04:48:42.000Z"
+            },
+            {
+              "provider": "CoinPaprika",
+              "usdE12": "999974656794",
+              "updatedAt": "2026-12-11T04:46:06.000Z"
+            }
+          ],
+          "disagreementBps": 3
+        },
+        {
+          "asset": "CWBTC",
+          "status": "confirmed",
+          "reference": {
+            "provider": "CoinGecko",
+            "usdE12": "46736000000000000",
+            "updatedAt": "2026-12-11T04:48:42.000Z"
+          },
+          "sources": [
+            {
+              "provider": "CoinGecko",
+              "usdE12": "46736000000000000",
+              "updatedAt": "2026-12-11T04:48:42.000Z"
+            },
+            {
+              "provider": "CoinPaprika",
+              "usdE12": "46773177224455067",
+              "updatedAt": "2026-12-11T04:47:06.000Z"
+            }
+          ],
+          "disagreementBps": 8
+        }
+      ],
+      "checkedAt": "2026-12-11T04:49:04.848Z"
+    }
+  },
+  "liveAiDraft": {
+    "checkedAt": "2026-12-11T04:49:40.676Z",
+    "state": "complete",
+    "models": [
+      {
+        "provider": "OpenAI",
+        "model": "gpt-6.2-sol",
+        "inputTokens": 465,
+        "outputTokens": 92,
+        "fallback": false
+      }
+    ],
+    "steps": [
+      {
+        "action": "Read your request",
+        "detail": "Preparing editable conditions. Nothing will be published."
+      },
+      {
+        "action": "Validate conditions",
+        "detail": "Checked quantities, distinct resources and availability. Review every field before publishing."
+      }
+    ],
+    "result": {
+      "kind": "draft",
+      "draft": {
+        "name": "Notebooks for pens",
+        "give": [
+          {
+            "resource": "notebook",
+            "quantity": 2
+          }
+        ],
+        "need": [
+          {
+            "resource": "pen",
+            "quantity": 1
+          }
+        ],
+        "from": "2026-12-11T04:49:40.477Z",
+        "until": null
+      },
+      "questions": []
+    },
+    "error": "",
+    "publication": false,
+    "paymentsSent": 0
+  },
+  "consistentDatabaseBackup": true,
+  "paymentsSentDuringDeployment": 0,
+  "limits": [
+    "Installed JoyID and UTXO Global signatures remain unverified.",
+    "No new payment was sent; existing authorized receipts were rechecked on both endpoints.",
+    "cWBTC is an official valueless test token; its BTC price is a demonstration reference.",
+    "Genuine USDT/USDC settlement and external-wallet channel funding remain unverified/unimplemented respectively.",
+    "Automated browser checks are not owner acceptance or customer research.",
+    "The animation/storyboard is planned; no final demo video has been recorded."
+  ]
+}

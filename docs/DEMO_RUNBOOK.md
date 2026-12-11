@@ -1,6 +1,6 @@
 # Record the product that actually runs
 
-Audience: hackathon judges assessing a user-facing Fiber product. Render hosting is approved and prepared; only call it live after public verification in STATUS. This is a shot plan, not a completed recording or submission. Confirm final quest requirements before recording; no organizer video-duration limit has been verified.
+Audience: hackathon judges assessing a user-facing Fiber product. Render hosting is live; use the exact verified scope in STATUS. This is a shot plan, not a completed recording or submission. Confirm final quest requirements before recording; no organizer video-duration limit has been verified.
 
 ## Required story opening — approximately 20 seconds
 
@@ -51,7 +51,7 @@ Before final export, verify: the new shop offer visibly causes the Fit; IF/Fit a
 | Real receipt | Open the already-verified 1,210 CKB payout and later 10 CKB fee receipts | “Both Fiber endpoints agree: sender Success, recipient Paid, zero routing fee. The primary recipient keeps 1,200 CKB.” Label CKB testnet and synthetic laptop obligation. Do not resend to recreate this shot. |
 | Real cross-currency receipts | Open the completed provider Fit: 321 test cWBTC base units, 110 test CKB gross, then 10 CKB fee | “Fiber carries each exact asset. Our provider connects the two currency needs; the payments remain separate.” Show both Success/Paid pairs and fulfilled inventory. Do not resend. |
 | Recovery | Reload/restart and reopen the same saved receipts; show account recovery without exposing a key | “Payment hashes survive interruptions. An uncertain outcome is checked before another send.” No recovery secrets in the recording. |
-| Close | State current deployment and next proof | Local product, server-operated nodes; genuine stablecoin routes, installed-wallet checks, user validation and judge access remain open. No atomic-swap or physical-delivery claim. |
+| Close | State current deployment and next proof | Hosted testnet product, server-operated nodes; genuine stablecoin routes, installed-wallet checks, user validation and judge access remain open. No atomic-swap or physical-delivery claim. |
 
 The two subtle Fiber capabilities worth showing accurately are **dry-run route/fee checks** and **invoice/payment-status recovery using the original hash**. Exact UDT identity binding now has [actual official testnet cWBTC receipts](evidence/CWBTC_REHEARSAL.md); say testnet and distinguish the token from redeemable BTC. Hold invoices, atomic multi-party release and multi-hop execution are not demonstrated by this deployment and must not be narrated as shipped evidence.
 

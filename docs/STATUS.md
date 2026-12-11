@@ -1,8 +1,18 @@
-# Current handoff — December 10, 2026
+# Current handoff — December 11, 2026
 
-## Hosted release preparation
+## Demo opening requirement
 
-The owner approved Render Standard with a 2 GB persistent disk. [The release package](HOSTING.md) includes a checksum-pinned Linux image, private managed-node supervision, durable writes, canonical HTTPS/secure sessions, invitation admission, recovery continuity, mutation/session budgets and consistent backup tooling. The Render account connection is verified; workspace confirmation is pending. Public TLS, disk ownership, actual node migration and installed-wallet prompts are not yet verified.
+The owner requires a roughly 20-second animated story before app footage. The [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds) records the blocked laptop trade, later dock-buying offer, contextual IF/Fit vocabulary, explicit approval and provider-mediated Fiber payment travel into preferred supported tokens. “Bridge IF” is a naming proposal only. Storyboard and draft narration are written; animation and recording are not produced.
+
+## Hosted release verified
+
+The invited testnet app is live at [im-in-if-8lka.onrender.com](https://im-in-if-8lka.onrender.com) on the approved Render Standard + 2 GB disk. The owner applied the plan, entered the four runtime secrets and registered the deployment SSH public key. Engineering release [PR #51](https://github.com/HeySomtee/im-in-if/pull/51), main `0e48d3e3f56f1ce731b462bf1e3fb555090beba7`, passed CI and the final 99-test Linux build. [Sanitized public-release evidence](evidence/render-release-20261211.json) records the December 11 deployment and its limits.
+
+All three existing Fiber identities were stopped on the PC, checked in Linux through a restart, stopped cleanly again and transferred through authenticated SSH. All 357 transferred files matched their hashes; SQLite quick_check and runtime ownership/private permissions passed. A separate `/var/data/live` state tree preserves the original Render bootstrap database. Render is now authoritative; old local node copies are backups and must not be started or restored over newer state.
+
+After activation and a deliberate second Render deploy, all three expected channels are ChannelReady and all five existing native/cWBTC payout and fee receipts still report sender Success / recipient Paid with exact invoice asset/amount/recipient binding. The application retains three paid currency-Fit legs, the fulfilled reservation and once-deducted provider inventory. No payment was replayed or newly sent during migration. A consistent SQLite backup is saved privately; participant admission, account recovery, session identity and a new two-person barter agreement survived redeployment.
+
+Public HTTPS, Secure/HttpOnly/SameSite cookies and the CSP-loaded app passed. Ten desktop/390/320 browser states have zero automated WCAG A/AA findings, document overflow or page errors. The real public flows exercised invitation entry, guest denial, room creation, independently owned IFs, matching, two approvals, retry, reload, recovery and the JoyID/UTXO Global chooser. A hosted OpenAI draft completed through deterministic validation; CoinGecko and CoinPaprika confirmed all four reference assets. Installed-wallet signing prompts are still an owner-controlled gate; a visible chooser is not that proof. See [operations and migration precautions](HOSTING.md).
 
 An earlier Linux image passed fresh dependencies, all 95 then-current tests, typecheck/build, pinned Fiber binary startup and an isolated invitation/room/backup/restart journey. No payment was sent by this container test. [Sanitized observed result](evidence/linux-hosted-rehearsal.json). Later review fixes add strict void-RPC handling and incomplete-store rejection. The final combined Linux build passed all 99 tests and typecheck/build; the current Windows tree also passed all 99 tests, typecheck/build, 49-page documentation validation and isolated startup on December 10. Independent backend and 1366/390/320 UI reviews returned Ship for the prepared code, with no claim of public deployment. [UI evidence](design/studies/hosted-participation.md).
 
@@ -132,7 +142,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 ## Next gates
 
 1. External integration: the authorized native and official testnet cWBTC rehearsals are complete; preserve their receipt hashes and do not replay them. Genuine USDT/USDC routes remain outside the verified asset set.
-2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this local node architecture.
-3. Release/submission: fresh-checkout rehearsal and final UI review are complete for this local slice. Deploy and verify the approved Render release before the consolidated owner E2E. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
+2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this server-operated node architecture.
+3. Release/submission: the fresh-checkout/Linux rehearsal and public Render migration, access and redeploy checks are complete. The consolidated owner E2E should include the real installed-wallet prompts, followed by corrections and final demo recording. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

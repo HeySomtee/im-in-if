@@ -126,4 +126,4 @@ Capacity is declared, not verified funds. From a held quote, choose **Prepare a 
 
 ## Hosted release
 
-The prepared [Render deployment](docs/HOSTING.md) keeps SQLite and private Fiber node state on a persistent disk. Hosted participants use one-use invitations and account recovery; guests can browse. The owner approved the Standard + 2 GB plan, but a running public release must still be verified before judge access or the final owner E2E. No keys or database contents belong in Git.
+Try the [hosted testnet app](https://im-in-if-8lka.onrender.com). Guests can browse; posting, AI and approvals require a private one-use participant invitation. Save a recovery method in Account access before switching browsers. The [Render deployment](docs/HOSTING.md) keeps SQLite and the three server-operated Fiber nodes on a persistent disk. [Current release evidence](docs/STATUS.md) covers migration, existing receipts, public access and redeploy continuity; installed-wallet signing and owner acceptance remain separate gates. No keys or database contents belong in Git.

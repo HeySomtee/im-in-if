@@ -1,6 +1,6 @@
 # Current handoff — December 11, 2026
 
-## Spacing audit ? December 11
+## Spacing audit - December 11
 
 The [spacing repair](design/studies/app-spacing.md) restores collapsed empty-state, room-description and inspector gaps by lowering the shared reset specificity. Empty states now separate heading/copy by 8px and copy/action by 16px; network guidance, wallet action stacks and long provider review terms also have explicit separation. Provider currency choices reflow at 320px while preserving clear checkbox faces and touch targets. The component contract records this rule for future UI work.
 

@@ -1,8 +1,12 @@
-# Current handoff — December 10, 2026
+# Current handoff — December 11, 2026
+
+## Demo opening requirement
+
+The owner requires a roughly 20-second animated story before app footage. The [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds) records the blocked laptop trade, later dock-buying offer, contextual IF/Fit vocabulary, explicit approval and provider-mediated Fiber payment travel into preferred supported tokens. “Bridge IF” is a naming proposal only. Storyboard and draft narration are written; animation and recording are not produced.
 
 ## Hosted release preparation
 
-The owner approved Render Standard with a 2 GB persistent disk. [The release package](HOSTING.md) includes a checksum-pinned Linux image, private managed-node supervision, durable writes, canonical HTTPS/secure sessions, invitation admission, recovery continuity, mutation/session budgets and consistent backup tooling. The Render account connection is verified; workspace confirmation is pending. Public TLS, disk ownership, actual node migration and installed-wallet prompts are not yet verified.
+The owner approved Render Standard with a 2 GB persistent disk. [The release package](HOSTING.md) includes a checksum-pinned Linux image, private managed-node supervision, durable writes, canonical HTTPS/secure sessions, invitation admission, recovery continuity, mutation/session budgets and consistent backup tooling. The Render account connection and intended workspace are verified. Render accepted the Standard/2 GB Blueprint plan; applying it with the private runtime secrets and registering the SSH public key are pending. Engineering release [PR #51](https://github.com/HeySomtee/im-in-if/pull/51) is merged at main revision `0e48d3e3f56f1ce731b462bf1e3fb555090beba7`; its post-merge CI passed. The final Linux image also passed an isolated fresh invitation/room/backup/restart rehearsal on December 11. A private stopped-state migration copy and secret-import file are prepared. No service has been created, and private state/secrets have not been uploaded to Render. Public TLS, disk ownership, actual node migration and installed-wallet prompts are not yet verified.
 
 An earlier Linux image passed fresh dependencies, all 95 then-current tests, typecheck/build, pinned Fiber binary startup and an isolated invitation/room/backup/restart journey. No payment was sent by this container test. [Sanitized observed result](evidence/linux-hosted-rehearsal.json). Later review fixes add strict void-RPC handling and incomplete-store rejection. The final combined Linux build passed all 99 tests and typecheck/build; the current Windows tree also passed all 99 tests, typecheck/build, 49-page documentation validation and isolated startup on December 10. Independent backend and 1366/390/320 UI reviews returned Ship for the prepared code, with no claim of public deployment. [UI evidence](design/studies/hosted-participation.md).
 

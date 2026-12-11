@@ -26,6 +26,9 @@
   border-color: var(--cp-ice);
 }
 .fiber-wallet-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-copy-gap);
   position: absolute;
   z-index: 20;
   top: 46px;
@@ -37,8 +40,12 @@
   background: #243640;
   box-shadow: 0 16px 40px #0006;
 }
-.fiber-wallet-popover h2 {
-  margin-bottom: 14px;
+.fiber-wallet-popover > h2 {
+  margin: 0 0 4px;
+}
+.fiber-wallet-popover > p {
+  margin: 0;
+  line-height: 1.6;
 }
 .fiber-wallet-popover form,
 .fiber-wallet-popover label {
@@ -260,10 +267,10 @@
   max-height: calc(100dvh - 80px);
   overflow-y: auto;
 }
-.fiber-node-heading {
+.fiber-wallet-popover .fiber-node-heading {
   font-size: 14px;
-  margin: 22px 0 12px;
-  padding-top: 18px;
+  margin: 8px 0 0;
+  padding-top: 16px;
   border-top: 1px solid #526c77;
 }
 .ckb-wallet h3 {

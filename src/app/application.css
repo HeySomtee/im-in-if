@@ -19,9 +19,11 @@
 .room-count { display: flex; gap: 20px; align-items: center; color: var(--cp-ice); font-variant-numeric: tabular-nums; }
 .app-pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; gap: 16px; font-size: 12px; color: var(--cp-muted); }
 .app-pagination > div { display: flex; gap: 8px; }
-.app-empty { padding: 40px 16px; }
+.app-empty { display: grid; justify-items: start; gap: var(--ui-copy-gap); padding: 40px 16px; }
 .app-empty h2 { font-size: 18px; }
-.app-empty p { margin: 10px 0 18px; color: var(--cp-muted); max-width: 65ch; }
+.app-empty > p { margin: 0; color: var(--cp-muted); max-width: 65ch; line-height: 1.6; }
+.app-empty > .ui-action { margin-top: calc(var(--ui-action-gap) - var(--ui-copy-gap)); }
+.app-empty > * { min-width: 0; overflow-wrap: anywhere; }
 .app-loading { padding-block: 36px; color: var(--cp-muted); }
 .app-back { display: inline-flex; align-items: center; min-height: 34px; color: var(--cp-ice) !important; font-size: 12px; text-decoration: underline !important; }
 .app-create { max-width: 720px; padding-top: 20px; }

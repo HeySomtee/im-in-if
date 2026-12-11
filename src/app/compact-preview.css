@@ -17,8 +17,9 @@
   scrollbar-color: #535955 var(--cp-bg);
 }
 .compact-preview *, .compact-preview *::before, .compact-preview *::after { box-sizing: border-box; }
-.compact-preview :is(h1,h2,h3,p,dl,dd) { margin: 0; }
-.compact-preview :is(h1,h2,h3) { font: 500 14px/1.35 "DM Sans", sans-serif; letter-spacing: -.02em; color: inherit; }
+/* Baselines yield to component roles, even when this shared material loads later. */
+.compact-preview :where(h1,h2,h3,p,dl,dd) { margin: 0; }
+.compact-preview :where(h1,h2,h3) { font: 500 14px/1.35 "DM Sans", sans-serif; letter-spacing: -.02em; color: inherit; }
 .compact-preview button, .compact-preview a { -webkit-tap-highlight-color: transparent; }
 .compact-preview button { appearance: none; border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
 .compact-preview a { color: inherit; text-decoration: none; text-underline-offset: 4px; }

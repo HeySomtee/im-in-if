@@ -1,5 +1,11 @@
 # Current handoff — December 11, 2026
 
+## Spacing audit - December 11
+
+The [spacing repair](design/studies/app-spacing.md) restores collapsed empty-state, room-description and inspector gaps by lowering the shared reset specificity. Empty states now separate heading/copy by 8px and copy/action by 16px; network guidance, wallet action stacks and long provider review terms also have explicit separation. Provider currency choices reflow at 320px while preserving clear checkbox faces and touch targets. The component contract records this rule for future UI work.
+
+Local engineering evidence covers 92 route/viewport captures at 1366/768/390/320px and a separate 19-view accessibility/interaction pass, with no document overflow, automated WCAG A/AA findings or page errors in their respective checks. Long copy, narrow forms, search error/retry, keyboard focus, current-market quote review and wallet chooser/popover were exercised. Independent screenshot/diff review found two follow-up gaps; both were fixed and rechecked. `npm run check` passed all 99 tests, typecheck, documentation validation and production build. Layout scans before/after returned no findings; the actual render exposed the original bug. Sanitized evidence and representative comparisons are linked from the study. No payment was sent; installed-wallet signatures and owner acceptance remain separate gates.
+
 ## Owner test pass
 
 The [simple E2E guide](E2E_GUIDE.md) covers one desktop journey and focused phone checks, using two independent accounts, a concrete notebook/pen negotiation, AI, provider reservations, existing receipt inspection and actual wallet prompts. It is a checklist for the owner, not evidence that owner acceptance has passed. Credentials remain in the private local handoff, outside Git.

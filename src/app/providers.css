@@ -169,7 +169,7 @@
 .provider-note label {
   margin-top: 8px;
 }
-.provider-review-terms {
+.provider-editor .provider-review-terms {
   margin: 20px 0;
 }
 .provider-review-terms > div {
@@ -552,5 +552,13 @@
   }
   .live-workspace .provider-quote-form .provider-boundary {
     margin: 10px 0 14px;
+  }
+}
+
+/* Four currency choices keep their touch targets on narrow phones. */
+@media (max-width: 380px) {
+  .provider-checks > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

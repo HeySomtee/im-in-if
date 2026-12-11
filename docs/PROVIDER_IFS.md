@@ -4,9 +4,9 @@ The provider workflow starts as a persistent planning market: people publish cur
 
 ## Try both sides
 
-1. Open **Currencies → Provider IFs → Your provider IF**. Give the desk a name, choose one to three accepted currencies and one to three output capacities, and set a visible fee from 0% to 5%.
+1. Open **Currencies → Provider IFs → Your provider IF**. Give the desk a name, choose one to four accepted currencies and one to four output capacities, and set a visible fee from 0% to 5%.
 2. Review and publish. All input branches draw from the same per-currency output pool. This browser has one provider IF; edit that pool rather than publishing duplicate liquidity. Share the provider's URL.
-3. In a separate browser profile, search providers by name/note and filter the three reference currencies. Open a provider, choose a branch, enter an input amount and optionally require a minimum **after all applicable fees**. Request a quote.
+3. In a separate browser profile, search providers by name/note and filter the supported reference currencies. Open a provider, choose a branch, enter an input amount and optionally require a minimum **after all applicable fees**. Request a quote.
 4. Review input, gross output, provider fee, net output, recipient minimum, source evidence and expiry. A quote is saved under **Your requests** but does not reserve anything yet.
 5. Explicitly confirm and reserve declared capacity. The net output is held against that pool. A competing input branch cannot reserve the same output again. This is a logical capacity reservation, not funds held in a wallet, channel or escrow.
 6. Before unanimous Fit approval, either requester or provider can release it. The request remains in history. Expiry releases capacity automatically on the next server read/write, including after restart. Nothing is charged for any of these steps.
@@ -15,7 +15,7 @@ A provider can pause new requests. Existing reservations retain their exact fee/
 
 ## Price and accounting contract
 
-Quotes use [the two-source reference policy](AI_MARKET.md#prices-and-fee-arithmetic): actual CKB/USDT/USDC market prices, exact base-unit arithmetic, a fee rounded down within the declared 0–5% cap, and a checked net minimum. There is no provider-defined exchange rate or hidden spread. Quotes expire with the reference snapshot, at most 60 seconds after its fetch; a late quote can have less time remaining. Reserving never extends that deadline.
+Quotes use [the two-source reference policy](AI_MARKET.md#prices-and-fee-arithmetic): actual CKB/USDT/USDC market prices and a labeled BTC demonstration reference for test cWBTC, exact base-unit arithmetic, a fee rounded down within the declared 0–5% cap, and a checked net minimum. There is no provider-defined exchange rate or hidden spread. Quotes expire with the reference snapshot, at most 60 seconds after its fetch; a late quote can have less time remaining. Reserving never extends that deadline.
 
 The output pool is the amount the provider declares available to **release**. Reserve the net output; the fee retained by the provider is not also deducted from release capacity. The service conserves gross = fee + net in each quote. Different output assets have independent pools; all input branches for an output share its one pool. SQLite `BEGIN IMMEDIATE` serializes capacity checks and state changes. Two concurrent requests cannot oversubscribe it.
 
@@ -43,4 +43,4 @@ Committed inventory cannot be cancelled as a planning hold while money might be 
 
 ## Evidence and code
 
-[Provider service](../src/market/providers.ts), [regression tests](../tests/providers.test.ts), [planning study](design/studies/provider-ifs.md), [settlement study](design/studies/currency-settlement.md), [exact-asset and recovery checks](../tests/asset-settlement.test.ts). [STATUS](STATUS.md) records executed browser/provider checks and limitations. No token payment, cross-asset settlement receipt or atomicity claim follows from a capacity reservation.
+[Provider service](../src/market/providers.ts), [regression tests](../tests/providers.test.ts), [planning study](design/studies/provider-ifs.md), [settlement study](design/studies/currency-settlement.md), [exact-asset and recovery checks](../tests/asset-settlement.test.ts). [STATUS](STATUS.md) records executed browser/provider checks and limitations. No token payment or atomicity claim follows from a capacity reservation. [The completed cWBTC rehearsal](evidence/CWBTC_REHEARSAL.md) separately demonstrates actual provider-driven multi-asset payments; test cWBTC has no monetary value.

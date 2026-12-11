@@ -1,3 +1,4 @@
+import { TestAssetNotice } from "./TestAssetNotice";
 import { CurrencyNavigation } from "./CurrencyNavigation";
 import { useEffect, useState } from "react";
 import { PRICE_ASSETS } from "../market/prices";
@@ -53,7 +54,7 @@ export function CurrencyChoice({
                 checked={value === asset}
                 onChange={() => change(asset)}
               />
-              <span>{asset}</span>
+              <span>{asset === "CWBTC" ? "cWBTC · test" : asset}</span>
             </label>
           ))}
       </div>
@@ -125,7 +126,7 @@ export function Market() {
                   {remote.data.assets.map((point) => (
                     <li key={point.asset}>
                       <div className="market-rate-head">
-                        <h3>{point.asset}</h3>
+                        <h3>{point.asset === "CWBTC" ? "BTC reference for testnet cWBTC" : point.asset}</h3>
                         <strong>
                           {point.reference
                             ? usd(point.reference.usdE12)
@@ -153,6 +154,7 @@ export function Market() {
                           </span>
                         )}
                       </div>
+                      <TestAssetNotice symbols={[point.asset]} />
                       <details>
                         <summary>Source details</summary>
                         <dl>
@@ -195,6 +197,7 @@ export function Market() {
             )}
             <div className="market-boundary">
               <h2>Prices aren’t payment routes.</h2>
+              <p>Testnet cWBTC uses BTC market prices only as a rehearsal reference. The test token has no monetary value or guaranteed BTC redemption.</p>
               <p>
                 CKB payments use Fiber testnet. USDT and USDC here are market
                 references; their exact CKB token issuances and funded Fiber

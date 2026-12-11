@@ -32,6 +32,9 @@ export class Accounts {
       .prepare("INSERT OR IGNORE INTO accounts VALUES(?,NULL,?,?)")
       .run(actor, randomUUID(), this.now());
   }
+  recognizes(raw?: string) {
+    return !!raw && !!this.store.db.prepare("SELECT 1 FROM account_sessions WHERE hash=?").get(hash(raw));
+  }
   ended(raw?: string) {
     if (!raw) return false;
     const row = this.store.db

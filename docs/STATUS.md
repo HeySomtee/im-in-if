@@ -1,5 +1,15 @@
 # Current handoff — December 10, 2026
 
+## Hosted release preparation
+
+The owner approved Render Standard with a 2 GB persistent disk. [The release package](HOSTING.md) includes a checksum-pinned Linux image, private managed-node supervision, durable writes, canonical HTTPS/secure sessions, invitation admission, recovery continuity, mutation/session budgets and consistent backup tooling. The Render account connection is verified; workspace confirmation is pending. Public TLS, disk ownership, actual node migration and installed-wallet prompts are not yet verified.
+
+An earlier Linux image passed fresh dependencies, all 95 then-current tests, typecheck/build, pinned Fiber binary startup and an isolated invitation/room/backup/restart journey. No payment was sent by this container test. [Sanitized observed result](evidence/linux-hosted-rehearsal.json). Later review fixes add strict void-RPC handling and incomplete-store rejection. The final combined Linux build passed all 99 tests and typecheck/build; the current Windows tree also passed all 99 tests, typecheck/build, 49-page documentation validation and isolated startup on December 10. Independent backend and 1366/390/320 UI reviews returned Ship for the prepared code, with no claim of public deployment. [UI evidence](design/studies/hosted-participation.md).
+
+## Verified provider cross-currency settlement
+
+The authorized cWBTC rehearsal completed: 321 test-token base units, 110 test CKB gross and a separate 10 test CKB fee all have sender Success / recipient Paid. The quote reservation became fulfilled; repeated inventory reconciliation deducts once. The original native rehearsal was rechecked without replay. See [exact evidence and limitations](evidence/CWBTC_REHEARSAL.md). The test token uses a labeled BTC price reference and has no monetary value. Stablecoin routes remain unverified.
+
 ## Current implementation
 
 The owner approved the current design for actual implementation. The default route is the new public landing. `/#rooms` (also `/#board`) searches stored rooms, with server-side pagination; each room has searchable offers, Suggested Fits and Agreements sections. Creation and exact Fit review use separate routes. `/#design` is the interactive shared component library. `/#preview` preserves the approved sample; the unselected prior landing is archived at `/#landing-archive`.
@@ -14,13 +24,13 @@ The personal journey now has `/#me` for owned IFs, relevant Fits, saved approval
 
 ## Clear glass checkbox refinement
 
-The owner requested almost transparent checkboxes with little or no frost. All native checkboxes now share an 18px clear surface, crisp tick and thin focus cue; no blur. Desktop/390px comparison, keyboard and forced-colors checks pass, with unchanged layout. Independent verdict: Ship for this refinement. [Evidence](design/studies/clear-glass-checkboxes.md).
+The owner requested almost transparent checkboxes with little or no frost. All native checkboxes now share an 18px fully transparent surface, crisp tick and thin focus cue; no fill, gradient or blur in any state. Archived approval indicators follow the same material. The requirement is mandatory in AGENTS, DESIGN, component contracts and UI/reviewer profiles. Desktop/390px comparison, keyboard and forced-colors checks pass, with unchanged layout. Independent verdict: Ship for this refinement. [Evidence](design/studies/clear-glass-checkboxes.md).
 
 ## Account access
 
 Local account sessions, recovery keys, wallet link/sign-in and replacement are implemented. Existing cookie identities retain their IFs; recovered accounts retain approvals, providers and paired nodes. Browser drafts are isolated by account. Session revocation and explicit expired-session restart prevent stale tabs from changing the active account. Wallet ownership proofs remain separate from account signatures and payment authorization. [Account guide](ACCOUNTS.md).
 
-Focused account tests pass with real ephemeral CKB signatures, key rotation, session expiry/revocation, wallet replacement and interrupted verification. The full 75-test suite, typecheck, build and isolated documentation startup pass. Seven desktop/390/320 rendered states have zero axe WCAG A/AA findings or document overflow. Two-browser E2E verifies recovery, retained IFs, revocation, stale requests without replacement cookies, account-isolated drafts, sign out/restore and keyboard controls. Independent review returned Ship for local account access after closing cookie races, wallet replacement, spacing and chooser focus/contrast findings. The owner explicitly authorized the existing 1,210 testnet CKB payout and later 10 testnet CKB fee on December 10; both authorized transfers are now verified in [the receipt evidence](evidence/FIBER_REHEARSAL.md). Hosting stays local at the owner's request.
+Focused account tests pass with real ephemeral CKB signatures, key rotation, session expiry/revocation, wallet replacement and interrupted verification. The full 75-test suite, typecheck, build and isolated documentation startup pass. Seven desktop/390/320 rendered states have zero axe WCAG A/AA findings or document overflow. Two-browser E2E verifies recovery, retained IFs, revocation, stale requests without replacement cookies, account-isolated drafts, sign out/restore and keyboard controls. Independent review returned Ship for local account access after closing cookie races, wallet replacement, spacing and chooser focus/contrast findings. The owner explicitly authorized the existing 1,210 testnet CKB payout and later 10 testnet CKB fee on December 10; both authorized transfers are now verified in [the receipt evidence](evidence/FIBER_REHEARSAL.md). The later Render approval replaces this earlier local-only hosting choice.
 
 ## Shared negotiation
 
@@ -38,11 +48,11 @@ December 10 evidence: live synthetic AI draft, three-person stored-offer Fit, co
 
 ## Multi-branch provider IFs
 
-Provider discovery, dedicated creation/review, branch quoting, exact reservation review and private request history are implemented. Each browser identity has one provider IF with up to three accepted and three output currencies. Branches releasing the same asset share one declared capacity pool. Market reference rates and a transparent 0–5% provider fee determine net output; a stated recipient minimum is checked after that fee. A quote is immutable and expires with its source snapshot. Reserving is explicit, atomic at the local database level and retry-safe. Either side may release; restart preserves holds and expiry restores capacity. Pause stops new reservations; edits cannot remove reserved inventory. None of these actions sends money or collects the 10 CKB Fit fee.
+Provider discovery, dedicated creation/review, branch quoting, exact reservation review and private request history are implemented. Each browser identity has one provider IF with up to four accepted and four output currencies. Branches releasing the same asset share one declared capacity pool. Market reference rates and a transparent 0–5% provider fee determine net output; a stated recipient minimum is checked after that fee. A quote is immutable and expires with its source snapshot. Reserving is explicit, atomic at the local database level and retry-safe. Either side may release; restart preserves holds and expiry restores capacity. Pause stops new reservations; edits cannot remove reserved inventory. None of these actions sends money or collects the 10 CKB Fit fee.
 
 December 10 evidence: six provider regressions and the full 70-test suite pass, with typecheck/build/docs checks. The three-browser journey used live prices with synthetic counterparties and exercised publication, search, currency changes, exact review, competing branches, lost/late responses, cancellation failure/retry, reload, provider release, pause and capacity-edit rejection. Twenty-two responsive views at 1366 and 390/320×844 pass accessibility/overflow checks; native keyboard controls reach and activate the explicit reserve action. Independent read-only verdict: Ship for this provider-planning scope, no material defects remaining. [Provider contract](PROVIDER_IFS.md) and [study/evidence](design/studies/provider-ifs.md).
 
-Capacity is declared, not proof of funds or channel liquidity. The later exact-asset settlement slice below adds a separate review/approval path for configured assets. This local deployment still has native CKB only; genuine token routes remain unverified. The reference calculator remains separate and does not reserve anything.
+Capacity is declared, not proof of funds or channel liquidity. The later exact-asset settlement slice below adds a separate review/approval path for configured assets. The subsequent official testnet cWBTC rehearsal now verifies a token route; genuine USDT/USDC routes remain unverified. The reference calculator remains separate and does not reserve anything.
 
 ## Negotiation feature preview
 
@@ -52,7 +62,7 @@ The demo workflow now requires explicit Fiber capability callouts whenever a dem
 
 ## Documentation and quality workflow
 
-The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only. The later clean-checkout/full-journey rehearsal below now passes; hosting stays local by owner instruction.
+The owner requires a project-wide extra-mile standard. QUALITY_BAR.md defines ten review lenses with scope and deadline discipline. DOCUMENTATION.md adapts public Google, AWS, SpaceX, Diátaxis and architecture-decision guidance into reader paths and evidence rules; the local evidence-docs skill supplies author/reviewer prompts. REVIEW_GUIDE.md maps all nine judging areas to code, checks and explicit limits. PR fields and CI check documentation impact, local links and npm command references. These mechanisms do not prove claims true or complete the submission gates. The isolated documentation smoke check covers local boot/read behavior only. The later clean-checkout/full-journey rehearsal below now passes; the later Render approval replaces the earlier local-only choice.
 
 ## Local credential setup
 
@@ -90,7 +100,7 @@ The in-app invoice, authorization, saved-hash recovery and receipt path is imple
 
 Held provider quotes can become direct currency Fits or complete a searchable existing Opening. Every participant reviews exact transfer terms and asset identities and approves independently. Approval checks every monetary route, revalidates after awaits and commits immutable IFs. Capacity cannot expire or be released while approved payments may be in flight; reconciliation deducts released provider inventory exactly once after verified payouts.
 
-The adapter binds testnet UDT scripts and precision into invoices and persisted receipts. Normalized reserved names and historical configured aliases cannot masquerade as barter resources. CKB input includes the extra 10 CKB needed to preserve the provider’s net; CKB output preserves the provider fee and checks the recipient’s minimum after both fees. Missing assets and routes block the corresponding actions. This code path is fixture-tested; the installed real configuration still contains **native CKB only**.
+The adapter binds testnet UDT scripts and precision into invoices and persisted receipts. Normalized reserved names and historical configured aliases cannot masquerade as barter resources. CKB input includes the extra 10 CKB needed to preserve the provider’s net; CKB output preserves the provider fee and checks the recipient’s minimum after both fees. Missing assets and routes block the corresponding actions. This code path has deterministic fixtures and the later [actual cWBTC provider rehearsal](evidence/CWBTC_REHEARSAL.md). Bare CWBTC and normalized/full-width aliases cannot bypass token payment requirements even on a fresh unconfigured installation.
 
 `/#network` shows exact configured assets and the current account’s paired channels. Actual read-only native CKB dry-run/channel inspection passed. Payment routes are checked again before sending and never described as reserved liquidity. Never-sent expired invoices can be explicitly renewed after both nodes verify their unsent status; old hashes persist, including recovery after a lost creation reply. Previously sent or uncertain expired invoices are not automatically replaced. Barter agreements finish through participant completion without money or fee.
 
@@ -111,14 +121,18 @@ Four independent browser contexts created an unfamiliar Community projection nig
 
 The complete kit moved to `C:\Users\HP\Desktop\Im_In_If_Kit`; the main repository is `C:\Users\HP\Desktop\Im_In_If_Kit\im-in-if`. The guide and all four auxiliary worktrees were retained, including their uncommitted reference work. All 3,300 original files were checked at the destination; the 2,925 files remaining after the Windows partial move were additionally verified by SHA-256. Git worktree paths were repaired and all prior HEADs/statuses matched. The old Downloads workspace contains no files; its empty folder is held open by the active session. Open the Desktop repository for subsequent work.
 
+## Temporary CI runner
+
+The owner exhausted hosted Actions usage and authorized a temporary repository-scoped runner on this PC. Actual policy/check jobs passed for PRs 47–49, including clean dependency installation and documentation smoke checks. The runner registration and IF_CI_RUNNER variable must be removed when this release session finishes. This restores real checks without fabricated statuses or bypassing failures.
+
 ## Remote enforcement limitation
 
 GitHub returned HTTP 403 when enabling dev branch protection: this private repository requires GitHub Pro (or public visibility) for that feature. No protection was enabled on dev/main. The repository remains private as requested. Merge commits are enabled; squash/rebase merges disabled; branches retained. CI and agent policy enforce our process operationally, but GitHub does not prevent an owner from bypassing it. Reattempt protection for both branches if the account gains support; do not change visibility or purchase a plan without the owner’s instruction.
 
 ## Next gates
 
-1. External integration: verify genuine token identities and funded directional routes before any real cross-currency rehearsal. Additional transfers need their own explicit authorization. Existing native payout/fee evidence is complete.
+1. External integration: the authorized native and official testnet cWBTC rehearsals are complete; preserve their receipt hashes and do not replay them. Genuine USDT/USDC routes remain outside the verified asset set.
 2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this local node architecture.
-3. Release/submission: fresh-checkout rehearsal and final UI review are complete for this local slice. Keep hosting local as requested. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
+3. Release/submission: fresh-checkout rehearsal and final UI review are complete for this local slice. Deploy and verify the approved Render release before the consolidated owner E2E. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

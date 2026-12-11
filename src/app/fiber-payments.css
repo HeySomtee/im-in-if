@@ -85,7 +85,7 @@
 }
 .fiber-leg-title {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr) auto;
+  grid-template-columns: 80px minmax(0, 1fr) minmax(0, .85fr);
   gap: 16px;
   align-items: baseline;
 }
@@ -97,7 +97,10 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+.fiber-leg-title > * { min-width: 0; margin: 0; }
 .fiber-leg-title strong {
+  overflow-wrap: anywhere;
+  text-align: right;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -196,9 +199,10 @@
     font-size: 19px;
   }
   .fiber-leg-title {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  .fiber-leg-title strong { text-align: left; }
   .fiber-leg-kind {
     grid-column: 1 / -1;
   }

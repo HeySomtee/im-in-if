@@ -1,3 +1,4 @@
+import { TestAssetNotice } from "./TestAssetNotice";
 import { useEffect, useRef, useState } from "react";
 import type {
   Provider,
@@ -498,7 +499,7 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
             </details>
             <p className="provider-boundary">
               Two sources set the market rate. Your fee is capped at 5%.
-              Capacity is declared, not deposited.
+              Capacity is declared, not deposited. Testnet cWBTC uses a BTC reference; the test token has no monetary value.
             </p>
             <div className="app-form-actions">
               <Action primary type="submit">
@@ -779,9 +780,9 @@ export function ProviderDetail({ id }: { id: string }) {
                       provider={provider}
                     />
                   )}
+                  <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} />
                   <p className="provider-boundary">
-                    Fiber settlement is not enabled for these reference assets.
-                    No money moves from this screen.
+                    A held quote can become a currency Fit when both exact assets and routes are configured. No money moves from this screen.
                   </p>
                 </div>
               </GlassPanel>
@@ -872,6 +873,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                 <span className="assist-label">
                   {quote.providerName} · revision {quote.providerVersion}
                 </span>
+                <TestAssetNotice symbols={[quote.conversion.from,quote.conversion.to]} />
                 <dl className="provider-quote-amounts">
                   <div>
                     <dt>

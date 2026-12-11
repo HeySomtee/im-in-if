@@ -30,6 +30,7 @@ function fixture(
             usd: 0.01,
             last_updated_at: Date.parse(time) / 1000,
           },
+          bitcoin: { usd: 100000, last_updated_at: Date.parse(time) / 1000 },
           tether: { usd: 0.98, last_updated_at: Date.parse(time) / 1000 },
           "usd-coin": { usd: 1.01, last_updated_at: Date.parse(time) / 1000 },
         }),
@@ -41,12 +42,12 @@ function fixture(
     return new Response(
       JSON.stringify({
         id: PRICE_ASSETS[asset].paprika,
-        symbol: options.wrongAsset ? "WRONG" : asset,
+        symbol: options.wrongAsset ? "WRONG" : asset === "CWBTC" ? "BTC" : asset,
         last_updated: time,
         quotes: {
           USD: {
             price:
-              asset === "CKB"
+              asset === "CWBTC" ? 100000 : asset === "CKB"
                 ? options.disagree
                   ? 0.02
                   : 0.0101
@@ -70,11 +71,11 @@ function fixture(
 test("two sources confirm exact assets; concurrent requests coalesce and cache", async () => {
   const f = fixture();
   const [a, b] = await Promise.all([f.prices.read(), f.prices.read()]);
-  assert.equal(f.calls(), 4);
+  assert.equal(f.calls(), 5);
   assert.deepEqual(a, b);
   assert.ok(a.assets.every((a) => a.status === "confirmed"));
   await f.prices.read();
-  assert.equal(f.calls(), 4);
+  assert.equal(f.calls(), 5);
 });
 test("stale, disputed or single-source prices cannot produce a firm reference quote", async () => {
   for (const options of [
@@ -181,4 +182,13 @@ test("rounding never charges more than the declared provider fee, even at dust p
         BigInt(quote.grossOutput),
       );
     }
+});
+
+test("testnet CWBTC uses independently verified BTC reference prices with eight-decimal units",async()=>{
+ const snapshot=await fixture().prices.read();
+ assert.equal(snapshot.assets.find(a=>a.asset==="CWBTC")?.status,"confirmed");
+ const conversion=referenceConversion(snapshot,{from:"CKB",to:"CWBTC",amount:"10000000000",feeBps:0},now);
+ assert.equal(conversion.netOutput,"1000");
+ const wrong=await fixture({wrongAsset:true}).prices.read();
+ assert.throws(()=>referenceConversion(wrong,{from:"CKB",to:"CWBTC",amount:"10000000000",feeBps:0},now),PriceUnavailable);
 });

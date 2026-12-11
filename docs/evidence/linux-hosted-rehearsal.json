@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-10T18:53:31.798Z",
+  "platform": "Linux amd64 container",
+  "node": "24.14.0",
+  "freshInstall": true,
+  "secureCookie": true,
+  "guestMutationBlocked": true,
+  "participantClaim": true,
+  "persistedRoomAfterRestart": true,
+  "admissionAfterRestart": true,
+  "consistentBackup": true,
+  "paymentsSent": 0,
+  "publicTLS": false
+}

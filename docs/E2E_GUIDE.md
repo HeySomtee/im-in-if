@@ -1,33 +1,23 @@
 # Try one real trade
 
-**Your goal is to trade three notebooks for one pen.** You will play both people. One offers two notebooks at first. The other asks for three. They agree only after the notebook owner accepts the change.
+**Already in step 3?** If both the notebook and pen offers are posted, go straight to [step 3](#3-review-and-approve). Use the accounts that posted them. Your progress and earlier example checks still count.
 
-If you already tried the laptop and ticket examples, start below. Your earlier checks still count.
+## 1. Post the notebooks
 
-## 1. Offer your notebooks
+In the notebook owner’s browser, open **Make an offer**. Under **I can give**, enter `notebooks` and **3**. Under **I want in return**, enter `pen` and **1**. Choose **Choose a room**, then select your room. For a new room, choose **Create a room**, enter its name and choose **Create room and review offer**. Choose **Publish offer** on the review screen. [Make an offer](https://im-in-if-8lka.onrender.com/#new-if)
 
-Use your usual browser for the **notebook owner**. [Make an offer](https://im-in-if-8lka.onrender.com/#new-if)
+If prompted to join, enter the unused code in **Invitation code** and choose **Join with invitation**. An existing participant can sign into their account. The private access details for the testing PC are in `scratch/render-access/owner-access.txt` in the Desktop project.
 
-1. Under **I can give**, enter `notebook` and quantity **2**. Under **I want in return**, enter `pen` and quantity **1**.
-2. Choose **Choose a room → Create a room**. Give it a name you will recognize. If the app asks you to join, use the unused invitation in your private owner handoff and choose **Join with invitation**. Someone who already joined can sign in to their existing account.
-3. Review the two quantities and choose **Publish offer**. Copy the room link. You should see your notebooks listed in the room.
+## 2. Post the pen
 
-Your browser can remember an account. A wallet is optional for this goods trade.
+In a second browser, use the pen owner’s account. If you need the prepared test person, open **Account → Sign in with a recovery key**, enter the **Payer / requester** recovery key, tick **Switch this browser to the recovered account** and choose **Sign in with recovery key**. A second browser lets one tester play two people. [Account](https://im-in-if-8lka.onrender.com/#account)
 
-## 2. Reply as the person with the pen
+Open **Trade rooms**. On a phone, it’s under **Menu**. Search for the room by name and open it. Choose **Make an offer**. Give **1** `pen` and ask for **3** `notebooks`. Choose **Review offer**, then **Publish offer**. [Trade rooms](https://im-in-if-8lka.onrender.com/#rooms)
 
-Use a **different browser** for this person. For example, use Edge if the notebook owner is in Chrome.
+## 3. Review and approve
 
-1. Open [Account](https://im-in-if-8lka.onrender.com/#account). Under **Sign in with a recovery key**, use the **Payer / requester** key in your private owner handoff. Tick the switch-account box and sign in. This restores the second test person.
-2. Open the room link you copied. Choose **Make an offer**. Give **1 pen** and ask for **3 notebooks**. Use the same item name `notebook` in both offers. Review and publish.
+1. **Notebook owner** — open your room or **My trades**. If your existing offer is for **two** and you want to give three, choose **Offer 3 notebooks**. That updates your published offer and opens **Review this Fit.** If you already offered three, choose **Review Fit**. [My trades](https://im-in-if-8lka.onrender.com/#me)
+2. **Pen owner** — in your own account, the room and **My trades** now show **Your trade is ready to review**. Choose **Review Fit**. If you were away, the same action is waiting when you return. On a phone, choose **Menu → My trades**.
+3. **Both people** — read the transfers. Three notebooks go to the pen owner and one pen goes to the notebook owner. Each person chooses **Approve these exact transfers** once in their own account. The first approval shows as **Approved** beside that offer. After the second, both open review screens show **Trade agreement**. Later, use **My trades → View agreement** to return.
 
-## 3. Agree on the extra notebook
-
-1. **Notebook owner:** open the room. Add both offers to **My draft**. The app should say one notebook is missing. Choose **Share Opening**, give the shared proposal a title and open its page link in the pen owner’s browser.
-2. **Pen owner:** open that link. Choose **Counteroffer** beside the notebook owner’s offer. Change **Gives up to** from **2** notebooks to **3**. Review and send.
-3. **Notebook owner:** open the shared proposal and choose **Accept revised conditions**. Both people can now select **Review Fit**. Read the two transfers. Three notebooks go one way and one pen goes the other.
-4. Each person chooses **Approve these exact transfers** in their own browser. After the first approval, the trade should still be waiting. After the second, refresh. Both should see the saved agreement. No currency or fee is involved.
-
-That completes the barter test. If a step feels unclear, send the screen name, what you tried and what you expected. Pick up where you stopped. [Wallet, currency and phone checks](E2E_DETAILS.md)
-
-The private handoff on the testing PC is `scratch/render-access/owner-access.txt` in your usual Desktop project. Keep its values out of screenshots and messages.
+That completes the barter test. No wallet or payment is involved. [Optional wallet, currency and phone checks](E2E_DETAILS.md)

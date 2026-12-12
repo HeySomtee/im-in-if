@@ -1,3 +1,4 @@
+import { onLive } from "./live";
 import { AssetIdentity } from "./AssetIdentity";
 import { api } from "./navigation";
 import {
@@ -200,9 +201,10 @@ export function FiberPayments({
   useEffect(() => {
     setState(null);
     void refresh();
-    const timer = setInterval(() => void refresh(), 4000);
+    const unsubscribe = onLive(topic => { if ((topic === "personal" || topic === "ready") && !document.hidden) void refresh(); });
+    const timer = setInterval(() => { if (!document.hidden) void refresh(); }, 4000);
     return () => {
-      sequence.current++;
+      sequence.current++; unsubscribe();
       clearInterval(timer);
     };
   }, [refresh]);

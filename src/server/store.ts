@@ -1,3 +1,4 @@
+import { directChange } from "../matching/direct-trade.ts";
 import { fitMembers } from "../matching/fee.ts";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
@@ -53,7 +54,9 @@ export class Store {
       CREATE INDEX IF NOT EXISTS room_requests_by_creator ON room_requests(actor,room_id);
       CREATE TABLE IF NOT EXISTS offer_lots(offer_id TEXT REFERENCES offers(id),side TEXT,resource TEXT,PRIMARY KEY(offer_id,side,resource));
       CREATE INDEX IF NOT EXISTS lots_by_resource ON offer_lots(resource,offer_id);
-      CREATE INDEX IF NOT EXISTS offers_by_actor ON offers(actor,state,room);`);
+      CREATE INDEX IF NOT EXISTS offers_by_actor ON offers(actor,state,room);
+      CREATE TABLE IF NOT EXISTS review_members(ref TEXT NOT NULL, offer TEXT NOT NULL REFERENCES offers(id), PRIMARY KEY(ref,offer));
+      CREATE INDEX IF NOT EXISTS reviews_by_offer ON review_members(offer,ref);`);
     this.db.exec(`INSERT OR IGNORE INTO offer_lots SELECT o.id,'give',json_extract(j.value,'$.resource') FROM offers o,json_each(o.terms,'$.give') j;
       INSERT OR IGNORE INTO offer_lots SELECT o.id,'need',json_extract(j.value,'$.resource') FROM offers o,json_each(o.terms,'$.need') j;`);
     if(this.db.prepare("SELECT key FROM meta WHERE key='seeded' AND NOT EXISTS(SELECT 1 FROM meta WHERE key='default-rooms-v1')").get()) this.db.prepare("UPDATE rooms SET sample=1 WHERE id IN ('exchange','concert')").run();
@@ -118,7 +121,7 @@ export class Store {
     const items=this.db.prepare(`SELECT r.id,r.name,r.description,(SELECT count(*) FROM offers o WHERE o.room=r.id AND ${roomActiveSql}) offerCount FROM rooms r WHERE ${where} ORDER BY r.rowid DESC LIMIT ? OFFSET ?`).all(now,...values,limit,offset) as unknown as (Room & {description:string;offerCount:number})[];
     return {items:items.map(item=>({...item,example:!!preparedRooms[item.id]})),total,offset,limit,hasNext:offset+items.length<total};
   }
-  private byIds(ids:string[],now=new Date().toISOString(),exampleRoom?:string) {
+  byIds(ids:string[],now=new Date().toISOString(),exampleRoom?:string) {
     if(!ids.length)return [];
     return readOrders(this.db.prepare(`SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o WHERE ${exampleRoom ? roomActiveSql : activeSql} AND o.id IN (${ids.map(()=>'?').join(',')})`).all(now,...ids)).filter(o=>!isExample(o)||o.room===exampleRoom);
   }
@@ -143,6 +146,55 @@ export class Store {
       .prepare("INSERT INTO offers(id,room,actor,name,terms) VALUES(?,?,?,?,?)")
       .run(id, room, actor, name, JSON.stringify(terms));
     for(const side of ['give','need'] as const)for(const lot of terms[side])this.db.prepare('INSERT INTO offer_lots VALUES(?,?,?)').run(id,side,lot.resource);
+  }
+  rememberReview(ref: string, members: Order[]) {
+    const add = this.db.prepare("INSERT OR IGNORE INTO review_members(ref,offer) VALUES(?,?)");
+    for (const order of members) add.run(ref, order.id);
+  }
+  private indexTrades(order: Order) {
+    if (isExample(order)) return;
+    const now = new Date().toISOString();
+    const pool = this.candidatePool([order], now).orders;
+    for (const fit of findFits(pool, { anchor: order.id, budget: 3000, now }).fits)
+      this.rememberReview(fit.id, pool.filter(member => fit.orders.includes(member.id)));
+    if (order.give.length !== 1 || order.need.length !== 1) return;
+    // A popular item in other rooms must not crowd out a direct local exchange.
+    const spellings = (word: string) => [word, word + "s", word.endsWith("s") ? word.slice(0, -1) : word];
+    const direct = this.db.prepare(`SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o
+      JOIN offer_lots gives ON gives.offer_id=o.id AND gives.side='give'
+      JOIN offer_lots needs ON needs.offer_id=o.id AND needs.side='need'
+      WHERE ${activeSql} AND o.room=? AND o.actor!=? AND json_array_length(o.terms,'$.give')=1 AND json_array_length(o.terms,'$.need')=1
+      AND gives.resource IN (?,?,?) AND needs.resource IN (?,?,?)`);
+    const currency = (resource: string) => this.isMonetary(resource);
+    for (const row of direct.iterate(now, order.room, order.actor, ...spellings(order.need[0].resource), ...spellings(order.give[0].resource))) {
+      const other = readOrders([row])[0], pair = [order, other];
+      const fit = verifyFit(pair, now);
+      if (fit) this.rememberReview(fit.id, pair);
+      else if (directChange(order, other, currency, now) || directChange(other, order, currency, now))
+        this.rememberReview([order.id, other.id].sort().join("~"), pair);
+    }
+  }
+  backfillTradeReviews() {
+    if (this.db.prepare("SELECT 1 FROM meta WHERE key='participant-reviews-v1'").get()) return;
+    this.transaction(() => {
+      const now = new Date().toISOString();
+      const existing = readOrders(this.db.prepare("SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o WHERE " + activeSql).all(now));
+      for (const order of existing) this.indexTrades(order);
+      for (const { fit } of this.db.prepare("SELECT DISTINCT fit FROM votes").all()) {
+        const members = this.byIds(fitMembers(String(fit)), now);
+        if (verifyFit(members, now)?.id === fit) this.rememberReview(String(fit), members);
+      }
+      this.db.prepare("INSERT INTO meta VALUES('participant-reviews-v1')").run();
+    });
+  }
+  // Caller owns the transaction and has checked the current open offer and its owner.
+  replaceOpenOffer(original: Order, terms: Terms) {
+    this.validateAssets(terms);
+    const replacement = { ...original, ...terms, id: randomUUID() };
+    this.withdraw(original.actor, original.id);
+    this.insert({ id: replacement.id, room: original.room, actor: original.actor, name: original.name, ...terms });
+    this.indexTrades(replacement);
+    return replacement;
   }
   publish(actor: string, data: Record<string, unknown>) {
     const room = field(data.room, "room");
@@ -188,6 +240,7 @@ export class Store {
       if (order.until && order.until <= new Date().toISOString())
         throw new Conflict("Choose a future expiry.");
       this.insert(order);
+      this.indexTrades(order);
       if (key)
         this.db
           .prepare("INSERT INTO requests VALUES(?,?,?)")
@@ -206,7 +259,7 @@ export class Store {
       throw new Conflict("This IF has already been committed.");
     this.db.prepare("UPDATE offers SET state='withdrawn' WHERE id=?").run(id);
   }
-  private voters(id: string): string[] {
+  voters(id: string): string[] {
     return this.db
       .prepare("SELECT actor FROM votes WHERE fit=?")
       .all(id)
@@ -233,6 +286,7 @@ export class Store {
         throw new Conflict("This Fit changed. Refresh the board.");
       if (!members.some((o) => o.actor === actor))
         throw new Denied("Only participants can approve.");
+      this.rememberReview(id, members);
       this.db.prepare("INSERT OR IGNORE INTO votes VALUES(?,?)").run(id, actor);
       if (this.voters(id).length === members.length) {
         const record: Agreement = {

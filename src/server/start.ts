@@ -1,3 +1,6 @@
+import { liveUpdates } from "./live.ts";
+import { tradeAudience, tradeInbox } from "./trade-inbox.ts";
+import { fitMembers } from "../matching/fee.ts";
 import { hosting, RequestBudget, TooManyRequests } from "./hosting.ts";
 import { Participants } from "./participants.ts";
 import { ProviderSettlements } from "../market/settlement.ts";
@@ -32,6 +35,7 @@ const providers = new Providers(store, prices);
 const walletProofs = new WalletProofs(store);
 const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
 const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
+store.backfillTradeReviews();
 const root = resolve("dist");
 const port = transport.port;
 const types: Record<string, string> = {
@@ -65,6 +69,15 @@ const http = createServer((req, res) => {
     });
   });
 });
+const live = liveUpdates(http, req => {
+  if (req.headers.origin !== transport.origin(req)) return null;
+  const token = req.headers.cookie?.match(/(?:^|;\s*)if_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+  if (!token || !accounts.recognizes(token) || accounts.ended(token)) return null;
+  if (transport.hosted) budget.take("read");
+  return { actor: accounts.session(token).actor, active: () => !accounts.ended(token) };
+}, dev);
+const afterWrite = new WeakMap<ServerResponse, (result: unknown) => void>();
+const publicTradeWrite = /^\/api\/(?:orders|rooms|withdraw|approve|trades\/adjust|openings\/(?:share|counter|respond|connect|close)|providers\/(?:save|pause))$/;
 const vite = dev
   ? await (
       await import("vite")
@@ -79,6 +92,10 @@ function json(res: ServerResponse, status: number, body: unknown) {
     "cache-control": "no-store",
   });
   res.end(JSON.stringify(body));
+  if (status >= 200 && status < 300) {
+    try { afterWrite.get(res)?.(body); }
+    catch { console.error("Live refresh unavailable; clients will resync."); }
+  }
 }
 function sessionCookie(res: ServerResponse, session: Session) {
   res.setHeader("Set-Cookie", transport.cookie(session.token));
@@ -142,6 +159,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/providers/quotes')return json(res,200,providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0)));
     if(req.method==='GET' && url.pathname==='/api/providers/quote')return json(res,200,providers.quote(actor,field(url.searchParams.get('id'),'quote')));
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
+    if(req.method==='GET' && url.pathname==='/api/trade-inbox')return json(res,200,tradeInbox(store,negotiation,actor,url.searchParams.get('room')??undefined,Number(url.searchParams.get('offset')??0)));
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
     if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
     if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor,assets:fiber.assets,participation:participants.status(actor)});
@@ -163,7 +181,28 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (url.pathname !== "/api/participants/claim" && !url.pathname.startsWith("/api/account/") && !url.pathname.startsWith("/api/wallet/")) participants.require(actor);
     const input = await body(req);
     if (transport.hosted && ["/api/account/signout", "/api/account/restore", "/api/account/wallet/verify"].includes(url.pathname)) budget.take("session");
+    afterWrite.set(res, result => {
+      if (publicTradeWrite.test(url.pathname)) {
+        live.notify("trades");
+        live.notify("inbox", tradeAudience(store, actor, url.pathname, input, result));
+        return;
+      }
+      const audience = new Set([actor]);
+      if (url.pathname.startsWith("/api/currency-fits/") && result && typeof result === "object" && "members" in result && Array.isArray(result.members)) {
+        for (const member of result.members) audience.add(member.actor);
+      }
+      if (url.pathname.startsWith("/api/fiber/") && typeof input.agreement === "string") {
+        const agreement = store.agreementForMembers(fitMembers(input.agreement));
+        if (agreement?.members.some(member => member.actor === actor)) for (const member of agreement.members) audience.add(member.actor);
+      }
+      if (url.pathname.startsWith("/api/providers/") && result && typeof result === "object" && "id" in result && typeof result.id === "string") {
+        const quote = store.db.prepare("SELECT q.actor requester,p.actor provider FROM provider_quotes q JOIN provider_ifs p ON p.id=q.provider WHERE q.id=?").get(result.id);
+        if (quote) { audience.add(String(quote.requester)); audience.add(String(quote.provider)); }
+      }
+      live.notify("personal", audience);
+    });
     switch (url.pathname) {
+      case "/api/trades/adjust": return json(res,200,negotiation.adjust(actor,input));
       case "/api/participants/claim": return json(res,200,participants.claim(actor,input.code));
       case '/api/currency-fits/create': return json(res,201,currencyFits.create(actor,input));
       case '/api/currency-fits/approve': return json(res,200,await currencyFits.approve(actor,input));
@@ -260,6 +299,7 @@ http.requestTimeout = 30000;
 http.maxRequestsPerSocket = 200;
 http.listen(port, transport.bind, () => console.log("I’m In If → " + (transport.publicOrigin || "http://127.0.0.1:" + port)));
 function shutdown() {
+  live.close();
   http.close(() => { store.db.close(); process.exit(0); });
   setTimeout(() => process.exit(1), 10000).unref();
 }

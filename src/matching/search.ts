@@ -79,7 +79,7 @@ export function verifyFit(
 }
 export function findFits(
   orders: Order[],
-  options: { room?: string; budget?: number; now?: string } = {},
+  options: { room?: string; anchor?: string; budget?: number; now?: string } = {},
 ) {
   const now = options.now ?? new Date().toISOString(),
     budget = options.budget ?? 12000;
@@ -128,7 +128,7 @@ export function findFits(
     }
   }
   for (const o of active)
-    if (!budgetReached && (!options.room || o.room === options.room))
+    if (!budgetReached && (!options.anchor || o.id === options.anchor) && (!options.room || o.room === options.room))
       visit([o]);
   fits.sort(
     (a, b) => a.orders.length - b.orders.length || a.id.localeCompare(b.id),

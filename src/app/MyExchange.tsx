@@ -1,5 +1,8 @@
+import type { TradeInbox } from "../server/trade-inbox";
+import { TradeHandoff } from "./TradeHandoff";
+import { InboxContext } from "./navigation";
 import { draftPrefix, generalOfferDraftKey } from "./navigation";
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import type { Board } from '../server/store';
 import { GlassPanel, Lots } from '../design/system';
 import { AppShell, ErrorNotice, PageFooter, Pagination, SearchBox, fitUrl, roomUrl, updateQuery, useRemote } from './navigation';
@@ -30,6 +33,10 @@ export function MyExchange({ params }: { params: URLSearchParams }) {
   const tab = ['fits', 'agreements'].includes(params.get('tab') ?? '') ? params.get('tab')! : 'ifs';
   const q = params.get('q') ?? '';
   const remote = useRemote<Board>(`activity?${new URLSearchParams({ q, offset: params.get('offset') ?? '0', agreementOffset: params.get('agreementOffset') ?? '0', matches: tab === 'agreements' ? '0' : '1' })}`, 5000);
+  const overview = useContext(InboxContext);
+  const updatesOffset = Number(params.get('updatesOffset') ?? 0);
+  const updatesPage = useRemote<TradeInbox>(updatesOffset ? 'trade-inbox?offset=' + updatesOffset : null, 10000);
+  const updates = updatesOffset ? updatesPage : overview;
   const board = remote.data;
   const [drafts, setDrafts] = useState(localDrafts);
   useEffect(() => { const refresh = () => setDrafts(localDrafts()); addEventListener('focus', refresh); addEventListener('storage', refresh); return () => { removeEventListener('focus', refresh); removeEventListener('storage', refresh); }; }, []);
@@ -41,7 +48,7 @@ export function MyExchange({ params }: { params: URLSearchParams }) {
   const nextFitRoom = nextFit && board?.orders.find(order => nextFit.orders.includes(order.id) && order.actor === board.actor)?.room;
   const latestAgreement = board?.agreements[0];
   const agreementRoom = latestAgreement?.members.find(order => order.actor === board?.actor)?.room;
-  const next = nextFit && nextFitRoom ? {
+  const next = updates?.data?.total ? null : nextFit && nextFitRoom ? {
     title: firstFit ? 'A trade is ready to review.' : 'Your approval is saved.',
     body: firstFit ? 'Check what each participant gives and receives before you approve.' : 'The other participants still need to approve these same terms. Check their responses here.',
     href: fitUrl(nextFitRoom, nextFit.id), label: firstFit ? 'Review proposed trade' : 'View approvals',
@@ -54,7 +61,9 @@ export function MyExchange({ params }: { params: URLSearchParams }) {
   } : null;
   const firstUse = !q && !board?.page.total && !board?.agreementPage.total && !board?.fits.length;
   const showSidebar = !!next || drafts.length > 0;
-  return <AppShell personal><main className="app-page journey-page"><div className="app-heading"><div><h1>My trades</h1><p>Your offers, proposed trades and agreements.</p></div><div className="my-trade-actions"><a href="#rooms?mine=1">My rooms</a>{!(firstUse && tab === 'ifs') && <a className="ui-action ui-primary" href="#new-if">Make an offer <Arrow/></a>}</div></div>
+  return <AppShell personal><main className="app-page journey-page"><div className="app-heading"><div><h1>My trades</h1><p>Your offers, proposed trades and agreements.</p></div><div className="my-trade-actions"><a href="#rooms?mine=1">My rooms</a>{!(firstUse && tab === 'ifs') && <a className={updates?.data?.attention ? "ui-action" : "ui-action ui-primary"} href="#new-if">Make an offer <Arrow/></a>}</div></div>
+    {updates?.data && <TradeHandoff inbox={updates.data}/>}
+    {updates?.error && <ErrorNotice message={updates.error} retry={updates.refresh}/>}
     <nav className="app-tabs journey-tabs" aria-label="My trades sections">{(['ifs', 'fits', 'agreements'] as const).map(value => <a key={value} href={`#me${value === 'ifs' ? '' : `?tab=${value}`}`} aria-current={tab === value ? 'page' : undefined}>{value === 'ifs' ? 'My offers' : value === 'fits' ? 'Proposed trades' : 'Agreements'}{board && value !== 'fits' && <span>{value === 'ifs' ? board.page.total : board.agreementPage.total}</span>}</a>)}</nav>
     {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh}/>}
     {!board && !remote.error && <div className="journey-loading" role="status">Loading your trades…<i/><i/><i/></div>}

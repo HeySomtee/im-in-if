@@ -1,0 +1,19 @@
+.trade-handoff { margin-block: 14px 20px; color: var(--cp-ink); }
+.trade-handoff ul { list-style: none; margin: 0; padding: 0; }
+.trade-handoff-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; padding: 17px 20px; background: var(--ui-panel, #1b2428); border: 1px solid #435259; border-radius: 9px; }
+.trade-handoff-row + .trade-handoff-row { margin-top: 8px; }
+.trade-handoff-copy { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.trade-handoff-copy h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.3; }
+.trade-handoff-copy p { max-width: 64ch; margin: 0; color: var(--cp-muted); line-height: 1.45; }
+.trade-handoff-copy strong { color: var(--cp-ink); font-weight: 550; }
+.trade-handoff-copy small { display: block; margin-top: 8px; color: var(--cp-muted); }
+.trade-handoff-row .live-error { width: 100%; }
+.trade-count { display: inline-grid; place-items: center; margin-inline-start: 4px; padding: 1px 4px; min-width: 16px; border-radius: 4px; background: #364a54; color: #dfedf2; font-size: 10px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.handoff-more, .room-draft-tools > summary { display: inline-flex; align-items: center; min-height: 34px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.room-draft-tools > summary { display: list-item; width: fit-content; padding-block: 9px; }
+.room-draft-tools[open] > summary { margin-bottom: 10px; }
+@media (max-width: 620px) {
+  .trade-handoff-row { align-items: flex-start; flex-direction: column; padding: 15px; }
+  .trade-handoff-copy { flex: auto; }
+  .trade-handoff-row .ui-action, .handoff-more, .room-draft-tools > summary { min-height: 44px; }
+}

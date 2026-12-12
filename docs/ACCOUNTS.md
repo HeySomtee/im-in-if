@@ -1,6 +1,6 @@
 # Keep access to your exchange
 
-Open **Wallets → Account access & recovery**, or `/#account`. You can start using the app without signing in. Before changing browsers, save a recovery method.
+Open **Account** or **Join or sign in** at `/#account`. Guests can try the examples and draft an offer. Posting in the hosted release requires an invitation. If you claim one from an unfinished offer, the app brings you back to that step. To return to that account in another browser, save a recovery key or link a signing wallet.
 
 ## Recovery key
 
@@ -14,7 +14,7 @@ A replacement key invalidates the old key. Saving is versioned and retry-safe: r
 
 Link a supported signing wallet from Account access while you still have access to your original account. The message explicitly says **account wallet link**, includes origin, testnet, nonce and five-minute expiry, and does not authorize payment. Connecting a wallet or signing the separate ownership proof in Wallets does not link an account.
 
-On another device select **Sign in with linked wallet** and sign its new account message. An unlinked wallet cannot recover existing IFs. One wallet can be linked to one account; one account has one linked wallet. To replace a lost or compromised wallet, recover with your saved key, open **Replace or remove this wallet**, enter that key and remove the old wallet. Removal also signs out other browsers. Then link the replacement.
+On another device open **Sign in with a linked wallet → Choose a wallet** and sign its account message. An unlinked wallet cannot recover existing IFs. One wallet can be linked to one account; one account has one linked wallet. To replace a lost or compromised wallet, recover with your saved key, open **Replace or remove this wallet**, enter that key and remove the old wallet. Removal also signs out other browsers. Then link the replacement.
 
 Actual JoyID passkey/installed-extension prompts still require owner-controlled testing. Regression tests use real signatures from ephemeral unfunded CKB keys; those tests do not prove every wallet adapter.
 
@@ -30,4 +30,4 @@ Implementation: [accounts](../src/server/accounts.ts), [account regressions](../
 
 ## Hosted participant access
 
-Guests can browse. An invited person opens Account access, claims their one-use invitation, then saves a recovery method. A returning person uses the direct Sign in jump. Admission belongs to the recovered account, not a browser cookie; an invitation cannot be claimed by a second account. Revoking participation prevents business mutations even after recovery. [Operator issuance and revocation](HOSTING.md#participant-access-and-recovery).
+Guests can browse. An invited person can choose **Join with invitation** at Account or from a publishing step, then save a recovery method. A returning person uses the direct Sign in jump. Admission belongs to the recovered account, not a browser cookie; an invitation cannot be claimed by a second account. Revoking participation prevents business mutations even after recovery. [Operator issuance and revocation](HOSTING.md#participant-access-and-recovery).

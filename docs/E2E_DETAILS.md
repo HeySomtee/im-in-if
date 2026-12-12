@@ -1,0 +1,15 @@
+# Checks after the first trade
+
+Use the same notebook and pen accounts from the [barter walkthrough](E2E_GUIDE.md). Record only what you personally observed. You can check a supporting feature while using it in that walkthrough.
+
+| What to try | When and how to tell it worked |
+| --- | --- |
+| Guest examples | Skip this if already checked. In **Laptop exchange**, add the repair shop’s offer to close the 60 CKB gap. In **Saturday at the hall**, add the friends’ eight admissions. The short flare appears only when a valid Fit forms. Practice participants cannot approve. [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange) |
+| Draft ownership | Before sharing the notebook proposal, remove the other person’s offer from **My draft**. Both posts stay in the room. Add it back. In the shared Opening, each person sees **Remove my offer** only beside their own offer. After everyone approves, the shared page opens the agreement. |
+| AI and drafts | While making the notebook offer, try the optional AI draft. Check its quantities before publishing. On the shared proposal, try **Find a way · AI** before sending the counteroffer. Its suggestion requires your review. Leave and return to an unfinished offer in the same account and browser to check the saved draft. |
+| Provider quotes | From **Currencies → Provider IFs**, open **Your provider IF** and offer two payout options with a 1% fee. As the other person, review price sources, expiry, fees and output. Reserve, then cancel before approval. Available capacity should return. A quote or reservation alone moves no money. |
+| Fiber receipts | In the prepared **Payer / requester** account, open the existing payment agreements. The native example shows 1,210 test CKB gross, a 10 CKB fee and 1,200 net. The currency example shows two distinct asset payments and a fee. Refresh and check the same receipts. No new payment is needed. Test cWBTC has no monetary value. |
+| Wallet sign-in | In the active account, open **Account → Link a signing wallet → Choose a wallet**. Try JoyID or UTXO Global on testnet. Sign the account-link message. In a fresh browser, use **Sign in with a linked wallet** and the same wallet. The original offers should return. Try the other wallet with the other account. Write down which real wallet prompts you personally completed. |
+| Recovery and phone | If you use a recovery key, save and activate it privately first. Sign in on your phone with that key. Your posted offers, agreements and rooms should return. Unpublished drafts stay in their original browser. Try the board scroll, search focus, checkboxes and tap targets. You only need to revisit the relevant screen. |
+
+For each issue, record the screen, what you tried, what you expected and what happened. Keep invitations, recovery keys, wallet secrets and payment authorizations outside the report.

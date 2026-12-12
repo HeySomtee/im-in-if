@@ -48,5 +48,11 @@ test('room retries recover the same result and reject reuse for changed content'
   const room=db.createRoom('Repair',options);
   assert.equal(db.createRoom('Repair',options).id,room.id);assert.equal(db.listRooms().total,1);
   assert.throws(()=>db.createRoom('Different',options),Conflict);
-  assert.notEqual(db.createRoom('Repair',{...options,actor:'another'}).id,room.id);
+  const other = db.createRoom('Repair',{...options,actor:'another'});
+  assert.notEqual(other.id,room.id);
+  const empty = db.createRoom('Paper swap',{actor:'owner'});
+  assert.deepEqual(db.listRooms({createdBy:'owner',q:'Paper'}).items.map(r=>r.id),[empty.id]);
+  assert.equal(db.listRooms({createdBy:'owner',limit:1}).total,2);
+  assert.deepEqual(db.listRooms({createdBy:'another'}).items.map(r=>r.id),[other.id]);
+  assert.equal(db.listRooms({createdBy:'visitor'}).total,0);
 });

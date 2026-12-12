@@ -7,7 +7,7 @@ type Challenge = { id: string; message: string; expires: number };
 function api(path: string, data?: unknown, accountMode?: "link"|"signin"):Promise<any> {
  return appApi((accountMode?"account/wallet":"wallet")+path,accountMode && path==="/challenge" ? {mode:accountMode} : data);
 }
-export default function CkbWallet({ accountMode }: { accountMode?: "link" | "signin" } = {}) {
+export default function CkbWallet({ accountMode, afterSignIn = "#account" }: { accountMode?: "link" | "signin"; afterSignIn?: string } = {}) {
   const call = (path: string, data?: unknown) => accountMode && path==="/disconnect" ? Promise.resolve({}) : api(path,data,accountMode);
   const [choices, setChoices] = useState<Choice[]>([]),
     [active, setActive] = useState<Choice | null>(null),
@@ -129,7 +129,7 @@ export default function CkbWallet({ accountMode }: { accountMode?: "link" | "sig
       if (ticket !== epoch.current) return;
       await call("/verify", { id: challenge.id, signature });
       if (ticket === epoch.current) {
-        if(accountMode) { location.hash="#account"; location.reload(); }
+        if(accountMode) { location.hash=afterSignIn; location.reload(); }
         else setVerified(true);
       }
     } catch (err) {

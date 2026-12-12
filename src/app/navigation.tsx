@@ -64,14 +64,63 @@ export function updateQuery(patch: Record<string, string | number | undefined>) 
   for (const [key, value] of Object.entries(patch)) value === undefined || value === '' || value === 0 ? params.delete(key) : params.set(key, String(value));
   location.hash = path + (params.size ? `?${params}` : '');
 }
+// Keep an in-tab fallback when the browser cannot persist an account's draft.
+const temporaryDrafts = new Map<string, unknown>();
 export function readDraft<T>(key: string, fresh: () => T): T {
-  try { const value = localStorage.getItem(draftPrefix()+key); return value ? JSON.parse(value) as T : fresh(); } catch { return fresh(); }
+  const scoped = draftPrefix() + key;
+  if (temporaryDrafts.has(scoped)) return (temporaryDrafts.get(scoped) as T | undefined) ?? fresh();
+  try { const value = localStorage.getItem(scoped); return value ? JSON.parse(value) as T : fresh(); }
+  catch { return fresh(); }
 }
-export function writeDraft(key: string, value: unknown) { try { localStorage.setItem(draftPrefix()+key, JSON.stringify(value)); } catch { /* Storage may be unavailable; the current form still works. */ } }
-export function removeDraft(key: string) { try { localStorage.removeItem(draftPrefix()+key); } catch { /* See writeDraft. */ } }
+export function writeDraft(key: string, value: unknown) {
+  const scoped = draftPrefix() + key;
+  try { localStorage.setItem(scoped, JSON.stringify(value)); temporaryDrafts.delete(scoped); }
+  catch { temporaryDrafts.set(scoped, value); }
+}
+export function removeDraft(key: string) {
+  const scoped = draftPrefix() + key;
+  try { localStorage.removeItem(scoped); temporaryDrafts.delete(scoped); }
+  catch { temporaryDrafts.set(scoped, undefined); }
+}
+export const generalOfferDraftKey = 'im-in-if.offer-draft';
+export function needsInvitation() { return participation.required && !participation.admitted; }
+export function safeReturnHash(value: string | null) {
+  return value && /^#(?:new-if|rooms|board|me|openings|market|providers|currency-fits|network)(?:[/?]|$)/.test(value) ? value : '';
+}
+export function accountAccessUrl(next = location.hash) {
+  const target = safeReturnHash(next);
+  return target ? `#account?${new URLSearchParams({ next: target })}` : '#account';
+}
+export function offerReviewUrl(room: string) {
+  return `#new-if?${new URLSearchParams({ room, review: '1' })}`;
+}
+
 export function AppShell({ children, home = false, personal = false, openings = false, market = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; personal?: boolean; openings?: boolean; market?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
-  const links = <><a className="product-home-link" href="#" aria-label="Home" aria-current={home ? 'page' : undefined}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg><span>Home</span></a><a href="#me" aria-current={personal ? 'page' : undefined}>Your exchange</a><a href="#rooms" aria-current={!home && !personal && !openings && !market ? 'page' : undefined}>Rooms</a><a href="#openings" aria-current={openings ? 'page' : undefined}>Openings</a><a href="#market" aria-current={market ? 'page' : undefined}>Currencies</a></>;
-  return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey} navigation={<><div className="product-nav-links">{links}</div><details className="product-nav-menu" onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}><summary>{market ? 'Currencies' : openings ? 'Openings' : personal ? 'Your exchange' : home ? 'Explore' : 'Rooms'}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><div className="product-menu-links" onClick={e => { if ((e.target as Element).closest('a')) e.currentTarget.parentElement?.removeAttribute('open'); }}>{links}</div></details></>} controls={ready ? <FiberWallet /> : undefined}>{ready && participation.required && !participation.admitted && !location.hash.startsWith("#account") && <div className="participant-notice"><span>Explore the testnet release. An invitation enables participation.</span><a href="#account">Join or sign in</a></div>}{children}</WorkspaceShell>;
+  const accountPage = /^#\/?account(?:[?]|$)/.test(location.hash);
+  const roomPage = /^#\/?(?:rooms|board)(?:[/?]|$)/.test(location.hash);
+  const primaryLinks = <>
+    <a href="#" aria-current={home ? 'page' : undefined}>Home</a>
+    <a href="#rooms" aria-current={roomPage ? 'page' : undefined}>Trade rooms</a>
+    <a href="#me" aria-current={personal && !accountPage ? 'page' : undefined}>My trades</a>
+  </>;
+  const moreLinks = <>
+    <a href="#openings" aria-current={openings ? 'page' : undefined}>Shared proposals</a>
+    <a href="#market" aria-current={market ? 'page' : undefined}>Currencies</a>
+  </>;
+  const menu = (mobile: boolean) => <details className={mobile ? 'product-nav-menu' : 'product-more-menu'} onKeyDown={event => {
+    if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
+  }} onBlur={event => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+  }}>
+    <summary>{mobile ? 'Menu' : 'More'}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+    <div className="product-menu-links" onClick={event => {
+      if ((event.target as Element).closest('a')) event.currentTarget.parentElement?.removeAttribute('open');
+    }}>{mobile && primaryLinks}{moreLinks}</div>
+  </details>;
+  return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey}
+    navigation={<><div className="product-nav-links">{primaryLinks}{menu(false)}</div>{menu(true)}</>}
+    controls={ready ? <><a className="product-account-link" href={accountPage ? location.hash : accountAccessUrl()} aria-current={accountPage ? 'page' : undefined}>{needsInvitation() ? 'Join or sign in' : 'Account'}</a><FiberWallet/></> : undefined}
+  >{children}</WorkspaceShell>;
 }
 export function SearchBox({ value, onSearch, label, placeholder }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string }) {
   const [text, setText] = useState(value);
@@ -87,4 +136,4 @@ export function Pagination({ total, offset, limit, change, disabled = false, sco
   return <nav className="app-pagination" aria-label="Result pages"><span role="status">{scope && <>{scope} · </>}{total ? offset >= total ? `No results on this page · ${total.toLocaleString()} total` : `${offset + 1}–${Math.min(offset + limit, total)} of ${total.toLocaleString()}` : '0 results'}</span>{(offset > 0 || total > limit) && <div><Action disabled={disabled || offset === 0} onClick={() => change(Math.max(0, Math.min(offset - limit, Math.floor((total - 1) / limit) * limit)))}>Previous</Action><Action disabled={disabled || offset + limit >= total} onClick={() => change(offset + limit)}>Next</Action></div>}</nav>;
 }
 export function ErrorNotice({ message, retry }: { message: string; retry?: () => void }) { return <div className="live-error" role="alert"><span>{message}</span>{retry && <Action onClick={retry}>Retry</Action>}</div>; }
-export function PageFooter() { return <footer className="product-footer"><a href="#">I’m In If</a><span className="product-network"><i aria-hidden="true"/>CKB Testnet</span><a href="#account">Account access</a><details><summary>Using this browser</summary><p>Your IFs and approvals belong to this browser’s cookies. Keep them to return; save a recovery key or link a wallet in Account access to return from another browser. Payments run on testnet and require separate authorization.</p></details></footer>; }
+export function PageFooter() { return <footer className="product-footer"><a href="#">I’m In If</a><span className="product-network"><i aria-hidden="true"/>CKB Testnet</span><a href={accountAccessUrl()}>Account access</a><details><summary>Using this browser</summary><p>This browser remembers your offers and approvals. Save a recovery key or link a signing wallet in Account access to return on another device. Testnet payments require separate authorization.</p></details></footer>; }

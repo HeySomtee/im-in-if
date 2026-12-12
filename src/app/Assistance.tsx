@@ -169,13 +169,19 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
   useEffect(() => writeDraft(`${key}.text`, prompt), [key, prompt]);
   return (
     <>
+      {notice && (
+        <p className="live-notice" role="status">
+          {notice}
+        </p>
+      )}
+      <Composer key={revision} {...props} />
       <details className="assist-draft" ref={disclosure}>
         <summary>
           <span className="assist-mark" aria-hidden="true">
             ✳
           </span>
           <span>
-            Describe your IF <small>Draft with AI</small>
+            Draft with AI <small>Optional</small>
           </span>
           <span aria-hidden="true">+</span>
         </summary>
@@ -208,8 +214,7 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
             </Action>
             {status.data?.configured === false && (
               <p className="assist-disclosure">
-                AI is unavailable on this server. The form below works
-                independently.
+                AI is unavailable on this server. You can enter your terms in the form.
               </p>
             )}
           </form>
@@ -261,12 +266,6 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
           <RunEvidence run={assistant.run} />
         </div>
       </details>
-      {notice && (
-        <p className="live-notice" role="status">
-          {notice}
-        </p>
-      )}
-      <Composer key={revision} {...props} />
     </>
   );
 }

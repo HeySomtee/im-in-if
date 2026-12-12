@@ -12,7 +12,7 @@ The [simple E2E guide](E2E_GUIDE.md) starts with a guest example, then explains 
 
 ## Demo opening requirement
 
-The owner requires a roughly 20-second animated story before app footage. The [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds) records the blocked laptop trade, later dock-buying offer, contextual IF/Fit vocabulary, explicit approval and provider-mediated Fiber payment travel into preferred supported tokens. “Bridge IF” is a naming proposal only. Storyboard and draft narration are written; animation and recording are not produced.
+The [22-second narrated opening](../recordings/opening/opening.mp4) is ready for the editor. A notebook for a pen demonstrates a direct two-person Fit. A repair shop then unlocks a five-person laptop trade. A separate concept illustration shows approval and the two provider-mediated Fiber payments. Editable motion, clean voice and synchronized English captions are linked in the [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds). The full walkthrough, genuine receipt footage, owner review and final submission video are pending. “Bridge IF” remains a proposed name.
 
 ## Hosted release verified
 

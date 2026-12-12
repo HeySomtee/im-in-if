@@ -4,38 +4,30 @@ Audience: hackathon judges assessing a user-facing Fiber product. Render hosting
 
 ## Required story opening — approximately 20 seconds
 
-Owner direction, December 11: **before footage of the app begins**, use polished animated visuals to make the core idea immediately understandable. Explain one ordinary exchange through its events; introduce the words IF and Fit only when the audience has just seen what they mean. This replaces the old glossary-first opening. Status: required storyboard, not produced footage.
+Start the final cut with the [narrated 22-second opening](../recordings/opening/opening.mp4). The first trade needs two people and no currency. The second needs five independent offers. Both work by asking the same question: can everyone get what they asked for?
 
-Use one buyer, one laptop seller and a repair shop. The buyer cannot yet cover the seller’s terms and has a spare dock. The shop later offers to buy that dock for its own use, closing the shortfall. The new participant has an independent reason to join; nobody donates, silently lowers a minimum or magically creates value. Keep amounts out of this first illustration so fee arithmetic does not obscure the idea; the actual app walkthrough must show gross, 10 CKB fee and net before approval.
+| Time | What the viewer sees and hears |
+| --- | --- |
+| 0–3.7 s | A notebook for a pen. The conditional offer appears before the narrator calls it an **IF**. |
+| 3.7–6.7 s | The two terms line up. The narrator calls this match a **Fit**. |
+| 6.7–12.8 s | Four people have a laptop trade with a missing contribution. The repair shop offers to buy Maya’s spare dock. Keep the gap visible until its offer joins. |
+| 12.8–15 s | All five terms now fit. The short matching flare lands here. The agreement and payout still lie ahead. |
+| 15–22 s | After the approval beat, a separate currency illustration traces CKB to a provider and test cWBTC from its inventory to the recipient who chose it. Each Fiber payment has its own path. |
+| At 22 s | Cut directly to the real room board. Skip the app entrance for this take so the audience sees the repair shop’s offer as the first live action. |
 
-| Approximate time | Visual event | What becomes clear |
-| --- | --- | --- |
-| 0–4 s | Buyer and laptop seller face each other on the charcoal schematic mat. Their terms form an incomplete connection; the shortfall remains visibly open. A spare dock sits beside the buyer. | A useful exchange is stuck. Start with the problem, not the logo or vocabulary. |
-| 4–7 s | The buyer’s give/get condition comes into focus. Only now attach the small **IF** label to that conditional offer. | “I’ll trade if I get it”—and this we call an IF. |
-| 7–11 s | A repair shop’s later offer enters from the edge, points to the spare dock and contributes to the shortfall. The connector can now close because all illustrated terms work. | An otherwise blocked exchange becomes possible through someone else’s independent need. |
-| 11–14 s | The compatible terms align; one restrained specular flare traces the newly complete connection. Reveal **Fit** beside the connected group. | Everyone’s terms connect—which we refer to as a Fit. This is compatibility, not payment. |
-| 14–20 s | Show an explicit approval beat before money moves. A currency provider exposes a small fan of input/output options; emphasize one available route and leave alternatives quiet. Trace a labeled payment into the provider, then a separate labeled payment of the chosen output token toward its recipient. Small arrival acknowledgements appear per leg. | The provider connects currency needs; Fiber carries the distinct asset payments. People receive supported tokens they chose. |
-| About 20 s | Match-cut a connector into the real Fits pad or settle the full wordmark into the app’s upper-left corner. Start the real product walkthrough immediately. | The explanation leads directly into the working product, without another standalone title sequence. |
+The animation carries a **Concept illustration** label. The test cWBTC has no monetary value. Use the real receipt screens later for network proof. The laptop and currency-provider rehearsals are separate agreements. Keep their amounts and receipts attached to the corresponding real footage.
 
-Draft voiceover, to time against an actual read before animation is locked:
-
-> A buyer wants a laptop, but is short. “I’ll trade if I get it”—and this we call an IF. A shop wants their spare dock. Everyone’s terms connect—which we refer to as a Fit. After approval, a provider bridges currencies. Fiber delivers their chosen tokens.
-
-Target about 20 seconds; allow a natural breath rather than racing the narration. Simplify a sentence or visual if it does not fit. Do not explain IF, Fit or provider terminology in a preamble. Introduce each term at its matching event. The opening should also communicate the stuck trade, later contribution, completed combination and payment direction when watched muted.
+Use the [exact narration and timed English captions](../recordings/opening/voiceover.vtt) when editing. The [clean voice track](../recordings/opening/narration.wav), [animation project](../recordings/opening/animation.html), [motion source](../recordings/opening/animation.js) and [renderer](../recordings/opening/render.mjs) accompany the master. The opening can be understood muted. Human comprehension and the final cut still need review.
 
 ### Visual and payment direction
 
-Use the approved charcoal/sand/glacier palette, clear glass, measured spacing, crisp modern typography and selective glistening rims. Keep the cast and objects readable; reveal complexity only as the connection grows. Partial paths retain their gap and do not flash. Distinguish the matching flare from the quieter traveling payment pulses. Maintain one clear focus per beat, captions readable at normal playback, and a considered transition into the app’s existing wordmark treatment (white I’m In, sand apostrophe, colored If).
-
-Keep a discreet, readable **Concept illustration** label on the animated story. Its traveling pulses and arrival acknowledgements are explanatory graphics, not fabricated wallet or Fiber receipts. Real receipt evidence appears later in the captured app. Use generic token badges for the simplified choice, or name only the verified CKB/test cWBTC demonstration pair with its testnet/no-monetary-value disclosure. Do not depict a completed USDT/USDC route as shipped proof.
-
-The provider receives one asset and supplies another from available inventory. Never morph a token halfway through a Fiber line or imply Fiber performs automatic currency conversion, universal liquidity, simultaneous atomic settlement or physical delivery. Show separate incoming/outgoing asset labels, approval before payment and leg-by-leg arrivals. The app walkthrough supplies exact assets, route readiness, market-reference evidence, provider fee, protocol fee and genuine receipts. Mention Fiber where each integrated feature is demonstrated, not only in the opening or credits.
+Use the charcoal, sand and glacier palette and the approved wordmark. Keep gaps visible while terms are incomplete. Give a valid match one restrained glint. Place a distinct approval beat before any payment movement. Show the incoming and outgoing asset separately and keep each pulse on its own path. The app walkthrough supplies the gross payout, 10 CKB fee and net before approval, the provider’s fee, the price references and each genuine receipt.
 
 ### Working name for multi-currency provider offers
 
 Recommended name: **Bridge IF**; plural **Bridge IFs**. Each accepted input/output combination is a **route**, and the person offering them remains a **currency provider**. This describes one conditional provider offer with several currency options sharing the same inventory. It does not imply a cross-chain bridge, a new Fiber primitive or several independent balances. Use “currency provider” in the first 20 seconds; introduce the optional product name later to avoid a third unfamiliar term in the opening. This is a naming proposal for review, not approval to rename existing screens or APIs. Prefer this specific name over “multi-IFs”; “Flexible IF” remains a broader alternative if the feature later extends beyond currency providers.
 
-Before final export, verify: the new shop offer visibly causes the Fit; IF/Fit are named only after their meanings are seen; approvals precede payment pulses; the provider’s asset change is explicit; supported token choice is clear; illustrative graphics and genuine receipt footage are distinguishable. Save the original animation project, narration and exports separately. The finished opening and the full demo remain unrecorded until actual production and review.
+For the full-video review, play the opening muted once. Ask a new viewer which two objects can trade directly, what the shop contributes in the larger trade, and when money starts moving. Record their actual response before signing off.
 
 ## App walkthrough after the opening
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I’m In If · opening film</title>
+<style>
+  @font-face{font-family:DM Sans;src:url("../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2") format("woff2");font-weight:400}
+  @font-face{font-family:DM Sans;src:url("../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2") format("woff2");font-weight:500}
+  @font-face{font-family:DM Sans;src:url("../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2") format("woff2");font-weight:600}
+  @font-face{font-family:DM Sans;src:url("../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2") format("woff2");font-weight:700}
+  @font-face{font-family:Spectral;src:url("../../node_modules/@fontsource/spectral/files/spectral-latin-400-italic.woff2") format("woff2");font-style:italic;font-weight:400}
+  *{box-sizing:border-box}
+  body{background:#101416;color:#f2f5f4;margin:0;min-height:100svh;display:grid;place-content:center;padding:16px;font:15px "DM Sans",sans-serif}
+  main{width:min(100%,calc((100svh - 95px)*16/9),1440px);margin:auto}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  audio{display:block;width:100%;margin-top:12px}
+</style>
+<main>
+  <canvas id="film" width="1920" height="1080" aria-label="Concept illustration of a notebook and pen swap, five compatible laptop offers, and two separately approved Fiber payments."></canvas>
+  <audio id="voice" controls preload="metadata" src="narration.wav" aria-label="Play or scrub the narrated animation"></audio>
+</main>
+<script src="animation.js"></script>
+</html>

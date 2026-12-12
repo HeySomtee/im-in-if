@@ -1,3 +1,6 @@
+import type { TradeInbox } from "../server/trade-inbox";
+import { watchTrades } from "./live";
+import { InboxContext } from "./navigation";
 import { CurrencyFits, CurrencyFitReview, PrepareCurrencyFit, NetworkReadiness } from "./CurrencyFits";
 import { Account } from "./Account";
 import { ProviderDirectory, MyProvider, ProviderDetail, ProviderQuoteReview, ProviderRequests } from './Providers';
@@ -112,16 +115,21 @@ export function Application({ hash }: { hash: string }) {
   const [ready, setReady] = useState(false), [error, setError] = useState(''), [sessionEnded,setSessionEnded]=useState(false);
   function bootstrap() { setError(''); void establishSession().then(() => setReady(true)).catch(err => {setError(err.message);setSessionEnded(err.code==='SESSION_ENDED');}); }
   useEffect(bootstrap, []);
+  useEffect(() => ready ? watchTrades() : undefined, [ready]);
+  const inbox = useRemote<TradeInbox>(ready ? 'trade-inbox' : null, 10000);
+  if (!ready) return <AppShell ready={false} home={!hash || hash === '#'}><main className="app-page">{error ? <><ErrorNotice message={error} retry={bootstrap} />{sessionEnded&&<div className="app-empty"><p>Your saved exchange remains intact. Continue to sign in with your recovery key or linked wallet.</p><button className="ui-action ui-primary" onClick={()=>void api('session/start',{confirm:true}).then(()=>{location.hash='#account';location.reload();}).catch(e=>setError(e.message))}>Start a new session</button></div>}</> : <p className="app-loading" role="status">Opening I’m In If…</p>}</main></AppShell>;
+  return <InboxContext.Provider value={inbox}><Routes hash={hash}/></InboxContext.Provider>;
+}
+function Routes({ hash }: { hash: string }) {
   const [path, query] = hash.replace(/^#\/?/, '').split('?');
   let parts: string[] = [];
   try { parts = path.split('/').map(decodeURIComponent); } catch { /* Render a safe not-found view for malformed URLs. */ }
   const params = new URLSearchParams(query);
-  if (!ready) return <AppShell ready={false} home={!path}><main className="app-page">{error ? <><ErrorNotice message={error} retry={bootstrap} />{sessionEnded&&<div className="app-empty"><p>Your saved exchange remains intact. Continue to sign in with your recovery key or linked wallet.</p><button className="ui-action ui-primary" onClick={()=>void api('session/start',{confirm:true}).then(()=>{location.hash='#account';location.reload();}).catch(e=>setError(e.message))}>Start a new session</button></div>}</> : <p className="app-loading" role="status">Opening I’m In If…</p>}</main></AppShell>;
   if (!path || path === 'landing') return <Home />;
   if (path === 'openings') return <Openings params={params}/>;
   if (path === 'openings/new') return <ShareOpening key={hash} params={params}/>;
   if (parts[0] === 'openings' && parts[1]) {
-    if (parts.length === 2) return <OpeningDetail key={parts[1]} id={parts[1]}/>;
+    if (parts.length === 2) return <OpeningDetail key={parts[1]} id={parts[1]} counterId={params.get('counter')}/>;
     if (parts.length === 3 && parts[2] === 'connect') return <ConnectOpening key={parts[1]} id={parts[1]} params={params}/>;
     if (parts.length === 3 && parts[2] === 'assistant') return <OpeningAssistant key={parts[1]} id={parts[1]}/>;
     if (parts.length === 4 && parts[2] === 'counter') return <CounterOpening key={hash} id={parts[1]} target={parts[3]} params={params}/>;

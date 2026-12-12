@@ -127,6 +127,8 @@
 .journey-example strong { font-size:12px; font-weight:500; color:var(--cp-sand); }
 .live-workspace .journey-example p { color:#bfd0d6; font-size:12px; line-height:1.6; max-width:80ch; margin-top:6px; }
 .journey-example .ui-action { flex-shrink:0; }
+.journey-example-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+@media (max-width:760px) { .live-workspace .journey-example { flex-direction:column; align-items:stretch; } }
 .journey-example-label { color:var(--cp-sand); }
 @media(max-width:760px) {
  .journey-example { align-items:flex-start; gap:12px; padding:12px 14px; }

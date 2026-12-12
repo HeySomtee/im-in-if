@@ -30,6 +30,8 @@ Documentation is part of completion. Read [docs/DOCUMENTATION.md](docs/DOCUMENTA
 ## Invariants
 
 - An IF is a conditional offer; a Fit is a compatible combination; an Opening is an unmet condition. Proposal, approval, payment and physical fulfillment are distinct states.
+- A room draft is private to its account and browser. Label its controls “Add to my draft” and “Remove from my draft”. On a published shared proposal, each participant can remove only their own offer until agreement. Enforce this in the server. The creator can close the unagreed proposal. Keep saved transfers read-only. Test with independently created offers and separate accounts.
+- For a first visit, show the next action in ordinary trade language. Let people say what they can give and what they want before room choice. Preserve their draft through the next step, distinguish invitation from sign-in, and provide a path back to a created room even when it contains no open offers.
 - Keep matching generic and examples data-driven. Use explicit integer resource/money units. Exercise unfamiliar niches and competing Fits.
 - Derive live Fits from stored IFs. Show transfers and individual approvals. Acceptance survives retries, stale reads and competing Fits sharing IFs.
 - Keep keys, cookies, RPC secrets, preimages, databases and node stores out of Git, logs and client bundles. Payments use server-side adapters.

@@ -96,9 +96,9 @@ export function PrepareCurrencyFit({
         </a>
         <div className="app-heading">
           <div>
-            <h1>Where does this currency fit?</h1>
+            <h1>How will you use this currency exchange?</h1>
             <p>
-              Exchange directly, or complete an Opening with the provider’s IF.
+              Trade directly with the provider, or add their offer to a shared trade that needs this currency.
             </p>
           </div>
         </div>
@@ -306,9 +306,9 @@ export function CurrencyFits({ params }: { params: URLSearchParams }) {
       <main className="app-page">
         <div className="app-heading">
           <div>
-            <h1>Your currency Fits.</h1>
+            <h1>Your currency trades</h1>
             <p>
-              Exact terms, individual approvals and verified payment receipts.
+              Choose a trade to review its amounts, approve your part or see a payment receipt.
             </p>
           </div>
           <a className="ui-action" href="#network">
@@ -732,8 +732,8 @@ export function NetworkReadiness() {
       <main className="app-page network-page">
         <div className="app-heading">
           <div>
-            <h1>Your Fiber connection.</h1>
-            <p>Exact assets and the channels of your paired node.</p>
+            <h1>Can I send or receive a Fiber payment?</h1>
+            <p>Check which assets your paired testnet node can send or receive through its channels.</p>
           </div>
           <Action
             onClick={() => {

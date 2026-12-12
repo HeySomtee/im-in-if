@@ -10,27 +10,103 @@ import { AssistedComposer, OpeningAssistant } from './Assistance';
 import { Workspace } from './Workspace';
 import { Home } from './Home';
 import { MyExchange } from './MyExchange';
-import { AppShell, ErrorNotice, PageFooter, Pagination, SearchBox, api, establishSession, readDraft, removeDraft, roomUrl, updateQuery, useRemote, writeDraft } from './navigation';
+import { AppShell, ErrorNotice, PageFooter, Pagination, SearchBox, accountAccessUrl, api, establishSession, generalOfferDraftKey, needsInvitation, offerReviewUrl, readDraft, safeReturnHash, removeDraft, roomUrl, updateQuery, useRemote, writeDraft } from './navigation';
 import './workspace.css';
 import './application.css';
 
 type RoomPage = ReturnType<Store['listRooms']>;
 function Rooms({ params }: { params: URLSearchParams }) {
-  const q = params.get('q') ?? '', offset = params.get('offset') ?? '0', choosing = params.get('intent') === 'post';
-  const remote = useRemote<RoomPage>(`rooms?${new URLSearchParams({ q, offset })}`);
-  return <AppShell><main className="app-page app-directory"><div className="app-heading"><div><h1>{choosing ? 'Choose where to post.' : 'Find your exchange.'}</h1><p>{choosing ? 'Find a room for your IF, or create one for your people.' : 'Search rooms by name, place or what people are exchanging.'}</p></div><a className="ui-action ui-primary" href={choosing ? '#rooms/new?intent=post' : '#rooms/new'}>New room</a></div><SearchBox label="Search rooms" placeholder="Search rooms…" value={q} onSearch={value => updateQuery({ q: value, offset: 0 })} />{remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}{!remote.data && !remote.error && <p className="app-loading" role="status">Searching rooms…</p>}{remote.data && <><div className="app-list-label"><span>Room</span><span>Open IFs</span></div>{remote.data.items.length ? <ul className="room-results">{remote.data.items.map(room => <li key={room.id}><a href={choosing ? roomUrl(room.id) + '/new-if' : roomUrl(room.id)}><div><h2>{room.name}</h2><p>{room.example && <span className="journey-example-label">Example room · </span>}{room.description || 'An open space for conditional offers.'}</p></div><span className="room-count">{room.offerCount.toLocaleString()}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></span></a></li>)}</ul> : <div className="app-empty"><h2>{q ? 'No rooms match that search.' : Number(offset) > 0 ? 'There are no more rooms on this page.' : 'Make space for the first exchange.'}</h2><p>{q ? 'Try a shorter name or another resource.' : 'Create a room, share its link, and let people add their own conditions.'}</p>{q ? <Action onClick={() => updateQuery({ q: '', offset: 0 })}>Clear search</Action> : <a className="ui-action ui-primary" href={choosing ? "#rooms/new?intent=post" : "#rooms/new"}>Create a room</a>}</div>}<Pagination {...remote.data} disabled={remote.loading} change={offset => updateQuery({ offset })} /></>}<PageFooter /></main></AppShell>;
+  const q = params.get('q') ?? '', offset = params.get('offset') ?? '0', intent = params.get('intent');
+  const choosing = intent === 'post' || intent === 'offer';
+  const mine = params.get('mine') === '1';
+  const newRoom = choosing ? `#rooms/new?intent=${intent}` : '#rooms/new';
+  const remote = useRemote<RoomPage>(`rooms?${new URLSearchParams({ q, offset, ...(mine ? { mine: '1' } : {}) })}`);
+  function view(owned: boolean) {
+    const query = new URLSearchParams(params);
+    query.delete('offset');
+    if (owned) query.set('mine', '1'); else query.delete('mine');
+    return '#rooms' + (query.size ? `?${query}` : '');
+  }
+  function destination(id: string) {
+    if (intent === 'offer') return offerReviewUrl(id);
+    return roomUrl(id) + (choosing ? '/new-if' : '');
+  }
+  return <AppShell><main className="app-page app-directory">
+    {intent === 'offer' && <a className="app-back" href="#new-if">Back to your offer</a>}
+    <div className="app-heading"><div><h1>{choosing ? 'Choose a trade room' : 'Trade rooms'}</h1>
+      <p>{choosing ? 'Pick the room where people should see your offer. You can also create one to share with someone.' : 'Find a place to trade by name, item or service.'}</p></div>
+      <a className="ui-action" href={newRoom}>Create a room</a></div>
+    <nav className="app-tabs room-scope" aria-label="Trade room filters">
+      <a href={view(false)} aria-current={!mine ? 'page' : undefined}>All rooms</a><a href={view(true)} aria-current={mine ? 'page' : undefined}>My rooms</a>
+    </nav>
+    {mine && <p className="room-scope-note">Rooms you created with this account.</p>}
+    <SearchBox label="Search rooms" placeholder="Search rooms…" value={q} onSearch={value => updateQuery({ q: value, offset: 0 })}/>
+    {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh}/>}
+    {!remote.data && !remote.error && <p className="app-loading" role="status">Searching rooms…</p>}
+    {remote.data && <><div className="app-list-label"><span>Room</span><span>{choosing ? 'Next step' : 'Open offers'}</span></div>
+      {remote.data.items.length ? <ul className="room-results">{remote.data.items.map(room => <li key={room.id}><a href={destination(room.id)}>
+        <div><h2>{room.name}</h2><p>{room.description || 'Open this room to see its offers.'}{room.example && <span className="room-example-note"> Includes a guest example. Real offers trade separately.</span>}</p></div>
+        <span className="room-count">{choosing ? 'Choose room' : room.offerCount.toLocaleString()}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></span>
+      </a></li>)}</ul> : <div className="app-empty"><h2>{q ? 'No rooms match that search.' : Number(offset) > 0 ? 'No more rooms on this page.' : mine ? 'You haven’t created a room yet.' : 'No trade rooms yet.'}</h2>
+        <p>{q ? 'Try a shorter name or another item.' : 'Create a room, then share its link with someone you want to trade with.'}</p>
+        {q ? <Action onClick={() => updateQuery({ q: '', offset: 0 })}>Clear search</Action> : <a className="ui-action ui-primary" href={newRoom}>Create a room</a>}</div>}
+      <Pagination {...remote.data} disabled={remote.loading} change={offset => updateQuery({ offset })}/></>}
+    <PageFooter/>
+  </main></AppShell>;
 }
 const roomDraftKey = 'im-in-if.room-draft';
 const blankRoom = () => ({ name: '', description: '', requestId: crypto.randomUUID() });
 function NewRoom({ intent }: { intent?: string }) {
   const [draft, setDraft] = useState(() => readDraft(roomDraftKey, blankRoom));
   const [pending, setPending] = useState(false), [error, setError] = useState('');
+  const back = intent === 'offer' || intent === 'post' ? `#rooms?intent=${intent}` : '#rooms';
   useEffect(() => writeDraft(roomDraftKey, draft), [draft]);
-  return <AppShell><main className="app-page app-create"><a className="app-back" href="#rooms">Back to rooms</a><div className="app-heading"><div><h1>Create a room.</h1><p>A shared place for people to post what they can give and what they need.</p></div></div><form className="app-form" onSubmit={async event => { event.preventDefault(); if (pending) return; setPending(true); setError(''); try { const room = await api<{ id: string }>('rooms', draft); removeDraft(roomDraftKey); location.hash = roomUrl(room.id) + (intent === 'post' ? '/new-if' : ''); } catch (err) { setError((err as Error).message); } finally { setPending(false); } }}><fieldset disabled={pending}><label>Room name<input autoFocus required maxLength={64} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} placeholder="Give your exchange a name" /></label><label>What brings people here? <span className="app-optional">Optional</span><textarea rows={3} maxLength={280} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} placeholder="Describe the items, place or community this room is for." /></label><p className="live-note">Rooms are visible to everyone using this app. Share the room link to invite others. Creating a room and posting IFs are free.</p>{error && <ErrorNotice message={error} />}<div className="app-form-actions"><Action primary type="submit">{pending ? 'Creating room…' : 'Create room'}</Action><a href="#rooms">Cancel</a><button type="button" onClick={() => { setDraft(blankRoom()); setError(''); }}>Discard draft</button></div><p className="app-draft-note">Your draft stays in this browser when you leave.</p></fieldset></form></main></AppShell>;
+  return <AppShell><main className="app-page app-create">
+    <a className="app-back" href={back}>Back to trade rooms</a>
+    <div className="app-heading"><div><h1>Create a trade room</h1><p>Give your room a name so other people can find it or join from its link.</p></div></div>
+    <form className="app-form" onSubmit={async event => {
+      event.preventDefault();
+      if (pending) return;
+      if (needsInvitation()) { writeDraft(roomDraftKey, draft); location.hash = accountAccessUrl(); return; }
+      setPending(true); setError('');
+      try {
+        const room = await api<{ id: string }>('rooms', draft);
+        removeDraft(roomDraftKey);
+        location.hash = intent === 'offer' ? offerReviewUrl(room.id) : roomUrl(room.id) + (intent === 'post' ? '/new-if' : '');
+      } catch (err) { setError((err as Error).message); } finally { setPending(false); }
+    }}><fieldset disabled={pending}>
+      <label>Room name<input required maxLength={64} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Saturday swaps"/></label>
+      <label>Description <span className="app-optional">Optional</span><textarea rows={3} maxLength={280} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} placeholder="What do you trade here?"/></label>
+      <p className="live-note">Anyone using the app can see this room. Creating a room and posting offers are free.</p>
+      {error && <ErrorNotice message={error}/>}
+      <div className="app-form-actions"><Action primary type="submit">{pending ? 'Creating room…' : needsInvitation() ? 'Join or sign in to create room' : intent === 'offer' ? 'Create room and review offer' : 'Create room'}</Action>
+        <a href={back}>Cancel</a><button type="button" onClick={() => { setDraft(blankRoom()); setError(''); }}>Clear draft</button></div>
+      <p className="app-draft-note">This browser saves your draft.</p>
+    </fieldset></form>
+  </main></AppShell>;
 }
-function NewIf({ room }: { room: string }) {
-  const remote = useRemote<Board>(`board?${new URLSearchParams({ room, matches: '0' })}`);
-  return <AppShell><main className="app-page app-create"><a className="app-back" href={roomUrl(room)}>Back to {remote.data?.room?.name ?? 'room'}</a><div className="app-heading"><div><h1>Write an IF.</h1><p>Set your terms. A Fit must satisfy every participant’s conditions.</p></div></div>{remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}{!remote.data && !remote.error && <p role="status">Opening your draft…</p>}{remote.data && <AssistedComposer room={room} resources={[...new Set(remote.data.orders.flatMap(o => [...o.give, ...o.need].map(l => l.resource)))]} close={() => { location.hash = roomUrl(room); }} save={async value => { const posted = await api<{ id: string }>('orders', { ...value, room }); location.hash = `${roomUrl(room)}?mine=1&posted=${encodeURIComponent(posted.id)}`; return true; }} />}</main></AppShell>;
+function NewIf({ room, general = false, review = false }: { room: string; general?: boolean; review?: boolean }) {
+  const [reviewing, setReviewing] = useState(false);
+  const remote = useRemote<Board>(room ? `board?${new URLSearchParams({ room, matches: '0' })}` : null);
+  const chosen = remote.data?.room;
+  const back = general ? '#me' : roomUrl(room);
+  const chooseRoom = () => { location.hash = '#rooms?intent=offer'; };
+  const resources = [...new Set(remote.data?.orders.flatMap(order => [...order.give, ...order.need].map(lot => lot.resource)) ?? [])];
+  const returnTo = general ? offerReviewUrl(room) : `${roomUrl(room)}/new-if?review=1`;
+  return <AppShell personal={general}><main className="app-page app-create">
+    <a className="app-back" href={back}>{general ? 'Back to my trades' : `Back to ${chosen?.name ?? 'room'}`}</a>
+    <div className="app-heading"><div><h1>{reviewing ? 'Review your offer' : 'Make an offer'}</h1>
+      <p>{reviewing ? 'Check what you give and what you want before publishing.' : 'What can you give someone, and what would you like in return?'}</p></div></div>
+    {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh}/>}
+    {room && !remote.data && !remote.error && <p role="status">Opening your draft…</p>}
+    {(!room || chosen) && <AssistedComposer room={room} roomName={chosen?.name} resources={resources} draftKey={general ? generalOfferDraftKey : undefined}
+      chooseRoom={general ? chooseRoom : undefined} startInReview={review} onReviewChange={setReviewing} joinToPublish={room && needsInvitation() ? accountAccessUrl(returnTo) : undefined}
+      close={() => { location.hash = back; }} save={async value => {
+        const posted = await api<{ id: string }>('orders', { ...value, room });
+        location.hash = `${roomUrl(room)}?posted=${encodeURIComponent(posted.id)}`;
+        return true;
+      }}/>}
+  </main></AppShell>;
 }
 export function Application({ hash }: { hash: string }) {
   const [ready, setReady] = useState(false), [error, setError] = useState(''), [sessionEnded,setSessionEnded]=useState(false);
@@ -60,11 +136,12 @@ export function Application({ hash }: { hash: string }) {
   if (parts.length === 3 && parts[0] === 'providers' && parts[1] === 'quote') return <ProviderQuoteReview key={parts[2]} id={parts[2]}/>;
   if (parts.length === 2 && parts[0] === 'providers') return <ProviderDetail key={parts[1]} id={parts[1]}/>;
   if (path === 'market') return <Market/>;
-  if (path === 'account') return <Account/>;
+  if (path === 'account') return <Account next={safeReturnHash(params.get('next'))}/>;
   if (path === 'me') return <MyExchange params={params} />;
   if (path === 'rooms' || path === 'board') return <Rooms params={params} />;
+  if (path === 'new-if') return <NewIf key={`general-${params.get('room') ?? ''}-${params.get('review') ?? ''}`} room={params.get('room') ?? ''} general review={params.get('review') === '1'}/>;
   if (path === 'rooms/new') return <NewRoom intent={params.get('intent') ?? undefined} />;
-  if (parts.length === 3 && parts[0] === 'rooms' && parts[2] === 'new-if') return <NewIf key={parts[1]} room={parts[1]} />;
+  if (parts.length === 3 && parts[0] === 'rooms' && parts[2] === 'new-if') return <NewIf key={parts[1] + (params.get('review') ?? '')} room={parts[1]} review={params.get('review') === '1'}/>;
   if (parts[0] === 'rooms' && parts[1] && (parts.length === 2 || (parts.length === 4 && parts[2] === 'fit'))) return <Workspace key={parts[1] + (parts[3] ?? '')} room={parts[1]} fitId={parts[3]} params={params} />;
   return <AppShell><main className="app-page"><div className="app-empty"><h1>This page isn’t here.</h1><p>The link may be incomplete. Search rooms to find your exchange.</p><a className="ui-action ui-primary" href="#rooms">Search rooms</a></div></main></AppShell>;
 }

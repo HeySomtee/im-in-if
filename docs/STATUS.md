@@ -1,4 +1,4 @@
-# Current handoff — December 11, 2026
+# Current handoff — December 12, 2026
 
 ## Spacing audit - December 11
 
@@ -8,7 +8,9 @@ Local engineering evidence covers 92 route/viewport captures at 1366/768/390/320
 
 ## Owner test pass
 
-The [simple E2E guide](E2E_GUIDE.md) starts with a guest example, then explains when to use an invitation, a linked wallet or the recovery key for the prepared tester. It covers one desktop journey and focused phone checks using two independent accounts, a concrete notebook/pen negotiation, AI, provider reservations, existing receipt inspection and actual wallet prompts. It is a checklist for the owner, not evidence that owner acceptance has passed. Credentials remain in the private local handoff, outside Git.
+The [owner guide](E2E_GUIDE.md) follows one notebook-for-pen negotiation from the first offer through both approvals. [Supporting checks](E2E_DETAILS.md) cover real wallets, AI, currencies, existing receipts and phone layout. Earlier guest-example checks still count. Owner acceptance and installed-wallet signatures remain open.
+
+The [first-trade study](design/studies/first-trade.md) records revised landing, offer, account and room navigation. A person can begin with give/want, claim an invitation in context and find their empty room after signing back in. The room comparison is private. Shared participants control their own offers, and completed agreements are locked. Two independent local accounts exercised real user-created trades with zero payments sent. A separate reviewer completed the owner guide from scratch, including the three-notebook counteroffer, two approvals and guest read-only view. All 100 tests passed. Public guest rendering and the deployment revision are checked at release.
 
 ## Demo opening requirement
 

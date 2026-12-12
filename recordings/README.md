@@ -1,0 +1,20 @@
+# Demo recording direction
+
+Start with the [22-second animated opening](opening/README.md), then cut to the live room board. Use the [walkthrough shot list](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening) for the full edit.
+
+## Film the currency exchange in portrait
+
+Switch to the app’s **portrait phone view** on the first **Currencies** shot. Carry that framing through the provider quote, both parties’ terms, the payments and the treasury receipt. Cut back to the wider walkthrough after the fee receipt. The opening’s illustrated payment paths introduce the idea earlier in the film.
+
+Capture the responsive app at **390 × 844 CSS pixels** or a comparable portrait phone size. For the 1920 × 1080 edit, center the upright capture on charcoal and preserve its aspect ratio. Start wide enough to see the phone layout. Cut closer for the amounts and receipt statuses. Keep the asset name beside its amount and place captions in the side space. Hold each readable state before scrolling or cutting.
+
+| Shot | What to frame | What the viewer should understand |
+| --- | --- | --- |
+| The provider | Open **Menu → Currencies → Provider IFs**. Show which currencies the provider receives and releases, then its shared output capacity. | A provider can serve several routes from one inventory pool per output asset and set a fee up to 5%. |
+| The choice | Tap **All provider IFs → Your requests** and open the fulfilled CKB-to-cWBTC quote. Hold on the input, output and **Provider fee · 0%**. | The requester wants test cWBTC. A provider offers it from funded inventory. The saved quote uses two price sources. |
+| The agreement | Tap **Open your currency Fits**, then the **CKB to CWBTC** trade. Show both approvals and the gross, fee and net together. | The provider receives 110 test CKB gross, owes the 10 CKB success fee and keeps 100. The requester receives 0.00000321 test cWBTC. |
+| The proof | Tap **View receipts**. Open the two payout entries labeled **Verified receipt**, then the separate 10 CKB treasury entry. Hold on the amount, asset and **Success / Paid** for each. | Fiber settled each payment between pre-funded testnet nodes. The provider authorized the fee after both people confirmed completion. |
+
+Over the receipts, the narrator can say, “The requester wanted cWBTC. The provider wanted CKB. Fiber carried each payment from its own funded channel. Both confirmed the trade, then the provider paid the 10 CKB fee.”
+
+Use a signed-in rehearsal participant before capture. Label the sequence **Recorded Fiber testnet exchange** and the token **test cWBTC · no monetary value**. Reopen the saved receipts for retakes. The personal-wallet sign-in flow belongs in its own shot. [Saved currency Fit](https://im-in-if-8lka.onrender.com/#currency-fits/af8f3f65-eaca-431a-ba0a-4bb3af952584) · [Payment evidence](../docs/evidence/CWBTC_REHEARSAL.md)

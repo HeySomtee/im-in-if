@@ -17,4 +17,4 @@ A later [read-only readiness check](fiber-testnet-readiness-20261210.json) used 
 
 Do not rerun a send to reproduce these receipts. On the original machine, use the existing agreement or `npm run fiber:observe -- <payment-hash>` with its original sender/recipient RPC endpoints. A fresh checkout has neither the private nodes nor their database. Use [setup](../FIBER_SETUP.md) for a new explicitly authorized testnet rehearsal.
 
-Actual USDT/USDC issuance, token liquidity and cross-currency Fiber transfers remain unverified. Token settlement tests and browser journeys use clearly synthetic fixtures; they are not part of this real receipt evidence.
+This rehearsal covered native CKB. A [subsequent currency-provider rehearsal](CWBTC_REHEARSAL.md) settled CKB and official testnet cWBTC. USDT and USDC transfers still have only synthetic test coverage.

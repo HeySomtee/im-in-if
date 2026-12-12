@@ -32,4 +32,4 @@ A new live rehearsal requires its own explicit authorization and funded exact-as
 
 ## Boundaries
 
-Payments are sequential and non-atomic; one leg can complete before another fails. Completion confirmations assert the synthetic exchange, not physical delivery. A market reference does not supply liquidity. Genuine USDT/USDC routes, installed JoyID/UTXO Global prompts and hosted execution remain separate verification gates.
+Payments are sequential and non-atomic; one leg can complete before another fails. Completion confirmations assert the synthetic exchange, not physical delivery. A market reference does not supply liquidity. The original transfers ran on the Windows rehearsal nodes. On December 12 the migrated nodes on Render returned Success and Paid for the same three hashes, and the hosted phone view displayed all three receipts. A fresh swap originating on Render and genuine USDT/USDC routes still lack live proof. Personal-wallet channel funding is unimplemented.

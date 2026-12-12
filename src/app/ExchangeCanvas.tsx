@@ -31,8 +31,8 @@ export function ExchangeCanvas({ orders, fit, selected, onSelect, agreed = false
           <span className="sr-only">Inspect </span><span className="fp-node-surface" /><span className="fp-person"><span className="fp-initial" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{order.name}</span></span>
           <span className="fp-resource">{amount(order.need[0])}</span><span className="fp-terms">{amount(order.give[0])}{order.give.length > 1 ? ` + ${order.give.length - 1} more` : ''}</span>
         </button>)}
-        {!orders.length && <p className="live-canvas-empty">Connect an IF below to begin a proposal.</p>}
-        <span className="live-canvas-caption">{fit ? `${fit.transfers.length} ${agreed ? 'agreed transfers · payment status below' : 'verified transfer legs · proposal only'}` : 'Open conditions · no verified transfer path yet'}</span>
+        {!orders.length && <p className="live-canvas-empty">Add an offer below to start your draft.</p>}
+        <span className="live-canvas-caption">{fit ? `${fit.transfers.length} ${agreed ? 'agreed transfers' : 'proposed transfers'}` : 'Waiting for matching offers'}</span>
       </div>
     </ScrollSurface>
     <div className="fp-rail"><span>{orders.length} IFs on the pad</span><div><button aria-pressed={!plan} onClick={() => setPlan(false)}>Work mat</button><button aria-pressed={plan} onClick={() => setPlan(true)}>Schematic</button></div></div>

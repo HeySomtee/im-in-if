@@ -91,3 +91,37 @@
   .app-create .composer .hint { margin-block: 8px 12px; }
   .app-create .composer fieldset fieldset { padding-block: 10px; }
 }
+
+.room-example-note { display: block; margin-top: 3px; color: var(--cp-muted); }
+.live-workspace .offer-composer { max-width: 680px; }
+.live-workspace .offer-composer .offer-lots { border: 0; padding: 0 0 10px; }
+.live-workspace .offer-composer .offer-lots + .offer-lots { margin-top: 6px; }
+.live-workspace .offer-lots legend { width: 100%; color: var(--cp-ink); font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+.offer-lot-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(74px, 112px); align-items: end; gap: 10px; }
+.offer-lot-row + .offer-lot-row { margin-top: 8px; }
+.offer-lot-row:has(.offer-remove) { grid-template-columns: minmax(0, 1fr) minmax(65px, 100px) auto; }
+.live-workspace .offer-lot-row label { min-width: 0; gap: 3px; }
+.offer-lot-row label > span { color: var(--cp-muted); font-size: 11px; }
+.live-workspace .offer-lot-row input { width: 100%; min-width: 0; }
+.live-workspace .offer-composer :is(.offer-add,.offer-remove,.offer-room button) { color: var(--cp-ice); text-decoration: underline; text-underline-offset: 3px; font-size: 12px; min-height: 32px; }
+.live-workspace .offer-match-hint { color: var(--cp-muted); font-size: 12px; line-height: 1.55; margin: 0 0 12px; }
+.live-workspace .offer-options { border-block: 1px solid var(--cp-line); }
+.live-workspace .offer-options summary span { color: var(--cp-muted); margin-left: 4px; font-size: 11px; }
+.live-workspace .offer-options[open] > label { margin-top: 8px; }
+.live-workspace .offer-composer .offer-actions { gap: 12px; }
+.live-workspace .offer-composer .offer-actions > .ui-action { margin-left: 0; }
+.live-workspace .offer-composer .offer-actions > .ui-primary { color: #182324; }
+.live-workspace .offer-room { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.live-workspace .offer-fee p { margin-top: 3px; }
+@media (max-width:760px) {
+  .live-workspace .offer-composer :is(.offer-add,.offer-remove,.offer-room button,.offer-options summary,.offer-fee summary) { min-height: 44px; }
+  .offer-lot-row { grid-template-columns: minmax(0, 1fr) 76px; }
+  .offer-lot-row:has(.offer-remove) { grid-template-columns: minmax(0, 1fr) 66px auto; gap: 7px; }
+  .live-workspace .offer-composer { padding: 15px; }
+}
+
+.app-directory .room-scope { margin-bottom: 14px; }
+.live-workspace .room-scope-note { font-size: 12px; color: var(--cp-muted); margin: 0 0 12px; }
+.my-trade-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.live-workspace .my-trade-actions > a:not(.ui-action) { display: inline-flex; min-height: 34px; align-items: center; color: var(--cp-ice); }
+@media(max-width:760px) { .live-workspace .my-trade-actions > a:not(.ui-action) { min-height: 44px; } }

@@ -92,10 +92,9 @@ export function Market() {
       <main className="app-page market-page">
         <div className="app-heading">
           <div>
-            <h1>The currency desk.</h1>
+            <h1>Check an exchange rate</h1>
             <p>
-              Market rates, visible fees and a clear view of what you would
-              receive.
+              Choose two currencies to estimate what you could receive before asking a provider for a quote.
             </p>
           </div>
           <span className="assist-label">Reference prices</span>

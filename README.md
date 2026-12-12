@@ -13,7 +13,7 @@ npm ci
 npm run demo
 ```
 
-Open http://127.0.0.1:4173 for the landing page. /#me gathers your IFs, relevant Fits, agreements and local drafts. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie holds a revocable account session. Save a recovery key or link a signing wallet at /#account before changing browsers; [account access](docs/ACCOUNTS.md) explains recovery and session management. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
+Open http://127.0.0.1:4173 for the landing page. Try the laptop trade as a guest or choose **Make an offer** to enter what you can give and want back. **My trades** at /#me gathers your offers, relevant Fits, agreements and local drafts. **My rooms** finds rooms you created, including empty rooms. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie holds a revocable account session. Save a recovery key or link a signing wallet at /#account before changing browsers; [account access](docs/ACCOUNTS.md) explains recovery and session management. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
 ## Local API credentials
 
@@ -100,11 +100,11 @@ Cross-currency request: CKB contribution / USDT received requires a verified tok
 
 ## Share an Opening and negotiate
 
-Use separate browser profiles for separate participants. In a room, publish real IFs and link your own IF with the offers you want to explore. Choose **Share Opening**, review the selected participants, give it a title and publish. Private browser proposals never appear in the Openings directory automatically. Prepared example participants cannot be shared.
+Use separate browser profiles for separate participants. In a room, publish an offer and use **Add to my draft** to compare it with other people’s offers. Removing a card changes your own private draft. Choose **Share Opening**, review the selected participants, give it a title and publish. Private browser proposals never appear in the Openings directory automatically. Prepared example participants cannot be shared.
 
 **Openings** searches and pages through explicitly shared proposals. Each shows missing resources and possible surplus; surplus is not a guaranteed payout. Open one and choose **Connect your IF** to search your own offers, or **Counteroffer** beside a participant to propose revised conditions. Review and send the alternative; the original IF remains unchanged until its owner accepts.
 
-The owner sees the original and proposed terms together. Acceptance withdraws the original and creates a new immutable IF. The resulting Fit has a new identity and requires fresh participant approvals. No counteroffer or connection sends a payment. A stale revision is rejected: reload, compare the latest terms and submit a fresh proposal. Lost responses can be retried without creating duplicates. Closing an Opening does not withdraw its IFs.
+The owner sees the original and proposed terms together. Acceptance withdraws the original and creates a new immutable IF. The resulting Fit has a new identity and requires fresh participant approvals. No counteroffer or connection sends a payment. A stale revision is rejected: reload, compare the latest terms and submit a fresh proposal. Lost responses can be retried without creating duplicates. Each person can remove their own offer from an unagreed shared proposal. If the final contributor leaves, it closes. The creator can also close the proposal. Published offers keep their independent status. A completed agreement preserves the exact terms everyone approved.
 
 Implementation: [negotiation service](src/server/negotiation.ts), [regression checks](tests/negotiation.test.ts), [screen contract](docs/design/studies/shared-negotiation.md).
 

@@ -1,32 +1,17 @@
-.live-workspace .account-page {
-  max-width: 1120px;
-}
-.live-workspace .account-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.live-workspace .account-content {
-  padding: 0;
-}
-.live-workspace .account-grid h2 {
-  font-size: 18px;
-  line-height: 1.35;
-  margin: 0 0 10px;
-}
-.live-workspace .account-grid h3 {
-  font-size: 14px;
-  line-height: 1.4;
-  margin: 20px 0 8px;
-}
-.live-workspace .account-grid p {
-  font-size: 13px;
-  color: #b9cbd1;
-  line-height: 1.65;
-  max-width: 64ch;
-  margin: 0 0 16px;
-}
+.live-workspace .account-page { max-width: 800px; }
+.account-access { max-width: 650px; }
+.live-workspace .account-access h2 { color: var(--cp-ink); font-size: 17px; margin-bottom: 8px; }
+.live-workspace .account-access p { max-width: 65ch; color: var(--cp-muted); font-size: 13px; line-height: 1.6; margin: 0 0 14px; }
+.account-access > section + section, .account-guest-settings { margin-top: 28px; }
+.account-invitation form { display: flex; align-items: end; gap: 12px; margin-top: 14px; }
+.live-workspace .account-invitation .account-field { flex: 1; margin: 0; max-width: 360px; }
+.account-methods details, .account-guest-settings { border-top: 1px solid var(--cp-line); }
+.account-methods details:last-child { border-bottom: 1px solid var(--cp-line); }
+.account-methods summary, .account-guest-settings > summary { cursor: pointer; min-height: 36px; padding: 10px 0; font-size: 13px; color: var(--cp-ice); }
+.account-methods details[open] > summary { color: var(--cp-ink); }
+.account-detail-body { padding: 4px 0 16px; max-width: 540px; }
+.account-guest-settings > .account-methods { padding-left: 14px; }
+.live-workspace .account-status { margin: 0 0 18px; }
 .live-workspace .account-status {
   margin: 18px 0 24px;
   display: grid;
@@ -94,54 +79,15 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.live-workspace .account-divider {
-  border-top: 1px solid #40535b;
-  margin-top: 24px;
-  padding-top: 20px;
-}
-.live-workspace .account-divider h3 {
-  margin-top: 0;
-}
-.live-workspace .account-secondary > form {
-  margin-bottom: 14px;
-}
-.live-workspace .account-notice {
-  color: #c9e6dc;
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 16px 0;
-}
-.live-workspace .account-wallet {
-  max-width: 600px;
-  margin-top: 28px;
-  padding: 20px;
-  border: 1px solid #40535b;
-  border-radius: 12px;
-  background: #16262d;
-}
-.live-workspace .account-wallet .ckb-wallet {
-  max-width: none;
-}
-.live-workspace .account-page .app-heading p {
-  margin-top: 8px;
-}
-@media (max-width: 700px) {
-  .live-workspace .account-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-  .live-workspace .account-content {
-    padding: 0;
-  }
-  .live-workspace .account-grid .ui-action {
-    min-height: 44px;
-  }
-  .live-workspace .account-wallet {
-    padding: 16px;
-  }
-  .live-workspace .account-field input {
-    min-height: 44px;
-  }
+
+.live-workspace .account-notice { color: #c9e6dc; font-size: 13px; line-height: 1.6; margin: 16px 0; }
+.live-workspace .account-wallet { margin-top: 16px; }
+.live-workspace .account-wallet .ckb-wallet { max-width: none; }
+@media (max-width:760px) {
+  .account-invitation form { display: grid; justify-items: start; align-items: start; }
+  .live-workspace .account-invitation .account-field { width: 100%; max-width: none; }
+  .account-access :is(summary,.ui-action), .live-workspace .account-field input { min-height: 44px; }
+  .account-methods summary, .account-guest-settings > summary { padding-block: 12px; }
 }
 @media (forced-colors: active) {
   .live-workspace .account-field input:focus,
@@ -149,15 +95,3 @@
     outline: 2px solid Highlight;
   }
 }
-
-.account-participation { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 0 24px; margin-bottom: 28px; border-block: 1px solid var(--cp-line); }
-.account-participation h2 { margin: 0 0 8px; font-size: 16px; }
-.account-participation p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--cp-muted); }
-.account-participation form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: end; }
-.account-participation form p { grid-column: 1 / -1; font-size: 12px; }
-@media(max-width:760px) { .account-participation { grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; } .account-participation form { grid-template-columns: 1fr; } .account-participation .ui-action { min-height: 44px; } }
-
-.account-participation .account-field { margin-bottom: 0; }
-.account-signin-jump { color: var(--sand); background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.account-return-heading { scroll-margin-top: 76px; }
-@media (max-width: 680px) { .account-signin-jump { min-height: 44px; } }

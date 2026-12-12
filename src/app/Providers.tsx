@@ -129,10 +129,9 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
       <main className="app-page provider-directory">
         <div className="app-heading">
           <div>
-            <h1>A currency mismatch has a place here.</h1>
+            <h1>Find a currency provider</h1>
             <p>
-              Find someone willing to receive what you have and release what you
-              need.
+              Choose someone who accepts the currency you have and offers the one you want.
             </p>
           </div>
           <a className="ui-action ui-primary" href="#providers/mine">
@@ -533,7 +532,7 @@ export function MyProvider() {
                 ? "Your provider IF."
                 : "Create a provider IF."}
             </h1>
-            <p>Choose currencies. Share one output pool.</p>
+            <p>Choose which currencies you will accept and how much of each currency you can pay out.</p>
           </div>
         </div>
         {remote.error && (
@@ -680,7 +679,7 @@ export function ProviderDetail({ id }: { id: string }) {
                 <h1>{provider.name}</h1>
                 <p>
                   {provider.note ||
-                    "One provider. Several currency branches. A shared capacity pool."}
+                    "Choose what you will pay and what you want to receive. Review the quote before reserving."}
                 </p>
               </div>
               <span className="assist-label">

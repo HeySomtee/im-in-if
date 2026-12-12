@@ -57,7 +57,7 @@ function Availability({ terms }: { terms: Pick<Terms, "from" | "until"> }) {
 function Status({ opening }: { opening: OpeningPage["opening"] }) {
   return (
     <span className={`opening-state${opening.fit ? " is-ready" : ""}`}>
-      {opening.state === "closed"
+      {opening.agreementId ? "Agreement recorded" : opening.state === "closed"
         ? "Closed"
         : opening.stale
           ? "An IF is unavailable"
@@ -78,8 +78,8 @@ export function Openings({ params }: { params: URLSearchParams }) {
       <main className="app-page">
         <div className="app-heading">
           <div>
-            <h1>Find the missing connection.</h1>
-            <p>Shared proposals with room for another independent offer.</p>
+            <h1>Shared trade proposals</h1>
+            <p>See what a trade still needs, offer your part or open an agreement.</p>
           </div>
           <a className="ui-action" href="#rooms">
             Browse rooms
@@ -120,7 +120,7 @@ export function Openings({ params }: { params: URLSearchParams }) {
                         <h2>{opening.title}</h2>
                         <Status opening={opening} />
                       </div>
-                      <div className="opening-result-terms">
+                      {!opening.agreementId && <div className="opening-result-terms">
                         <div>
                           <span>Still needed</span>
                           {opening.gaps.length ? (
@@ -141,7 +141,7 @@ export function Openings({ params }: { params: URLSearchParams }) {
                             <strong>Review participant terms</strong>
                           )}
                         </div>
-                      </div>
+                      </div>}
                       <div className="opening-result-footer">
                         <span>
                           {opening.members.length}{" "}
@@ -150,7 +150,7 @@ export function Openings({ params }: { params: URLSearchParams }) {
                             : "participants"}{" "}
                           · Revision {opening.version}
                         </span>
-                        <span>Explore Opening →</span>
+                        <span>{opening.agreementId ? "See agreed trade" : "Open proposal"} →</span>
                       </div>
                     </a>
                   </li>
@@ -314,8 +314,8 @@ export function ShareOpening({ params }: { params: URLSearchParams }) {
               </dl>
             </section>
             <p className="live-note">
-              This publishes the selected proposal to Openings. Linking and
-              sharing do not approve a Fit or send money.
+              Publishing makes this proposal visible to everyone. People keep control
+              of their own offers and approve the exact trade separately.
             </p>
             {remote.data && !allowed && (
               <ErrorNotice message="Connect your own active IF. Examples and unavailable IFs cannot be shared." />
@@ -354,7 +354,7 @@ export function OpeningDetail({ id }: { id: string }) {
     try {
       await api(path, { ...payload, requestId: retry.current.key });
       retry.current = null;
-      setNotice("Saved. The Opening now shows the current terms.");
+      setNotice(payload.remove === true ? "Your offer was removed from this shared proposal. Other room listings and saved agreements are unaffected." : "Saved. The Opening now shows the current terms.");
       remote.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -363,7 +363,7 @@ export function OpeningDetail({ id }: { id: string }) {
     }
   }
   const opening = data?.opening,
-    locked = pending || !!remote.error || opening?.state === "closed";
+    locked = pending || !!remote.error || opening?.state === "closed" || !!opening?.agreementId;
   const counterHeading = useRef<HTMLHeadingElement>(null);
   const actionable =
     data?.counters.filter((counter) => counter.canRespond) ?? [];
@@ -381,7 +381,7 @@ export function OpeningDetail({ id }: { id: string }) {
   return (
     <AppShell
       openings
-      fitValid={!!opening?.fit}
+      fitValid={!!opening?.fit && !opening.agreementId}
       fitKnown={!!opening}
       proposalKey={`opening:${id}`}
     >
@@ -406,7 +406,7 @@ export function OpeningDetail({ id }: { id: string }) {
                 <h1>{opening.title}</h1>
                 <p>
                   {opening.note ||
-                    "Each participant brings their own reason to connect."}
+                    "See what each person would give and receive."}
                 </p>
               </div>
               <Status opening={opening} />
@@ -426,10 +426,11 @@ export function OpeningDetail({ id }: { id: string }) {
                   <ExchangeCanvas
                     orders={opening.members}
                     fit={opening.fit}
+                    agreed={!!opening.agreementId}
                     selected={current?.id ?? ""}
                     onSelect={setSelected}
                   />
-                  <div className="opening-balance">
+                  {!opening.agreementId && <div className="opening-balance">
                     <div>
                       <span>Still needed</span>
                       {opening.gaps.length ? (
@@ -450,10 +451,10 @@ export function OpeningDetail({ id }: { id: string }) {
                         <strong>Review the conditions below</strong>
                       )}
                     </div>
-                  </div>
+                  </div>}
                 </div>
                 <section className="opening-participants">
-                  <h2>Participant conditions</h2>
+                  <h2>{opening.agreementId ? "Agreed offers" : "Participant conditions"}</h2>
                   <ul>
                     {opening.members.map((order) => (
                       <li key={order.id}>
@@ -462,8 +463,8 @@ export function OpeningDetail({ id }: { id: string }) {
                           <span>
                             {order.actor === data.actor
                               ? "Your IF"
-                              : "Participant"}{" "}
-                            · {order.state}
+                              : opening.agreementId ? "Agreed offer" : "Proposed offer"}{" "}
+                            {opening.agreementId ? "" : "· " + order.state}
                             {order.until &&
                             Date.parse(order.until) <= Date.now()
                               ? " · expired"
@@ -485,7 +486,7 @@ export function OpeningDetail({ id }: { id: string }) {
                           </div>
                         </dl>
                         <Availability terms={order} />
-                        {opening.state === "open" && (
+                        {opening.state === "open" && !opening.agreementId && (
                           <div className="opening-row-actions">
                             {!opening.stale && (
                               <a
@@ -495,9 +496,7 @@ export function OpeningDetail({ id }: { id: string }) {
                                 Counteroffer
                               </a>
                             )}
-                            {(opening.owner === data.actor ||
-                              order.actor === data.actor) &&
-                              opening.members.length > 1 && (
+                            {order.actor === data.actor && (
                                 <Action
                                   disabled={locked}
                                   onClick={() =>
@@ -509,7 +508,7 @@ export function OpeningDetail({ id }: { id: string }) {
                                     })
                                   }
                                 >
-                                  Disconnect
+                                  {opening.members.length === 1 ? "Remove my offer and close" : "Remove my offer"}
                                 </Action>
                               )}
                           </div>
@@ -523,7 +522,7 @@ export function OpeningDetail({ id }: { id: string }) {
                 <section className="live-inspector-content">
                   <div className="live-inspector-heading">
                     <h2>
-                      {actionable.length
+                      {opening.agreementId ? "Everyone agreed to this trade." : opening.state === "closed" ? "This shared proposal is closed." : actionable.length
                         ? "A counteroffer needs your review."
                         : opening.fit
                           ? "Ready for everyone’s review."
@@ -532,12 +531,12 @@ export function OpeningDetail({ id }: { id: string }) {
                             : "Your IF could complete it."}
                     </h2>
                     <p>
-                      {actionable.length
+                      {opening.agreementId ? "Open the agreement to see the transfers everyone approved." : opening.state === "closed" ? "You can still find available offers in the room." : actionable.length
                         ? "Compare the original and proposed conditions before accepting a change to your IF."
                         : opening.fit
                           ? "Every condition fits. Review the transfers and collect individual approvals."
                           : opening.stale
-                            ? "An IF was withdrawn, expired or agreed elsewhere. Its owner or the Opening creator can disconnect it."
+                            ? "An offer expired, was withdrawn or was used in another trade. Each person can remove their own offer. The creator can close this proposal."
                             : "Bring an existing offer, or suggest a change to someone’s conditions."}
                     </p>
                   </div>
@@ -549,7 +548,7 @@ export function OpeningDetail({ id }: { id: string }) {
                         : "counteroffers"}
                     </Action>
                   )}
-                  {opening.fit ? (
+                  {opening.agreementId ? <a className="ui-action ui-primary" href={fitUrl(opening.reviewRoom,opening.agreementId)}>View agreement</a> : opening.fit ? (
                     <a
                       className={`ui-action${actionable.length ? "" : " ui-primary"}`}
                       href={fitUrl(opening.reviewRoom, opening.fit.id)}
@@ -583,12 +582,10 @@ export function OpeningDetail({ id }: { id: string }) {
                       <Lots items={opening.gaps} />
                     </div>
                   )}
-                  <p className="live-note">
-                    Connecting changes a proposal. Only the IF owner can accept
-                    revised conditions. Fit approval and Fiber payment remain
-                    separate.
-                  </p>
-                  {opening.owner === data.actor && opening.state === "open" && (
+                  {opening.state === "open" && !opening.agreementId && <p className="live-note">
+                    Changes here are visible to everyone. Removing your offer leaves its room listing and any approval you already gave in place.
+                  </p>}
+                  {opening.owner === data.actor && opening.state === "open" && !opening.agreementId && (
                     <details className="live-withdraw">
                       <summary>Close this Opening</summary>
                       <p>Your IFs remain available in their rooms.</p>
@@ -766,7 +763,7 @@ export function ConnectOpening({
         </a>
         <div className="app-heading">
           <div>
-            <h1>Bring your part.</h1>
+            <h1>Add your offer to this trade</h1>
             <p>
               Search your open IFs. Review how your conditions change the
               proposal.
@@ -908,8 +905,8 @@ export function ConnectOpening({
                 </>
               )}
               <p className="live-note">
-                You can disconnect before agreement. Connecting does not approve
-                transfers or send money.
+                This adds your offer to the shared proposal for everyone to see.
+                You can remove your own offer until everyone agrees.
               </p>
             </section>
           </GlassPanel>

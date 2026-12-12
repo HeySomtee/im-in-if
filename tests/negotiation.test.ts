@@ -139,7 +139,18 @@ test("counteroffer acceptance creates immutable replacement and requires new app
   store.approve("potter", current.fit!.id);
   store.approve("studio", current.fit!.id);
   assert.equal(store.snapshot("studio", room).agreements.length, 1);
-  assert.equal(service.get("potter", id).opening.stale, true);
+  const completed = service.get("potter", id).opening;
+  assert.equal(completed.stale, true);
+  assert.equal(completed.agreementId, current.fit!.id);
+  assert.equal(completed.fit?.id, completed.agreementId);
+  for (const member of completed.members) {
+    assert.throws(() => service.connect(member.actor, {
+      id, version: completed.version, order: member.id, remove: true, ...request(),
+    }), Conflict);
+  }
+  assert.throws(() => service.close("potter", {id, version: completed.version, ...request()}), Conflict);
+  assert.deepEqual(service.get("studio", id).opening.members, completed.members);
+  assert.equal(store.agreementForMembers(completed.members.map(order => order.id))?.fit.id, completed.agreementId);
 });
 test("changed terms cannot inherit approval, and committed terms cannot be revised", (t) => {
   const { store, service, room, a } = fixture();
@@ -222,6 +233,13 @@ test("linking checks ownership, duplicate participants, stale revisions and lost
   service.connect("studio", connect);
   service.connect("studio", connect);
   assert.equal(service.get("potter", id).opening.version, 2);
+  for (const actor of ["potter", "visitor"]) {
+    assert.throws(() => service.connect(actor, {
+      id, version: 2, order: b.id, remove: true, ...request(),
+    }), Denied);
+  }
+  assert.deepEqual(service.get("studio", id).opening.members.map(order => order.id), [a.id, b.id]);
+  assert.equal(service.get("studio", id).opening.version, 2);
   assert.throws(
     () => service.close("potter", { id, version: 1, ...request() }),
     Conflict,
@@ -273,6 +291,21 @@ test("linking checks ownership, duplicate participants, stale revisions and lost
   );
   assert.equal(service.get("studio", id).counters[0].canRespond, false);
 });
+test("the final contributor can leave a shared proposal after its creator has left", (t) => {
+  const {store, service, room, a, b} = fixture();
+  t.after(() => store.db.close());
+  const {id} = service.share("potter", {room, title: "Trade invitation", members: [a.id,b.id], ...request()});
+  service.connect("potter", {id, version:1, order:a.id, remove:true, ...request()});
+  const leave = {id, version:2, order:b.id, remove:true, ...request()};
+  service.connect("studio", leave);
+  service.connect("studio", leave);
+  const opening = service.get("potter", id).opening;
+  assert.deepEqual(opening.members, []);
+  assert.equal(opening.state, "closed");
+  assert.equal(opening.version, 3);
+  assert.deepEqual(new Set(store.snapshot("studio",room).page.ids), new Set([a.id,b.id]));
+});
+
 test("restart retains counteroffers and expiry prevents acceptance; samples remain isolated", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "if-negotiation-")),
     file = join(dir, "test.db");

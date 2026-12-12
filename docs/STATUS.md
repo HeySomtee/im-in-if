@@ -1,4 +1,4 @@
-# Current handoff — December 11, 2026
+# Current handoff — December 12, 2026
 
 ## Spacing audit - December 11
 
@@ -8,11 +8,13 @@ Local engineering evidence covers 92 route/viewport captures at 1366/768/390/320
 
 ## Owner test pass
 
-The [simple E2E guide](E2E_GUIDE.md) starts with a guest example, then explains when to use an invitation, a linked wallet or the recovery key for the prepared tester. It covers one desktop journey and focused phone checks using two independent accounts, a concrete notebook/pen negotiation, AI, provider reservations, existing receipt inspection and actual wallet prompts. It is a checklist for the owner, not evidence that owner acceptance has passed. Credentials remain in the private local handoff, outside Git.
+The [owner guide](E2E_GUIDE.md) follows one notebook-for-pen negotiation from the first offer through both approvals. [Supporting checks](E2E_DETAILS.md) cover real wallets, AI, currencies, existing receipts and phone layout. Earlier guest-example checks still count. Owner acceptance and installed-wallet signatures remain open.
+
+The [first-trade study](design/studies/first-trade.md) records revised landing, offer, account and room navigation. A person can begin with give/want, claim an invitation in context and find their empty room after signing back in. The room comparison is private. Shared participants control their own offers, and completed agreements are locked. Two independent local accounts exercised real user-created trades with zero payments sent. A separate reviewer completed the owner guide from scratch, including the three-notebook counteroffer, two approvals and guest read-only view. All 100 tests passed. Public guest rendering and the deployment revision are checked at release.
 
 ## Demo opening requirement
 
-The owner requires a roughly 20-second animated story before app footage. The [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds) records the blocked laptop trade, later dock-buying offer, contextual IF/Fit vocabulary, explicit approval and provider-mediated Fiber payment travel into preferred supported tokens. “Bridge IF” is a naming proposal only. Storyboard and draft narration are written; animation and recording are not produced.
+The [22-second narrated opening](../recordings/opening/opening.mp4) is ready for the editor. A notebook for a pen demonstrates a direct two-person Fit. A repair shop then unlocks a five-person laptop trade. A separate concept illustration shows approval and the two provider-mediated Fiber payments. Editable motion, clean voice and synchronized English captions are linked in the [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds). The full walkthrough, genuine receipt footage, owner review and final submission video are pending. “Bridge IF” remains a proposed name.
 
 ## Hosted release verified
 

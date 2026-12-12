@@ -125,6 +125,8 @@ export class Negotiation {
   }
   private editable(row: OpeningRow, value: unknown) {
     if (row.state !== "open") throw new Conflict("This Opening has closed.");
+    if (this.store.agreementForMembers(JSON.parse(row.members) as string[]))
+      throw new Conflict("Everyone has approved this trade. Its terms are final.");
     if (row.version !== revision(value))
       throw new Conflict(
         "This Opening changed. Reload and review the latest terms.",
@@ -138,13 +140,17 @@ export class Negotiation {
         !!(o.until && o.until <= new Date().toISOString()),
     );
     const analysis = inspectProposal(members);
+    const agreement = members.every(order => order.state === "committed")
+      ? this.store.agreementForMembers(members.map(order => order.id))
+      : null;
     return {
       ...row,
       members,
       reviewRoom: members[0]?.room ?? row.room,
+      agreementId: agreement?.fit.id ?? null,
       stale,
       ...analysis,
-      fit: stale || row.state === "closed" ? null : analysis.fit,
+      fit: agreement?.fit ?? (stale || row.state === "closed" ? null : analysis.fit),
     };
   }
   list(
@@ -272,16 +278,13 @@ export class Negotiation {
         orderId = field(input.order, "IF"),
         order = this.orders([orderId])[0];
       if (input.remove === true) {
-        if (row.owner !== actor && order.actor !== actor)
-          throw new Denied(
-            "Only the Opening creator or IF owner can disconnect it.",
-          );
-        if (!members.includes(orderId) || members.length === 1)
-          throw new Conflict("Keep at least one IF, or close the Opening.");
+        if (order.actor !== actor)
+          throw new Denied("Each person can remove only their own offer from a shared Opening.");
+        if (!members.includes(orderId)) throw new Conflict("This offer is already outside the shared proposal.");
         const next = members.filter((id) => id !== orderId);
         this.store.db
-          .prepare("UPDATE openings SET members=?,version=version+1 WHERE id=?")
-          .run(JSON.stringify(next), row.id);
+          .prepare("UPDATE openings SET members=?,state=?,version=version+1 WHERE id=?")
+          .run(JSON.stringify(next), next.length ? "open" : "closed", row.id);
       } else {
         if (order.actor !== actor)
           throw new Denied(

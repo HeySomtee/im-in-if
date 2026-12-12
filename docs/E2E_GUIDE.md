@@ -2,22 +2,22 @@
 
 [Open the app](https://im-in-if-8lka.onrender.com). Do the main journey once on desktop, then the short phone check. Mark each section **Pass / Issue / Blocked**. Collect corrections in one list; continue past blocked steps where possible.
 
-## Set up two people
+## 1. Try the examples as a guest
 
-Use two separate browser profiles or browsers, **A** and **B**. Ordinary tabs share an account.
+Start in one browser. You can browse and connect the example offers immediately. Account setup comes in step 2.
 
-Open your private local `scratch/render-access/owner-access.txt`:
+- [ ] Watch the opening. Try Replay, Skip and Escape. The logo should settle into the header.
+- [ ] Open **Rooms**, search for **Laptop exchange**, clear the search and check the input keeps focus. Open the room. Select **Reset example** to see the starting proposal. With **Repair shop · spare dock** selected, choose **Connect to proposal**. The 60 CKB gap should become **Fit ready to review**. [Open Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange)
+- [ ] Use Back and open **Saturday at the hall**. Connect **Friends · final 8 admissions** to complete that Fit. A partial connection shows what is missing. Completing the example gives the short flare when motion is enabled. Approval stays disabled for example participants.
 
-- **A:** use your joined account, or join through **Account access** with your unused invitation. Save and activate a recovery key. If already joined elsewhere, recover that account instead of reusing the invitation.
-- **B:** use **Return to your account** with the **Payer / requester** recovery key. Both should show participant access active.
+## Before step 2, set up the two sides of the trade
 
-Keep those credentials out of screenshots. This pass needs **no new token transfers**; use saved receipts. Leave the old local Fiber nodes stopped.
+A and B are the two people you play in this test. A offers notebooks and B offers a pen. Use separate browsers (for example, Chrome for A and Edge for B) or separate browser profiles. Ordinary tabs share the same account.
 
-## 1. Opening and browsing
+1. **A, the notebook owner.** Open **Account access**. If you see **Participant access active**, continue. If you joined before on another device, use **Return to your account**. If you're new, enter the unused invitation from your private `scratch/render-access/owner-access.txt` file and choose **Join release**. [Open Account access](https://im-in-if-8lka.onrender.com/#account)
+2. **B, the pen owner.** In the second browser, open the same Account access page. Under **Return to your account**, enter the **Payer / requester** recovery key from that private file, tick **Switch to the recovered account** and choose **Sign in with recovery key**. This restores the prepared tester whose saved receipts you'll inspect in step 4.
 
-- [ ] Try the opening, Replay, Skip and Escape. Check the logo settles into the header.
-- [ ] Search Rooms, clear it, open a result and use Back. Typing and focus should stay stable.
-- [ ] In **Laptop exchange** and **Saturday at the hall**, connect the final example contribution. Partial connections show a gap; a valid Fit gets the short flare. Examples cannot approve or pay.
+Before posting, check that **Participant access active** appears in both browsers. On this hosted testnet release, the invitation unlocks posting and approvals for an account. Wallet sign-in brings you back to that account on another browser. You can link your wallet now or follow step 5 later. Keep invitation codes and recovery keys out of screenshots.
 
 ## 2. Create a room and two IFs
 
@@ -45,13 +45,13 @@ In A, create **E2E — your name** and share its URL with B. Use these exact res
 - [ ] In B, find it, review a small quote’s sources/fees/net/expiry, then reserve and cancel **before Fit approval**. Capacity should return without a charge. Expired quotes need refreshing; fees above 5% must be rejected.
 - [ ] In B, inspect **Wallets → Network readiness** and the existing payment agreements. The native receipt example is **1,210 CKB gross − 10 fee = 1,200 net**. The currency example has separate cWBTC/CKB receipts. Refresh; do not resend.
 
-Test cWBTC has no monetary value. USDT/USDC price support does not mean verified settlement. Stop at review for new currency Fits; payments are separate, not atomic.
+Use the saved receipts for this test and leave the old local Fiber nodes stopped. Test cWBTC has no monetary value. USDT/USDC price support does not mean verified settlement. Stop at review for new currency Fits; payments are separate, not atomic.
 
-## 5. Wallets and recovery
+## 5. Sign in with a wallet and test recovery
 
-- [ ] Connect **JoyID in A** and **UTXO Global in B**, using testnet. Cancel once, then retry; confirm the expected address/balance. Note unavailable wallets as blocked.
-- [ ] Save recovery access first, then **Link a signing wallet** in Account access. Try **Sign in with linked wallet** in another browser session: the same IFs/agreements should return. Connecting alone is not linking.
-- [ ] Recover A on your phone using its saved key. Published records return; drafts stay on their original device. Account signatures must not request transfers; connecting does not fund Fiber nodes.
+- [ ] **First time with this wallet.** From your active account, choose **Account access → Link a signing wallet**. Pick **JoyID** in A or **UTXO Global** in B on CKB testnet. Check the address and balance. Choose **Sign to link this wallet** and approve the account message. A transfer request here would be an issue. If the wallet already shows **Linked**, continue to the next check. Try cancelling a prompt once and retrying. Mark an unavailable wallet as blocked.
+- [ ] **Return with the same wallet.** In a fresh browser profile, open **Account access → Sign in with linked wallet**, pick the same wallet, then choose **Sign in with this wallet**. After signing the message, check that your original IFs and agreements appear. The separate **Wallets → Connect CKB wallet** control lets you inspect an address and balance. Use the Account access buttons for sign-in.
+- [ ] **Test the backup on your phone.** If A has no saved recovery key, generate one on A's account, save it privately and choose **Activate saved key**. On your phone, use **Return to your account** with that key. Published records should return. Drafts stay on the device where you wrote them.
 
 ## 6. Quick phone/design pass
 

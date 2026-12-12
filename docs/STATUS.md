@@ -8,7 +8,7 @@ Local engineering evidence covers 92 route/viewport captures at 1366/768/390/320
 
 ## Owner test pass
 
-The [simple E2E guide](E2E_GUIDE.md) covers one desktop journey and focused phone checks, using two independent accounts, a concrete notebook/pen negotiation, AI, provider reservations, existing receipt inspection and actual wallet prompts. It is a checklist for the owner, not evidence that owner acceptance has passed. Credentials remain in the private local handoff, outside Git.
+The [simple E2E guide](E2E_GUIDE.md) starts with a guest example, then explains when to use an invitation, a linked wallet or the recovery key for the prepared tester. It covers one desktop journey and focused phone checks using two independent accounts, a concrete notebook/pen negotiation, AI, provider reservations, existing receipt inspection and actual wallet prompts. It is a checklist for the owner, not evidence that owner acceptance has passed. Credentials remain in the private local handoff, outside Git.
 
 ## Demo opening requirement
 

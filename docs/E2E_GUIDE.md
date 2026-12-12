@@ -20,4 +20,12 @@ Open **Trade rooms**. On a phone, it’s under **Menu**. Search for the room by 
 2. **Pen owner** — in your own account, the room and **My trades** now show **Your trade is ready to review**. Choose **Review Fit**. If you were away, the same action is waiting when you return. On a phone, choose **Menu → My trades**.
 3. **Both people** — read the transfers. Three notebooks go to the pen owner and one pen goes to the notebook owner. Each person chooses **Approve these exact transfers** once in their own account. The first approval shows as **Approved** beside that offer. After the second, both open review screens show **Trade agreement**. Later, use **My trades → View agreement** to return.
 
-That completes the barter test. No wallet or payment is involved. [Optional wallet, currency and phone checks](E2E_DETAILS.md)
+That completes the barter test. A goods-only Fit has a zero protocol fee.
+
+## 4. Inspect the previously settled currency swap
+
+Use the browser signed in as the prepared **Payer / requester**. If you used a different pen owner, follow the recovery sign-in in [step 2](#2-post-the-pen) in a separate browser. Open **Menu** on a phone or **More** on desktop, then **Currencies → Currency Fits**. Open the **CKB to CWBTC** trade and choose **View receipts**. [Open the saved Fit directly](https://im-in-if-8lka.onrender.com/#currency-fits/af8f3f65-eaca-431a-ba0a-4bb3af952584)
+
+Expand all three **Verified receipt** entries. The requester received **0.00000321 test cWBTC**. The provider received **110 test CKB** and later paid **10 test CKB** to the treasury, keeping **100**. Each receipt should show **Success / Paid** and its own payment hash.
+
+These are that demo account’s December 10 payments from pre-funded Fiber testnet nodes. Opening the page reads their history. JoyID and UTXO Global can prove account ownership. Funding a channel from your personal wallet is still unimplemented. [Optional wallet and phone checks](E2E_DETAILS.md)

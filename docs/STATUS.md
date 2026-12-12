@@ -1,5 +1,9 @@
 # Current handoff — December 12, 2026
 
+## Currency exchange verification and demo footage — December 12
+
+The [video direction](../recordings/README.md#film-the-currency-exchange-in-portrait) calls for portrait phone footage from the saved quote through the treasury receipt. At 22:02 Lagos, an isolated 390 × 844 touch browser opened the provider’s shared output inventory and fulfilled quote on Render, read the gross/fee/net breakdown and expanded the three receipts from a prepared participant account. The two payouts and fee each displayed the original payment hash and Success / Paid. At 21:44 Lagos, the three hosted Fiber nodes also confirmed the five existing native and currency rehearsal receipts. These read-only checks moved zero funds. The [owner’s next step](E2E_GUIDE.md#4-inspect-the-previously-settled-currency-swap) reopens the recorded exchange. Personal-wallet funding and the final film remain open.
+
 ## Participant handoff — December 12
 
 In [the barter walkthrough](E2E_GUIDE.md#3-review-and-approve), both participants can resume from the room or My trades. Published offers are checked against current terms. For a one-item near match in the same room, the offer owner can explicitly replace the offered amount and item label, then both people review the verified Fit. Open shared proposals and counteroffer responses are addressed to the relevant accounts. Old offers and pending approvals retain their original identity. General multi-person discovery remains bounded.

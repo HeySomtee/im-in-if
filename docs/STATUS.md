@@ -1,5 +1,11 @@
 # Current handoff — December 12, 2026
 
+## Participant handoff — December 12
+
+In [the barter walkthrough](E2E_GUIDE.md#3-review-and-approve), both participants can resume from the room or My trades. Published offers are checked against current terms. For a one-item near match in the same room, the offer owner can explicitly replace the offered amount and item label, then both people review the verified Fit. Open shared proposals and counteroffer responses are addressed to the relevant accounts. Old offers and pending approvals retain their original identity. General multi-person discovery remains bounded.
+
+In an isolated two-browser run, the pre-existing two-notebook offer was revised to three, the pen owner received Review Fit over WebSocket, and both review screens changed to Trade agreement after two individual approvals. Returning to My trades in a new tab recovered the pending action. A second walkthrough used the documented form and phone navigation from a fresh room and recovered an update after an intentional disconnection. An unrelated guest received no personal item. Desktop and phone layouts were checked at 1366, 390 and 320 CSS pixels. Live updates are in-app; returning browsers reload the current SQLite state. Owner decisions and transfers on the hosted accounts are separate from this rehearsal. [Delivery implementation](../src/server/trade-inbox.ts) · [Regression cases](../tests/trade-inbox.test.ts)
+
 ## Spacing audit - December 11
 
 The [spacing repair](design/studies/app-spacing.md) restores collapsed empty-state, room-description and inspector gaps by lowering the shared reset specificity. Empty states now separate heading/copy by 8px and copy/action by 16px; network guidance, wallet action stacks and long provider review terms also have explicit separation. Provider currency choices reflow at 320px while preserving clear checkbox faces and touch targets. The component contract records this rule for future UI work.

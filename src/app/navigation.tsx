@@ -1,6 +1,8 @@
+import type { TradeInbox } from "../server/trade-inbox";
+import { liveConnected, liveTopic, onLive } from "./live";
 import { configureAssetDisplay } from "./asset-display";
 import type { FiberAsset } from "../payments/assets";
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Action, WorkspaceShell } from '../design/system';
 import { FiberWallet } from './FiberPayments';
@@ -38,21 +40,40 @@ export function useRemote<T>(path: string | null, poll = 0) {
   useEffect(() => {
     if (!path) { setLoading(false); setError(''); return; }
     const endpoint = path;
-    let controller: AbortController | undefined;
+    const controller = new AbortController();
+    const topic = liveTopic(endpoint);
+    const ticket = ++sequence.current;
+    let running = false, dirty = false, lastRead = 0;
+    let burst: ReturnType<typeof setTimeout> | undefined;
     const read = async () => {
-      controller?.abort(); controller = new AbortController();
-      const ticket = ++sequence.current;
-      setLoading(true);
+      if (controller.signal.aborted) return;
+      if (running) { dirty = true; return; }
+      running = true; dirty = false; lastRead = Date.now();
       try {
         const value = await api<T>(endpoint, undefined, controller.signal);
-        if (ticket === sequence.current) { setResult({ path, value }); setError(''); }
+        if (ticket === sequence.current) { setResult({path: endpoint, value}); setError(''); }
       } catch (err) {
-        if (ticket === sequence.current && !controller.signal.aborted) setError((err as Error).message);
-      } finally { if (ticket === sequence.current) setLoading(false); }
+        if (!controller.signal.aborted && ticket === sequence.current) setError((err as Error).message);
+      } finally {
+        running = false;
+        if (ticket === sequence.current) { setLoading(false); if (dirty) void read(); }
+      }
     };
-    setError(''); void read();
-    const timer = poll ? setInterval(() => void read(), poll) : undefined;
-    return () => { sequence.current++; controller?.abort(); clearInterval(timer); };
+    const schedule = () => {
+      if (document.hidden || burst) return;
+      burst = setTimeout(() => { burst = undefined; void read(); }, 50);
+    };
+    const unsubscribe = onLive(event => {
+      if (topic && (event === 'ready' || event === topic || (topic === 'personal' && endpoint.startsWith('provider') && event === 'trades'))) schedule();
+    });
+    setLoading(true); setError(''); void read();
+    const interval = poll || (topic ? 15_000 : 0);
+    const timer = interval ? setInterval(() => {
+      if (document.hidden) return;
+      if ((topic === 'trades' || topic === 'inbox') && liveConnected() && Date.now() - lastRead < 60_000) return;
+      void read();
+    }, interval) : undefined;
+    return () => { sequence.current++; controller.abort(); unsubscribe(); clearTimeout(burst); clearInterval(timer); };
   }, [path, revision, poll]);
   return { data: result?.path === path ? result.value : null, error, loading, refresh };
 }
@@ -95,13 +116,18 @@ export function offerReviewUrl(room: string) {
   return `#new-if?${new URLSearchParams({ room, review: '1' })}`;
 }
 
+export const InboxContext = createContext<ReturnType<typeof useRemote<TradeInbox>> | null>(null);
+
 export function AppShell({ children, home = false, personal = false, openings = false, market = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; personal?: boolean; openings?: boolean; market?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
+  const updates = useContext(InboxContext);
+  const attention = updates?.data?.attention ?? 0;
+  const badge = attention > 0 && <span className="trade-count" aria-label={attention + ' trade updates needing your review'}>{attention > 99 ? '99+' : attention}</span>;
   const accountPage = /^#\/?account(?:[?]|$)/.test(location.hash);
   const roomPage = /^#\/?(?:rooms|board)(?:[/?]|$)/.test(location.hash);
   const primaryLinks = <>
     <a href="#" aria-current={home ? 'page' : undefined}>Home</a>
     <a href="#rooms" aria-current={roomPage ? 'page' : undefined}>Trade rooms</a>
-    <a href="#me" aria-current={personal && !accountPage ? 'page' : undefined}>My trades</a>
+    <a href="#me" aria-current={personal && !accountPage ? 'page' : undefined}>My trades{badge}</a>
   </>;
   const moreLinks = <>
     <a href="#openings" aria-current={openings ? 'page' : undefined}>Shared proposals</a>
@@ -112,7 +138,7 @@ export function AppShell({ children, home = false, personal = false, openings = 
   }} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
   }}>
-    <summary>{mobile ? 'Menu' : 'More'}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+    <summary>{mobile ? 'Menu' : 'More'}{mobile && badge}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
     <div className="product-menu-links" onClick={event => {
       if ((event.target as Element).closest('a')) event.currentTarget.parentElement?.removeAttribute('open');
     }}>{mobile && primaryLinks}{moreLinks}</div>

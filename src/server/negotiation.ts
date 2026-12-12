@@ -1,3 +1,5 @@
+import { directChange } from "../matching/direct-trade.ts";
+import { verifyFit } from "../matching/search.ts";
 import { randomUUID, createHash } from "node:crypto";
 import type { Order, Terms } from "../matching/model.ts";
 import { field, InputError, parseTerms } from "../matching/model.ts";
@@ -205,9 +207,9 @@ export class Negotiation {
     const opening = this.summary(this.row(id));
     const counters = this.store.db
       .prepare(
-        "SELECT * FROM counteroffers WHERE opening=? ORDER BY created DESC,id DESC LIMIT 50",
+        "SELECT * FROM counteroffers WHERE opening=? ORDER BY (state='pending' AND version=?) DESC,created DESC,id DESC LIMIT 50",
       )
-      .all(id) as unknown as CounterRow[];
+      .all(id, opening.version) as unknown as CounterRow[];
     return {
       actor,
       opening,
@@ -384,26 +386,7 @@ export class Negotiation {
       this.store.validateAssets(terms);
       if (terms.until && terms.until <= new Date().toISOString())
         throw new Conflict("The proposed terms expired.");
-      const replacement = randomUUID();
-      this.store.db
-        .prepare(
-          "INSERT INTO offers(id,room,actor,name,terms) VALUES(?,?,?,?,?)",
-        )
-        .run(
-          replacement,
-          original.room,
-          actor,
-          original.name,
-          JSON.stringify(terms),
-        );
-      for (const side of ["give", "need"] as const)
-        for (const lot of terms[side])
-          this.store.db
-            .prepare("INSERT INTO offer_lots VALUES(?,?,?)")
-            .run(replacement, side, lot.resource);
-      this.store.db
-        .prepare("UPDATE offers SET state='withdrawn' WHERE id=?")
-        .run(original.id);
+      const replacement = this.store.replaceOpenOffer(original, terms).id;
       this.store.db
         .prepare(
           "UPDATE counteroffers SET state='accepted',replacement=? WHERE id=?",
@@ -418,6 +401,25 @@ export class Negotiation {
           row.id,
         );
       return { id: row.id, replacement };
+    });
+  }
+  adjust(actor: string, input: Record<string, unknown>) {
+    return this.once(actor, input, "adjust", () => {
+      const [owner, peer] = this.orders([field(input.owner, "your offer"), field(input.peer, "other offer")]);
+      if (owner.actor !== actor) throw new Denied("Only the owner can change this offer.");
+      this.active([owner, peer]);
+      const change = directChange(owner, peer, resource => this.store.isMonetary(resource));
+      if (!change || input.resource !== change.after.resource || input.quantity !== change.after.quantity)
+        throw new Conflict("The offers changed. Open My trades to check their current terms.");
+      const replacement = this.store.replaceOpenOffer(owner, parseTerms({ ...owner, give: [change.after] }));
+      const fit = verifyFit([replacement, peer]);
+      if (!fit) throw new Conflict("These offers no longer match.");
+      this.store.rememberReview(fit.id, [replacement, peer]);
+      // Keep already shared proposals for this exact pair on the same durable URL.
+      this.store.db.prepare(`UPDATE openings SET members=json_array(?,?),version=version+1
+        WHERE state='open' AND json_array_length(members)=2 AND ? IN (SELECT value FROM json_each(members)) AND ? IN (SELECT value FROM json_each(members))`)
+        .run(replacement.id, peer.id, owner.id, peer.id);
+      return { room: owner.room, fit: fit.id };
     });
   }
   close(actor: string, input: Record<string, unknown>) {

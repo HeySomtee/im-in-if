@@ -226,7 +226,7 @@ export function ShareOpening({ params }: { params: URLSearchParams }) {
           <div>
             <h1>Share an Opening.</h1>
             <p>
-              Invite the missing connection. Your IFs keep their existing terms.
+              Everyone whose offer you include will see this proposal in My trades. Their terms stay in their control.
             </p>
           </div>
         </div>
@@ -333,7 +333,7 @@ export function ShareOpening({ params }: { params: URLSearchParams }) {
     </AppShell>
   );
 }
-export function OpeningDetail({ id }: { id: string }) {
+export function OpeningDetail({ id, counterId }: { id: string; counterId: string | null }) {
   const remote = useRemote<OpeningPage>(
       `opening?id=${encodeURIComponent(id)}`,
       5000,
@@ -367,6 +367,12 @@ export function OpeningDetail({ id }: { id: string }) {
   const counterHeading = useRef<HTMLHeadingElement>(null);
   const actionable =
     data?.counters.filter((counter) => counter.canRespond) ?? [];
+  const focusedCounter = useRef<string | null>(null);
+  useEffect(() => {
+    if (!counterId || !data || focusedCounter.current === counterId) return;
+    const element = document.getElementById('response-' + counterId);
+    if (element) { focusedCounter.current = counterId; element.focus(); }
+  }, [counterId, data]);
   function reviewCounters() {
     counterHeading.current?.focus({ preventScroll: true });
     counterHeading.current?.scrollIntoView({
@@ -614,7 +620,7 @@ export function OpeningDetail({ id }: { id: string }) {
               </div>
               {data.counters.length ? (
                 data.counters.map((counter) => (
-                  <article key={counter.id}>
+                  <article key={counter.id} id={'response-' + counter.id} tabIndex={-1}>
                     <div className="opening-counter-heading">
                       <h3>{counter.original.name}</h3>
                       <span>

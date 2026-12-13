@@ -70,8 +70,7 @@ export class ProviderSettlements {
       );
     return asset;
   }
-  private validate(plan: Plan) {
-    const quote = this.providers.quote(plan.requester, plan.quote);
+  private validate(plan: Plan, quote = this.providers.quote(plan.requester, plan.quote)) {
     if (plan.state !== "review") return quote;
     if (quote.state !== "held" || Date.parse(plan.expiresAt) <= Date.now())
       throw new Conflict(
@@ -119,7 +118,9 @@ export class ProviderSettlements {
       )
         throw new Conflict("An IF no longer matches these terms.");
     }
-    const fit = verifyFit(plan.members);
+    const fit = verifyFit(plan.members, undefined, this.store.personalPayments);
+    if (fit?.checkout && !plan.fit.checkout)
+      throw new Conflict("Payment terms changed. Release this reservation and request a fresh quote.");
     if (!fit || JSON.stringify(fit) !== JSON.stringify(plan.fit))
       throw new Conflict("These conditions no longer form this exact Fit.");
     return quote;
@@ -223,7 +224,7 @@ export class ProviderSettlements {
         },
         providerOrder,
       ];
-    const fit = verifyFit(members);
+    const fit = verifyFit(members, undefined, this.store.personalPayments);
     if (!fit)
       throw new Conflict(
         "This provider branch does not complete the selected conditions, including the 10 CKB success fee. Adjust the Opening or request another quote.",
@@ -301,9 +302,10 @@ export class ProviderSettlements {
     const plan = this.row(id);
     if (!plan.members.some((o) => o.actor === actor))
       throw new NotFound("This currency Fit belongs to other participants.");
+    const quoteTerms = this.providers.quote(plan.requester, plan.quote);
     let reason = "";
     try {
-      this.validate(plan);
+      this.validate(plan, quoteTerms);
     } catch (e) {
       reason = (e as Error).message;
     }
@@ -312,9 +314,9 @@ export class ProviderSettlements {
       actor,
       canApprove:
         plan.state === "review" && !reason && !plan.voters.includes(actor),
-      canCancel: plan.state === "review" && !reason,
+      canCancel: plan.state === "review" && quoteTerms.canCancel,
       reason,
-      quoteTerms: this.providers.quote(plan.requester, plan.quote),
+      quoteTerms,
       atomic: false,
     };
   }
@@ -346,7 +348,12 @@ export class ProviderSettlements {
     const plan = this.row(id);
     this.get(actor, id);
     this.validate(plan);
-    const checked = [];
+    const checked: Awaited<ReturnType<FiberService["checkRoute"]>>[] = [];
+    if (plan.fit.checkout) {
+      // Each payer checks liquidity from their own wallet when paying its exact invoice.
+      if (!this.fiber.capabilities().configured) throw new Conflict("The testnet treasury is unavailable. Try again before approving.");
+      return { checked, personal: true, checkedAt: new Date().toISOString(), reserved: false };
+    }
     for (const transfer of plan.fit.transfers) {
       const asset = plan.assets.find((a) => a.resource === transfer.resource);
       if (!asset) {
@@ -365,7 +372,7 @@ export class ProviderSettlements {
         ),
       );
     }
-    return { checked, checkedAt: new Date().toISOString(), reserved: false };
+    return { checked, personal: false, checkedAt: new Date().toISOString(), reserved: false };
   }
   async approve(actor: string, input: Record<string, unknown>) {
     const id = field(input.id, "currency Fit");
@@ -446,12 +453,28 @@ export class ProviderSettlements {
       .run(plan.quote);
     return this.get(actor, id);
   }
+  async syncPersonalInventory() {
+    const rows = this.store.db.prepare(`
+      SELECT p.id, p.record, c.state FROM provider_fits p
+      JOIN provider_quotes q ON q.id=p.quote AND q.state='committed'
+      JOIN checkout_runs c ON c.agreement=json_extract(p.record,'$.fit.id')
+      WHERE c.state IN ('complete','cancelled')
+    `).all();
+    for (const row of rows) {
+      const plan = JSON.parse(String(row.record)) as Plan;
+      if (row.state === "cancelled") {
+        this.store.db.prepare("UPDATE provider_quotes SET state='cancelled' WHERE id=? AND state='committed'").run(plan.quote);
+      } else await this.reconcile(plan.requester, String(row.id));
+    }
+  }
   async reconcile(actor: string, id: string) {
     const plan = this.row(id);
     this.get(actor, id);
     if (plan.state !== "committed") return this.get(actor, id);
-    const state = await this.fiber.snapshot(actor, plan.fit.id);
-    if (!state.agreement?.paymentsComplete) return this.get(actor, id);
+    const paid = plan.fit.checkout
+      ? this.fiber.personal.completed(plan.fit.id)
+      : (await this.fiber.snapshot(actor, plan.fit.id)).agreement?.paymentsComplete;
+    if (!paid) return this.get(actor, id);
     this.store.transaction(() => {
       const row = this.store.db
         .prepare("SELECT state,record FROM provider_quotes WHERE id=?")

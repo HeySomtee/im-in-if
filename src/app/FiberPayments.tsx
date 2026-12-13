@@ -1,3 +1,5 @@
+import { PERSONAL_PREFIX } from "../matching/checkout";
+import { PersonalCheckout } from "./PersonalCheckout";
 import { onLive } from "./live";
 import { AssetIdentity } from "./AssetIdentity";
 import { api } from "./navigation";
@@ -66,6 +68,7 @@ export function FiberWallet() {
       </summary>
       <div className="fiber-wallet-popover ps-specular">
         <h2>Your wallets</h2>
+        <a className="ui-action" href="/wallet">My personal payment wallet</a>
         <a
           className="ui-action"
           href="#account"
@@ -93,7 +96,7 @@ export function FiberWallet() {
         >
           Network readiness
         </a>
-        <h3 className="fiber-node-heading">Local Fiber node</h3>
+        <details className="fiber-archive"><summary>Archived demo wallets</summary>
         {error && (
           <p role="alert" className="live-error">
             {error}
@@ -110,8 +113,7 @@ export function FiberWallet() {
           <>
             <p>{state.wallet.label}</p>
             <p className="live-note">
-              Paired to this browser. Keys stay on the local node. Payments
-              require your authorization.
+              This operator-funded wallet belongs to the original testnet rehearsal. New Fits use personal payment wallets.
             </p>
           </>
         ) : (
@@ -145,6 +147,7 @@ export function FiberWallet() {
             </Action>
           </form>
         )}
+        </details>
       </div>
     </details>
   );
@@ -162,7 +165,10 @@ const statusLabel: Record<string, string> = {
   failed: "Payment failed",
   paid: "Verified on testnet",
 };
-export function FiberPayments({
+export function FiberPayments(props: { agreementId: string; onStatus?: (value: string) => void }) {
+  return props.agreementId.startsWith(PERSONAL_PREFIX) ? <PersonalCheckout key={props.agreementId} {...props} /> : <PairedPayments {...props} />;
+}
+function PairedPayments({
   agreementId,
   onStatus,
 }: {
@@ -324,7 +330,7 @@ export function FiberPayments({
         <div>
           <h2 tabIndex={-1}>Complete the exchange.</h2>
           <p className="live-note">
-            CKB testnet / individually authorized payments
+            {agreement?.legs.length ? "Archived checkout · operator-funded testnet wallets" : "Participant completion"}
           </p>
         </div>
         <span className="fiber-progress">

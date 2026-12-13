@@ -126,8 +126,10 @@ function fixture(
   withToken = true,
   path = ":memory:",
   extra: unknown[] = [],
+  personal = false,
 ) {
-  const store = new Store(path, false);
+  // This suite exercises stored agreements from the original operator-node settlement.
+  const store = new Store(path, false, personal);
   t.after(() => {
     if (store.db.isOpen) store.db.close();
   });
@@ -729,7 +731,7 @@ test("expired unsent invoices renew once, retain history and never replace sent 
   );
   assert.equal(f.adapter.sends, 1);
 });
-test("committed inventory and paid asset receipts survive a real SQLite restart without duplicate sends", async (t) => {
+function temporaryStorePath(t: import("node:test").TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "im-in-if-assets-"));
   t.after(() => {
     const resolved = resolve(dir),
@@ -741,7 +743,48 @@ test("committed inventory and paid asset receipts survive a real SQLite restart 
       throw Error("Unsafe cleanup path");
     rmSync(resolved, { recursive: true, force: true });
   });
-  const path = join(dir, "test.db"),
+  return join(dir, "test.db");
+}
+test("participants can release a prior checkout policy reservation after reopening the database", async (t) => {
+  const path = temporaryStorePath(t);
+  const original = fixture(t, true, path);
+  const quoted = await quote(original);
+  const review = original.settlement.create("buyer", { quote: quoted.id });
+  await original.settlement.approve("buyer", { id: review.id, digest: review.digest, confirm: true });
+  original.store.db.close();
+
+  const current = fixture(t, true, path, [], true);
+  try {
+    const pending = current.settlement.get("provider", review.id);
+    assert.equal(pending.canApprove, false);
+    assert.equal(pending.canCancel, true);
+    assert.equal(pending.quoteTerms.state, "held");
+    assert.match(pending.reason, /payment terms changed/i);
+    assert.throws(() => current.settlement.cancel("outsider", review.id), /other participants/);
+    await assert.rejects(current.settlement.approve("provider", { id: review.id, digest: review.digest, confirm: true }), /payment terms changed/i);
+    const released = current.settlement.cancel("provider", review.id);
+    assert.equal(released.quoteTerms.state, "cancelled");
+    assert.equal(released.canCancel, false);
+    assert.equal(current.settlement.cancel("buyer", review.id).quoteTerms.state, "cancelled");
+    assert.equal(current.providers.mine("provider")?.outputs.find(o => o.asset === "USDT")?.reserved, "0");
+
+    const fresh = await quote(current);
+    const replacement = current.settlement.create("buyer", { quote: fresh.id });
+    assert.equal(replacement.canApprove, true);
+    assert.ok(replacement.fit.checkout);
+    current.store.db.prepare("UPDATE provider_quotes SET expires=? WHERE id=?").run("2000-01-01T00:00:00.000Z", fresh.id);
+    const expired = current.settlement.get("buyer", replacement.id);
+    assert.equal(expired.quoteTerms.state, "expired");
+    assert.equal(expired.canCancel, false);
+    assert.equal(expired.canApprove, false);
+    assert.equal(current.providers.mine("provider")?.outputs.find(o => o.asset === "USDT")?.reserved, "0");
+    assert.equal(current.adapter.sends, 0);
+  } finally {
+    current.store.db.close();
+  }
+});
+test("committed inventory and paid asset receipts survive a real SQLite restart without duplicate sends", async (t) => {
+  const path = temporaryStorePath(t),
     f = fixture(t, true, path),
     q = await quote(f),
     p = f.settlement.create("buyer", { quote: q.id });
@@ -838,4 +881,19 @@ test("configured token aliases cannot become barter and remain reserved when con
       }),
     /configured exact/,
   );
+});
+
+test("personal currency reservation releases capacity after cancellation and reconciles a finished run once",async t=>{
+  const f=fixture(t,true,":memory:",[],true);
+  for(const end of ["cancelled","complete"]){
+    const q=await quote(f),p=f.settlement.create("buyer",{quote:q.id});
+    assert.ok(p.fit.checkout);
+    for(const actor of ["buyer","provider"])await f.settlement.approve(actor,{id:p.id,digest:p.digest,confirm:true});
+    await f.settlement.syncPersonalInventory();assert.equal(f.providers.quote("buyer",q.id).state,"committed");
+    // The separate settlement tests exercise the real transition. This fixture isolates its inventory consequence.
+    f.store.db.prepare("INSERT INTO checkout_runs VALUES(?,?)").run(p.fit.id,end);
+    await f.settlement.syncPersonalInventory();await f.settlement.syncPersonalInventory();
+    assert.equal(f.providers.quote("buyer",q.id).state,end==="complete"?"fulfilled":"cancelled");
+    assert.equal(f.adapter.sends,0);
+  }
 });

@@ -1,51 +1,29 @@
-﻿# Fiber settlement and fee contract
+# Fiber checkout and success fee
 
-Owner-confirmed policy, 8 December 2026:
+Joining, signing in, posting an IF and finding a Fit are free. The treasury earns **10 CKB once** when a Fit with a native CKB payout completes. Barter and token-only Fits carry zero protocol fee. A currency provider may separately charge up to 5% for exchanging currencies. Any CKB on-chain funding or channel fee belongs to that network operation.
 
-- Posting IFs is free.
-- One flat **10 CKB** protocol fee applies to a successfully completed Fit with a native CKB payout. Unsettled Fits and exchanges without a CKB payout carry no fee.
-- The primary CKB recipient pays from their gross payout. Jules is that recipient in the laptop story; the repair shop contributes to completing the Fit.
-- Before approval, display gross payout, 10 CKB fee and net payout. A minimum of **1,200 CKB net requires 1,210 CKB gross**. The matcher reserves the fee and checks the original minimum against net.
-- For generic multi-recipient Fits, primary means the largest requested CKB minimum, with immutable IF ID breaking ties. Secondary recipients retain their full minima. This deterministic selection is disclosed through the named fee quote.
+## What everyone approves
 
-CKB is the asset; Fiber is the payment network. Routing fees are separate. This demo permits **zero routing fee** ; the verified rehearsal uses direct channels. It never silently converts USD or another resource into CKB. Enter `CKB` with at most eight decimals; storage uses integer `ckb shannon`. The original USD preview remains illustrative and incurs no protocol fee.
+The primary CKB recipient is the participant with the largest requested CKB minimum. Equal minima are resolved using the immutable IF ID. Before approval, the matcher checks that contributions cover this recipient’s minimum **after** the success fee. Other recipients keep their full minima.
 
-## Approval, payouts and completion
+| Jules asks to keep | Buyer must supply | Direct Fiber payout to Jules | Buyer reserves for the treasury |
+| --- | --- | --- | --- |
+| 1,200 CKB | 1,210 CKB | 1,200 CKB | 10 CKB |
 
-1. Verify a proposal using immutable stored IFs, reserve 10 CKB in the primary recipient's gross requirement, and show the quote before each participant approves.
-2. Record unanimous approval. The `ckb10:` Fit identity versions fee-bearing terms; old pending approvals cannot approve the new quote. Previously recorded agreements are preserved without retroactive fees.
-3. Derive each configured exact-asset leg from the persisted transfer plan. The recipient prepares an invoice. The payer explicitly authorizes its exact amount, recipient IF/node, payment hash and routing allowance.
-4. Save the hash and secret preimage before invoice creation, and save the send attempt before RPC. Recover using the same hash after lost responses or restart. An uncertain result blocks another send. Only a definitively failed attempt with an open invoice may retry that invoice.
-5. Mark a receipt paid only when the pinned sender reports Success and the recipient reports Paid for the bound invoice and a zero routing fee. Persist node keys, network/version, statuses and verification time. Never expose preimages or node credentials.
-6. Once all monetary payouts are verified, each participant confirms that the synthetic/demo exchange or real agreed obligations have completed. These confirmations are assertions, not independent proof of delivery.
-7. Only then may the primary recipient prepare and explicitly authorize the separate 10 CKB treasury invoice. No fee is taken merely for posting, finding, connecting or approving a Fit.
+Jules approves that split before a wallet is asked to pay. If several people fund Jules, the checkout takes fee shares from the largest contributions first. Those shares sum to 10 CKB. A new monetary agreement carries the `wallet:` version in its identity. Historical agreements and receipts retain their original terms.
 
-Payout and fee are sequential independent payments. The recipient initially receives gross and sends the fee afterward; there is no automatic deduction, escrow or atomic swap. A recipient could decline that later authorization. The app must not claim trustless enforcement or atomic physical fulfillment.
+## From approval to receipt
 
-## Wallets and custody boundary
+1. Everyone approves the exact transfers. Each contributor uses their own funded testnet wallet. A conversion provider pays the outgoing asset from their own channels.
+2. The treasury creates a Fiber hold invoice for each fee share. Each contributing payer explicitly authorizes its reserve. The service waits for the treasury node to report **Received** on every hold before presenting a payout invoice to a payer. A reserved fee is still pending.
+3. Each unlocked receiving wallet creates a signed invoice with the correct network, asset, amount, payee and agreement-specific reference. Each payer authorizes a matching invoice in their wallet. The built-in wallet runs a zero-routing-fee dry run before sending. If the result is uncertain, it checks the original hash before any further action.
+4. A payout proof must contain a preimage that matches the invoice’s SHA-256 hash. A hash or a screenshot alone cannot mark a payout as proven. The receiving browser wallet checks its own **Paid** invoice before the recipient confirms their exchange. Independent wallets can submit the corresponding invoice and payment proof through **Use another Fiber wallet**. Choose **Show payment invoice** to access the payment request.
+5. All participants confirm that their agreed exchange is complete. The treasury then releases the secret for each held fee, and the service records completion only after the treasury reports **Paid** for every share. A restart resumes authorized collection against the original hashes.
 
-The CKB wallet chooser uses CCC adapters for JoyID, UTXO Global, REI, OKX, UniSat, Xverse and compatible EVM wallets. Availability depends on browser providers and wallet network support. Connections expose a testnet address and on-chain balance; optional, nonce-bound ownership proofs are verified on the server. A wallet ownership proof does not authorize a transfer. Account link/sign-in uses a distinct challenge and confirmation; see [account access](ACCOUNTS.md).
+Settling one leg leaves the other legs independent. Physical delivery requires the participants’ confirmation. During an unfinished Fit, treasury collection is blocked. Before a payout invoice has been disclosed, **Cancel checkout** can release the unused reservation. If a payout might already be in flight, keep its original hash and check its wallet or treasury record. A hold may outlast an interruption while Fiber resolves it. If a disclosed payout invoice expires, the payer and recipient can both inspect the original hash, confirm the terminal unpaid outcome and explicitly authorize replacement through **Recover an expired payment**. [Checkout service](../src/payments/personal.ts) · [Fee allocation and recovery tests](../tests/personal-checkout.test.ts) · [Fiber hold invoices](https://www.fiber.world/docs/build/hold-invoice)
 
-Fiber currently uses separately paired, server-operated local testnet nodes. Connecting a CKB wallet does not fund a channel or turn those nodes into a self-custodial wallet. External wallet channel funding/signing is not implemented. Do not present wallet connection as a completed Fiber payment.
+## Supported assets and evidence
 
-## RPC and evidence
+The release uses native test CKB and configured UDTs such as official test cWBTC. UDT identity includes the testnet network, complete type script and base-unit precision. Quotes use market references and declared inventory. Each payer needs a funded route in the exact asset being sent. A provider’s reservation becomes spent inventory once the personal checkout completes and the provider inventory is reconciled. Genuine USDT or USDC requires its own verified testnet identity and liquidity. [Asset support](ASSET_SUPPORT.md) · [Provider workflow](PROVIDER_IFS.md)
 
-Pinned node: Fiber v0.11.0-rc1. The installed real nodes settle native CKB and the official testnet cWBTC identity. The latter now has actual provider-driven two-asset receipt evidence, alongside synthetic failure/recovery fixtures. The server accepts loopback RPC, checks node identity/chain/version, and rejects duplicate node identities/endpoints. Paid receipts remain visible without live configuration. Observational polling does not queue behind already-running work.
-
-See [local setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [current status](STATUS.md). Source: [pinned RPC](https://github.com/nervosnetwork/fiber/blob/v0.11.0-rc1/crates/fiber-lib/src/rpc/README.md), [Fiber overview](https://www.fiber.world/docs).
-
-## Requested cross-asset Fits
-
-The owner wants CKB contributions with USDT received by the IF creator. This is recorded in [asset support](ASSET_SUPPORT.md). It requires a verified asset and conversion provider; the exact-asset/provider settlement path is implemented, but this local deployment has no verified USDT/USDC issuance or funded token route. Preserve exact per-asset minima and existing fee policy. No app balance or automatic currency conversion is implied.
-
-## Assets, routes and recovery
-
-An operator-configured token binds its CKB testnet network, complete type script and integer precision. Canonical resources are derived from that identity, not the display symbol. Reserved symbols—including configured aliases—cannot enter the database as ordinary barter resources. Every monetary leg in a multi-person provider Fit is checked, including assets outside the quoted pair.
-
-Provider currency-Fit approvals check every monetary route with Fiber dry-run. Ordinary Fit approval commits terms without checking routes. Every live payment checks its own route within the zero-fee allowance immediately before sending. A successful dry-run reserves nothing. Channel balances are informative; they do not prove a future payment will succeed. `/#network` shows configured assets and only the current participant’s paired channels.
-
-The recipient may explicitly renew an expired invoice **only** after both bound nodes establish that it was never sent. Previous hashes remain in history; duplicate renewals recover the same replacement. Lost invoice-creation replies can recover the expired original before renewal. Any prior send, pending or uncertain outcome blocks replacement. Previously sent terminal-failed invoices that subsequently expire still need operator diagnosis; they are not automatically replaced.
-
-No-money barter agreements finish through each participant’s completion confirmation and carry no protocol fee. Unsupported monetary obligations block completion rather than being treated as barter.
-
-Actual evidence: [authorized native-CKB rehearsal](evidence/FIBER_REHEARSAL.md) and [provider cWBTC rehearsal](evidence/CWBTC_REHEARSAL.md). Code/test evidence: [exact-asset regressions](../tests/asset-settlement.test.ts).
+December 10’s operator-funded checkout sent gross to the recipient and used a separate recipient-authorized fee payment after completion. Those native and cross-currency receipts show both of the original node statuses. Personal checkout displays its own payout-proof and treasury-receipt evidence. See the dated runs for what actually moved, and STATUS for fresh wallet-verification results. [Native rehearsal](evidence/FIBER_REHEARSAL.md) · [Cross-currency rehearsal](evidence/CWBTC_REHEARSAL.md) · [Release status](STATUS.md)

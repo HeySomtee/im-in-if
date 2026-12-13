@@ -4,7 +4,7 @@ Open **Account** or **Join or sign in** at `/#account`. Guests can try the examp
 
 ## Recovery key
 
-Generate a key, copy it into a password manager, confirm that you saved it, then activate it. The key appears only while you are saving it; the server stores its SHA-256 digest. The key grants access to the account and any paired server-operated testnet node. Treat it as a password. Never include it in screenshots, URLs, logs or source control.
+Generate a key, copy it into a password manager, confirm that you saved it, then activate it. The key appears only while you are saving it; the server stores its SHA-256 digest. The key grants access to the account and any historically paired rehearsal wallet. The personal payment wallet has a separate passphrase and browser-local state. Treat it as a password. Never include it in screenshots, URLs, logs or source control.
 
 In another browser open Account access, enter the saved key and explicitly switch accounts. Published IFs, approvals, provider records and node pairing belong to the recovered account. Accounts are never merged. Unpublished drafts are stored only on the device, scoped by account. The first upgraded browser session adopts its existing cookie identity and local drafts without changing published records.
 
@@ -24,7 +24,7 @@ Sessions last 30 days and are revocable on the server. Signing out retains publi
 
 Five failed signatures exhaust a challenge. Account wallet challenges and recovery attempts are bounded per account/hour. Local mode stays on loopback. [Hosted mode](HOSTING.md) requires canonical HTTPS, secure sessions and an operator invitation for business mutations; its global session/write/read budgets protect the single-instance demo. It is not an internet-scale authentication service. Do not expose local mode through a tunnel. Recovery keys are bearer credentials, not multi-factor authentication. Lost browser access plus lost recovery key and linked wallet means the app cannot recover the account for you.
 
-The existing database contains account ownership, recovery digests, pairing bindings and payment secrets. Back it up together with private Fiber node stores. This feature does not make the server-operated Fiber nodes self-custodial, and sign-in never authorizes a payment.
+The existing database contains account ownership, recovery digests, pairing bindings and payment secrets. Back it up together with private Fiber node stores. Signing in is free. Moving personal funds requires separate authorization inside the payment wallet.
 
 Implementation: [accounts](../src/server/accounts.ts), [account regressions](../tests/accounts.test.ts), [screen study](design/studies/account-access.md). [Wallet boundary](WALLETS.md).
 

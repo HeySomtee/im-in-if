@@ -36,7 +36,9 @@ export class Store {
     if ([...terms.give, ...terms.need].some(lot => this.isMonetary(lot.resource) && !this.assetResources.has(lot.resource)))
       throw new InputError("Choose a configured exact Fiber asset. Price symbols alone cannot be paid.");
   }
-  constructor(path: string, seed = false) {
+  readonly personalPayments: boolean;
+  constructor(path: string, seed = false, personalPayments = true) {
+    this.personalPayments = personalPayments;
     this.db = new DatabaseSync(path);
     this.db
       .exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; PRAGMA foreign_keys=ON;
@@ -155,7 +157,7 @@ export class Store {
     if (isExample(order)) return;
     const now = new Date().toISOString();
     const pool = this.candidatePool([order], now).orders;
-    for (const fit of findFits(pool, { anchor: order.id, budget: 3000, now }).fits)
+    for (const fit of findFits(pool, { anchor: order.id, budget: 3000, now, personalPayments:this.personalPayments }).fits)
       this.rememberReview(fit.id, pool.filter(member => fit.orders.includes(member.id)));
     if (order.give.length !== 1 || order.need.length !== 1) return;
     // A popular item in other rooms must not crowd out a direct local exchange.
@@ -168,7 +170,7 @@ export class Store {
     const currency = (resource: string) => this.isMonetary(resource);
     for (const row of direct.iterate(now, order.room, order.actor, ...spellings(order.need[0].resource), ...spellings(order.give[0].resource))) {
       const other = readOrders([row])[0], pair = [order, other];
-      const fit = verifyFit(pair, now);
+      const fit = verifyFit(pair, now, this.personalPayments);
       if (fit) this.rememberReview(fit.id, pair);
       else if (directChange(order, other, currency, now) || directChange(other, order, currency, now))
         this.rememberReview([order.id, other.id].sort().join("~"), pair);
@@ -182,7 +184,7 @@ export class Store {
       for (const order of existing) this.indexTrades(order);
       for (const { fit } of this.db.prepare("SELECT DISTINCT fit FROM votes").all()) {
         const members = this.byIds(fitMembers(String(fit)), now);
-        if (verifyFit(members, now)?.id === fit) this.rememberReview(String(fit), members);
+        if (verifyFit(members, now, this.personalPayments)?.id === fit) this.rememberReview(String(fit), members);
       }
       this.db.prepare("INSERT INTO meta VALUES('participant-reviews-v1')").run();
     });
@@ -281,7 +283,7 @@ export class Store {
         throw new Denied('Example participants cannot approve or send payments. Create your own IFs for a real exchange.');
       const members = this.byIds([...ids]);
       members.forEach(member => this.validateAssets(member));
-      const fit = verifyFit(members);
+      const fit = verifyFit(members, undefined, this.personalPayments);
       if (!fit || fit.id !== id)
         throw new Conflict("This Fit changed. Refresh the board.");
       if (!members.some((o) => o.actor === actor))
@@ -307,7 +309,7 @@ export class Store {
   agreementForMembers(ids: readonly string[]): Agreement | null {
     if (!ids.length || ids.length > 24) return null;
     const members = [...ids].sort().join("~");
-    const record = this.db.prepare("SELECT record FROM deals WHERE id IN (?, ?)").get(members, "ckb10:" + members);
+    const record = this.db.prepare("SELECT record FROM deals WHERE id IN (?, ?, ?, ?)").get(members, "ckb10:" + members, "wallet:" + members, "wallet:ckb10:" + members);
     return record ? JSON.parse(String(record.record)) as Agreement : null;
   }
 
@@ -322,13 +324,13 @@ export class Store {
     const total=Number(this.db.prepare(`SELECT count(*) total FROM offers o WHERE ${where}`).get(...args)!.total);
     const page=readOrders(this.db.prepare(`SELECT o.id,o.room,o.actor,o.name,o.terms FROM offers o WHERE ${where} ORDER BY o.rowid DESC LIMIT ? OFFSET ?`).all(...args,limit,offset));
     const proposed=proposalIds&&proposalIds.length<=24?this.byIds(proposalIds,now,roomInfo?.example ? room : undefined):[];
-    const candidate=proposalIds&&new Set(proposalIds).size===proposalIds.length&&proposed.length===proposalIds.length&&(!room||proposed.some(o=>o.room===room))&&(!proposed.some(isExample)||proposed.every(isExample))?verifyFit(proposed,now):null;
+    const candidate=proposalIds&&new Set(proposalIds).size===proposalIds.length&&proposed.length===proposalIds.length&&(!room||proposed.some(o=>o.room===room))&&(!proposed.some(isExample)||proposed.every(isExample))?verifyFit(proposed,now,this.personalPayments):null;
     const anchors=[...new Map([...page,...proposed].map(o=>[o.id,o])).values()];
     const pool=query.matches===false?{orders:anchors,limited:false}:this.candidatePool(anchors.filter(o=>!isExample(o)),now);
     const examples=anchors.filter(isExample);
     if(examples.length) pool.orders.push(...this.byIds(preparedOffers.filter(o=>o.room===room).map(o=>o.id),now,room));
-    const found=query.matches===false?{fits:[],truncated:false}:findFits(pool.orders.filter(o=>!isExample(o)),{room,budget:3000,now});
-    if (query.matches!==false && examples.length) found.fits.push(...findFits(pool.orders.filter(isExample),{room,budget:3000,now}).fits);
+    const found=query.matches===false?{fits:[],truncated:false}:findFits(pool.orders.filter(o=>!isExample(o)),{room,budget:3000,now,personalPayments:this.personalPayments});
+    if (query.matches!==false && examples.length) found.fits.push(...findFits(pool.orders.filter(isExample),{room,budget:3000,now,personalPayments:this.personalPayments}).fits);
     const anchorIds=new Set(page.map(o=>o.id));
     const relevant=found.fits.filter(f=>f.orders.some(id=>anchorIds.has(id)));
     const fits=relevant.slice(0,12).map(f=>({...f,voters:this.voters(f.id)}));

@@ -1,6 +1,8 @@
+import { assetRegistry } from "../src/payments/assets.ts";
+import { peerConfig } from "./personal-peer-config.ts";
 import { assertRestoredStore } from "./managed-state.ts";
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { readFiberConfig } from "../src/payments/service.ts";
@@ -50,7 +52,13 @@ async function start() {
     const nodeEnv: NodeJS.ProcessEnv = {PATH:process.env.PATH,HOME:process.env.HOME,FIBER_SECRET_KEY_PASSWORD:process.env.FIBER_SECRET_KEY_PASSWORD,RUST_LOG:"info"};
     for (const role of roles) {
       const base = resolve(root,"nodes",role.id);
-      launch(process.env.FNN_BIN ?? "/opt/fiber/fnn", ["-c",resolve(base,"config.yml"),"-d",base,"--fiber-chain","testnet","--fiber-store-sync-writes","true","--fiber-announce-listening-addr","false","--rpc-listening-addr",`127.0.0.1:${role.rpc}`,"--fiber-listening-addr",`/ip4/127.0.0.1/tcp/${role.p2p}`], nodeEnv, resolve(root,"logs",`${role.id}.log`));
+      const edge = role.id === "protocol";
+      const configPath = resolve(base, edge ? "personal-peer.generated.yml" : "config.yml");
+      if (edge) {
+        const source = readFileSync(resolve(base,"config.yml"),"utf8");
+        writeFileSync(configPath, peerConfig(source, assetRegistry(config.assets)), { mode:0o600 });
+      }
+      launch(process.env.FNN_BIN ?? "/opt/fiber/fnn", ["-c",configPath,"-d",base,"--fiber-chain","testnet","--fiber-store-sync-writes","true","--fiber-announce-listening-addr","false","--rpc-listening-addr",`127.0.0.1:${role.rpc}`,"--fiber-listening-addr",`/ip4/127.0.0.1/tcp/${role.p2p}`, ...(edge ? ["--fiber-listening-addrs","/ip4/127.0.0.1/tcp/8258/ws","--fiber-auto-accept-channel-ckb-funding-amount","0"] : [])], nodeEnv, resolve(root,"logs",`${role.id}.log`));
     }
     const deadline = Date.now()+90_000;
     for (const wallet of config.wallets) {

@@ -4,6 +4,7 @@ import { TradeHandoff } from "./TradeHandoff";
 import { inspectProposal } from '../matching/proposal';
 import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../server/store';
+import { checkoutTransfers, TREASURY } from "../matching/checkout";
 import type { Fit, Order } from '../matching/model';
 import { CKB_RESOURCE, fitMembers } from '../matching/fee';
 import { Action, GlassPanel, Lots, amount } from '../design/system';
@@ -20,7 +21,7 @@ function Transfers({ fit, orders }: { fit: Fit; orders: Order[] }) {
     const repeated = orders.some(other => other.id !== order.id && other.name === order.name);
     return [order.id, repeated ? `${order.name} · ${order.id.slice(0, 6)}` : order.name];
   }));
-  return <ol className="live-transfers">{fit.transfers.map((leg, i) => <li key={`${leg.from}-${leg.to}-${leg.resource}`}><span className="live-leg">{String(i + 1).padStart(2, '0')}</span><div><span>{names.get(leg.from)} <span aria-label="to">→</span> {names.get(leg.to)}</span><strong>{amount(leg)}</strong></div></li>)}</ol>;
+  return <ol className="live-transfers">{checkoutTransfers(fit).map((leg, i) => <li key={`${leg.from}-${leg.to}-${leg.resource}`}><span className="live-leg">{String(i + 1).padStart(2, '0')}</span><div><span>{names.get(leg.from)} <span aria-label="to">→</span> {leg.to === TREASURY ? "Treasury fee reservation" : names.get(leg.to)}</span><strong>{amount(leg)}</strong></div></li>)}</ol>;
 }
 function FeeQuote({ fit, orders }: { fit: Fit; orders: Order[] }) {
   return fit.fee && <dl className="live-fee-quote"><div><dt>Gross payout</dt><dd>{amount({ resource: fit.fee.resource, quantity: fit.fee.gross })}</dd></div><div><dt>Success fee</dt><dd>{amount({ resource: fit.fee.resource, quantity: fit.fee.amount })}</dd></div><div><dt>Net to {orders.find(o => o.id === fit.fee!.recipient)?.name}</dt><dd>{amount({ resource: fit.fee.resource, quantity: fit.fee.net })}</dd></div></dl>;

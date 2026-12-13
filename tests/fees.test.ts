@@ -29,7 +29,7 @@ test("Jules net 1200 CKB needs gross 1210, and the matcher allocates the exact g
   }
   const group = [jules, order("buyer", { CKB: 1210 }, { laptop: 1 })];
   const fit = verifyFit(group)!;
-  assert.equal(fit.id, "ckb10:buyer~jules");
+  assert.equal(fit.id, "wallet:ckb10:buyer~jules");
   assert.deepEqual(fit.fee, {
     policy: "ckb10",
     resource: CKB_RESOURCE,

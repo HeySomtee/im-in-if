@@ -1,3 +1,4 @@
+import { walletPeerUpgrade } from "./wallet-peer.ts";
 import { liveUpdates } from "./live.ts";
 import { tradeAudience, tradeInbox } from "./trade-inbox.ts";
 import { fitMembers } from "../matching/fee.ts";
@@ -14,7 +15,7 @@ import { WalletProofs } from '../payments/wallet-proofs.ts';
 import { FiberService, readFiberConfig } from "../payments/service.ts";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { Conflict, Denied, NotFound, Store } from "./store.ts";
@@ -33,9 +34,21 @@ const assistance = new Assistance(store, negotiation, new Models({ openai: proce
 const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY });
 const providers = new Providers(store, prices);
 const walletProofs = new WalletProofs(store);
-const fiber = new FiberService(store, readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json"));
+const fiberConfig = readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json");
+const fiber = new FiberService(store, fiberConfig);
+const publicPeer = fiberConfig && (!transport.hosted || process.env.IF_MANAGED_FIBER === "1") ? {
+  address: transport.hosted ? "/dns4/" + new URL(transport.publicOrigin).hostname + "/tcp/443/wss" : "/ip4/127.0.0.1/tcp/" + transport.port + "/ws",
+  pubkey: fiberConfig.wallets.find(w => w.id === fiberConfig.protocolWallet)!.pubkey,
+} : null;
 const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
 store.backfillTradeReviews();
+// A restart resumes only fee collection that every participant already authorized.
+let resumingCheckouts = false;
+const checkoutTimer = setInterval(async () => {
+  if (resumingCheckouts) return;
+  resumingCheckouts = true;
+  try { await fiber.personal.resume(); await currencyFits.syncPersonalInventory(); } catch { console.error("Pending checkout collection will retry."); } finally { resumingCheckouts = false; }
+}, 15_000).unref();
 const root = resolve("dist");
 const port = transport.port;
 const types: Record<string, string> = {
@@ -69,13 +82,18 @@ const http = createServer((req, res) => {
     });
   });
 });
-const live = liveUpdates(http, req => {
+function socketIdentity(req: IncomingMessage) {
   if (req.headers.origin !== transport.origin(req)) return null;
   const token = req.headers.cookie?.match(/(?:^|;\s*)if_session=([a-f0-9]{64})(?:;|$)/)?.[1];
   if (!token || !accounts.recognizes(token) || accounts.ended(token)) return null;
   if (transport.hosted) budget.take("read");
   return { actor: accounts.session(token).actor, active: () => !accounts.ended(token) };
-}, dev);
+}
+const live = liveUpdates(http, socketIdentity, dev, publicPeer ? walletPeerUpgrade(req => {
+  const identity = socketIdentity(req);
+  if (!identity || !participants.status(identity.actor).admitted) return null;
+  return { actor: identity.actor, active: () => identity.active() && participants.status(identity.actor).admitted };
+}) : undefined);
 const afterWrite = new WeakMap<ServerResponse, (result: unknown) => void>();
 const publicTradeWrite = /^\/api\/(?:orders|rooms|withdraw|approve|trades\/adjust|openings\/(?:share|counter|respond|connect|close)|providers\/(?:save|pause))$/;
 const vite = dev
@@ -134,6 +152,12 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
   const origin = transport.origin(req);
   const url = new URL(req.url ?? "/", origin);
+  if (url.pathname === "/wallet") {
+    res.setHeader("Cross-Origin-Opener-Policy","same-origin");
+    res.setHeader("Cross-Origin-Embedder-Policy","credentialless");
+    res.setHeader("Cache-Control","no-store");
+    if (transport.hosted) res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://testnet.ckbapp.dev https://testnet.ckb.dev wss:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+  }
   if (req.method === "POST") transport.mutation(req, origin);
   if (url.pathname.startsWith("/api/")) {
     if (transport.hosted) budget.take(req.method === "POST" ? "write" : "read");
@@ -146,6 +170,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.headers["x-if-actor"] && req.headers["x-if-actor"]!==actor)throw new Conflict("Your account changed in another tab. Reload this page before continuing.");
     if(session.fresh && req.headers.cookie?.includes("if_session=") && url.pathname!=="/api/session")throw new Denied("This browser session ended. Reload to continue.");
     if(session.fresh)sessionCookie(res,session);
+    if(req.method==="GET" && url.pathname==="/api/checkout/network") { participants.require(actor); return json(res,200,{peer:publicPeer,assets:fiber.assets,actor}); }
     if(req.method==='GET' && url.pathname==='/api/currency-fits')return json(res,200,currencyFits.list(actor,Number(url.searchParams.get("offset")??0)));
     if(req.method==='GET' && url.pathname==='/api/currency-fit')return json(res,200,currencyFits.get(actor,field(url.searchParams.get('id'),'currency Fit')));
     if(req.method==='GET' && url.pathname==='/api/fiber/assets')return json(res,200,fiber.capabilities());
@@ -174,6 +199,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
           url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined, {q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),mine:url.searchParams.get('mine')==='1',agreementOffset:Number(url.searchParams.get('agreementOffset')??0),matches:url.searchParams.get('matches')!=='0'}),
       );
     if (req.method === "GET" && url.pathname === "/api/wallet") return json(res,200,walletProofs.snapshot(actor));
+    if (req.method === "GET" && url.pathname === "/api/checkout") {
+      participants.require(actor);
+      return json(res,200,await fiber.personal.snapshot(actor,field(url.searchParams.get("agreement"),"agreement",2048)));
+    }
     if (req.method === "GET" && url.pathname === "/api/fiber")
       return json(res, 200, await fiber.snapshot(actor, url.searchParams.get("agreement") || undefined));
     if (req.method !== "POST")
@@ -191,7 +220,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       if (url.pathname.startsWith("/api/currency-fits/") && result && typeof result === "object" && "members" in result && Array.isArray(result.members)) {
         for (const member of result.members) audience.add(member.actor);
       }
-      if (url.pathname.startsWith("/api/fiber/") && typeof input.agreement === "string") {
+      if ((url.pathname.startsWith("/api/fiber/") || url.pathname.startsWith("/api/checkout/")) && typeof input.agreement === "string") {
         const agreement = store.agreementForMembers(fitMembers(input.agreement));
         if (agreement?.members.some(member => member.actor === actor)) for (const member of agreement.members) audience.add(member.actor);
       }
@@ -236,6 +265,23 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         return json(res,200,await walletProofs.verify(actor,field(input.id,'wallet challenge'),input.signature));
       case "/api/wallet/disconnect":
         walletProofs.disconnect(actor);break;
+      case "/api/checkout/hold":
+        await fiber.personal.prepareHold(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128)); break;
+      case "/api/checkout/invoice":
+        await fiber.personal.registerInvoice(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.invoice,"Fiber invoice",8192)); break;
+      case "/api/checkout/replace-expired":
+        if(input.confirm!==true) throw new InputError("Check that the original payment has a final unpaid outcome.");
+        await fiber.personal.agreeToReplace(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"payment hash",66)); break;
+      case "/api/checkout/pay-invoice":
+        return json(res,200,await fiber.personal.releaseInvoice(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"reviewed invoice hash",66)));
+      case "/api/checkout/proof":
+        await fiber.personal.prove(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"payment hash",66),field(input.proof,"payment proof",66)); break;
+      case "/api/checkout/confirm":
+        if(input.confirm!==true) throw new InputError("Confirm your exchange is complete.");
+        await fiber.personal.confirm(actor,field(input.agreement,"agreement",2048)); break;
+      case "/api/checkout/cancel":
+        if(input.confirm!==true) throw new InputError("Confirm release of the fee reservation.");
+        await fiber.personal.cancel(actor,field(input.agreement,"agreement",2048)); break;
       case "/api/fiber/pair":
         fiber.pair(actor, field(input.wallet, "wallet"), field(input.code, "pairing code", 128));
         break;
@@ -276,7 +322,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== "GET" && req.method !== "HEAD")
     return json(res, 405, { error: "Unsupported method." });
   const file =
-    url.pathname === "/"
+    ["/", "/wallet", "/fund-wallet"].includes(url.pathname)
       ? resolve(root, "index.html")
       : resolve(root, "." + url.pathname);
   if (
@@ -285,8 +331,17 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   )
     return json(res, 404, { error: "Missing page." });
   try {
-    const bytes = await readFile(file);
+    const compiled = /-[A-Za-z0-9_-]{8}[.](?:js|css|woff2?)$/.test(file);
+    let encoded = false;
+    if (compiled && file.endsWith(".js") && existsSync(file + ".br")) {
+      res.setHeader("Vary","Accept-Encoding");
+      encoded = (req.headers["accept-encoding"] ?? "").split(",").some(token => /^br(?:\s*;\s*q=(?:1(?:\.0+)?|0\.\d*[1-9]\d*))?$/i.test(token.trim()));
+    }
+    const bytes = await readFile(encoded ? file + ".br" : file);
+    if (compiled) res.setHeader("Cache-Control","public, max-age=31536000, immutable");
+    if (encoded) res.setHeader("Content-Encoding","br");
     res.writeHead(200, {
+      "content-length": bytes.length,
       "content-type": types[extname(file)] ?? "application/octet-stream",
     });
     res.end(req.method === "HEAD" ? undefined : bytes);
@@ -299,6 +354,7 @@ http.requestTimeout = 30000;
 http.maxRequestsPerSocket = 200;
 http.listen(port, transport.bind, () => console.log("I’m In If → " + (transport.publicOrigin || "http://127.0.0.1:" + port)));
 function shutdown() {
+  clearInterval(checkoutTimer);
   live.close();
   http.close(() => { store.db.close(); process.exit(0); });
   setTimeout(() => process.exit(1), 10000).unref();

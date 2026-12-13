@@ -6,6 +6,7 @@ import {
   type FiberAsset,
 } from "./assets.ts";
 import { createHash, randomBytes } from "node:crypto";
+import { PersonalPayments } from "./personal.ts";
 import { readFileSync } from "node:fs";
 import type { Agreement } from "../server/store.ts";
 import { Store, Conflict, Denied } from "../server/store.ts";
@@ -144,6 +145,7 @@ export class FiberService {
   private config: Config | null;
   private adapter: FiberAdapter;
   readonly assets: FiberAsset[];
+  readonly personal: PersonalPayments;
   constructor(
     store: Store,
     config: Config | null,
@@ -154,6 +156,7 @@ export class FiberService {
     this.config = config;
     this.adapter = adapter;
     this.assets = assetRegistry(config?.assets);
+    this.personal = new PersonalPayments(store,this.assets,config?.wallets.find(w=>w.id===config.protocolWallet),adapter,config?.wallets);
     this.store.configureAssets(
       this.assets.map((a) => a.resource),
       this.assets.filter((a) => a.typeScript).map((a) => a.symbol),
@@ -172,6 +175,7 @@ export class FiberService {
     const agreement = JSON.parse(String(row.record)) as Agreement;
     if (!agreement.members.some((o) => o.actor === actor))
       throw new Denied("Only participants can manage this agreement.");
+    if (agreement.fit.checkout) throw new Conflict("Use your own Fiber wallet for this checkout. Demo nodes cannot pay it.");
     return agreement;
   }
   private wallet(actor: string): Wallet | undefined {
@@ -191,7 +195,8 @@ export class FiberService {
       missing: ["USDT", "USDC", "CWBTC"].filter(
         (symbol) => !this.assets.some((a) => a.symbol === symbol),
       ),
-      custody: "server-operated",
+      custody: "participant-funded",
+      archiveCustody: "operator-funded testnet rehearsal",
       atomic: false,
     };
   }

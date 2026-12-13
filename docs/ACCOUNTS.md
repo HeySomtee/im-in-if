@@ -4,7 +4,7 @@ Open **Account** or **Join or sign in** at `/#account`. Guests can try the examp
 
 ## Recovery key
 
-Generate a key, copy it into a password manager, confirm that you saved it, then activate it. The key appears only while you are saving it; the server stores its SHA-256 digest. The key grants access to the account and any historically paired rehearsal wallet. The personal payment wallet has a separate passphrase and browser-local state. Treat it as a password. Never include it in screenshots, URLs, logs or source control.
+Generate a key, copy it into a password manager, confirm that you saved it, then activate it. The key appears only while you are saving it; the server stores its SHA-256 digest. The key grants access to the account and any historically paired rehearsal wallet. The in-app payment wallet is prepared automatically and has separate browser-local state. Older payment wallets retain their passphrase. An account recovery key does not restore payment keys or channel state. Treat the account key as a password. Never include it in screenshots, URLs, logs or source control.
 
 In another browser open Account access, enter the saved key and explicitly switch accounts. Published IFs, approvals, provider records and node pairing belong to the recovered account. Accounts are never merged. Unpublished drafts are stored only on the device, scoped by account. The first upgraded browser session adopts its existing cookie identity and local drafts without changing published records.
 

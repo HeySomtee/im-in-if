@@ -11,7 +11,10 @@ import {
   recoverDepositKey,
   saveWalletRecord,
   walletRecord,
+  walletMode,
 } from "./wallet-vault";
+import { rememberedWallet } from "./wallet-connection";
+import { preparePaymentWallet } from "./payment-wallet-setup";
 import { assetAmount } from "./asset-display";
 import "./personal-checkout.css";
 
@@ -36,6 +39,7 @@ export default function WalletFunding() {
   const [assets, setAssets] = useState<FiberAsset[]>([]),
     [assetId, setAssetId] = useState(""),
     [all, setAll] = useState(false);
+  const [device, setDevice] = useState(false);
   const [pass, setPass] = useState(""),
     [file, setFile] = useState<File | null>(null),
     [unlocked, setUnlocked] = useState(false);
@@ -75,10 +79,12 @@ export default function WalletFunding() {
         setAssets(supportedAssets);
         setAssetId(supportedAssets[0]?.resource ?? "");
         if (!recovery) {
+          await preparePaymentWallet(session.actor);
+          setDevice((await walletMode(session.actor)) === "device");
           const target = await walletRecord<string>("address/" + session.actor);
           if (!target?.startsWith("ckt1"))
             throw Error(
-              "Create or unlock your payment wallet on this device first. A recovery file can restore access to an existing deposit.",
+              "Open your in-app wallet first. Use its existing passphrase if requested.",
             );
           if (!live) return;
           setAddress(target);
@@ -91,6 +97,14 @@ export default function WalletFunding() {
         await controller.refresh(
           rpc.value,
           (list) => {
+            const saved = rememberedWallet();
+            const preferred = list
+              .find((w) => w.name === saved?.wallet)
+              ?.signers.find((s) => s.name === saved?.signer);
+            if (live && preferred)
+              setSelected(
+                (current) => current || saved!.wallet + " · " + preferred.name,
+              );
             if (live)
               setChoices(
                 list.flatMap((w) =>
@@ -312,18 +326,33 @@ export default function WalletFunding() {
                 />
               </label>
             )}
-            <label>
-              Wallet passphrase
-              <input
-                required
-                type="password"
-                autoComplete="current-password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-              />
-            </label>
-            <Action primary type="submit" disabled={busy}>
-              {backup ? "Download encrypted deposit key" : "Unlock deposit key"}
+            {(!device || backup || recovery) && (
+              <label>
+                {device && backup
+                  ? "Recovery-file password"
+                  : "Wallet passphrase"}
+                <input
+                  required
+                  type="password"
+                  autoComplete={
+                    device && backup ? "new-password" : "current-password"
+                  }
+                  minLength={backup ? 12 : 1}
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                />
+              </label>
+            )}
+            <Action
+              primary
+              type="submit"
+              disabled={busy || (!recovery && !address)}
+            >
+              {backup
+                ? "Download encrypted deposit key"
+                : device
+                  ? "Continue to withdrawal"
+                  : "Unlock deposit key"}
             </Action>
           </form>
         </section>

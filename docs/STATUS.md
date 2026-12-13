@@ -1,5 +1,12 @@
 # Current handoff — December 13, 2026
 
+## Wallet access correction — December 13
+
+The wallet header now shows the external wallet’s balance, shortened address and copy control; phone users find them under Wallets. An already authorized connector restores on refresh. Admitted accounts automatically receive an unfunded browser-local wallet, and existing password-protected identities remain unchanged. The [short E2E guide](E2E_GUIDE.md) now begins with UTXO connection, in-app wallet access and Add funds.
+
+[Wallet evidence](design/studies/wallet-access.md) covers actual browser storage/cryptography, a real unfunded Fiber node, identity preservation after refresh, backup recovery and desktop/phone layouts. The external provider was injected for repeatable no-spend tests; installed-wallet signing, funded personal payouts and a new currency exchange remain separate owner checks.
+
+
 ## Participant-funded checkout
 
 [Render](https://im-in-if-8lka.onrender.com/wallet) is running the application from [release #68](https://github.com/HeySomtee/im-in-if/pull/68), commit `48af17d60956ba49b8a61a26ffe0c933b0b8807e`. After deployment a fresh, disposable 390px Edge profile used an admitted rehearsal account to create a personal wallet, connect to the hosted Fiber peer over WSS, and lock the wallet. Health, the funding page, wallet isolation headers and configured CKB/cWBTC assets passed. Read-only agreement requests recovered all five historical paid records. This verification opened zero channels and sent zero payments. The first customer-funded payout, fee collection, currency exchange and installed-wallet funding signatures still require funded accounts. [Checkout design study](design/studies/participant-checkout.md)

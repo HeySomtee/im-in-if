@@ -1,6 +1,6 @@
 ﻿# CKB wallets
 
-The app has a lazy-loaded native wallet chooser backed by `@ckb-ccc/ccc` 1.3.8 and server verification using `@ckb-ccc/shell` 1.4.0. It uses shared Action controls and the existing wallet popover rather than importing a second UI theme. The CCC bundle loads only when the user opens CKB wallet connection.
+The app has a lazy-loaded native wallet chooser backed by `@ckb-ccc/ccc` 1.3.8 and server verification using `@ckb-ccc/shell` 1.4.0. It uses shared Action controls and the existing wallet popover rather than importing a second UI theme. CCC loads for discovery, connection restoration or deposit-address preparation. The Fiber node starts only on the payment-wallet page.
 
 | Wallet | Integration | Verification here |
 | --- | --- | --- |
@@ -14,25 +14,29 @@ These are supported adapter integrations, not claims that every wallet has been 
 
 ## What connecting does
 
-Connect to a CKB **testnet** account, inspect its address and balance, optionally sign an ownership challenge, or disconnect. An account change clears the active address/proof and asks for reconnection. A five-minute nonce is scoped to origin/browser, consumed once and limited to five invalid verification attempts. CKB signatures are tested using an ephemeral unfunded key; no user's keys are accessed by the app.
+At the top of the desktop app, **Connect wallet** opens the chooser. On a phone, use **Wallets**. Select **UTXO Global Wallet**, **JoyID**, or another available adapter. The connected desktop header shows on-chain balance, shortened address and copy control; phone users see them inside Wallets. The address control opens wallet actions.
 
-The server stores signed identity, scheme and verification time, not a private key or complete signature. A successful proof does not certify a client-supplied CKB address, migrate existing IFs to a new identity, authorize a payment, fund a channel or recover a browser session. For a funded exchange, open the personal payment wallet and explicitly authorize each spend there.
+The chooser remembers only provider and signer names. Refresh checks existing permission without requesting a connection or signature. A revoked, locked or absent provider is not shown as connected. **Disconnect wallet** clears the preference. Account sign-in remains a signed-message flow; its HTTP-only session cookie survives refresh.
 
 ## Fund a personal payment wallet
 
-Keep the buyer and seller in separate browser profiles. Sign into the intended account before opening **Wallets → My personal payment wallet**. The testnet wallet runs in its own secure tab and keeps its identity and channel state in that browser profile. Save the passphrase in a password manager. Keep the profile intact while it holds funds.
+Use separate browser profiles for buyer and seller. Each admitted account automatically gets an unfunded in-app identity in that profile. **Wallets → In-app wallet** opens it; on desktop, open the menu through **Connect wallet** or your shortened address. There is no new-wallet form. Existing passphrase-protected wallets keep their keys and unlock form.
 
-1. Choose **Create wallet** and set a wallet passphrase, or **Unlock wallet** for an existing wallet. Under **Funding and channels**, check that the app’s testnet peer is connected. If needed choose **Connect testnet peer**.
-2. Open **Fund my payment wallet → Fund with a CKB wallet**. Select the configured asset and your installed testnet signer, enter the amount and choose **Review transfer**. Check the source, destination, fee and total before choosing **Sign in my wallet**. Confirm only the transaction you reviewed. **View transaction** opens its on-chain record. You can also use **Copy my address** and send the desired supported testnet asset to that address from your own wallet.
-3. Once the deposit confirms, return to **Your payment wallet → Open a payment channel**. Choose **Channel asset**, enter **Amount to commit** and review **Your CKB testnet return address** (prefilled with your personal wallet address), then **Review channel funding**. Check the amount and return address before pressing **Commit** with the displayed amount. Leave enough on-chain CKB for the cell reserve and transaction fee. A token channel also needs that exact token.
-4. Under **Requested channel**, choose **Copy channel request** and share it with the pilot operator. It contains the public channel reference and your Fiber node ID. Ask them to review the channel and supply the required receiving liquidity. Wait for the peer to accept and the funding transaction to confirm. [Operator instructions](HOSTING.md#provide-receiving-liquidity-for-a-participant) A ready channel shows both sides’ usable balances after reserves. The local side supplies outgoing payments and the peer side supplies incoming payments. Once funding is ready, choose **Lock wallet** before leaving this page. At checkout, use **Open my payment wallet** on the agreement to unlock this same wallet with that Fit already selected. Each browser profile runs one wallet tab at a time.
-5. After the exchange, expand the ready channel and choose **Close channel to my return address**, then **Confirm closure to return address**. The remaining channel funds return cooperatively to the address supplied at opening, subject to on-chain confirmation.
+1. In **In-app wallet**, choose **Add funds**. Select your signer under **Funding wallet**, enter the testnet asset and amount, then **Review transfer → Sign in my wallet**. Check and approve the transaction in UTXO Global or JoyID. **View transaction** opens its on-chain record. Alternatively, **Copy my address** supplies the receiving address for the [testnet faucet](https://faucet.nervos.org/).
+2. After the deposit confirms, return to the in-app wallet. Open **Open a payment channel**, choose **Channel asset**, enter **Amount to commit**, check **Your CKB testnet return address**, then **Review channel funding → Commit** with the displayed amount. Leave enough CKB for cell reserves and the on-chain fee. A token channel also needs that exact token.
+3. Under **Requested channel**, use **Copy channel request**. The pilot operator follows the [review/accept instructions](HOSTING.md#provide-receiving-liquidity-for-a-participant) and provides receiving capacity. Wait for a ready channel. Its local usable balance funds outgoing payments; the peer's usable balance provides incoming capacity.
+4. Choose **Close wallet** before returning to the app; older wallets use **Lock wallet**. On an approved Fit, **Open my payment wallet** opens the same wallet with the correct trade selected. One browser profile can run one payment-wallet tab at a time.
+5. After exchanging, expand a ready channel and choose **Close channel to my return address → Confirm closure to return address**. Remaining funds return cooperatively to the reviewed address after on-chain confirmation.
 
-For an on-chain balance outside a channel, choose **Withdraw on-chain funds → Unlock deposit key**, select the asset, enter your own testnet address and amount, then choose **Review transfer → Confirm withdrawal**.
+Funds outside a channel can be withdrawn through **Withdraw on-chain funds**. New wallets use **Continue to withdrawal**; older wallets need **Unlock deposit key**. Review the destination, asset, amount and fee before **Confirm withdrawal**. Connecting or preparing a wallet does not transfer money or open a channel.
 
-To back up deposits, choose **Back up deposit key**, enter the wallet passphrase and select **Download encrypted deposit key**. In a fresh browser, choose **Recover on-chain funds**, load the saved file under **Encrypted deposit key**, enter the same passphrase and choose **Unlock deposit key**. **Transfer details** lets you send recovered deposits to your own testnet address. An active channel also needs its original live state.
+## Local protection and recovery
 
-An account recovery key restores app access. It cannot reconstruct a lost payment-wallet passphrase or channel database. For an uncertain payment, return to the original Fit and use **Check my payment receipt**. For an uncertain on-chain deposit, check the original transaction before funding again. [Owner checkout walkthrough](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) · [Fiber browser node](https://www.fiber.world/docs/build/sdk/wasm-node)
+Automatic preparation generates two independent secp256k1 keys and encrypts them with an account-bound, nonextractable AES key in IndexedDB. This is browser-local storage, not an OS keystore or passkey. Site scripts can use the key; it does not protect against compromised same-origin code or browser access. It adds no server custody. Atomic insertion preserves the existing identity across simultaneous tabs and never replaces a legacy passphrase-encrypted record.
+
+**Back up deposit key** downloads an encrypted recovery file. New wallets ask for a **Recovery-file password** of at least 12 characters; existing wallets use their original passphrase. Keep the file and password separately. It restores only the on-chain deposit key, not live Fiber channel state. Keep the original browser profile while channels are open. Signing into the same app account on another device does not restore its browser wallet.
+
+For uncertain payments, reopen the original Fit and choose **Check my payment receipt**. For uncertain deposits, inspect the original transaction before funding again. [Short owner test](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) · [Fiber browser node](https://www.fiber.world/docs/build/sdk/wasm-node)
 
 ## Account access
 

@@ -5,6 +5,12 @@ type Envelope = {
   iv: Uint8Array<ArrayBuffer>;
   sealed: ArrayBuffer;
 };
+type DeviceEnvelope = {
+  mode: "device";
+  key: CryptoKey;
+  iv: Uint8Array<ArrayBuffer>;
+  sealed: ArrayBuffer;
+};
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("im-in-if-personal-testnet-v1", 1);
@@ -69,14 +75,17 @@ export async function walletKeys(
 ) {
   const id = "identity/" + actor,
     aad = encoder.encode("im-in-if/testnet/v1/" + actor);
-  const existing = await walletRecord<Envelope>(id);
+  const existing = await walletRecord<Envelope | DeviceEnvelope>(id);
   if (existing) {
     if (create)
       throw Error(
         "This account already has a payment wallet in this browser. Unlock it.",
       );
     try {
-      const key = await wrappingKey(pass, existing.salt);
+      const key =
+        "mode" in existing
+          ? existing.key
+          : await wrappingKey(pass, existing.salt);
       return new Uint8Array(
         await crypto.subtle.decrypt(
           { name: "AES-GCM", iv: existing.iv, additionalData: aad },
@@ -86,7 +95,9 @@ export async function walletKeys(
       );
     } catch {
       throw Error(
-        "Unable to unlock this payment wallet. Check your wallet passphrase.",
+        "mode" in existing
+          ? "This browser could not unlock its saved wallet. Keep this profile and use your deposit-key backup for on-chain recovery."
+          : "Unable to unlock this payment wallet. Check your wallet passphrase.",
       );
     }
   }
@@ -107,6 +118,63 @@ export async function walletKeys(
   );
   await saveWalletRecord(id, { salt, iv, sealed }, true);
   return bytes;
+}
+
+/** Prepare an unfunded identity once; never start a node or authorize a spend. */
+export async function provisionWallet(actor: string) {
+  if (!actor) throw Error("Sign in before opening your wallet.");
+  const id = "identity/" + actor;
+  if (await walletRecord(id)) return;
+  const key = await crypto.subtle.generateKey(
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const raw = new Uint8Array(64);
+  const order = BigInt(
+    "0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141",
+  );
+  // Both identities use valid independent secp256k1 scalars.
+  for (const offset of [0, 32]) {
+    let scalar: Uint8Array<ArrayBuffer>, value: bigint;
+    do {
+      scalar = crypto.getRandomValues(new Uint8Array(32));
+      value = BigInt(
+        "0x" +
+          Array.from(scalar, (b) => b.toString(16).padStart(2, "0")).join(""),
+      );
+    } while (value === 0n || value >= order);
+    raw.set(scalar, offset);
+    scalar.fill(0);
+  }
+  try {
+    const sealed = await crypto.subtle.encrypt(
+      {
+        name: "AES-GCM",
+        iv,
+        additionalData: encoder.encode("im-in-if/testnet/v1/" + actor),
+      },
+      key,
+      raw,
+    );
+    try {
+      await saveWalletRecord(id, { mode: "device", key, iv, sealed }, true);
+    } catch (error) {
+      // IDB add is atomic across tabs. Keep the winner, including legacy wallets.
+      if (!(await walletRecord(id))) throw error;
+    }
+  } finally {
+    raw.fill(0);
+  }
+}
+export async function walletMode(
+  actor: string,
+): Promise<"device" | "passphrase" | "missing"> {
+  const record = await walletRecord<Envelope | DeviceEnvelope>(
+    "identity/" + actor,
+  );
+  return !record ? "missing" : "mode" in record ? "device" : "passphrase";
 }
 
 export async function onchainKey(actor: string, passphrase: string) {
@@ -135,6 +203,8 @@ function bytes(text: unknown, length: number) {
   return Uint8Array.from(text.match(/../g)!, (b) => parseInt(b, 16));
 }
 export async function exportDepositKey(actor: string, passphrase: string) {
+  if (passphrase.length < 12)
+    throw Error("Use at least 12 characters for the recovery-file password.");
   const raw = await onchainKey(actor, passphrase);
   try {
     const salt = crypto.getRandomValues(new Uint8Array(16)),

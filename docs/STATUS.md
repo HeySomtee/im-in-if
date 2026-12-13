@@ -1,8 +1,16 @@
-# Current handoff — December 12, 2026
+# Current handoff — December 13, 2026
+
+## Participant-funded checkout
+
+The current source gives each participant a personal testnet wallet. Each payer authorizes their outgoing leg. For a 1,210 CKB gross Fit, checkout reserves 10 on Fiber and sends the primary recipient 1,200 net. Collection requires payout proofs and every participant’s confirmation. The two December 10 rehearsals below used a different, operator-funded checkout. [Payment contract](FIBER_PRODUCT_CONTRACT.md) · [Single owner pass](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets)
+
+The personal split has local adapter-level regression coverage for multiple contributors, incorrect proofs, cancellation, expiry, token-only payments and a lost treasury-settlement response. In Edge, a fresh payment wallet was created, locked and unlocked. The encrypted deposit-key file recovered the same public address in a separate profile with the correct passphrase and rejected an incorrect one. This recovery test moved zero funds. A fresh funded personal-wallet testnet Fit, installed-wallet funding signatures and owner acceptance are separate evidence gates. [Checkout regressions](../tests/personal-checkout.test.ts)
+
+Desktop (1366px) and phone (390px) browser checks covered landing, rooms, account, trades, rates, providers, currency Fits and an approved checkout. All sixteen views fit their viewport. The Impeccable pass aligned payment headings, grouped each payer’s approved total with its included fee and moved wallet actions behind the unlock step. An unfunded Edge wallet connected to an independently observed native testnet peer. CKB and exact test cWBTC channel requests reached an unfunded test peer and waited for approval. These checks moved zero funds. All 123 tests, type checking, the production build, and the isolated documentation smoke passed locally.
 
 ## Currency exchange verification and demo footage — December 12
 
-The [video direction](../recordings/README.md#film-the-currency-exchange-in-portrait) calls for portrait phone footage from the saved quote through the treasury receipt. At 22:02 Lagos, an isolated 390 × 844 touch browser opened the provider’s shared output inventory and fulfilled quote on Render, read the gross/fee/net breakdown and expanded the three receipts from a prepared participant account. The two payouts and fee each displayed the original payment hash and Success / Paid. At 21:44 Lagos, the three hosted Fiber nodes also confirmed the five existing native and currency rehearsal receipts. These read-only checks moved zero funds. The [owner’s next step](E2E_GUIDE.md#4-inspect-the-previously-settled-currency-swap) reopens the recorded exchange. Personal-wallet funding and the final film remain open.
+The [video direction](../recordings/README.md#film-the-currency-exchange-in-portrait) calls for portrait phone footage from the saved quote through the treasury receipt. At 22:02 Lagos, an isolated 390 × 844 touch browser opened the provider’s shared output inventory and fulfilled quote on Render, read the gross/fee/net breakdown and expanded the three receipts from a prepared participant account. The two payouts and fee each displayed the original payment hash and Success / Paid. At 21:44 Lagos, the three hosted Fiber nodes also confirmed the five existing native and currency rehearsal receipts. These read-only checks moved zero funds. The [archived receipt walkthrough](E2E_GUIDE.md#6-inspect-the-previously-settled-currency-swap) reopens the recorded exchange.
 
 ## Participant handoff — December 12
 
@@ -26,7 +34,7 @@ The [first-trade study](design/studies/first-trade.md) records revised landing, 
 
 The [22-second narrated opening](../recordings/opening/opening.mp4) is ready for the editor. A notebook for a pen demonstrates a direct two-person Fit. A repair shop then unlocks a five-person laptop trade. A separate concept illustration shows approval and the two provider-mediated Fiber payments. Editable motion, clean voice and synchronized English captions are linked in the [demo runbook](DEMO_RUNBOOK.md#required-story-opening--approximately-20-seconds). The full walkthrough, genuine receipt footage, owner review and final submission video are pending. “Bridge IF” remains a proposed name.
 
-## Hosted release verified
+## December 11 hosted release verification
 
 The invited testnet app is live at [im-in-if-8lka.onrender.com](https://im-in-if-8lka.onrender.com) on the approved Render Standard + 2 GB disk. The owner applied the plan, entered the four runtime secrets and registered the deployment SSH public key. Engineering release [PR #51](https://github.com/HeySomtee/im-in-if/pull/51), main `0e48d3e3f56f1ce731b462bf1e3fb555090beba7`, passed CI and the final 99-test Linux build. [Sanitized public-release evidence](evidence/render-release-20261211.json) records the December 11 deployment and its limits.
 
@@ -124,7 +132,7 @@ A blank `.env.example` now reserves OpenAI, Anthropic and two market-data API ke
 
 ## Fiber and wallet slice
 
-The fee is confirmed: **10 CKB per successfully completed Fit with a native CKB payout**, paid by the primary recipient from gross. Jules needs 1,210 gross for 1,200 net. Posting, unsettled Fits and no-CKB exchanges carry no fee. All payouts and every participant's completion confirmation must precede the separately authorized fee payment. The app does not enforce an atomic deduction or independently prove physical handover.
+The December 10 paired-node implementation used this policy: **10 CKB per successfully completed Fit with a native CKB payout**, paid by the primary recipient from gross. Jules needs 1,210 gross for 1,200 net. Posting, unsettled Fits and no-CKB exchanges carry no fee. All payouts and every participant's completion confirmation must precede the separately authorized fee payment. The app does not enforce an atomic deduction or independently prove physical handover.
 
 The in-app invoice, authorization, saved-hash recovery and receipt path is implemented against pinned Fiber v0.11.0-rc1. The owner-authorized 1,210 native testnet CKB payout and later 10 CKB fee both succeeded on December 10. Sender Success, recipient Paid and zero routing fee agree on both bound hashes. Two synthetic-obligation completion confirmations preceded the fee. The same receipts remained complete after app restart and read-only browser verification. [Sanitized evidence](evidence/FIBER_REHEARSAL.md). These two sends are complete; do not repeat them.
 
@@ -139,7 +147,7 @@ The adapter binds testnet UDT scripts and precision into invoices and persisted 
 Independent backend review returned **Ship for the local backend scope** after 25 focused payment/asset tests passed. It closed normalized aliases, third-asset routes, asynchronous stale terms, provider/protocol fee accounting, actionable route errors and lost-response/expiry recovery. Full local checks pass: **90 tests**, typecheck, build, 45-page documentation validation and isolated startup. The corrected 22-view browser run has zero axe A/AA findings, overflow or page errors and exercises lost replies, persistent errors, keyboard jumps and archived asset metadata. Independent UI review also returned **Ship** after verifying 320/390/1366 layouts, 44px phone actions and stale-modal safeguards with zero payment requests. Release checks are recorded in [the settlement study](design/studies/currency-settlement.md). No genuine USDT/USDC transfer, atomicity, external wallet funding or production custody claim follows from these tests.
 
 
-Wallets opens a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody remain open; local account recovery is implemented.
+At the original paired-node rehearsal, Wallets opened a shared-style CCC chooser with JoyID and UTXO Global first, followed by available compatible wallets. Address/balance and optional server-verified ownership proof are implemented. The wallet does not control or fund the separately paired server-operated Fiber node. Native-wallet external channel funding, production identity/custody remain open; local account recovery is implemented.
 
 Read [Fiber product contract](FIBER_PRODUCT_CONTRACT.md), [setup](FIBER_SETUP.md), [wallet support](WALLETS.md) and [payment/wallet study](design/studies/fiber-wallets.md). Private node data, codes, cookies and test databases remain ignored.
 
@@ -164,7 +172,7 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 ## Next gates
 
 1. External integration: the authorized native and official testnet cWBTC rehearsals are complete; preserve their receipt hashes and do not replay them. Genuine USDT/USDC routes remain outside the verified asset set.
-2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. External wallet-to-Fiber funding/self-custody remains outside this server-operated node architecture.
+2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. Use the separate personal wallet funding transaction, then check fresh user-funded receipts under the approved split.
 3. Release/submission: the fresh-checkout/Linux rehearsal and public Render migration, access and redeploy checks are complete. The consolidated owner E2E should include the real installed-wallet prompts, followed by corrections and final demo recording. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 
 Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.

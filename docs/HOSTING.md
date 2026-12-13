@@ -6,7 +6,7 @@ The owner chose Render for the hosted app. The owner approved Standard plus a 2 
 
 `render.yaml` selects one Docker web service on the Standard alias (1 CPU, 2 GB RAM), with a 2 GB persistent disk at `/var/data`. Render's [current plan mapping](https://render.com/articles/set-up-self-hosted-github-actions-runners-on-render#3-choose-a-compute-plan) lists $25/month for this compute tier; [disk pricing](https://render.com/pricing) adds $0.25/GB/month, so the prepared 2 GB disk makes the base $25.50/month before bandwidth, other usage and tax. The owner approved and applied this plan. Review current dashboard charges before creating or changing resources.
 
-Keep the existing SQLite database on this disk rather than introducing a PostgreSQL/Neon migration during the release. This is a single-instance invited testnet demo. Do not enable horizontal scaling. The same container can supervise the three private Fiber nodes; only the web port is exposed. Node RPC/P2P stay on loopback. Render's [persistent disks](https://render.com/docs/disks) preserve state across deploys and prevent simultaneous disk-owning instances; deploys can interrupt access briefly.
+Keep the existing SQLite database on this disk rather than introducing a PostgreSQL/Neon migration during the release. This is a single-instance invited testnet demo. Do not enable horizontal scaling. The same container can supervise the three private Fiber nodes; only the web port is exposed. Node RPC stays on loopback. Admitted participants reach one fixed Fiber P2P listener over the app’s same-origin WebSocket connection. Channel funding requires a separate decision. Render's [persistent disks](https://render.com/docs/disks) preserve state across deploys and prevent simultaneous disk-owning instances; deploys can interrupt access briefly.
 
 The [Dockerfile](../Dockerfile) installs pinned Node 24.14.0 and checksum-verifies the official Fiber v0.11.0-rc1 Linux binary. Its allowlisted build context excludes `.env`, databases, node stores, screenshots and runner credentials. It runs as the unprivileged `node` user, with a private mode0700 home SSH directory for Render-managed shell access. Model keys are runtime environment secrets and never build arguments.
 
@@ -50,11 +50,30 @@ The command writes codes to a new private mode0600 file, never stdout. Deliver i
 
 Revoke the batch with `node scripts/participants.ts revoke /var/data/PRIVATE-INVITES.json`. Revoked accounts cannot mutate even after recovery or presenting another code. Local mode stays usable without invitations. Hosted session creation, rotations, reads/writes and invalid claims are bounded; these are single-instance demo limits, not an internet-scale identity service.
 
+## Provide receiving liquidity for a participant
+
+An admitted person can request a channel from their unlocked browser wallet. The treasury peer waits for an operator decision on each request. A contribution here is the peer’s channel liquidity. The customer still funds and approves the purchase and the provider supplies any outgoing token.
+
+In the private Render service shell, with the service’s existing `FIBER_CONFIG` and `IF_DATA_DIR`, list pending requests. Match the exact customer node key, temporary channel ID and asset with the intended participant. The review command is read-only. Use the amount the operator is prepared to contribute in human asset units. CKB cell reserves and on-chain fees may also be required.
+
+```sh
+node scripts/peer-liquidity.ts list
+node scripts/peer-liquidity.ts review TEMPORARY_ID CUSTOMER_NODE_PUBKEY ASSET_SYMBOL PEER_CONTRIBUTION
+```
+
+Only after budget and participant approval, run the following command with the exact digest from that review. It authorizes that single channel contribution. A mismatch requires a fresh review. Auto-accept stays disabled for CKB and UDT channels.
+
+```sh
+node scripts/peer-liquidity.ts accept TEMPORARY_ID CUSTOMER_NODE_PUBKEY ASSET_SYMBOL PEER_CONTRIBUTION REVIEW_DIGEST
+```
+
+Watch the original channel until funding confirms and each wallet reports a ready channel. The command’s `customerChannelBalance` is the customer’s channel balance after reserves. For example, a test request for 500 CKB reported 400 CKB on that side. Read each channel’s actual balances before counting its sending or receiving capacity. A market quote or publicly displayed inventory cannot supply a missing balance. If the accept response is uncertain, inspect the original node state and private `IF_DATA_DIR/peer-liquidity` decision record. Leave that record in place. [Operator command](../scripts/peer-liquidity.ts) · [Participant wallet steps](WALLETS.md#fund-a-personal-payment-wallet)
+
 ## Operating boundary
 
 Sessions use HttpOnly/Secure/SameSite=Strict cookies. Requests validate the canonical host and origin; proxy headers cannot select a signing domain. CSP, HSTS and other response headers are applied in hosted mode. Browser CSP compatibility and actual installed JoyID/UTXO Global prompts must be verified on the public origin; ephemeral signing tests do not prove an installed wallet.
 
-Fiber custody stays with the operator. The release uses already funded testnet channels. Participant invitations and account signatures do not fund a node, expose keys or authorize payments. External-wallet channel funding and a general custodial deposit/withdrawal product are not implemented. Use only synthetic/demo obligations and testnet funds for this release.
+New payment wallets run in the participant’s browser on the isolated `/wallet` page. The `/fund-wallet` page lets an external CKB wallet review and sign an on-chain deposit. Each participant needs their own test assets and directional channel liquidity. The hosted peer and treasury receive participant connections and reserve and collect success fees. The original server-operated wallets retain the December 10 rehearsal records. [Payment wallet](WALLETS.md) · [Fee rules](FIBER_PRODUCT_CONTRACT.md)
 
 Back up the SQLite database and complete stopped Fiber state as separate private artifacts. Render disk snapshots are useful, but an older channel backup must never replace newer state after payments. Keep rollback code-compatible with the existing database; don't roll payment state backward. Preserve receipt hashes and reconcile uncertain outcomes before any retry.
 

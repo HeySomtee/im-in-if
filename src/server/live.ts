@@ -1,10 +1,12 @@
 import type { Server, IncomingMessage } from "node:http";
+import type { Duplex } from "node:stream";
 import { WebSocket, WebSocketServer } from "ws";
 
-export function liveUpdates(server: Server, session: (req: IncomingMessage) => { actor: string; active: () => boolean } | null, development: boolean) {
+export function liveUpdates(server: Server, session: (req: IncomingMessage) => { actor: string; active: () => boolean } | null, development: boolean, peer?: (req: IncomingMessage, socket: Duplex, head: Buffer) => void) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 256, perMessageDeflate: false });
   const clients = new Map<WebSocket, { actor: string; active: () => boolean; alive: boolean }>();
   server.on("upgrade", (req, socket, head) => {
+    if (req.url === "/" && peer) { try { peer(req,socket,head); } catch { socket.destroy(); } return; }
     if (req.url !== "/api/live") { if (!development) socket.destroy(); return; }
     let identity;
     try { identity = session(req); } catch { /* Reject without creating a session. */ }

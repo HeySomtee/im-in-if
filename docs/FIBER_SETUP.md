@@ -1,16 +1,12 @@
 ﻿# Local Fiber testnet setup
 
-The ordinary app works without Fiber configuration. Payment controls remain unavailable until two distinct participant nodes and a treasury node are configured and have usable channels. This is a local testnet demonstration, not a public custody service.
+The ordinary app runs without Fiber configuration. For a **new participant-funded trade**, use the [payment-wallet setup](WALLETS.md#fund-a-personal-payment-wallet) and [owner checkout guide](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets). The operator must have a reachable testnet peer, treasury and suitable liquidity. [Render operations](HOSTING.md)
 
-## Reproduce
+## Archived operator-funded rehearsal setup
 
-1. Use the official [Fiber v0.11.0-rc1 release](https://github.com/nervosnetwork/fiber/releases/tag/v0.11.0-rc1), verify its published checksum, and follow the [basic transfer guide](https://www.fiber.world/docs/quick-start/basic-transfer) using the pinned release's RPC schema. The guide may describe a different version; the app requires 0.11.0-rc1.
-2. Create three independent node data directories and keys outside Git. Configure CKB testnet and bind RPC to loopback. The local rehearsal uses payer RPC8227/P2P8228, recipient RPC8237/P2P8238 and treasury RPC8247/P2P8248. Keep passwords, node keys and stores private.
-3. Fund testnet funding addresses from the [Nervos faucet](https://faucet.nervos.org/). Connect nodes and open payer-to-recipient and recipient-to-treasury channels. Wait for ChannelReady before proceeding. Do not open overlapping transactions against the same unconfirmed funding cells.
-4. Create `.fiber/app-config.json` using the shape below. Read each identity from `node_info`; do not use guessed or duplicated keys. Generate independent random pairing codes, store only their SHA-256 hashes in this config, and give each participant their code privately.
-5. Run `npm run demo`. In separate browser profiles, open Wallets and pair each local testnet node once. Browser cookies retain the association. Pairing a CKB extension is a separate optional action.
-6. Publish native CKB IFs and approve the same Fit. For the fee example: buyer gives 1,210 CKB for one explicitly synthetic demo laptop; Jules gives that demo item and needs 1,200 CKB. Review the gross/fee/net quote in both browsers.
-7. Jules creates the payout invoice. Buyer reviews the final destination/hash/amount and authorizes it. Wait for a verified receipt. Each participant confirms the synthetic exchange completed. Jules then prepares and authorizes the 10 CKB fee. Never mistake this rehearsal for an actual device handover.
+The original run used three separately funded Fiber v0.11.0-rc1 nodes with distinct identities. Their RPC endpoints used loopback. Participants paired the original wallets, approved a synthetic laptop exchange, and explicitly authorized its gross payout and subsequent seller-sent fee. Reopen the saved records through the [archived walkthrough](E2E_GUIDE.md#6-inspect-the-previously-settled-currency-swap). New monetary Fits use personal checkout and its buyer-funded split.
+
+The archived configuration had this shape. Keep the original pairing values and node stores private.
 
 ```json
 {
@@ -25,18 +21,18 @@ The ordinary app works without Fiber configuration. Payment controls remain unav
 
 Set `FIBER_CONFIG` to use another private config path. `.fiber/` is ignored. `IF_DATA_DIR` chooses the SQLite directory. Back up that database with the corresponding node stores: it holds pairing ownership, approvals, attempts and secret invoice preimages. Never share it as evidence.
 
-## Existing local environment
+## December 10 rehearsal environment
 
-Three nodes were installed from the verified Windows release and funded with 10,000 faucet CKB each. Payer-to-recipient and recipient-to-treasury channels are ready. Their configured capacities were 5,000 CKB and 500 CKB respectively; reserves reduce immediately spendable amounts. The authorized native-CKB payout and fee are now recorded in [the rehearsal evidence](evidence/FIBER_REHEARSAL.md). Setup/funding alone would not establish that result.
+Three nodes were installed from the verified Windows release and funded with 10,000 faucet CKB each. The payer-to-recipient and recipient-to-treasury channels were ready for that rehearsal. Their configured capacities were 5,000 CKB and 500 CKB respectively; reserves reduce immediately spendable amounts. The authorized native-CKB payout and fee are now recorded in [the rehearsal evidence](evidence/FIBER_REHEARSAL.md). Setup/funding alone would not establish that result.
 
-On this computer the app config, node passwords and private pairing codes are under the ignored `.fiber/` directory. Do not print them in logs or commit them. After restart, reconnect peers if needed, inspect channel state and resume saved attempts. Do not blindly recreate channels or invoices.
+The active identities migrated to Render. The ignored local `.fiber/` directories are backups. Starting them alongside the hosted nodes or replacing newer channel state with an old backup can lose funds. Keep all private configuration and node data out of logs and Git. [Hosting](HOSTING.md)
 
-## Recovery
+## Archived receipt recovery
 
 Reload/status checks recover the same saved payment hash. Pending/uncertain attempts cannot be resent. A confirmed route failure may retry the same open invoice; an expired, never-sent invoice can be explicitly renewed only after both nodes confirm its unsent state. Lost creation replies recover the same original before renewal; old hashes remain in history. Previously sent or uncertain expired invoices cannot be replaced automatically. Original node identities/network/version stay bound to the attempt. Restore the original configuration if it changes. Verified receipts remain visible offline.
 
 ## Optional exact token configuration
 
-The real local configuration currently has no token assets. Add an `assets` array only after verifying an issuance independently. Each entry requires `symbol` (unique uppercase symbol), `label`, `decimals` (0–18), `network: "CKB testnet"`, `source` (public HTTPS provenance URL), and `typeScript: { code_hash, hash_type, args }`. Use the actual CKB type script; never paste the synthetic values from tests. The app derives the canonical resource identity and serializes the script into invoice validation. Provider branches currently require the reference desk’s exact CKB/USDT/USDC precision.
+The December 10 deployment configured official test cWBTC and native CKB. Add an `assets` array only after verifying an issuance independently. Each entry requires `symbol` (unique uppercase symbol), `label`, `decimals` (0–18), `network: "CKB testnet"`, `source` (public HTTPS provenance URL), and `typeScript: { code_hash, hash_type, args }`. Use the actual CKB type script; never paste the synthetic values from tests. The app derives the canonical resource identity and serializes the script into invoice validation. Provider branches currently require the reference desk’s exact CKB/USDT/USDC precision.
 
-Restart, inspect **Wallets → Network readiness**, and compare the displayed identity to the verified source. Fund matching testnet asset channels independently. **Check route** is read-only and reserves no liquidity; it is repeated before actual authorization. Real token transfer evidence is still absent in this deployment. See [asset support](ASSET_SUPPORT.md).
+Restart, inspect **Wallets → Network readiness**, and compare the displayed identity to the verified source. Fund matching testnet asset channels independently. **Check route** is read-only and reserves no liquidity; it is repeated before actual authorization. The original two-asset receipts are documented in the [cWBTC rehearsal](evidence/CWBTC_REHEARSAL.md). See [asset support](ASSET_SUPPORT.md).

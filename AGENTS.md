@@ -36,7 +36,7 @@ Documentation is part of completion. Read [docs/DOCUMENTATION.md](docs/DOCUMENTA
 - Keep matching generic and examples data-driven. Use explicit integer resource/money units. Exercise unfamiliar niches and competing Fits.
 - Derive live Fits from stored IFs. Show transfers and individual approvals. Acceptance survives retries, stale reads and competing Fits sharing IFs.
 - Keep keys, cookies, RPC secrets, preimages, databases and node stores out of Git, logs and client bundles. Payments use server-side adapters.
-- Posting IFs is free. Fiber payments and the agreed-Fit success fee are core product behavior; read docs/FIBER_PRODUCT_CONTRACT.md before payment work. The owner confirmed 10 CKB per successful Fit with a CKB payout, paid by the primary CKB recipient from gross; matcher minima apply to net. No fee on discovery, posting, unsettled Fits or non-CKB trades.
+- Posting IFs is free. Fiber payments and the agreed-Fit success fee are core product behavior; read docs/FIBER_PRODUCT_CONTRACT.md before payment work. The owner confirmed 10 CKB per successful Fit with a CKB payout, paid by the primary CKB recipient from gross; matcher minima apply to net. No fee on discovery, posting, unsettled Fits or non-CKB trades. New checkouts reserve the fee from the contributor’s approved gross, pay the recipient net directly, and collect the held fee after completion. Use participant funds for each personal payout and label archived operator-funded receipts.
 - A receipt proves its bound leg only. Never imply atomic settlement or physical fulfillment from one payment. Label simulated previews, testnet scaling and unverified payment states.
 
 ## Approved design and AI library

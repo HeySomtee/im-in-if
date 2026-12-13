@@ -24,7 +24,7 @@ After handing over the agreed items, each person chooses **Confirm my exchange i
 
 ## 4. Run one paid Fit with your own wallets
 
-Open **Wallets** on the instance you are testing and look for **My personal payment wallet** before funding anything. That control identifies the customer-checkout release. If you are still on the older hosted release, keep your completed steps and use [the archived swap](#6-inspect-the-previously-settled-currency-swap) until the new release is available.
+Open the [live payment wallet](https://im-in-if-8lka.onrender.com/wallet) in the browser profile you used for this participant. From inside the app, the same page is under **Wallets → My personal payment wallet**.
 
 Use two admitted accounts in **separate browser profiles**. Keep both payment-wallet tabs open during the test. For a small rehearsal, the buyer offers **20 test CKB** for one `test ticket` and the seller offers one `test ticket` for **10 test CKB net**. Use a room and item name the two testers recognize.
 

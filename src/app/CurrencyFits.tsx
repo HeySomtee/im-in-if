@@ -1,3 +1,4 @@
+import { checkoutTransfers, TREASURY } from "../matching/checkout";
 import { TestAssetNotice } from "./TestAssetNotice";
 import { humanUnits } from "../market/units";
 import { PRICE_ASSETS } from "../market/prices";
@@ -431,7 +432,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
       });
       setNotice(
         action === "readiness"
-          ? `${result.checked.length} payment routes checked. No funds reserved. Checked at ${new Date(result.checkedAt).toLocaleTimeString()}.`
+          ? result.personal ? "The testnet assets are configured. Each payer checks the route in their wallet before authorizing payment." : `${result.checked.length} payment routes checked. No funds reserved. Checked at ${new Date(result.checkedAt).toLocaleTimeString()}.`
           : action === "approve"
             ? "Your exact approval is recorded."
             : action === "reconcile"
@@ -496,12 +497,12 @@ export function CurrencyFitReview({ id }: { id: string }) {
               <section className="currency-transfers">
                 <h2>Who gives what.</h2>
                 <ol>
-                  {p.fit.transfers.map((t, i) => (
+                  {checkoutTransfers(p.fit).map((t, i) => (
                     <li key={i}>
                       <span>
                         {p.members.find((m) => m.id === t.from)?.name}{" "}
                         <span aria-label="to">→</span>{" "}
-                        {p.members.find((m) => m.id === t.to)?.name}
+                        {t.to === TREASURY ? "Treasury fee reservation" : p.members.find((m) => m.id === t.to)?.name}
                       </span>
                       <strong>{planAmount(t, p.assets)}</strong>
                     </li>
@@ -619,8 +620,8 @@ export function CurrencyFitReview({ id }: { id: string }) {
                         onClick={() => void act("readiness")}
                       >
                         {pending === "readiness"
-                          ? "Checking routes…"
-                          : "Check all payment routes"}
+                          ? "Checking…"
+                          : p.fit.checkout ? "Check supported assets" : "Check all payment routes"}
                       </Action>
                       {p.canApprove && (
                         <form
@@ -638,7 +639,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
                             />
                             <span>
                               I approve these exact terms and understand that
-                              payments are separate.
+                              payments are separate. {p.fit.checkout && p.fit.fee && "I approve the displayed net payout and the fee collected after completion."}
                             </span>
                           </label>
                           <Action
@@ -652,22 +653,28 @@ export function CurrencyFitReview({ id }: { id: string }) {
                           </Action>
                         </form>
                       )}
-                      {p.canCancel && (
-                        <Action
-                          disabled={!!pending || !!remote.error}
-                          onClick={() => void act("cancel")}
-                        >
-                          Release this reservation
-                        </Action>
-                      )}
                     </>
                   )}
+                  {p.canCancel && (
+                    <Action
+                      disabled={!!pending || !!remote.error}
+                      onClick={() => void act("cancel")}
+                    >
+                      Release this reservation
+                    </Action>
+                  )}
+                  {p.requester === p.actor &&
+                    (p.quoteTerms.state === "cancelled" || p.quoteTerms.state === "expired") && (
+                      <a className="ui-action" href={"#providers/" + encodeURIComponent(p.quoteTerms.provider)}>
+                        Request a fresh quote
+                      </a>
+                    )}
                   {p.state === "committed" && (
                     <>
                       <a className="ui-action" href={fitUrl(p.room, p.fit.id)}>
                         View full agreement
                       </a>
-                      {p.quoteTerms.state === "committed" && (
+                      {!p.fit.checkout && p.quoteTerms.state === "committed" && (
                         <Action
                           disabled={!!pending || !!remote.error}
                           onClick={() => void act("reconcile")}
@@ -677,6 +684,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
                             : "Update inventory from receipts"}
                         </Action>
                       )}
+                      {p.fit.checkout && p.quoteTerms.state === "cancelled" && <p role="status">The reservation was released back to the provider.</p>}
                       {p.quoteTerms.state === "fulfilled" && (
                         <p role="status">
                           Verified payouts are reflected in provider inventory.

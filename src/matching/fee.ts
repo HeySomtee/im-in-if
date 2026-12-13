@@ -51,7 +51,6 @@ export function feeAdjusted(group: Order[]): {
   };
 }
 export function fitMembers(id: string) {
-  return (
-    id.startsWith(`${FEE_POLICY}:`) ? id.slice(FEE_POLICY.length + 1) : id
-  ).split("~");
+  const agreement = id.startsWith("wallet:") ? id.slice("wallet:".length) : id;
+  return (agreement.startsWith(`${FEE_POLICY}:`) ? agreement.slice(FEE_POLICY.length + 1) : agreement).split("~");
 }

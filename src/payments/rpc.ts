@@ -21,6 +21,7 @@ export interface Wallet {
 export interface Invoice {
   invoice_address: string;
   invoice: {
+    signature?: string | null;
     currency: string;
     amount: string | null;
     data: {
@@ -57,6 +58,9 @@ export interface FiberAdapter {
     wallet: Wallet,
     invoice: string,
   ): Promise<{ invoice: Invoice["invoice"] }>;
+  hold?(wallet: Wallet, hash: string, amount: number, description: string): Promise<Invoice>;
+  settleHold?(wallet: Wallet, hash: string, preimage: string): Promise<unknown>;
+  cancelHold?(wallet: Wallet, hash: string): Promise<unknown>;
   payment(wallet: Wallet, hash: string): Promise<Payment | null>;
   send(wallet: Wallet, invoice: string, maxFee: number): Promise<Payment>;
 }
@@ -88,7 +92,7 @@ export async function rpc<T>(
   if (!response.ok) throw Error("The Fiber node is unavailable.");
   const message = await response.json();
   if (message.error) throw new RpcError(String(message.error.message));
-  if (!message.result && !(method === "connect_peer" && message.result === null))
+  if (!message.result && !(["connect_peer", "settle_invoice", "cancel_invoice"].includes(method) && message.result === null))
     throw Error("The Fiber node returned an incomplete response.");
   return message.result as T;
 }
@@ -163,6 +167,12 @@ export const liveFiber: FiberAdapter = {
         ...(asset.typeScript ? { udt_type_script: asset.typeScript } : {}),
       },
     ]),
+  hold: (wallet, hash, amount, description) => rpc<Invoice>(wallet, "new_invoice", [{
+    amount: "0x" + amount.toString(16), currency: "Fibt", payment_hash: hash,
+    hash_algorithm: "sha256", expiry: "0xe10", description,
+  }]),
+  settleHold: (wallet, hash, preimage) => rpc(wallet, "settle_invoice", [{payment_hash: hash, payment_preimage: preimage}]),
+  cancelHold: (wallet, hash) => rpc(wallet, "cancel_invoice", [{payment_hash: hash}]),
   parse: (wallet, invoice) => rpc(wallet, "parse_invoice", [{ invoice }]),
   payment: (wallet, hash) => optional<Payment>(wallet, "get_payment", hash),
   send: (wallet, invoice, maxFee) =>

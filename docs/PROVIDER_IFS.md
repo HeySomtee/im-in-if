@@ -19,16 +19,16 @@ Quotes use [the two-source reference policy](AI_MARKET.md#prices-and-fee-arithme
 
 The output pool is the amount the provider declares available to **release**. Reserve the net output; the fee retained by the provider is not also deducted from release capacity. The service conserves gross = fee + net in each quote. Different output assets have independent pools; all input branches for an output share its one pool. SQLite `BEGIN IMMEDIATE` serializes capacity checks and state changes. Two concurrent requests cannot oversubscribe it.
 
-The separate **10 CKB Fit success fee** belongs to the primary CKB recipient and is collected only after all payouts and completion confirmations. For CKB input, settlement needs 10 CKB extra gross funding so the provider retains the quoted CKB input after the protocol fee. For CKB output, the provider releases the quoted output after its own fee; the recipient then pays 10 CKB from that payout. The recipient minimum is checked after **both** fees. Example: 1,000 CKB reference output minus a 1% provider fee gives a 990 CKB payout and 980 CKB final recipient net. The provider still retains its 10 CKB fee.
+The primary CKB recipient bears the flat 10 CKB success fee. For CKB input, the requester commits the quoted CKB plus 10, pays the provider its requested net CKB and reserves the 10 for the treasury. For CKB output, the provider splits its gross release between the recipient and the fee reservation. For example, 1,000 CKB of reference output with a 1% provider fee leaves 990 CKB to fund, with 980 going to the recipient and 10 reserved for the treasury. The provider’s own 10 CKB fee stays with the provider. Each recipient minimum must hold after both applicable fees.
 
 ## Turn a reservation into an exact Fit
 
 1. In **Your requests**, open a held quote and choose **Prepare a currency Fit**. Missing exact assets are an explicit blocker.
 2. Choose a direct two-person exchange or search and page through your shared Openings. The provider’s IF must complete all conditions, preserving its exact quote and every participant’s minimum.
-3. Review transfers, gross/fee/net, asset identities, availability and the non-atomic payment boundary. Share the participant-only link. Every participant approves their own exact terms before quote expiry; approval runs real Fiber dry-runs but sends no payment.
+3. Review transfers, gross/fee/net, asset identities, availability and the non-atomic payment boundary. Share the participant-only link. Every participant approves their own exact terms before quote expiry; approval checks the configured assets. The payer’s wallet checks the route when it prepares to send.
 4. Unanimous approval commits the immutable IFs and reserves declared inventory without an expiry-based release. Old IF votes do not transfer. Changed or competing IFs invalidate pending approvals, including changes during route checks.
-5. Each recipient creates its invoice; each payer reviews and authorizes its own leg. All asset payouts and completion confirmations must precede the separate protocol fee.
-6. **Update inventory from receipts** deducts the provider’s released amount exactly once when all asset payouts are verified. This converts the reservation into spent capacity. A restart or retry cannot deduct it twice.
+5. The wallet prepares each receiving invoice. The CKB contributors reserve the success fee before the payout invoices are made available. Each payer reviews and explicitly authorizes their own outgoing leg. All payout proofs and completion confirmations precede treasury collection.
+6. When personal checkout completes, receipt reconciliation deducts the provider’s released inventory exactly once. This converts the reservation into spent capacity. A restart or retry cannot deduct it twice.
 
 Committed inventory cannot be cancelled as a planning hold while money might be in flight. There is no automatic rollback or cancellation protocol for a partially paid exchange. Resolve a stalled commitment with counterparties and operator diagnosis; do not free its capacity for a competing payment.
 

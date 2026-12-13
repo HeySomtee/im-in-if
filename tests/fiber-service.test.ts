@@ -109,7 +109,8 @@ class FakeFiber implements FiberAdapter {
   }
 }
 function setup(file = ":memory:") {
-  const store = new Store(file, false),
+  // Reconstruct the paired-node policy used by the saved December 10 agreements.
+  const store = new Store(file, false, false),
     room = store.createRoom("CKB exchange").id;
   const a = store.publish("buyer", {
     room,

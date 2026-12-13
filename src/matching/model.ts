@@ -23,6 +23,7 @@ export interface Transfer {
   quantity: number;
 }
 export interface Fit {
+  checkout?: "personal-v1";
   fee?: FeeQuote;
   id: string;
   orders: string[];

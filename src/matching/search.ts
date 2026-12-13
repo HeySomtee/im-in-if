@@ -1,3 +1,5 @@
+import { PERSONAL_CHECKOUT, PERSONAL_PREFIX } from "./checkout.ts";
+import { isPaymentResource } from "./model.ts";
 import { feeAdjusted, FEE_POLICY } from "./fee.ts";
 import type { Fit, Order, Transfer } from "./model.ts";
 
@@ -50,6 +52,7 @@ function allocate(group: Order[]): Transfer[] {
 export function verifyFit(
   orders: Order[],
   now = new Date().toISOString(),
+  personalPayments = true,
 ): Fit | null {
   const group = [...orders].sort((a, b) => a.id.localeCompare(b.id));
   const { from, until } = windowFor(group);
@@ -75,11 +78,13 @@ export function verifyFit(
     }
   if (connected.size !== group.length) return null;
   const ids = group.map((o) => o.id);
-  return { id: (fee ? `${FEE_POLICY}:` : "") + ids.join("~"), orders: ids, transfers, from, until, ...(fee ? { fee } : {}) };
+  const personal = personalPayments && (fee !== null || transfers.some(t => isPaymentResource(t.resource)));
+  const id = (personal ? PERSONAL_PREFIX : "") + (fee ? `${FEE_POLICY}:` : "") + ids.join("~");
+  return { id, orders: ids, transfers, from, until, ...(fee ? { fee } : {}), ...(personal ? {checkout: PERSONAL_CHECKOUT} : {}) };
 }
 export function findFits(
   orders: Order[],
-  options: { room?: string; anchor?: string; budget?: number; now?: string } = {},
+  options: { room?: string; anchor?: string; budget?: number; now?: string; personalPayments?: boolean } = {},
 ) {
   const now = options.now ?? new Date().toISOString(),
     budget = options.budget ?? 12000;
@@ -110,7 +115,7 @@ export function findFits(
     seen.add(key);
     const needed = deficit(group);
     if (!needed) {
-      const fit = verifyFit(group, now);
+      const fit = verifyFit(group, now, options.personalPayments);
       if (fit) fits.push(fit);
       return;
     }

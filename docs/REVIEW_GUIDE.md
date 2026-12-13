@@ -25,8 +25,8 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 | --- | --- | --- |
 | Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings, Counteroffers and verified AI assistance are persistent. Reference prices and provider capacity reservations are live/persistent; exact-asset settlement has deterministic failure tests and actual [testnet cWBTC provider receipts](evidence/CWBTC_REHEARSAL.md). Genuine stablecoin routes remain unverified. |
 | Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
-| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [adapter](../src/payments/rpc.ts), [service](../src/payments/service.ts) | [Real native CKB receipts](evidence/FIBER_REHEARSAL.md) bind both authorized legs. The separate [cWBTC receipts](evidence/CWBTC_REHEARSAL.md) prove the executed non-atomic testnet currency Fit. |
-| Technical soundness | [Matcher](../src/matching/search.ts), [fee checks](../tests/fees.test.ts), [recovery tests](../tests/fiber-service.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
+| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [personal checkout](../src/payments/personal.ts), [owner walkthrough](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) | The [CKB](evidence/FIBER_REHEARSAL.md) and [cWBTC](evidence/CWBTC_REHEARSAL.md) receipts document the earlier operator-funded testnet rehearsals. Follow the owner walkthrough for a fresh customer-funded payout and held fee. |
+| Technical soundness | [Matcher](../src/matching/search.ts), [personal checkout, proof and fee recovery tests](../tests/personal-checkout.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
 | Ease of use | [Personal journey](design/studies/personal-exchange.md), [input audit](design/studies/landing-presence.md) | Automated accessibility results do not replace task-based user observation. |
 | Market viability | [Product audience](../PRODUCT.md), [compliance gates](HACKATHON.md) | Repair-shop pilot and demand are hypotheses until real users supply evidence. |
 | Documentation | [Reader map and standard](DOCUMENTATION.md), [checks](../scripts/check-docs.ts) | Link existence cannot prove an explanation accurate; reproduce and challenge it. |
@@ -35,7 +35,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 
 ## Account access path
 
-Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. Challenge session revocation, wallet replacement and preservation of IF ownership in [the account checks](../tests/accounts.test.ts). This is an invited testnet application with server-operated Fiber nodes; the hosted release retains account and receipt state across redeployment.
+Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. The [personal checkout](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) gives each participant a separate funded Fiber wallet. Keep its browser profile and passphrase. The archived December 10 receipts came from operator-funded testnet wallets. [Wallet setup](WALLETS.md) · [Release evidence](STATUS.md)
 
 ## AI and market path
 
@@ -44,7 +44,7 @@ Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orche
 ## Challenge the important claims
 
 - **A complete Fit:** inspect the [matching verifier](../src/matching/search.ts) and [tests](../tests/matching.test.ts). Discovery is bounded; a selected proposal is checked independently. A visual connection alone proves nothing.
-- **1,210 gross / 10 fee / 1,200 net:** inspect the [fee policy](../src/matching/fee.ts) and [boundary tests](../tests/fees.test.ts). Collection is a separately authorized later payment; approval does not establish collection.
+- **1,210 gross / 10 fee / 1,200 net:** inspect the [fee policy](../src/matching/fee.ts) and [boundary tests](../tests/fees.test.ts). In new checkout the buyer reserves the fee, pays the net and the treasury collects after completion. The archived rehearsal used a later seller-sent payment. [Personal checkout regressions](../tests/personal-checkout.test.ts).
 - **Recoverable payments:** inspect [service tests](../tests/fiber-service.test.ts) for lost responses, restarts and duplicate attempts. These use fake adapters. Real testnet receipts must identify their exact leg and both sides' evidence.
 - **Wallet compatibility:** inspect [wallet support](WALLETS.md) and [ownership proof tests](../tests/wallet-proofs.test.ts). A simulated provider does not verify an installed extension or a JoyID passkey session.
 - **AI and conversion:** inspect [the preview study](design/studies/negotiation-preview.md) and [asset support](ASSET_SUPPORT.md). Provider branches, live pricing, LLM tools and cross-asset settlement are not established by the preview.

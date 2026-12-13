@@ -84,9 +84,9 @@ No Docker, wallet, remote service or test framework is required to exercise the 
 
 ## Fiber and wallets
 
-The app now includes per-agreement exact-asset invoices, explicit payment authorization and saved-hash recovery. Posting IFs stays free. The 10 CKB success fee belongs to the primary CKB recipient and is disclosed before approval: 1,200 net requires 1,210 gross. Collection is enabled only after all monetary payouts and participant completion confirmations; the recipient explicitly authorizes the fee separately. No atomic settlement or physical-delivery guarantee is claimed.
+For a new Fit, participants fund their own Fiber wallets. A buyer who commits 1,210 CKB sends 1,200 CKB to the seller and reserves 10 CKB for the treasury. The seller approves that net payout up front. Fiber holds the fee until the payouts have proofs and everyone confirms completion. Posting and goods-only trades are free. [Fee contract](docs/FIBER_PRODUCT_CONTRACT.md)
 
-Open Wallets to connect JoyID, UTXO Global or other CCC-supported wallets, inspect a testnet address/balance and optionally prove ownership. These wallets do not automatically fund or control the local Fiber nodes. [Wallet support and verification limits](docs/WALLETS.md).
+Open **Wallets → My personal payment wallet** to create or unlock a browser-local testnet wallet. Choose **Fund my payment wallet** to review an on-chain CKB deposit from JoyID, UTXO Global or another supported signer. Keep both participants’ wallet tabs open during checkout. [Wallet setup](docs/WALLETS.md#fund-a-personal-payment-wallet) · [Owner E2E](docs/E2E_GUIDE.md)
 
 Configure three distinct loopback testnet nodes using [FIBER_SETUP.md](docs/FIBER_SETUP.md). Without configuration, existing receipts remain visible and new payments are unavailable. The current implementation and real-versus-simulated evidence are recorded in [STATUS.md](docs/STATUS.md). No completed application payment should be claimed solely from passing test doubles or funded channels.
 
@@ -122,7 +122,7 @@ Open **Currencies → Provider IFs → Your provider IF** to choose accepted cur
 
 Capacity is declared, not verified funds. From a held quote, choose **Prepare a currency Fit** to exchange directly or search your shared Openings. Review exact transfers, asset identities and the separate success fee, then collect each participant’s approval. Payments have their own authorizations and receipts; no atomic swap is implied. Missing assets block settlement, and the verified local configuration supports native CKB and official testnet cWBTC. The latter has no monetary value; BTC market prices are a demonstration reference only.
 
-**Wallets → Network readiness** shows your paired node’s channels and configured assets. It makes no deposits or payments. [Real authorized CKB payout and fee evidence](docs/evidence/FIBER_REHEARSAL.md) and [actual provider-driven cWBTC receipts](docs/evidence/CWBTC_REHEARSAL.md) are separate from the synthetic token regression/browser fixtures. [Demo runbook](docs/DEMO_RUNBOOK.md) records the correct integration callouts and remaining submission gates.
+**Wallets → My personal payment wallet** shows the participant’s channels. **Network readiness** lists configured assets and historical paired-node channels. Both views allow inspection before spending. [Real authorized CKB payout and fee evidence](docs/evidence/FIBER_REHEARSAL.md) and [actual provider-driven cWBTC receipts](docs/evidence/CWBTC_REHEARSAL.md) are separate from the synthetic token regression/browser fixtures. [Demo runbook](docs/DEMO_RUNBOOK.md) records the correct integration callouts and remaining submission gates.
 
 ## Hosted release
 

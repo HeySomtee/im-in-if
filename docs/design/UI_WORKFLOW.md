@@ -50,7 +50,7 @@ The owner rejected the first round's scale. App reviews must now measure cumulat
 
 Retain the compact scale while meeting the owner's added work-mat/schematic and complex technical arrangement request. The cinematic pad makes the full desktop page 947px tall; primary actions still fit the first 900px. Measure paired panel tops/bottoms in exchange/review/offers-only at desktop and narrow tablet widths. Mobile panels keep natural height. Read docs/CINEMATIC_FITS_PAD.md for the current contract, original asset provenance and reviewed motion.
 
-Use the active Impeccable skill for critique when available. This session has version 4.13.0 and a user-selected code-first workflow; do not overwrite it with the guide's older 4.1.1 snapshot. If a runtime/browser helper is unavailable, disclose that and use permitted rendered evidence; never claim a detector ran when it did not.
+Use Impeccable for every product UI correction, including wallet and checkout forms. If it is unavailable, use Thinh’s field guide and an independent rendered design review as the equivalent. Compare the same task at desktop and phone widths, follow the keyboard path, and verify the hierarchy, spacing, focus treatment, and next action. This session has version 4.13.0 and a user-selected code-first workflow; do not overwrite it with the guide's older 4.1.1 snapshot. If a runtime/browser helper is unavailable, disclose that and use permitted rendered evidence; never claim a detector ran when it did not.
 
 Fix the largest demonstrated issue in a bounded pass; compare again. A different agent reviews the screenshots and diff. Separate factual/accessibility defects from taste. Do not turn every review into a redesign or accept a working build as visual approval.
 

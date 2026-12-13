@@ -8,6 +8,14 @@ Switch to the app’s **portrait phone view** on the first **Currencies** shot. 
 
 Capture the responsive app at **390 × 844 CSS pixels** or a comparable portrait phone size. For the 1920 × 1080 edit, center the upright capture on charcoal and preserve its aspect ratio. Start wide enough to see the phone layout. Cut closer for the amounts and receipt statuses. Keep the asset name beside its amount and place captions in the side space. Hold each readable state before scrolling or cutting.
 
+## Which exchange to show
+
+Use a fresh personal-wallet exchange if its real testnet payout and treasury receipts have been checked. Prepare the two participants, liquidity and on-chain funding before filming. Start on the quote. Jump cuts can skip wallet unlock, confirmation waits and repeated taps. Capture one approval, the reserved 10 CKB, the net CKB payout and the provider’s own outgoing token payment. End on **Collected by treasury** and show the payer, asset, amount and distinct hashes that belong to that Fit. The presenter can say, “A Fit costs nothing to find. When both people finish, the 10 CKB already reserved from the payout becomes our fee.” [Customer rehearsal](../docs/E2E_GUIDE.md#5-try-a-fresh-currency-exchange)
+
+If fresh token liquidity is unavailable, film the provider’s real quote and mark the state **Quote only**. Then cut to the December 10 sequence below with the on-screen title **Archived operator-funded testnet exchange · December 10**. Its provider received gross and later sent the fee. Use that original wallet story on the voice track. If the visual needs a link between the two sequences, use the opening animation and identify it as a concept illustration. Keep the customer checkout proof and the archive’s receipts attached to their respective trades.
+
+## December 10 archive shot list
+
 | Shot | What to frame | What the viewer should understand |
 | --- | --- | --- |
 | The provider | Open **Menu → Currencies → Provider IFs**. Show which currencies the provider receives and releases, then its shared output capacity. | A provider can serve several routes from one inventory pool per output asset and set a fee up to 5%. |
@@ -17,4 +25,4 @@ Capture the responsive app at **390 × 844 CSS pixels** or a comparable portrait
 
 Over the receipts, the narrator can say, “The requester wanted cWBTC. The provider wanted CKB. Fiber carried each payment from its own funded channel. Both confirmed the trade, then the provider paid the 10 CKB fee.”
 
-Use a signed-in rehearsal participant before capture. Label the sequence **Recorded Fiber testnet exchange** and the token **test cWBTC · no monetary value**. Reopen the saved receipts for retakes. The personal-wallet sign-in flow belongs in its own shot. [Saved currency Fit](https://im-in-if-8lka.onrender.com/#currency-fits/af8f3f65-eaca-431a-ba0a-4bb3af952584) · [Payment evidence](../docs/evidence/CWBTC_REHEARSAL.md)
+Use a signed-in rehearsal participant before capture. Label the sequence **Archived operator-funded testnet exchange · December 10** and the token **test cWBTC · no monetary value**. Reopen the saved receipts for retakes. The personal-wallet sign-in flow belongs in its own shot. [Saved currency Fit](https://im-in-if-8lka.onrender.com/#currency-fits/af8f3f65-eaca-431a-ba0a-4bb3af952584) · [Payment evidence](../docs/evidence/CWBTC_REHEARSAL.md)

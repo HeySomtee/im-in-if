@@ -15,7 +15,7 @@
 .fiber-wallet > summary::marker {
   display: none;
 }
-.fiber-wallet > summary > span {
+.fiber-wallet > summary > .wallet-status-dot {
   width: 5px;
   height: 5px;
   border: 1px solid #a8b9c1;
@@ -303,3 +303,36 @@
 
 /* Keep signer subtitles readable on both resting and hovered shared buttons. */
 .live-workspace .ckb-wallet-options .ui-action small { color: inherit; }
+
+/* One quiet wallet instrument in the header; details belong in its menu. */
+.wallet-toolbar { display:flex; align-items:center; gap:10px; min-width:0; margin-left:auto; }
+.wallet-header-balance { font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--cp-ink); }
+.wallet-desktop-label { font-size:12px; white-space:nowrap; }
+.wallet-mobile-label, .wallet-mobile-details { display:none; }
+.wallet-desktop-copy, .wallet-copy-control { display:inline-flex; align-items:center; }
+.wallet-copy { display:grid; place-items:center; width:32px; height:34px; padding:0; color:var(--cp-muted); background:transparent; border:0; border-radius:5px; cursor:pointer; }
+.wallet-copy:hover { color:var(--cp-ice); background:#b8d9e30a; }
+.wallet-copy:focus-visible { outline:1px solid var(--cp-ice); outline-offset:-1px; }
+.wallet-copy-error { font-size:11px; }
+.wallet-toolbar .fiber-wallet .fiber-wallet-popover { left:auto; right:0; width:min(300px, calc(100vw - 32px)); padding:16px; gap:16px; }
+.wallet-menu-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.wallet-toolbar .ckb-wallet { margin:0; }
+.wallet-toolbar .ckb-wallet-actions { margin:0; }
+.wallet-toolbar .ckb-wallet-actions > button { width:100%; }
+.wallet-toolbar .fiber-archive { border-top:1px solid #8fb1bd33; padding-top:10px; }
+@media (min-width:761px) {
+  .product-shell .cp-header { gap:24px; }
+  .product-shell .cp-header nav { gap:18px; flex:1; min-width:0; }
+}
+@media (min-width:761px) and (max-width:1150px) {
+  .product-shell .cp-header-end { display:none; }
+}
+@media (max-width:760px) {
+  .wallet-header-balance, .wallet-desktop-label, .wallet-desktop-copy { display:none; }
+  .wallet-mobile-label { display:inline; }
+  .wallet-mobile-details { display:flex; flex-direction:column; gap:4px; border-bottom:1px solid #8fb1bd33; padding-bottom:12px; }
+  .wallet-mobile-details strong { font-size:15px; font-weight:500; font-variant-numeric:tabular-nums; }
+  .wallet-mobile-details > div { display:flex; align-items:center; gap:12px; }
+  .wallet-copy { width:44px; height:44px; }
+  .wallet-toolbar { margin-left:0; }
+}

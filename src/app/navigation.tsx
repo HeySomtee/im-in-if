@@ -29,7 +29,7 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
 }
 // One bootstrap request, even under StrictMode, establishes the identity cookie before parallel reads.
 let session: Promise<{ actor: string }> | undefined;
-export function establishSession() { return session ??= api<{ actor: string; assets?:FiberAsset[]; participation?: {required:boolean;admitted:boolean} }>('session').then(value => { participation=value.participation??{required:false,admitted:true}; configureAssetDisplay(value.assets??[]);adoptDrafts(value.actor); return value; }).catch(error => { session = undefined; throw error; }); }
+export function establishSession() { return session ??= api<{ actor: string; assets?:FiberAsset[]; participation?: {required:boolean;admitted:boolean} }>('session').then(value => { participation=value.participation??{required:false,admitted:true}; configureAssetDisplay(value.assets??[]);adoptDrafts(value.actor); if(participation.admitted) void import("./payment-wallet-setup").then(m => m.preparePaymentWallet(value.actor)).catch(() => {}); return value; }).catch(error => { session = undefined; throw error; }); }
 export function useRemote<T>(path: string | null, poll = 0) {
   const [result, setResult] = useState<{ path: string | null; value: T } | null>(null);
   const [error, setError] = useState('');

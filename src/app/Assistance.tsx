@@ -204,6 +204,9 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="I can offer 12 pottery pieces if I receive at least 2 kiln hours."
             />
+            <p className="assist-disclosure">
+              Describe it in your language. Review item names and quantities before posting.
+            </p>
             <PrivacyNote />
             <Action
               primary

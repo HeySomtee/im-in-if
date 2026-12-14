@@ -1,4 +1,6 @@
-import { ExchangeIdentity } from "./ExchangeIdentity";
+import { WalletDialog } from "./WalletDialog";
+import { notify } from "./Feedback";
+import { channelUsesAsset, walletCapacity } from "./wallet-capacity";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Action } from "../design/system";
 import type { FiberAsset } from "../payments/assets";
@@ -11,7 +13,7 @@ import {
 } from "./browser-fiber";
 import { preparePaymentWallet } from "./payment-wallet-setup";
 import { walletMode, walletRecord } from "./wallet-vault";
-import { api, establishSession, safeReturnHash } from "./navigation";
+import { AppShell, api, establishSession, safeReturnHash } from "./navigation";
 import { assetAmount } from "./asset-display";
 import { watchTrades } from "./live";
 import type { Channel } from "@nervosnetwork/fiber-js";
@@ -37,6 +39,8 @@ export default function PersonalWallet() {
     [quantity, setQuantity] = useState(""),
     [destination, setDestination] = useState(""),
     [review, setReview] = useState(false);
+  const [panel, setPanel] = useState<"channels" | "fund" | "address" | "recovery" | null>(null);
+  const [direction, setDirection] = useState<"send" | "receive">("send");
   const [closeId, setCloseId] = useState(""),
     [online, setOnline] = useState(false);
   const checkout = useMemo(
@@ -93,7 +97,7 @@ export default function PersonalWallet() {
               setLoadingChannels(false);
             }
           })
-          .catch(() => {});
+          .catch(() => { if (alive) setLoadingChannels(true); });
     };
     let reading = false;
     const readBalance = async () => {
@@ -127,7 +131,11 @@ export default function PersonalWallet() {
     try {
       await fn();
     } catch (e) {
-      if (mounted.current) setError(e instanceof Error ? e.message : String(e));
+      if (mounted.current) {
+        const message = e instanceof Error ? e.message : String(e);
+        setError(message);
+        notify(message, "error");
+      }
     } finally {
       locked.current = false;
       if (mounted.current) setBusy("");
@@ -135,8 +143,23 @@ export default function PersonalWallet() {
   }
   const asset = network?.assets.find((a) => a.resource === assetId);
   const amountField = useRef<HTMLInputElement>(null);
-  const pendingChannel = channels.find((channel) => channel.channel_id === pendingRef);
+  const pendingChannel = channels.find(channel => channel.channel_id === pendingRef && channel.state.state_name !== "Closed" && channel.state.state_name !== "ChannelReady");
   const canClearRequest = isUnsignedCkbRequest(pendingChannel);
+  function announce(message: string) {
+    setNotice(message);
+    notify(message, "success");
+  }
+  function setupChannel(selected: FiberAsset, needed: "send" | "receive") {
+    setAssetId(selected.resource);
+    setDirection(needed);
+    setReview(false);
+    setPanel(needed === "receive" || pendingChannel ? "channels" : "fund");
+  }
+  function closePanel() {
+    setPanel(null);
+    setCloseId("");
+    setReview(false);
+  }
   async function unlock() {
     if (!network) return;
     const next = await openWallet(network.actor, pass, false, network.assets);
@@ -177,26 +200,15 @@ export default function PersonalWallet() {
     setBalance(undefined);
     setOnline(false);
   }
+  const capacity = asset && !loadingChannels ? walletCapacity(channels, asset) : null;
   return (
-    <main className="compact-preview payment-wallet">
-      <nav className="wallet-topbar">
-        <a href="/#me" aria-label="I’m In If home">
-          <ExchangeIdentity />
-        </a>
-        <a className="app-back" href={"/" + back}>
-          {fit ? "Back to my Fit" : "Back to my trades"}
-        </a>
-      </nav>
-      <header>
-        <h1>In-app wallet</h1>
-        <p>Your testnet wallet, saved in this browser.</p>
+    <AppShell><main className="compact-preview payment-wallet wallet-overview">
+      <header className="wallet-page-heading">
+        <div><h1>In-app wallet</h1><p>CKB testnet · This browser</p></div>
+        <a className="wallet-return" href={"/" + back}>← {fit ? "Back to my Fit" : "My trades"}</a>
       </header>
-      {error && (
-        <p className="personal-error" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && <p role="status">{notice}</p>}
+      {error && <p className="personal-error" role="alert">{error}</p>}
+      {notice && <p className="wallet-feedback" role="status">{notice}</p>}
       {!network && !error && <p role="status">Checking participant access…</p>}
       {!network && error && (
         <a className="ui-action" href="/#account">
@@ -236,101 +248,46 @@ export default function PersonalWallet() {
         </section>
       )}
       {fit && network && wallet && (
-        <PersonalCheckout agreementId={fit} inWallet wallet={checkout} />
+        <PersonalCheckout agreementId={fit} inWallet wallet={checkout}
+          channels={loadingChannels ? undefined : channels} onSetupChannel={setupChannel}/>
       )}
-      {network && wallet && (
-        <>
-          <section>
-            <h2>Balance</h2>
-            <p>
-              {balance === undefined
-                ? "Checking available on-chain CKB…"
-                : balance === null
-                  ? "On-chain balance unavailable. You can still check the address in your wallet."
-                  : balance + " CKB available on-chain"}
-            </p>
-            <p>
-              {online
-                ? "Connected to the I’m In If testnet peer."
-                : network.peer
-                  ? "Connect to the testnet peer to open a channel."
-                  : "A testnet payment peer has not been configured on this deployment."}
-            </p>
-            {!online && network.peer && (
-              <Action
-                disabled={!!busy}
-                onClick={() =>
-                  void run("connect", async () => {
-                    await wallet.connect(network.peer!);
-                    setOnline(true);
-                  })
-                }
-              >
-                Connect testnet peer
-              </Action>
-            )}
-            <div className="wallet-funding-start">
-              <p>Add test tokens from UTXO Global, JoyID or the faucet.</p>
-              <code>{wallet.address}</code>
-              <div className="wallet-row">
-                <a
-                  href="/fund-wallet"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ui-action"
-                >
-                  Add funds
-                </a>
-                <Action
-                  onClick={() =>
-                    void run("copy", async () => {
-                      await navigator.clipboard.writeText(wallet.address);
-                      setNotice("Your receiving address was copied.");
-                    })
-                  }
-                >
-                  Copy my address
-                </Action>
-                <a
-                  href="https://faucet.nervos.org/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Get test CKB
-                </a>
-              </div>
-            </div>
-            <p className="wallet-storage-note">
-              Keep this browser profile while channels are open. A deposit-key
-              backup recovers on-chain funds only.
-            </p>
-            <div className="wallet-row">
-              <a
-                className="ui-action"
-                href="/fund-wallet?mode=withdraw"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Withdraw on-chain funds
-              </a>
-              <a
-                href="/fund-wallet?mode=backup"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Back up deposit key
-              </a>
-            </div>
-            <details>
-              <summary>Open a payment channel</summary>
-              <p>
-                Choose how much of your own balance to commit. CKB on-chain fees
-                and cell reserves also apply. A peer must accept and supply any
-                receiving liquidity.
-              </p>
-              {asset && !asset.typeScript && (
-                <p>For the CKB testnet pilot, commit 500 CKB and leave extra on-chain for the network fee.</p>
-              )}
+      {network && wallet && <>
+        <section className="wallet-ledger" aria-labelledby="wallet-balance">
+          <div className="wallet-ledger-head"><h2 id="wallet-balance">Wallet balance</h2>
+            <span className="wallet-peer-status" data-online={online}>{online ? "Peer connected" : "Peer offline"}</span></div>
+          <div className="wallet-account-value"><span>Available on-chain</span>
+            <strong>{balance === undefined ? "Checking…" : balance === null ? "Unavailable" : balance + " CKB"}</strong>
+            <a className="ui-action ui-primary" href="/fund-wallet" target="_blank" rel="noreferrer">Add funds</a></div>
+          <div className="wallet-ledger-tools">
+            <Action onClick={() => setPanel("address")}>Receive on-chain</Action>
+            <a className="ui-action" href="/fund-wallet?mode=withdraw" target="_blank" rel="noreferrer">Withdraw funds</a>
+            <Action onClick={() => setPanel("recovery")}>Wallet recovery</Action>
+          </div>
+        </section>
+        <section className="wallet-rail" aria-labelledby="wallet-rail">
+          <div className="wallet-ledger-head"><h2 id="wallet-rail">Fiber channels</h2>
+            {network.assets.length > 1 && <label className="wallet-asset-choice"><span className="sr-only">Channel balance asset</span>
+              <select value={assetId} onChange={e => setAssetId(e.target.value)}>{network.assets.map(a => <option key={a.resource} value={a.resource}>{a.label}</option>)}</select></label>}</div>
+          <div className="wallet-capacity-pair">
+            <div><span>Can send</span><strong>{capacity && asset ? assetAmount(capacity.outgoing.toString(), asset) : "Checking…"}</strong></div>
+            <div><span>Can receive</span><strong>{capacity && asset ? assetAmount(capacity.incoming.toString(), asset) : "Checking…"}</strong></div>
+          </div>
+          <p>{!network.peer ? "The pilot operator needs to configure a testnet peer before you can open a channel. You can return here after setup." : pendingChannel && canClearRequest ? "Your channel is awaiting peer acceptance. Review the request if it stays here." : capacity && !capacity.ready ? "Open a channel to use your on-chain funds for Fiber payments." : "Your balance funds outgoing payments. The peer’s balance funds incoming payments."}</p>
+          <div className="wallet-ledger-tools">
+            {!online && network.peer && <Action disabled={!!busy} primary onClick={() => void run("connect", async () => {
+              await wallet.connect(network.peer!); setOnline(true); announce("Connected to the testnet peer.");
+            })}>Connect testnet peer</Action>}
+            <Action primary={online} disabled={!network.peer || !!busy} onClick={() => { setDirection("send"); setPanel(pendingChannel || capacity?.ready ? "channels" : "fund"); }}>
+              {pendingChannel ? "Review channel request" : capacity?.ready ? "Manage channels" : "Open a payment channel"}</Action>
+            {!!channels.length && !pendingChannel && !capacity?.ready && <Action onClick={() => { setDirection("send"); setPanel("channels"); }}>Channel history</Action>}
+            {(!!pendingChannel || !!capacity?.ready) && <Action disabled={!network.peer || !!busy} onClick={() => { setDirection("send"); setPanel("fund"); }}>Open another channel</Action>}
+          </div>
+        </section>
+        <div className="wallet-session-actions"><Action disabled={!!busy} onClick={() => void run("lock", lock)}>{device ? "Close wallet" : "Lock wallet"}</Action></div>
+        {panel && <WalletDialog pending={busy === "channel" && review} title={panel === "fund" ? review ? "Review channel funding" : "Open a payment channel" : panel === "address" ? "Receive on-chain" : panel === "recovery" ? "Wallet recovery" : "Channel details"} onClose={closePanel}>
+          {error && <p className="personal-error" role="alert">{error}</p>}
+          {panel === "fund" && <>
+            <p>{asset && !asset.typeScript ? "For this pilot, commit 500 test CKB and leave extra on-chain for the network fee." : "Fund this wallet with the selected token and enough test CKB for fees and reserves."}</p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -342,15 +299,16 @@ export default function PersonalWallet() {
                       setReview(true);
                       return;
                     }
-                    setReview(false);
                     const result = await wallet.openChannel(
                       network.peer,
                       asset,
                       n,
                       destination,
                     );
+                    setReview(false);
                     setPendingRef(result.temporary_channel_id);
-                    setNotice(
+                    setPanel("channels");
+                    announce(
                       "Channel requested. Keep this wallet open until funding confirms.",
                     );
                     const updated = await wallet.balances().catch(() => null);
@@ -402,17 +360,27 @@ export default function PersonalWallet() {
                 )}
                 <div className="wallet-row">
                   <Action type="submit" disabled={!!busy || !online}>
-                    {review
+                    {busy === "channel" && review ? "Requesting channel…" : review
                       ? "Commit " + quantity + " " + asset?.symbol
                       : "Review channel funding"}
                   </Action>
                   {review && (
-                    <Action onClick={() => setReview(false)}>Edit</Action>
+                    <Action disabled={!!busy} onClick={() => setReview(false)}>Edit</Action>
                   )}
                 </div>
               </form>
-            </details>
-            {pendingRef && (loadingChannels || (pendingChannel && pendingChannel.state.state_name !== "Closed")) && (
+          </>}
+          {panel === "address" && <><p>Send testnet funds to your wallet’s CKB address.</p><code>{wallet.address}</code>
+            <div className="wallet-ledger-tools"><Action primary onClick={() => void run("copy", async () => { await navigator.clipboard.writeText(wallet.address); announce("Your receiving address was copied."); })}>Copy my address</Action>
+            <a className="ui-action" href="https://faucet.nervos.org/" target="_blank" rel="noreferrer">Get test CKB</a></div></>}
+          {panel === "recovery" && <><p>Save an encrypted backup of your on-chain deposit key. Keep this browser profile while your Fiber channels are open.</p>
+            <div className="wallet-ledger-tools"><a className="ui-action ui-primary" href="/fund-wallet?mode=backup" target="_blank" rel="noreferrer">Back up deposit key</a>
+            <a className="ui-action" href="/fund-wallet?mode=recover">Recover on-chain funds</a></div></>}
+          {panel === "channels" && <>
+            {direction === "receive" && <div className="checkout-capacity-note"><p>The peer needs funds on its side of a channel in this asset. Share your node ID and the amount you need to receive with the pilot operator.</p>
+              {network.peer && !pendingChannel && !capacity?.ready && <Action onClick={() => { setReview(false); setPanel("fund"); }}>Open a payment channel</Action>}
+            </div>}
+            {pendingRef && (loadingChannels || pendingChannel) && (
               <details open={canClearRequest || channels.length === 0 || undefined}>
                 <summary>Requested channel</summary>
                 <p>
@@ -430,10 +398,8 @@ export default function PersonalWallet() {
                         setPendingRef("");
                         setQuantity("");
                         setReview(false);
-                        setNotice("Request cleared. Review a new channel amount when ready.");
-                        const details = amountField.current?.closest("details");
-                        if (details) details.open = true;
-                        amountField.current?.focus();
+                        announce("Request cleared. Review a new channel amount when ready.");
+                        setPanel("fund");
                       })}
                     >
                       {busy === "clear-channel" ? "Checking with peer…" : "Clear stalled request"}
@@ -446,7 +412,7 @@ export default function PersonalWallet() {
                         await navigator.clipboard.writeText(
                           `Fiber testnet channel ${pendingRef}\nParticipant node ${wallet.nodeId}`,
                         );
-                        setNotice("Channel request and node ID copied.");
+                        announce("Channel request and node ID copied.");
                       })
                     }
                   >
@@ -455,23 +421,14 @@ export default function PersonalWallet() {
                 </div>
               </details>
             )}
-            <details>
-              <summary>My Fiber node ID</summary>
-              <code>{wallet.nodeId}</code>
-            </details>
+
+            <details><summary>My Fiber node ID</summary><code>{wallet.nodeId}</code>
+              <Action onClick={() => void run("copy-node", async () => { await navigator.clipboard.writeText(wallet.nodeId); announce("Node ID copied."); })}>Copy node ID</Action></details>
             {channels.length === 0 ? (
               <p>Add funds, then open a channel to start paying on Fiber.</p>
             ) : (
               channels.map((c) => {
-                const token = network.assets.find((a) =>
-                  a.typeScript
-                    ? a.typeScript.code_hash ===
-                        c.funding_udt_type_script?.code_hash &&
-                      a.typeScript.hash_type ===
-                        c.funding_udt_type_script.hash_type &&
-                      a.typeScript.args === c.funding_udt_type_script.args
-                    : !c.funding_udt_type_script,
-                );
+                const token = network.assets.find(a => channelUsesAsset(c, a));
                 return (
                   <details key={c.channel_id}>
                     <summary>
@@ -481,19 +438,9 @@ export default function PersonalWallet() {
                         .replaceAll("_", " ")
                         .toLowerCase()}
                     </summary>
-                    <p>
-                      {token
-                        ? assetAmount(BigInt(c.local_balance).toString(), token)
-                        : c.local_balance}{" "}
-                      on your side for outgoing payments.{" "}
-                      {token
-                        ? assetAmount(
-                            BigInt(c.remote_balance).toString(),
-                            token,
-                          )
-                        : c.remote_balance}{" "}
-                      on the peer’s side for incoming payments.
-                    </p>
+                    {c.state.state_name === "ChannelReady" && c.enabled && token
+                      ? <p>{assetAmount(walletCapacity([c], token).outgoing.toString(), token)} available to send · {assetAmount(walletCapacity([c], token).incoming.toString(), token)} available to receive.</p>
+                      : <p>{c.state.state_name === "Closed" ? "Closed channel. Its reference is saved in your wallet history." : "Payment capacity becomes available when the channel is ready and enabled."}</p>}
                     <code>{c.channel_id}</code>
                     {c.state.state_name.replaceAll("_", "").toLowerCase() ===
                       "channelready" && (
@@ -507,7 +454,7 @@ export default function PersonalWallet() {
                             }
                             await wallet.closeChannel(c.channel_id);
                             setCloseId("");
-                            setNotice(
+                            announce(
                               "Channel closure requested. Follow the on-chain confirmation.",
                             );
                           })
@@ -522,12 +469,10 @@ export default function PersonalWallet() {
                 );
               })
             )}
-            <Action disabled={!!busy} onClick={() => void run("lock", lock)}>
-              {device ? "Close wallet" : "Lock wallet"}
-            </Action>
-          </section>
-        </>
-      )}
-    </main>
+
+          </>}
+        </WalletDialog>}
+      </>}
+    </main></AppShell>
   );
 }

@@ -13,7 +13,7 @@ export type TradeUpdate = {
 };
 const priority: State[] = ["counter", "review", "change", "shared", "declined", "waiting-counter", "waiting-change", "sent", "approved", "agreement"];
 
-export function tradeInbox(store: Store, negotiations: Negotiation, actor: string, room?: string, offset = 0) {
+export function tradeInbox(store: Store, negotiations: Negotiation, actor: string, room?: string, offset = 0, archived?: (fit: string) => boolean) {
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1_000_000) throw new InputError("Invalid updates page.");
   const result = new Map<string, TradeUpdate>();
   const now = new Date().toISOString();
@@ -72,7 +72,9 @@ export function tradeInbox(store: Store, negotiations: Negotiation, actor: strin
       if (change) result.set(key, { key, state: change.owner === own.id ? "change" : "waiting-change", room: own.room, title, change });
     }
   }
-  const items = [...result.values()].sort((a, b) => priority.indexOf(a.state) - priority.indexOf(b.state));
+  const items = [...result.values()]
+    .filter(item => item.state !== "agreement" || !item.fit || !archived?.(item.fit))
+    .sort((a, b) => priority.indexOf(a.state) - priority.indexOf(b.state));
   const limit = 6;
   return { items: items.slice(offset, offset + limit), total: items.length, offset, limit,
     attention: items.filter(i => ["change", "counter", "review", "shared"].includes(i.state)).length };

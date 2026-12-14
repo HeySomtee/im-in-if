@@ -1,3 +1,4 @@
+import { PERSONAL_PREFIX } from "../matching/checkout.ts";
 import {
   assetRegistry,
   nativeCkb,
@@ -376,6 +377,15 @@ export class FiberService {
       .filter((l) => l.kind === "payout")
       .every((l) => this.attempt(l.id)?.state === "paid");
   }
+  private finishedAgreement(agreement: Agreement, confirmed: string[], legs: Leg[]) {
+    return confirmed.length === agreement.members.length && this.paymentsComplete(agreement)
+      && (!agreement.fit.fee || legs.filter(leg => leg.kind === "protocol-fee").every(leg => this.attempt(leg.id)?.state === "paid"));
+  }
+  isArchived(actor: string, id: string) {
+    if (id.startsWith(PERSONAL_PREFIX)) return this.personal.isClosed(id);
+    const agreement = this.agreement(actor, id);
+    return this.finishedAgreement(agreement, this.handovers(id), this.legs(agreement));
+  }
   private cashPaid(agreement: Agreement) {
     const legs = this.legs(agreement).filter((l) => l.kind === "payout");
     return (
@@ -519,13 +529,7 @@ export class FiberService {
         id,
         cashPaid,
         paymentsComplete: this.paymentsComplete(agreement),
-        completed:
-          this.paymentsComplete(agreement) &&
-          confirmed.length === agreement.members.length &&
-          (!agreement.fit.fee ||
-            legs
-              .filter((l) => l.kind === "protocol-fee")
-              .every((l) => this.attempt(l.id)?.state === "paid")),
+        completed: this.finishedAgreement(agreement, confirmed, legs),
         unsupportedAssets: agreement.fit.transfers
           .filter(
             (t) =>

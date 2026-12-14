@@ -206,11 +206,21 @@ export async function openWallet(
         max_fee_amount: "0x0",
         max_parts: "0x1",
       };
-      try {
-        await running.sendPayment({ ...params, dry_run: true });
-      } catch (error) {
-        if (leg.kind !== "payout" || !/no path found/i.test(String(error))) throw error;
-        // A browser without last-hop gossip can use our peer's verified channel.
+      const checkRoute = async () => {
+        const route = await running.sendPayment({ ...params, dry_run: true });
+        if (route.status === "Failed") throw Error(route.failed_error || "Fiber could not build the payment route.");
+      };
+      const previousMissedRoute = old?.status === "Failed" && /no path found/i.test(old.failed_error ?? "");
+      let needsHint = leg.kind === "payout" && previousMissedRoute;
+      if (!needsHint) {
+        try { await checkRoute(); }
+        catch (error) {
+          if (leg.kind !== "payout" || !/no path found/i.test(String(error))) throw error;
+          needsHint = true;
+        }
+      }
+      if (needsHint) {
+        // The original asynchronous send can fail even after a successful route estimate.
         const payment = await api<Awaited<ReturnType<PersonalPayments["releaseInvoice"]>>>(
           "checkout/pay-invoice", { agreement: id, leg: leg.key, hash, routeHint: true },
         );
@@ -223,7 +233,7 @@ export async function openWallet(
           fee_rate: "0x0",
           tlc_expiry_delta: rpcHex(hint.tlc_expiry_delta),
         }];
-        await running.sendPayment({ ...params, dry_run: true });
+        await checkRoute();
       }
       await saveWalletRecord(key, true);
       const result = await running.sendPayment(params);

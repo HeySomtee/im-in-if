@@ -4,6 +4,7 @@ import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/spectral/latin-400.css';
 import '../design/tokens.css';
 import '../design/scrollbars.css';
+import { FeedbackHost } from './Feedback';
 import { Application } from './Application';
 import { DesignLibrary } from './DesignLibrary';
 import { CompactPreview } from './CompactPreview';
@@ -23,4 +24,4 @@ function Site() {
   if (location.pathname === "/wallet" || location.pathname === "/fund-wallet") return <React.Suspense fallback={<main className="payment-wallet"><p role="status">Opening your payment wallet…</p></main>}>{location.pathname === "/wallet" ? <WalletPage/> : <FundingPage/>}</React.Suspense>;
   return hash.startsWith('#preview-negotiation') ? <NegotiationPreview /> : hash.startsWith('#preview-archive') ? <PreviewStudio /> : hash.startsWith('#preview') ? <CompactPreview signature={!hash.startsWith('#preview-compact')} /> : hash === '#design' ? <DesignLibrary /> : hash === '#landing-archive' ? <Landing /> : <Application hash={hash} />;
 }
-createRoot(document.getElementById('root')!).render(<React.StrictMode><Site /></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><Site /><FeedbackHost /></React.StrictMode>);

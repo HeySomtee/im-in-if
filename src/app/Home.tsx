@@ -1,64 +1,379 @@
-import { useState } from 'react';
-import type { Store } from '../server/store';
-import { AppShell, ErrorNotice, PageFooter, roomUrl, useRemote } from './navigation';
-import { ExchangeIdentity } from './ExchangeIdentity';
-import './home.css';
+import { useState } from "react";
+import type { Store } from "../server/store";
+import type { Order } from "../matching/model";
+import { inspectProposal } from "../matching/proposal";
+import { Action } from "../design/system";
+import {
+  AppShell,
+  ErrorNotice,
+  PageFooter,
+  roomUrl,
+  useRemote,
+} from "./navigation";
+import "./home.css";
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">{diagonal ? <path d="M6 18 18 6M6 6h12v12" /> : <path d="M4 12h16m-6-6 6 6-6 6" />}</svg>;
-}
-function ExchangeGlass() {
-  return <figure className="landing-glass" aria-label="Example laptop exchange">
-    <svg className="landing-drawing" viewBox="0 0 640 480" fill="none" aria-hidden="true">
-      <g className="landing-construction"><path d="M40 52H600V428H40ZM40 428 192 52M448 428 600 52M0 240H640M320 0V480" /><path d="M24 52H56M40 36V68M584 52H616M600 36V68M24 428H56M40 412V444M584 428H616M600 412V444" /></g>
-      <g className="landing-paths"><path d="M10 150H138V214H235M0 160H126V226H235M640 320H508V250H404M640 330H520V238H404M180 480V371H280V322M192 480V383H292V322" /></g>
-      <g className="landing-ports">{[[138,150],[235,214],[404,250],[508,320],[280,371],[292,322]].map(([x,y]) => <rect key={`${x}-${y}`} x={x-2} y={y-2} width="4" height="4" />)}</g>
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      {diagonal ? (
+        <path d="M6 18 18 6M6 6h12v12" />
+      ) : (
+        <path d="M4 12h16m-6-6 6 6-6 6" />
+      )}
     </svg>
-    <div className="landing-plane landing-plane-back" aria-hidden="true"><span>MAYA HAS A SPARE DOCK</span><i/><i/><i/></div>
-    <div className="landing-plane landing-plane-middle" aria-hidden="true"><span>THE REPAIR SHOP WANTS IT</span><div className="landing-plane-axis"/></div>
-    <div className="landing-plane landing-plane-front"><div className="landing-glass-caption"><span>Laptop exchange</span><span>Example</span></div><ExchangeIdentity /><div className="landing-glass-bottom"><span>One offer short</span><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" aria-hidden="true"><path d="m14 2 12 12-12 12L2 14Z"/><path d="m9 14 3 3 7-7"/></svg></div></div>
-    <figcaption><span className="landing-registration" aria-hidden="true"/> Maya’s dock could complete the trade.</figcaption>
-  </figure>;
+  );
 }
-export function Home() {
-  const [query, setQuery] = useState('');
-  const rooms = useRemote<ReturnType<Store['listRooms']>>('rooms?limit=3');
-
-  return <AppShell home><main className="landing-page">
-    <section className="landing-hero">
-      <div className="landing-intro">
-        <h1>Trade what you have.<br/><span>Get what you need.</span></h1>
-        <p>Maya wants a Dell. The laptop trade is one offer short, and a repair shop wants her spare dock. Try adding the shop’s offer to see who gets what.</p>
-        <div className="landing-entry">
-          <a className="ui-action ui-primary" href="#rooms/exchange">Try the laptop trade <Arrow/></a>
-          <a className="landing-offer-link" href="#new-if">Make an offer <Arrow diagonal/></a>
-        </div>
-        <small className="landing-guest-note">Try the example as a guest. No wallet needed.</small>
+const example: Order[] = [
+  {
+    id: "home-maya",
+    actor: "sample-home-maya",
+    room: "home-example",
+    name: "Maya",
+    give: [{ resource: "spare dock", quantity: 1 }],
+    need: [{ resource: "bike repair", quantity: 1 }],
+    from: null,
+    until: null,
+  },
+  {
+    id: "home-ari",
+    actor: "sample-home-ari",
+    room: "home-example",
+    name: "Ari",
+    give: [{ resource: "bike repair", quantity: 1 }],
+    need: [{ resource: "headphones", quantity: 1 }],
+    from: null,
+    until: null,
+  },
+  {
+    id: "home-sam",
+    actor: "sample-home-sam",
+    room: "home-example",
+    name: "Sam",
+    give: [{ resource: "headphones", quantity: 1 }],
+    need: [{ resource: "spare dock", quantity: 1 }],
+    from: null,
+    until: null,
+  },
+];
+function TradeConnection({ connected, complete, toggle }: { connected: boolean; complete: boolean; toggle: () => void }) {
+  return (
+    <section className="home-connection" aria-label="Interactive example trade">
+      <div className="home-connection-heading">
+        <h2>One more person. A new possibility.</h2>
+        <span>Interactive example</span>
       </div>
-      <ExchangeGlass/>
+      <div className={`home-trade-map${complete ? " is-connected" : ""}`}>
+        <svg
+          className="home-trade-wires"
+          viewBox="0 0 560 330"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <marker
+              id="home-wire-arrow"
+              markerWidth="7"
+              markerHeight="7"
+              refX="6"
+              refY="3.5"
+              orient="auto"
+            >
+              <path
+                d="M1 1 6 3.5 1 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+              />
+            </marker>
+          </defs>
+          <path
+            className="home-wire-active"
+            d="M314 91H246"
+            markerEnd="url(#home-wire-arrow)"
+          />
+          <path
+            className={complete ? "home-wire-active" : "home-wire-missing"}
+            d="M135 157V190H214V215"
+            markerEnd={complete ? "url(#home-wire-arrow)" : undefined}
+          />
+          <path
+            className={complete ? "home-wire-active" : "home-wire-missing"}
+            d="M346 215V190H425V157"
+            markerEnd={complete ? "url(#home-wire-arrow)" : undefined}
+          />
+        </svg>
+        {example.map((person, index) => (
+          <article
+            key={person.id}
+            className={`home-trade-person home-trade-person-${index}${index === 2 && !connected ? " is-missing" : ""}`}
+          >
+            <div className="home-person-heading">
+              <span className="home-person-monogram" aria-hidden="true">
+                {person.name[0]}
+              </span>
+              <h3>{person.name}</h3>
+              {index === 2 && (
+                <span className="home-new-person">
+                  {connected ? "Connected" : "Could join"}
+                </span>
+              )}
+            </div>
+            <dl>
+              <div>
+                <dt>Offers</dt>
+                <dd>
+                  {person.give[0].quantity} {person.give[0].resource}
+                </dd>
+              </div>
+              <div>
+                <dt>Wants</dt>
+                <dd>
+                  {person.need[0].quantity} {person.need[0].resource}
+                </dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+      <div className="home-connection-result" aria-live="polite">
+        <span
+          className={`home-fit-state${complete ? " is-fit" : ""}`}
+          aria-hidden="true"
+        >
+          {complete ? (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <path d="m4 10 4 4 8-8" />
+            </svg>
+          ) : (
+            <span />
+          )}
+        </span>
+        <div>
+          <strong>
+            {complete
+              ? "Everyone’s conditions fit."
+              : "Ari still needs headphones."}
+          </strong>
+          <p>
+            {complete
+              ? "That is a Fit. Each person would review and approve it next."
+              : "Sam wants Maya’s dock and has what Ari needs."}
+          </p>
+        </div>
+      </div>
+      <div className="home-connection-actions">
+        <Action
+          primary
+          onClick={toggle}
+          aria-pressed={connected}
+        >
+          {connected ? "Reset example" : "Add Sam’s offer"}
+          <Arrow />
+        </Action>
+        <span>Illustration only · nothing is posted</span>
+      </div>
     </section>
-    <section className="landing-discovery" aria-labelledby="landing-rooms-title">
-      <div className="landing-section-heading"><h2 id="landing-rooms-title">Browse trade rooms</h2><a href="#rooms">See all rooms <Arrow/></a></div>
-      <form className="landing-search app-search" role="search" onSubmit={event => {
-        event.preventDefault();
-        location.hash = '#rooms' + (query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '');
-      }}>
-        <label className="sr-only" htmlFor="landing-room-search">Search rooms</label>
-        <input id="landing-room-search" type="search" maxLength={80} autoComplete="off" placeholder="Search by room, item or service" value={query} onChange={event => setQuery(event.target.value)}/>
-        {query && <button type="button" aria-label="Clear room search" onClick={() => { setQuery(''); document.getElementById('landing-room-search')?.focus(); }}>Clear</button>}
-        <button type="submit" aria-label="Search rooms"><Arrow/></button>
-      </form>
-      {rooms.error ? <ErrorNotice message="Rooms couldn’t load." retry={rooms.refresh}/> : !rooms.data ? <p className="landing-room-loading" role="status">Finding rooms…</p> :
-        rooms.data.items.length ? <ul className="landing-room-list">{rooms.data.items.map(room => <li key={room.id}><a href={roomUrl(room.id)}>
-          <div><h3>{room.name}</h3><p>{room.description || 'Open this room to see what people are offering.'}</p></div>
-          <span>{room.example ? 'Includes an example' : `${room.offerCount} open ${room.offerCount === 1 ? 'offer' : 'offers'}`}</span><Arrow diagonal/>
-        </a></li>)}</ul> : <div className="landing-first-room"><div><h3>No rooms yet</h3><p>Create a room to trade with people you know.</p></div><a className="ui-action" href="#rooms/new">Create a room <Arrow diagonal/></a></div>}
-    </section>
-    <details className="landing-payment-details"><summary>Fees and testnet payments</summary>
-      <p>Posting an offer is free. A completed trade with a CKB payout carries one 10 CKB fee from the main CKB recipient’s gross payout. Their stated minimum applies after the fee. Trades without a CKB payout and unsettled trades are free.</p>
-      <p>Everyone approves the proposed transfers first. Each Fiber payment needs separate authorization. A receipt verifies that payment. Participants confirm physical handover separately.</p>
-      <p>JoyID, UTXO Global and other supported wallets can connect a testnet address. Fiber payments use separately paired nodes.</p>
-    </details>
-    <PageFooter/>
-  </main></AppShell>;
+  );
+}
+
+export function Home() {
+  const [connected, setConnected] = useState(false);
+  const complete = !!inspectProposal(connected ? example : example.slice(0, 2))
+    .fit;
+  const [query, setQuery] = useState("");
+  const rooms = useRemote<ReturnType<Store["listRooms"]>>("rooms?limit=3");
+  return (
+    <AppShell home fitValid={complete} proposalKey="home-illustrated-trade">
+      <main className="landing-page home-redesign">
+        <section className="home-introduction">
+          <div className="home-welcome">
+            <h1>
+              What you have.
+              <br />
+              <span>What someone needs.</span>
+              <br />A trade waiting to happen.
+            </h1>
+            <p>
+              Offer an item, a skill, or a contribution. Set what you want in
+              return. The right combination can work for everyone.
+            </p>
+            <div className="home-start-actions">
+              <a className="ui-action ui-primary" href="#new-if">
+                Make an offer <Arrow />
+              </a>
+              <a className="ui-action" href="#me">
+                My trades <Arrow diagonal />
+              </a>
+            </div>
+            <span className="home-entry-note">
+              Start with your terms. Posting is free.
+            </span>
+            <div className="home-rule">
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 30 30"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                aria-hidden="true"
+              >
+                <path d="M2 9h10v12H2zm16 0h10v12H18M12 15h6m-3-3 3 3-3 3" />
+              </svg>
+              <p>
+                Two people can trade directly.
+                <br />A third can make a blocked exchange work.
+              </p>
+            </div>
+          </div>
+          <TradeConnection connected={connected} complete={complete} toggle={() => setConnected(current => !current)}/>
+        </section>
+        <section className="home-discovery" aria-labelledby="home-rooms-title">
+          <div className="home-discovery-heading">
+            <div>
+              <h2 id="home-rooms-title">Find your people.</h2>
+              <p>
+                Rooms bring offers together around a place, an item or an idea.
+              </p>
+            </div>
+            <a className="ui-action" href="#rooms">
+              Browse rooms <Arrow />
+            </a>
+          </div>
+          <div className="home-discovery-layout">
+            <div className="home-search-panel">
+              <form
+                className="app-search"
+                role="search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  location.hash =
+                    "#rooms" +
+                    (query.trim()
+                      ? `?q=${encodeURIComponent(query.trim())}`
+                      : "");
+                }}
+              >
+                <label className="sr-only" htmlFor="home-room-search">
+                  Search trade rooms
+                </label>
+                <input
+                  id="home-room-search"
+                  type="search"
+                  maxLength={80}
+                  autoComplete="off"
+                  placeholder="Find a room…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      document.getElementById("home-room-search")?.focus();
+                    }}
+                  >
+                    Clear
+                  </button>
+                )}
+                <button type="submit" aria-label="Search trade rooms">
+                  <Arrow />
+                </button>
+              </form>
+              <p>Trading with a group you know?</p>
+              <a className="ui-action" href="#rooms/new">
+                Create a room <Arrow diagonal />
+              </a>
+            </div>
+            <div className="home-room-results">
+              {rooms.error ? (
+                <ErrorNotice
+                  message="Rooms couldn’t load. Try again to see current offers."
+                  retry={rooms.refresh}
+                />
+              ) : !rooms.data ? (
+                <p className="home-loading" role="status">
+                  Finding trade rooms…
+                </p>
+              ) : rooms.data.items.length ? (
+                <ul>
+                  {rooms.data.items.map((room) => (
+                    <li key={room.id}>
+                      <a href={roomUrl(room.id)}>
+                        <div>
+                          <h3>{room.name}</h3>
+                          <p>
+                            {room.description ||
+                              "See what people are offering."}
+                          </p>
+                        </div>
+                        <span>
+                          {room.example
+                            ? "Try an example"
+                            : `${room.offerCount} open ${room.offerCount === 1 ? "offer" : "offers"}`}
+                          <Arrow diagonal />
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="home-empty">
+                  <h3>Make room for the first trade.</h3>
+                  <p>
+                    Create a room, then share it with the people you want to
+                    trade with.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+        <section className="home-next">
+          <div>
+            <h2>Agree on the trade. Then complete it.</h2>
+            <p>
+              Review exact transfers together. Authorize any Fiber payment
+              separately. Confirm the physical handover when it is done.
+            </p>
+          </div>
+          <a className="ui-action" href="#rooms/exchange">
+            Try the laptop trade <Arrow />
+          </a>
+        </section>
+        <details className="home-payment-details">
+          <summary>Fees and testnet payments</summary>
+          <p>
+            Posting and finding a Fit are free. A completed Fit with a CKB
+            payout carries one 10 CKB fee from the main recipient’s approved
+            gross. Their stated minimum is the net amount. Trades without a CKB
+            payout and unsettled trades are free.
+          </p>
+          <p>
+            Each participant funds their own payment wallet and authorizes their
+            own payment. This deployment uses CKB testnet. A payment receipt
+            proves its bound transfer; physical handover is confirmed
+            separately.
+          </p>
+        </details>
+        <PageFooter />
+      </main>
+    </AppShell>
+  );
 }

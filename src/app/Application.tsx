@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import type { Store, Board } from '../server/store';
 import { Action } from '../design/system';
 import { AssistedComposer, OpeningAssistant } from './Assistance';
+import { OpeningSequence } from "./OpeningSequence";
 import { Workspace } from './Workspace';
 import { Home } from './Home';
 import { MyExchange } from './MyExchange';
@@ -112,6 +113,9 @@ function NewIf({ room, general = false, review = false }: { room: string; genera
   </main></AppShell>;
 }
 export function Application({ hash }: { hash: string }) {
+  return <><OpeningSequence replayToken={0} targetSelector=".live-workspace .identity-target" fitValid={false} proposalKey="entrance"/><SessionRoutes hash={hash}/></>;
+}
+function SessionRoutes({ hash }: { hash: string }) {
   const [ready, setReady] = useState(false), [error, setError] = useState(''), [sessionEnded,setSessionEnded]=useState(false);
   function bootstrap() { setError(''); void establishSession().then(() => setReady(true)).catch(err => {setError(err.message);setSessionEnded(err.code==='SESSION_ENDED');}); }
   useEffect(bootstrap, []);

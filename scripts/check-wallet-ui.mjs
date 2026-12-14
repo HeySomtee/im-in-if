@@ -298,9 +298,15 @@ try {
   await page
     .getByRole("button", { name: "Close wallet", exact: true })
     .waitFor({ timeout: 120000 });
-  const nodeAddress = await page
-    .locator(".wallet-funding-start code")
-    .innerText();
+  async function readReceivingAddress() {
+    await page.getByRole("button", { name: "Receive on-chain", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Receive on-chain", exact: true });
+    const address = await dialog.locator("code").innerText();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    return address;
+  }
+  const nodeAddress = await readReceivingAddress();
   assert.equal(
     preAddress,
     nodeAddress,
@@ -317,7 +323,7 @@ try {
     .getByRole("button", { name: "Close wallet", exact: true })
     .waitFor({ timeout: 120000 });
   assert.equal(
-    await page.locator(".wallet-funding-start code").innerText(),
+    await readReceivingAddress(),
     nodeAddress,
   );
 

@@ -53,7 +53,7 @@ Use portrait for the phone seller’s JoyID shot. Keep the full **Currencies** s
 
 | Shot | Visible action and proof | Narration / Fiber callout |
 | --- | --- | --- |
-| App handoff | Match the opening into the real Fits pad and docked wordmark; Replay/Skip/Escape remain available | “Here is that idea in the app.” Avoid restarting the vocabulary explanation or adding a second title sequence. |
+| App handoff | Match the opening into the real Fits pad and docked wordmark; the header replays the opening and Escape dismisses it | “Here is that idea in the app.” Avoid restarting the vocabulary explanation or adding a second title sequence. |
 | One missing connection | In a labeled example room, connect the last contribution; show net conditions | “A repair shop wants the spare dock. Its independent bid completes the Fit.” Call the room an example. The flare means matching succeeded only. |
 | Real user-created conditions | Create an unfamiliar IF; share an Opening; inspect a counteroffer | “Everyone keeps a minimum. Changed terms need their owner’s approval.” Show the deterministic conditions. |
 | AI assistance | Describe an IF or research a stored Opening, inspect tool evidence, review an editable result | “AI searches actual offers; our verifier checks its suggestion. People publish and approve.” Name actual provider/model provenance from the result. No AI payment authority. |

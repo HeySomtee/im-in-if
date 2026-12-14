@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Store, Conflict, Denied } from "../src/server/store.ts";
+import { FiberService } from "../src/payments/service.ts";
 import { Negotiation } from "../src/server/negotiation.ts";
 import { tradeAudience, tradeInbox } from "../src/server/trade-inbox.ts";
 
@@ -74,4 +75,25 @@ test("a public counterauthor can see their own pending reply but cannot receive 
   const fit=inbox("owner").items[0].fit!;
   assert.equal(inbox("neighbour").total,0);store.approve("owner",fit);store.approve("gallerist",fit);
   assert.equal(inbox("neighbour").total,0);
+});
+
+test("an agreed barter stays in both inboxes until both people confirm handover", t => {
+  const {store, negotiation, room, post, inbox} = fixture();
+  t.after(() => store.db.close());
+  const payments = new FiberService(store, null);
+  post("paper", "notebooks", 3, "pen", 1);
+  post("ink", "pen", 1, "notebooks", 3);
+  const fit = inbox("paper", room).items[0].fit!;
+  const active = (actor: string) => tradeInbox(store, negotiation, actor, room, 0, id => payments.isArchived(actor, id));
+  store.approve("paper", fit);
+  store.approve("ink", fit);
+  payments.confirmHandover("paper", fit);
+  assert.equal(active("ink").items[0]?.state, "agreement");
+  assert.equal(active("paper").total, 1);
+  payments.confirmHandover("ink", fit);
+  for (const owner of ["paper", "ink"]) {
+    assert.equal(active(owner).total, 0);
+    assert.equal(payments.isArchived(owner, fit), true);
+  }
+  assert.equal(active("outside").total, 0);
 });

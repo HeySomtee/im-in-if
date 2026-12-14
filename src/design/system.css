@@ -118,3 +118,18 @@ body input[type="checkbox"]:disabled,
   body input[type="checkbox"]::after, .compact-preview.live-workspace input[type="checkbox"]::after { display: none; }
   body input[type="checkbox"]:focus-visible, .compact-preview.live-workspace input[type="checkbox"]:focus-visible { outline-color: Highlight; }
 }
+
+.ui-action { white-space: nowrap; }
+.ui-currency { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .28em .5em; font-variant-numeric: tabular-nums; }
+.ui-currency b { color: #a8d7e5; font-weight: 600; }
+.ui-currency small { font-size: max(.74em, 10px); font-weight: 500; color: #c7dce0; border: 1px solid #4e6369; border-radius: 4px; padding: .06em .4em; line-height: 1.35; }
+:is(.product-shell, .payment-wallet) select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 2.35rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='m2 2 5 4 5-4' fill='none' stroke='%23b8ccd2' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .85rem center;
+}
+@media (forced-colors: active) {
+  :is(.product-shell, .payment-wallet) select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
+}

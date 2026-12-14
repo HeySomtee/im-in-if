@@ -3,6 +3,11 @@ import type { PersonalCheckoutView } from "../payments/personal";
 import { Action } from "../design/system";
 import { assetAmount } from "./asset-display";
 import { api, ErrorNotice, useRemote } from "./navigation";
+import type { Channel } from "@nervosnetwork/fiber-js";
+import type { FiberAsset } from "../payments/assets";
+import { WalletDialog } from "./WalletDialog";
+import { walletCapacity } from "./wallet-capacity";
+import { notify } from "./Feedback";
 import "./personal-checkout.css";
 
 export type PersonalLeg = PersonalCheckoutView["legs"][number];
@@ -33,12 +38,14 @@ type Props = {
   onStatus?: (s: string) => void;
   wallet?: CheckoutWallet;
   inWallet?: boolean;
+  channels?: readonly Channel[];
+  onSetupChannel?: (asset: FiberAsset, direction: "send" | "receive") => void;
 };
 export function PersonalCheckout({
   agreementId,
   onStatus,
   wallet,
-  inWallet,
+  inWallet, channels, onSetupChannel,
 }: Props) {
   const remote = useRemote<PersonalCheckoutView>(
     "checkout?agreement=" + encodeURIComponent(agreementId),
@@ -49,6 +56,9 @@ export function PersonalCheckout({
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [release, setRelease] = useState(false);
+  const [failedLeg, setFailedLeg] = useState("");
+  const [handover, setHandover] = useState(false);
+  const actionLock = useRef(false);
   const heading = useId();
   const work = useRef(new Set<string>()),
     attempted = useRef(new Set<string>());
@@ -122,19 +132,28 @@ export function PersonalCheckout({
   const busy =
     !!pending || !!remote.error || !view?.current || !view.configured;
   async function run(key: string, work: () => Promise<string>) {
-    if (pending) return;
+    if (actionLock.current) return;
+    actionLock.current = true;
     setPending(key);
+    setFailedLeg("");
     setError("");
     setNotice("");
     try {
-      setNotice(await work());
+      const message = await work();
+      setNotice(message);
+      notify(message, "success");
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Unable to complete this wallet action.",
-      );
+      const detail = e instanceof Error ? e.message : String(e);
+      const message = /no path found/i.test(detail)
+        ? "Fiber could not find a route to the recipient. Check the sending and receiving channels, then review the same payment again."
+        : /max outbound liquidity|insufficient balance.*route/i.test(detail)
+          ? "Your ready channel has too little outgoing capacity for this payment."
+          : detail || "Unable to complete this wallet action.";
+      setError(message);
+      setFailedLeg(key);
+      notify(message, "error");
     } finally {
+      actionLock.current = false;
       setPending("");
       remote.refresh();
     }
@@ -143,6 +162,7 @@ export function PersonalCheckout({
     return api("checkout/" + path, { agreement: agreementId, ...fields });
   }
   const active = view?.state === "active";
+  const routeIssue = /route|channel|capacity|liquidity/i.test(error) && view?.legs.find(leg => leg.key === failedLeg && leg.payer);
   const outgoing = new Map<
     string,
     { amount: number; asset: PersonalLeg["asset"] }
@@ -178,7 +198,7 @@ export function PersonalCheckout({
                 : "Check your transfer below. Each payment uses the payer’s own testnet funds.";
   return (
     <section
-      className="fiber-payments personal-checkout"
+      className={"fiber-payments personal-checkout " + (inWallet ? "wallet-checkout" : "embedded-checkout")}
       aria-labelledby={heading}
     >
       <header>
@@ -195,6 +215,11 @@ export function PersonalCheckout({
           {error}
         </p>
       )}
+      {routeIssue && onSetupChannel && <div className="checkout-capacity-note">
+        <p>Check your outgoing {routeIssue.asset.label} capacity. If it covers the payment, ask the recipient to check their incoming capacity and keep their wallet online.</p>
+        <Action onClick={() => onSetupChannel(routeIssue.asset, "send")}>Check outgoing channel</Action>
+      </div>}
+      {pending && <p className="personal-inflight" role="status">Checking with your wallet and Fiber…</p>}
       {notice && (
         <p role="status" className="personal-notice">
           {notice}
@@ -254,7 +279,7 @@ export function PersonalCheckout({
                   <CheckoutLeg
                     {...{
                       leg,
-                      wallet,
+                      wallet, channels, onSetupChannel,
                       busy,
                       active: !!active,
                       view,
@@ -273,12 +298,16 @@ export function PersonalCheckout({
                   {view.confirmations} of {view.participants} confirmed.
                 </p>
               )}
-              {!view.confirmed && view.payoutsComplete && (
+              {!view.confirmed && view.payoutsComplete && <>
+                <Action primary disabled={busy || !view.holdsReady} onClick={() => setHandover(true)}>Review completion</Action>
+                {handover && <WalletDialog title="Confirm your exchange" onClose={() => setHandover(false)}>
+                <p>Check the payments and any physical items you agreed to exchange. {view.fee ? "Once everyone confirms, the treasury collects the reserved success fee." : "Once everyone confirms, the exchange is complete."}</p>
                 <Action
                   primary
                   disabled={busy || !view.holdsReady || !view.payoutsComplete}
                   onClick={() =>
                     void run("confirm", async () => {
+                      setHandover(false);
                       if (wallet)
                         for (const leg of view.legs.filter(
                           (l) => l.recipient && l.kind === "payout",
@@ -294,14 +323,11 @@ export function PersonalCheckout({
                   }
                 >
                   Confirm my exchange is complete
-                </Action>
-              )}
+                </Action></WalletDialog>}
+              </>}
               {view.canCancel && (
-                <details
-                  open={release}
-                  onToggle={(e) => setRelease(e.currentTarget.open)}
-                >
-                  <summary>Cancel checkout</summary>
+                <><Action className="checkout-cancel" disabled={!!pending} onClick={() => setRelease(true)}>Cancel checkout</Action>
+                {release && <WalletDialog title="Cancel checkout?" onClose={() => setRelease(false)}>
                   <p>
                     Release unused reservations and close this checkout for
                     everyone.
@@ -310,6 +336,7 @@ export function PersonalCheckout({
                     disabled={!!pending}
                     onClick={() =>
                       void run("cancel", async () => {
+                        setRelease(false);
                         try {
                           await post("cancel", { confirm: true });
                         } catch (error) {
@@ -324,8 +351,7 @@ export function PersonalCheckout({
                     }
                   >
                     Release reservation and cancel
-                  </Action>
-                </details>
+                  </Action></WalletDialog>}</>
               )}
             </footer>
           )}
@@ -343,13 +369,15 @@ export function PersonalCheckout({
 type LegProps = {
   leg: PersonalLeg;
   wallet?: CheckoutWallet;
+  channels?: readonly Channel[];
+  onSetupChannel?: Props["onSetupChannel"];
   busy: boolean;
   active: boolean;
   view: PersonalCheckoutView;
   post: (path: string, fields?: object) => Promise<unknown>;
   run: (key: string, work: () => Promise<string>) => Promise<void>;
 };
-function CheckoutLeg({ leg, wallet, busy, active, view, post, run }: LegProps) {
+function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view, post, run }: LegProps) {
   const fee = leg.kind === "protocol-fee",
     title = fee
       ? "Success fee"
@@ -362,6 +390,13 @@ function CheckoutLeg({ leg, wallet, busy, active, view, post, run }: LegProps) {
     [proof, setProof] = useState(""),
     [reviewedHash, setReviewedHash] = useState<string | null>(null);
   const formatted = assetAmount(leg.amount, leg.asset);
+  const capacity = channels ? walletCapacity(channels, leg.asset) : null;
+  const direction = leg.payer ? "send" : "receive";
+  const available = capacity && (leg.payer ? capacity.largestOutgoing : capacity.largestIncoming);
+  const short = available !== null && available < BigInt(leg.amount);
+  const relevant = (leg.payer || leg.recipient) && !["held", "paid", "proven"].includes(leg.state);
+  const needsCapacity = active && !!wallet && short && relevant;
+  const setup = () => { setReviewedHash(null); onSetupChannel?.(leg.asset, direction); };
   const crossCurrency = !fee && view.legs.some(
     (other) => other.kind === "payout" && other.asset.resource !== leg.asset.resource,
   );
@@ -412,6 +447,10 @@ function CheckoutLeg({ leg, wallet, busy, active, view, post, run }: LegProps) {
           ? "Invoice expired"
           : statuses[leg.state] || leg.state}
       </span>
+      {needsCapacity && onSetupChannel && <div className="checkout-capacity-note">
+        <span>{capacity?.ready ? "Available to " + direction + " on one channel" : "Ready channel capacity"} · {assetAmount(available!.toString(), leg.asset)}. This transfer needs {formatted}.</span>
+        <Action onClick={setup}>{direction === "send" ? "Set up outgoing capacity" : "Arrange incoming capacity"}</Action>
+      </div>}
       {canReserve && (
         <Action
           disabled={busy}
@@ -442,18 +481,20 @@ function CheckoutLeg({ leg, wallet, busy, active, view, post, run }: LegProps) {
               {fee ? "Review reservation" : "Review payment"}
             </Action>
           ) : (
-            <div className="personal-review">
+            <WalletDialog title={fee ? "Review fee reservation" : "Review payment"} onClose={() => setReviewedHash(null)}>
+              <div className="payment-review-value"><strong>{formatted}</strong><span>{leg.from} → {leg.to}</span></div>
               <p>
-                Your Fiber wallet will {fee ? "reserve" : "send"}{" "}
-                <strong>{formatted}</strong> for {leg.to}. The routing fee limit
-                is zero.
+                {fee ? "This amount stays reserved until everyone confirms completion." : "Your wallet sends this amount directly to the receiving invoice."} The routing fee limit is zero.
               </p>
               {crossCurrency && (
                 <p>Each currency travels separately. Once this payment settles, it stays with the recipient even if the other payment fails.</p>
               )}
+              {channels === undefined && <p role="status">Checking your available channel balance…</p>}
+              {needsCapacity && <p role="status">Your available outgoing capacity is {assetAmount(available!.toString(), leg.asset)}. Fund a matching channel before sending.</p>}
+              {needsCapacity && onSetupChannel && <Action primary onClick={setup}>Set up outgoing capacity</Action>}
               <Action
                 primary
-                disabled={busy}
+                disabled={busy || needsCapacity || channels === undefined}
                 onClick={() =>
                   execute(async () => {
                     setReviewedHash(null);
@@ -473,10 +514,7 @@ function CheckoutLeg({ leg, wallet, busy, active, view, post, run }: LegProps) {
                 {fee ? "Reserve " : "Pay "}
                 {formatted}
               </Action>
-              <Action disabled={busy} onClick={() => setReviewedHash(null)}>
-                Back
-              </Action>
-            </div>
+            </WalletDialog>
           )}
         </div>
       )}

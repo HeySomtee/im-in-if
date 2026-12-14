@@ -2,6 +2,16 @@
 
 Start with the [22-second animated opening](opening/README.md), then cut to the live room board. Use the [walkthrough shot list](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening) for the full edit.
 
+The exported video must be **9:00 or less**. Aim for **7:40** and trim further wherever the same feature proof stays clear. Use the [runtime and coverage plan](../docs/DEMO_RUNBOOK.md#runtime-and-coverage) to check the cut.
+
+## Record the desktop buyer and phone seller
+
+Use two participant accounts for the same paid Fit. The desktop buyer connects **UTXO Global**. The phone seller connects **JoyID** and signs a testnet deposit into their own in-app wallet. Identify the buyer and seller at the cut so viewers can follow the same trade across devices.
+
+Fund the seller’s **JoyID Testnet** address before the take. On the actual phone, start the built-in screen recorder in portrait. Capture **Wallets → JoyID**, then **Wallets → In-app wallet → Add funds**. Select JoyID as **Funding wallet** and choose **Review transfer → Sign in my wallet**. Hold on the confirmed deposit or **View transaction**. If the passkey prompt is hidden by the recorder, cut from transfer review to the confirmed result. Transfer the original phone recording to the edit workstation.
+
+Call this transfer a CKB testnet deposit. At **Open a payment channel**, explain how Fiber works with the peer to commit funds on CKB. Continue into the same paid Fit once both participants have the necessary channel liquidity. Keep the currency exchange in portrait through its treasury receipt.
+
 ## Name Fiber’s role as it appears
 
 Add a one-line voiceover or caption when each Fiber feature appears. Label **Add funds** as a **CKB testnet deposit**. At channel opening, explain that Fiber negotiates with a peer and locks the funding on CKB. On the payment screens, say what Fiber does at that moment, such as checking a route, carrying an exact-asset payment, reserving the fee with a hold invoice, or checking the original payment hash. Introduce the currency quote as the app’s pricing step and name Fiber when the two payments travel. Use the [shot-by-shot narration](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening).

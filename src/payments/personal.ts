@@ -7,7 +7,7 @@ import {
 import { InputError } from "../matching/model.ts";
 import { Conflict, Denied, Store } from "../server/store.ts";
 import type { Agreement } from "../server/store.ts";
-import type { FiberAsset } from "./assets.ts";
+import { scriptBytes, type FiberAsset } from "./assets.ts";
 import { invoiceExpiry, normalizePubkey, verifyInvoice } from "./rpc.ts";
 import type { FiberAdapter, Invoice, Wallet } from "./rpc.ts";
 import { paymentHash } from "./observe.ts";
@@ -359,7 +359,35 @@ export class PersonalPayments {
       this.setObserved(row, { ...created, status: created.status ?? "Open" });
     });
   }
-  async releaseInvoice(actor: string, id: string, key: string, reviewedHash: string) {
+  private async payoutRouteHint(pubkey: string, asset: FiberAsset, quantity: number) {
+    const peer = this.node();
+    const channels = await this.fiber.channels?.(peer);
+    const script = asset.typeScript ? scriptBytes(asset.typeScript) : null;
+    for (const channel of channels ?? []) {
+      if (
+        normalizePubkey(channel.pubkey) !== pubkey ||
+        channel.state.state_name !== "ChannelReady" ||
+        !channel.enabled ||
+        channel.tlc_fee_proportional_millionths !== "0x0" ||
+        !channel.channel_outpoint ||
+        !/^0x[0-9a-f]{72}$/i.test(channel.channel_outpoint) ||
+        !channel.tlc_expiry_delta ||
+        !/^0x[0-9a-f]+$/i.test(channel.tlc_expiry_delta) ||
+        (channel.funding_udt_type_script ? scriptBytes(channel.funding_udt_type_script) : null) !== script ||
+        BigInt(channel.local_balance) - BigInt(channel.offered_tlc_balance) < BigInt(quantity)
+      ) continue;
+
+      return {
+        pubkey: peer.pubkey,
+        channel_outpoint: channel.channel_outpoint,
+        fee_rate: "0x0",
+        tlc_expiry_delta: channel.tlc_expiry_delta,
+      };
+    }
+    throw new Conflict("Fiber found no route, and our testnet peer has no ready zero-fee channel with enough balance toward this receiving wallet.");
+  }
+
+  async releaseInvoice(actor: string, id: string, key: string, reviewedHash: string, useRouteHint = false) {
     return this.exclusive(id, async () => {
       const agreement = this.agreement(id, actor),
         leg = this.legs(agreement).find((l) => l.key === key);
@@ -380,14 +408,20 @@ export class PersonalPayments {
         );
       if (row.hash !== reviewedHash)
         throw new Conflict("The receiving invoice changed. Review the updated payment before continuing.");
+      const routeHint = useRouteHint
+        ? await this.payoutRouteHint(normalizePubkey(row.pubkey), leg.asset, leg.quantity)
+        : undefined;
+      if (row.expires <= Date.now())
+        throw new Conflict("The original payment invoice has expired.");
       this.store.db
         .prepare(
           "UPDATE checkout_invoices SET disclosed=1 WHERE agreement=? AND leg=?",
         )
         .run(id, key);
-      return this.snapshotView(agreement, actor, true).legs.find(
+      const payment = this.snapshotView(agreement, actor, true).legs.find(
         (l) => l.key === key,
       )!;
+      return { ...payment, routeHint };
     });
   }
   async agreeToReplace(actor: string, id: string, key: string, hash: string) {

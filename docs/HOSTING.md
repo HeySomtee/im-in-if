@@ -61,13 +61,21 @@ node scripts/peer-liquidity.ts list
 node scripts/peer-liquidity.ts review TEMPORARY_ID CUSTOMER_NODE_PUBKEY ASSET_SYMBOL PEER_CONTRIBUTION
 ```
 
-Only after budget and participant approval, run the following command with the exact digest from that review. It authorizes that single channel contribution. A mismatch requires a fresh review. Auto-accept stays disabled for CKB and UDT channels.
+Only after budget and participant approval, run the following command with the exact digest from that review. It authorizes that single channel contribution. A mismatch requires a fresh review. Fiber’s global auto-accept stays disabled for CKB and UDT channels.
 
 ```sh
 node scripts/peer-liquidity.ts accept TEMPORARY_ID CUSTOMER_NODE_PUBKEY ASSET_SYMBOL PEER_CONTRIBUTION REVIEW_DIGEST
 ```
 
 Watch the original channel until funding confirms and each wallet reports a ready channel. The command’s `customerChannelBalance` is the customer’s channel balance after reserves. For example, a test request for 500 CKB reported 400 CKB on that side. Read each channel’s actual balances before counting its sending or receiving capacity. A market quote or publicly displayed inventory cannot supply a missing balance. If the accept response is uncertain, inspect the original node state and private `IF_DATA_DIR/peer-liquidity` decision record. Leave that record in place. [Operator command](../scripts/peer-liquidity.ts) · [Participant wallet steps](WALLETS.md#fund-a-personal-payment-wallet)
+
+### Preapprove two testnet channels
+
+For a coordinated pilot rehearsal, the operator can preapprove the buyer and seller’s exact Fiber node public keys. The hosted app checks the private [policy](../scripts/peer-auto-accept.ts) every five seconds and accepts one eligible inbound CKB channel per role. Each customer still reviews and commits their funding in the wallet. The buyer slot commits 100 test CKB from the treasury for the peer reserve. The seller slot commits 101 test CKB for the reserve and 1 test CKB of incoming capacity. The combined treasury contribution is capped at 201 test CKB, with required on-chain fees separate.
+
+After approving that budget, set the private file at `IF_DATA_DIR/peer-auto-accept.json`. Use network `CKB testnet`, a UTC ISO `expiresAt` within 24 hours, and `buyer` and `seller` fields containing their distinct compressed Fiber node public keys. `node scripts/peer-auto-accept.ts check` previews matching pending requests without funding. Removing the file or letting it expire stops new acceptances. Both browser wallets must stay connected while opening.
+
+The service writes a private intent for each slot before acceptance. A lost reply keeps the slot consumed until you inspect the original acceptance and channel state. A restart, a changed policy or a fresh temporary channel ID cannot spend that slot again. Wait for **CKB channel · ready** on both sides before retrying the original Fit.
 
 ## Operating boundary
 

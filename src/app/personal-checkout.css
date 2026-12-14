@@ -277,3 +277,6 @@
 .wallet-topbar .app-back {
   margin: 0;
 }
+
+.payment-wallet .wallet-funding-start { display:grid; gap:12px; min-width:0; }
+.payment-wallet .wallet-storage-note { font-size:12px; color:#bbcbd2; }

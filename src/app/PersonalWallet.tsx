@@ -9,7 +9,8 @@ import {
   type BrowserWallet,
   type Peer,
 } from "./browser-fiber";
-import { walletRecord } from "./wallet-vault";
+import { preparePaymentWallet } from "./payment-wallet-setup";
+import { walletMode, walletRecord } from "./wallet-vault";
 import { api, establishSession, safeReturnHash } from "./navigation";
 import { assetAmount } from "./asset-display";
 import { watchTrades } from "./live";
@@ -23,9 +24,8 @@ export default function PersonalWallet() {
   const [balance, setBalance] = useState<string | null | undefined>(undefined),
     [pendingRef, setPendingRef] = useState("");
   const [network, setNetwork] = useState<Network | null>(null),
-    [saved, setSaved] = useState(false),
-    [pass, setPass] = useState(""),
-    [repeat, setRepeat] = useState("");
+    [device, setDevice] = useState(false),
+    [pass, setPass] = useState("");
   const [wallet, setWallet] = useState<BrowserWallet | null>(null),
     [channels, setChannels] = useState<Channel[]>([]);
   const [error, setError] = useState(""),
@@ -50,14 +50,15 @@ export default function PersonalWallet() {
     void establishSession()
       .then(() => api<Network>("checkout/network"))
       .then(async (value) => {
-        const exists = !!(await walletRecord("identity/" + value.actor));
+        await preparePaymentWallet(value.actor);
+        const mode = await walletMode(value.actor);
         const previous = await walletRecord<string>(
           "latest-channel/" + value.actor,
         );
         if (alive) {
           setPendingRef(previous ?? "");
           setNetwork(value);
-          setSaved(exists);
+          setDevice(mode === "device");
           setAssetId(value.assets[0]?.resource ?? "");
         }
       })
@@ -130,15 +131,7 @@ export default function PersonalWallet() {
   const asset = network?.assets.find((a) => a.resource === assetId);
   async function unlock() {
     if (!network) return;
-    if (!saved && pass !== repeat)
-      throw Error("The two wallet passphrases must match.");
-    let next: BrowserWallet;
-    try {
-      next = await openWallet(network.actor, pass, !saved, network.assets);
-    } catch (e) {
-      setSaved(!!(await walletRecord("identity/" + network.actor)));
-      throw e;
-    }
+    const next = await openWallet(network.actor, pass, false, network.assets);
     if (!mounted.current) {
       await next.stop();
       return;
@@ -147,9 +140,7 @@ export default function PersonalWallet() {
     setDestination(next.address);
     setReview(false);
     setWallet(next);
-    setSaved(true);
     setPass("");
-    setRepeat("");
     if (network.peer) {
       try {
         await next.connect(network.peer);
@@ -161,6 +152,14 @@ export default function PersonalWallet() {
       }
     }
   }
+
+  const automaticallyOpened = useRef(false);
+  useEffect(() => {
+    if (network && device && !automaticallyOpened.current) {
+      automaticallyOpened.current = true;
+      void run("wallet", unlock);
+    }
+  }, [network, device]);
   async function lock() {
     await wallet?.stop();
     current.current = null;
@@ -180,11 +179,8 @@ export default function PersonalWallet() {
         </a>
       </nav>
       <header>
-        <h1>Your payment wallet</h1>
-        <p>
-          Use your own testnet funds for an exchange. The wallet runs in this
-          browser.
-        </p>
+        <h1>In-app wallet</h1>
+        <p>Your testnet wallet, saved in this browser.</p>
       </header>
       {error && (
         <p className="personal-error" role="alert">
@@ -200,47 +196,31 @@ export default function PersonalWallet() {
       )}
       {network && !wallet && (
         <section>
-          <h2>{saved ? "Unlock this wallet" : "Create a testnet wallet"}</h2>
-          <p>
-            {saved
-              ? "Use the passphrase for this browser’s payment wallet."
-              : "Choose a wallet passphrase and keep this browser profile. Clearing site data removes the wallet and its live channel state. Your app account recovery code restores account access only."}
-          </p>
+          <h2>{device ? "Your wallet is ready" : "Unlock this wallet"}</h2>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void run("wallet", unlock);
             }}
           >
-            <label>
-              Wallet passphrase
-              <input
-                type="password"
-                autoComplete={saved ? "current-password" : "new-password"}
-                minLength={saved ? 1 : 12}
-                required
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-              />
-            </label>
-            {!saved && (
+            {!device && (
               <label>
-                Confirm wallet passphrase
+                Wallet passphrase
                 <input
                   type="password"
-                  autoComplete="new-password"
+                  autoComplete="current-password"
                   required
-                  value={repeat}
-                  onChange={(e) => setRepeat(e.target.value)}
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
                 />
               </label>
             )}
             <Action primary type="submit" disabled={!!busy}>
               {busy
-                ? "Starting wallet…"
-                : saved
-                  ? "Unlock wallet"
-                  : "Create wallet"}
+                ? "Opening wallet…"
+                : device
+                  ? "Open wallet"
+                  : "Unlock wallet"}
             </Action>
           </form>
           <a href="/fund-wallet?mode=recover">Recover on-chain funds</a>
@@ -252,7 +232,7 @@ export default function PersonalWallet() {
       {network && wallet && (
         <>
           <section>
-            <h2>Funding and channels</h2>
+            <h2>Balance</h2>
             <p>
               {balance === undefined
                 ? "Checking available on-chain CKB…"
@@ -280,13 +260,8 @@ export default function PersonalWallet() {
                 Connect testnet peer
               </Action>
             )}
-            <details>
-              <summary>Fund my payment wallet</summary>
-              <p>
-                Transfer testnet CKB from JoyID, UTXO Global or another CKB
-                wallet to this personal on-chain address. For a token channel,
-                send the matching testnet token here as well.
-              </p>
+            <div className="wallet-funding-start">
+              <p>Add test tokens from UTXO Global, JoyID or the faucet.</p>
               <code>{wallet.address}</code>
               <div className="wallet-row">
                 <a
@@ -295,7 +270,7 @@ export default function PersonalWallet() {
                   rel="noreferrer"
                   className="ui-action"
                 >
-                  Fund with a CKB wallet
+                  Add funds
                 </a>
                 <Action
                   onClick={() =>
@@ -315,7 +290,11 @@ export default function PersonalWallet() {
                   Get test CKB
                 </a>
               </div>
-            </details>
+            </div>
+            <p className="wallet-storage-note">
+              Keep this browser profile while channels are open. A deposit-key
+              backup recovers on-chain funds only.
+            </p>
             <div className="wallet-row">
               <a
                 className="ui-action"
@@ -508,7 +487,7 @@ export default function PersonalWallet() {
               })
             )}
             <Action disabled={!!busy} onClick={() => void run("lock", lock)}>
-              Lock wallet
+              {device ? "Close wallet" : "Lock wallet"}
             </Action>
           </section>
         </>

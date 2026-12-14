@@ -20,8 +20,12 @@ import "./fiber-payments.css";
 function fiberApi<T>(path = "", data?: unknown): Promise<T> {
   return api<T>("fiber" + path, data);
 }
+import { useWalletConnection, restoreWalletConnection, disconnectWallet } from "./wallet-connection";
+import { CopyWalletAddress, shortWalletAddress } from "./WalletAddress";
 const CkbWallet = lazy(() => import("./CkbWallet"));
 export function FiberWallet() {
+  const wallet = useWalletConnection();
+  useEffect(restoreWalletConnection, []);
   const [showWallets, setShowWallets] = useState(false);
   const [state, setState] = useState<FiberSnapshot | null>(null),
     [error, setError] = useState(""),
@@ -53,8 +57,11 @@ export function FiberWallet() {
     }
   }
   return (
+    <div className="wallet-toolbar">
+    {wallet.active && <span className="wallet-header-balance" title="On-chain CKB testnet balance">{wallet.balance || "Loading balance…"}</span>}
     <details
       className="fiber-wallet"
+      onToggle={event => { if(event.currentTarget.open) setShowWallets(true); }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.currentTarget.open = false;
@@ -63,30 +70,22 @@ export function FiberWallet() {
       }}
     >
       <summary>
-        <span className={state?.wallet ? "fiber-connected" : ""} />
-        Wallets
+        <i className={"wallet-status-dot" + (wallet.active ? " fiber-connected" : "")} aria-hidden="true" />
+        <span className="wallet-desktop-label">{wallet.active ? shortWalletAddress(wallet.address) : "Connect wallet"}</span>
+        <span className="wallet-mobile-label">Wallets</span>
       </summary>
       <div className="fiber-wallet-popover ps-specular">
-        <h2>Your wallets</h2>
-        <a className="ui-action" href="/wallet">My personal payment wallet</a>
-        <a
-          className="ui-action"
-          href="#account"
-          onClick={(e) =>
-            e.currentTarget.closest("details")?.removeAttribute("open")
-          }
-        >
-          Account access & recovery
-        </a>
-        {showWallets ? (
-          <Suspense fallback={<p>Loading CKB wallets...</p>}>
-            <CkbWallet />
-          </Suspense>
-        ) : (
-          <Action onClick={() => setShowWallets(true)}>
-            Connect CKB wallet
-          </Action>
-        )}
+
+        {wallet.active && <div className="wallet-mobile-details">
+          <strong>{wallet.balance || "Loading balance…"}</strong>
+          <div><span>{shortWalletAddress(wallet.address)}</span><CopyWalletAddress address={wallet.address}/></div>
+        </div>}
+        {wallet.active ? <Action onClick={() => void disconnectWallet().then(() => api("wallet/disconnect", {})).catch(() => {})}>Disconnect wallet</Action> : showWallets && <Suspense fallback={<p role="status">Finding wallets…</p>}><CkbWallet /></Suspense>}
+        <div className="wallet-menu-links">
+          <a className="ui-action" href="/wallet">In-app wallet</a>
+          <a className="ui-action" href="/fund-wallet">Add funds</a>
+        </div>
+        <a href="#account" onClick={e => e.currentTarget.closest("details")?.removeAttribute("open")}>Account & recovery</a>
         <a
           className="ui-action"
           href="#network"
@@ -150,6 +149,8 @@ export function FiberWallet() {
         </details>
       </div>
     </details>
+    {wallet.active && <span className="wallet-desktop-copy"><CopyWalletAddress address={wallet.address}/></span>}
+    </div>
   );
 }
 type Leg = NonNullable<FiberSnapshot["agreement"]>["legs"][number];

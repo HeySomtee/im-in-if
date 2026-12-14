@@ -37,7 +37,7 @@ Automatic preparation generates two independent secp256k1 keys and encrypts them
 
 **Back up deposit key** downloads an encrypted recovery file. New wallets ask for a **Recovery-file password** of at least 12 characters; existing wallets use their original passphrase. Keep the file and password separately. It restores only the on-chain deposit key, not live Fiber channel state. Keep the original browser profile while channels are open. Signing into the same app account on another device does not restore its browser wallet.
 
-For uncertain payments, reopen the original Fit and choose **Check my payment receipt**. For uncertain deposits, inspect the original transaction before funding again. [Short owner test](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) · [Fiber browser node](https://www.fiber.world/docs/build/sdk/wasm-node)
+For uncertain payments, reopen the original Fit and choose **Check my payment receipt**. For uncertain deposits, inspect the original transaction before funding again. [Short owner test](E2E_GUIDE.md#4-complete-a-paid-ticket-trade) · [Fiber browser node](https://www.fiber.world/docs/build/sdk/wasm-node)
 
 ## Account access
 

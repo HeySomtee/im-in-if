@@ -1,10 +1,10 @@
 ﻿# Local Fiber testnet setup
 
-The ordinary app runs without Fiber configuration. For a **new participant-funded trade**, use the [payment-wallet setup](WALLETS.md#fund-a-personal-payment-wallet) and [owner checkout guide](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets). The operator must have a reachable testnet peer, treasury and suitable liquidity. [Render operations](HOSTING.md)
+The ordinary app runs without Fiber configuration. For a **new participant-funded trade**, use the [payment-wallet setup](WALLETS.md#fund-a-personal-payment-wallet) and [owner checkout guide](E2E_GUIDE.md#4-complete-a-paid-ticket-trade). The operator must have a reachable testnet peer, treasury and suitable liquidity. [Render operations](HOSTING.md)
 
 ## Archived operator-funded rehearsal setup
 
-The original run used three separately funded Fiber v0.11.0-rc1 nodes with distinct identities. Their RPC endpoints used loopback. Participants paired the original wallets, approved a synthetic laptop exchange, and explicitly authorized its gross payout and subsequent seller-sent fee. Reopen the saved records through the [archived walkthrough](E2E_GUIDE.md#6-inspect-the-previously-settled-currency-swap). New monetary Fits use personal checkout and its buyer-funded split.
+The original run used three separately funded Fiber v0.11.0-rc1 nodes with distinct identities. Their RPC endpoints used loopback. Participants paired the original wallets, approved a synthetic laptop exchange, and explicitly authorized its gross payout and subsequent seller-sent fee. Reopen the saved records through the [archived walkthrough](E2E_DETAILS.md). New monetary Fits use personal checkout and its buyer-funded split.
 
 The archived configuration had this shape. Keep the original pairing values and node stores private.
 

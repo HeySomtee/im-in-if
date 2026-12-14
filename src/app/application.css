@@ -112,6 +112,7 @@
 .live-workspace .offer-composer .offer-actions > .ui-action { margin-left: 0; }
 .live-workspace .offer-composer .offer-actions > .ui-primary { color: #182324; }
 .live-workspace .offer-room { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.app-create > .offer-room { margin-bottom: 8px; column-gap: 12px; }
 .live-workspace .offer-fee p { margin-top: 3px; }
 @media (max-width:760px) {
   .live-workspace .offer-composer :is(.offer-add,.offer-remove,.offer-room button,.offer-options summary,.offer-fee summary) { min-height: 44px; }

@@ -4,7 +4,7 @@ Use the same notebook and pen accounts from the [barter walkthrough](E2E_GUIDE.m
 
 | What to try | When and how to tell it worked |
 | --- | --- |
-| A new item name | Type a distinctive item on desktop and choose **Keep “…”**. Publish the offer. On the phone start a manual offer, search for the first few letters and choose that name. The confirmation shows what the matcher will use. |
+| A new item name | On desktop, publish **Lenovo ThinkPad X1 Yoga** in your test room. On the phone, open that room and choose **Make an offer**. Tap the model beneath the empty field, then **Undo**. Open the down arrow and choose it again without typing. In a room with many names, **More room items** opens the next page. Typing **thinkpad** also finds the model. Check that another room only suggests it after someone publishes it there. |
 | Another language | Type a name in the item field. When signed in with AI available, **Find names in other languages** looks up possible equivalents. Choose a suggestion or keep your wording. Only the typed item goes to the model. |
 | Guest examples | Skip this if already checked. In **Laptop exchange**, add the repair shop’s offer to close the 60 CKB gap. In **Saturday at the hall**, add the friends’ eight admissions. The short flare appears only when a valid Fit forms. Practice participants cannot approve. [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange) |
 | Draft ownership | In a room with open offers, expand **Browse offers and build a private draft** if shown. Use **Add**, then **Remove** in the **My draft** column. Both published offers stay in the room. An optional shared proposal lets each participant remove their own offer until agreement. |

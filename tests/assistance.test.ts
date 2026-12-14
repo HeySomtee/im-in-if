@@ -53,16 +53,23 @@ function fixture(values: unknown[]) {
   };
 }
 test("manual item lookup grounds translations in shared names and reuses one private AI request", async (t) => {
-  const f = fixture([{ queries: ["kiln hour", "cuaderno", "invented gadget", "CKB", "kiln"] }]);
+  const output = { queries: ["kiln hour", "cuaderno", "invented gadget", "CKB", "kiln"] };
+  const f = fixture([output, output, output]);
   t.after(() => f.store.db.close());
-  const input = { q: "hora de horno", requestId: randomUUID() };
+  const input = { q: "hora de horno", room: f.room, requestId: randomUUID() };
   const result = await f.service.itemNames("potter", input);
   assert.deepEqual(result.items.map(item => item.name), ["kiln hour", "notebook"]);
   assert.deepEqual(await f.service.itemNames("potter", input), result);
   assert.deepEqual(await f.service.itemNames("potter", { q: "USDT", requestId: randomUUID() }), { items: [] });
   assert.equal(f.calls(), 1);
   await assert.rejects(f.service.itemNames("potter", { ...input, q: "different" }), Conflict);
-  assert.deepEqual(f.store.itemNames("invented gadget").items, []);
+  assert.deepEqual(f.store.itemNames("invented gadget", f.room).items, []);
+  const other = f.store.createRoom("Elsewhere").id;
+  await assert.rejects(f.service.itemNames("potter", { ...input, room: other }), Conflict);
+  for (const room of [other, ""]) {
+    const outside = await f.service.itemNames("potter", { ...input, room, requestId: randomUUID() });
+    assert.deepEqual(outside.items.map(item => item.name), ["notebook"]);
+  }
 });
 
 test("AI drafts are validated and editable, never published; ambiguity does not invent terms", async (t) => {

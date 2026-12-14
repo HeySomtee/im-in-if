@@ -1,9 +1,13 @@
 # Current handoff — December 14, 2026
 ## Shared item names in the offer form
 
-The [stationery walkthrough](E2E_GUIDE.md#2-complete-the-free-stationery-trade) now pairs a desktop offer written as **ntbk** with a phone request written as **cuaderno**. Each person explicitly selects **notebook**. The same field works when editing an AI draft. Undo restores the original wording before publication. Published custom names become searchable across accounts, including when someone starts an offer before choosing a room.
+The [stationery walkthrough](E2E_GUIDE.md#2-complete-the-free-stationery-trade) pairs a desktop offer written as **ntbk** with a phone user who taps the published **notebook**. The same field works when editing an AI draft. Undo restores the original wording before publication.
+
+Each room remembers the custom names people have published there. Empty fields offer up to three recent items in one tap, with a down arrow to browse all room items or a text field to search by prefix or word. New rooms start with common suggestions. Standard items and configured currencies are also available before choosing a room. Language lookup uses the same room boundary. Existing names are assigned from their original published offers. In a two-account browser check, **Lenovo ThinkPad X1 Yoga** appeared in the publishing room on another device. A second room gained the suggestion only after its own participant published it there.
 
 Two isolated accounts reached Review Fit using a newly published custom item and a translated item selection. Desktop and phone browser checks covered touch, keyboard selection, Undo, draft refresh and aligned quantity fields at 1366, 390 and 320 px. One live model lookup suggested **notebook** for **caiet de hârtie**. Other-language results depend on the model and available catalogue names. An empty result leaves the typed item usable.
+
+A 26-name room exercised browsing through more than one page at all three widths. Both sides of the offer supported tap-only selection and Undo without focusing the text input. The chosen name survived a refresh.
 
 ## Owner corrections and repeatable manual E2E
 

@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Action, Lots } from '../design/system';
 import { baseUnits, humanUnits } from '../market/units';
-import { field, parseTerms } from '../matching/model';
+import { field, parseTerms, resourceKey } from '../matching/model';
+import { starterItems } from '../matching/item-names';
+import type { RoomItemPage } from '../matching/item-names';
 import type { Terms } from '../matching/model';
 import { knownAsset } from './asset-display';
 import { ItemNamePicker } from './ItemNamePicker';
 import type { ItemName } from './ItemNamePicker';
-import { ErrorNotice, readDraft, removeDraft, writeDraft } from './navigation';
+import { ErrorNotice, readDraft, removeDraft, useRemote, writeDraft } from './navigation';
 import './journey.css';
 
 type DraftLot = ItemName & { quantity: string; rowId?: string };
@@ -78,7 +80,7 @@ function reviewedOffer(draft: ReturnType<typeof freshDraft>) {
     .join(' for ')
     .slice(0, 80);
   const payload = {
-    ...draft,
+    requestId: draft.requestId,
     name: field(draft.name.trim() || generatedTitle, 'offer title', 80),
     give: numeric(draft.give),
     need: numeric(draft.need),
@@ -96,14 +98,16 @@ function Rows({
   example,
   items,
   set,
-  resources,
+  room,
+  recent,
   languageHelp,
 }: {
   label: string;
   example: string;
   items: DraftLot[];
   set: (rows: DraftLot[]) => void;
-  resources: string[];
+  room: string;
+  recent: RoomItemPage | null;
   languageHelp: boolean;
 }) {
   const update = (index: number, patch: Partial<DraftLot>) =>
@@ -117,8 +121,8 @@ function Rows({
           (effectiveName(lot).trim().toLowerCase() === 'ckb' ? 8 : 0);
         return (
           <div className="offer-lot-row" key={lot.rowId ?? index}>
-            <ItemNamePicker item={lot} placeholder={example} label={`${label}, item or service ${index + 1}`}
-              resources={resources} languageHelp={languageHelp} change={value => update(index, value)} />
+            <ItemNamePicker key={room} room={room} item={lot} placeholder={example} label={`${label}, item or service ${index + 1}`}
+              recent={recent} languageHelp={languageHelp} change={value => update(index, value)} />
             <label>
               <span>Quantity</span>
               <input
@@ -162,7 +166,6 @@ function Rows({
 
 type ComposerProps = {
   room: string;
-  resources: string[];
   save: (value: Record<string, unknown>) => Promise<boolean>;
   close: () => void;
   initial?: { name: string } & Terms;
@@ -177,7 +180,6 @@ type ComposerProps = {
 };
 export function Composer({
   room,
-  resources,
   save,
   close,
   initial,
@@ -191,8 +193,21 @@ export function Composer({
   languageHelp = false,
 }: ComposerProps) {
   const key = draftKey ?? `im-in-if.if-draft.${room}`;
+  const roomItems = useRemote<RoomItemPage>(room ? 'room-items?' + new URLSearchParams({ room }) : null);
   const fresh = () => draftFromTerms(initial);
-  const [draft, setDraft] = useState(() => readDraft(key, fresh));
+  const [draft, setDraft] = useState(() => {
+    const saved = readDraft<ReturnType<typeof freshDraft> & { catalogueRoom?: string }>(key, fresh);
+    if (saved.catalogueRoom === room) return saved;
+    const restore = (lot: DraftLot): DraftLot => {
+      if (!lot.matchedName) return lot;
+      const name = resourceKey(lot.matchedName);
+      if (name === 'ckb' || knownAsset(name) || starterItems(name, true).some(item => item.name === name)) return lot;
+      // Old drafts have no room marker. Keep their agreed wording editable.
+      const resource = saved.catalogueRoom === undefined ? lot.matchedName : lot.resource || lot.matchedName;
+      return { ...lot, resource, matchedName: undefined };
+    };
+    return { ...saved, catalogueRoom: room, give: saved.give.map(restore), need: saved.need.map(restore) };
+  });
   const [review, setReview] = useState<ReturnType<typeof reviewedOffer> | null>(
     () => {
       if (startInReview) {
@@ -350,14 +365,14 @@ export function Composer({
           label={counter ? 'Gives up to' : 'I can give'}
           example="e.g. notebook"
           items={draft.give}
-          resources={resources} languageHelp={languageHelp}
+          room={room} recent={roomItems.data} languageHelp={languageHelp}
           set={(give) => setDraft({ ...draft, give })}
         />
         <Rows
           label={counter ? 'Needs at least' : 'I want in return'}
           example="e.g. pen"
           items={draft.need}
-          resources={resources} languageHelp={languageHelp}
+          room={room} recent={roomItems.data} languageHelp={languageHelp}
           set={(need) => setDraft({ ...draft, need })}
         />
         <details className="offer-options">
@@ -410,7 +425,7 @@ export function Composer({
           <button
             type="button"
             onClick={() => {
-              setDraft(fresh());
+              setDraft({ ...fresh(), catalogueRoom: room });
               setError('');
             }}
           >

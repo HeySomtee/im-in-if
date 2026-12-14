@@ -1,4 +1,9 @@
 # Current handoff — December 14, 2026
+
+## AI drafting on Make an offer
+
+The **Draft with AI** button beside the page title opens the prompt above the manual fields. Closing it preserves the offer and the prompt. **Generate draft** prepares a preview, and **Use these conditions** copies the result into the form. Two entry routes and three viewport widths were checked in Edge. The generation/apply browser check used a model-response fixture.
+
 ## Shared item names in the offer form
 
 The [stationery walkthrough](E2E_GUIDE.md#2-complete-the-free-stationery-trade) pairs a desktop offer written as **ntbk** with a phone user who taps the published **notebook**. The same field works when editing an AI draft. Undo restores the original wording before publication.

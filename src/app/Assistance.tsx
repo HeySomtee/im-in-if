@@ -155,7 +155,11 @@ function TermsPreview({ terms }: { terms: Terms }) {
     </dl>
   );
 }
-export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
+type AssistedComposerProps = Parameters<typeof Composer>[0] & {
+  assistantOpen: boolean;
+  closeAssistant: () => void;
+};
+export function AssistedComposer({ assistantOpen, closeAssistant, ...props }: AssistedComposerProps) {
   const key = `im-in-if.ai-draft.${props.room}`,
     assistant = useAssistance(key);
   const [prompt, setPrompt] = useState(() =>
@@ -163,11 +167,14 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
   );
   const [revision, setRevision] = useState(0),
     [notice, setNotice] = useState("");
-  const disclosure = useRef<HTMLDetailsElement>(null);
+  const promptField = useRef<HTMLTextAreaElement>(null);
   const status = useRemote<{ configured: boolean }>("ai/status");
   const result =
     assistant.run?.result?.kind === "draft" ? assistant.run.result : null;
   useEffect(() => writeDraft(`${key}.text`, prompt), [key, prompt]);
+  useEffect(() => {
+    if (assistantOpen) promptField.current?.focus({ preventScroll: true });
+  }, [assistantOpen]);
   return (
     <>
       {notice && (
@@ -175,18 +182,10 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
           {notice}
         </p>
       )}
-      <Composer key={revision} {...props} languageHelp={!!status.data?.configured && !needsInvitation()} />
-      <details className="assist-draft" ref={disclosure}>
-        <summary>
-          <span className="assist-mark" aria-hidden="true">
-            ✳
-          </span>
-          <span>
-            Draft with AI <small>Optional</small>
-          </span>
-          <span aria-hidden="true">+</span>
-        </summary>
-        <div className="assist-draft-body">
+      <section className="assist-draft" id="offer-draft-assistant" aria-label="AI offer draft" hidden={!assistantOpen}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && !event.nativeEvent.isComposing) { event.preventDefault(); closeAssistant(); }
+        }}>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -198,6 +197,7 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
             </label>
             <textarea
               id="draft-request"
+              ref={promptField}
               rows={3}
               required
               maxLength={1500}
@@ -214,7 +214,7 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
               type="submit"
               disabled={assistant.busy || status.data?.configured === false}
             >
-              {assistant.busy ? "Preparing conditions…" : "Draft with AI"}
+              {assistant.busy ? "Preparing conditions…" : "Generate draft"}
             </Action>
             {status.data?.configured === false && (
               <p className="assist-disclosure">
@@ -248,7 +248,7 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
                       setNotice(
                         "AI conditions copied into the form. Check each field before publishing.",
                       );
-                      if (disclosure.current) disclosure.current.open = false;
+                      closeAssistant();
                     }}
                   >
                     Use these conditions
@@ -268,8 +268,8 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
             </section>
           )}
           <RunEvidence run={assistant.run} />
-        </div>
-      </details>
+      </section>
+      <Composer key={revision} {...props} languageHelp={!!status.data?.configured && !needsInvitation()} />
     </>
   );
 }

@@ -1,4 +1,6 @@
 import { directChange } from "../matching/direct-trade.ts";
+import { maxItemNames, reservedItemName, starterItems } from "../matching/item-names.ts";
+import type { ItemName } from "../matching/item-names.ts";
 import { fitMembers } from "../matching/fee.ts";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
@@ -56,11 +58,18 @@ export class Store {
       CREATE INDEX IF NOT EXISTS room_requests_by_creator ON room_requests(actor,room_id);
       CREATE TABLE IF NOT EXISTS offer_lots(offer_id TEXT REFERENCES offers(id),side TEXT,resource TEXT,PRIMARY KEY(offer_id,side,resource));
       CREATE INDEX IF NOT EXISTS lots_by_resource ON offer_lots(resource,offer_id);
+      CREATE TABLE IF NOT EXISTS item_names(name TEXT PRIMARY KEY) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS offers_by_actor ON offers(actor,state,room);
       CREATE TABLE IF NOT EXISTS review_members(ref TEXT NOT NULL, offer TEXT NOT NULL REFERENCES offers(id), PRIMARY KEY(ref,offer));
       CREATE INDEX IF NOT EXISTS reviews_by_offer ON review_members(offer,ref);`);
     this.db.exec(`INSERT OR IGNORE INTO offer_lots SELECT o.id,'give',json_extract(j.value,'$.resource') FROM offers o,json_each(o.terms,'$.give') j;
       INSERT OR IGNORE INTO offer_lots SELECT o.id,'need',json_extract(j.value,'$.resource') FROM offers o,json_each(o.terms,'$.need') j;`);
+    if (!this.db.prepare("SELECT 1 FROM meta WHERE key='item-names-v1'").get())
+      this.transaction(() => {
+        this.db.exec(`INSERT OR IGNORE INTO item_names SELECT l.resource FROM offer_lots l
+          JOIN offers o ON o.id=l.offer_id WHERE o.actor NOT GLOB 'sample-*';
+          INSERT OR IGNORE INTO meta VALUES('item-names-v1');`);
+      });
     if(this.db.prepare("SELECT key FROM meta WHERE key='seeded' AND NOT EXISTS(SELECT 1 FROM meta WHERE key='default-rooms-v1')").get()) this.db.prepare("UPDATE rooms SET sample=1 WHERE id IN ('exchange','concert')").run();
     if (seed)
       this.transaction(() => {
@@ -114,6 +123,36 @@ export class Store {
     if(!row)throw new NotFound('This room is unavailable. Search rooms to find another exchange.');
     return {...row as unknown as Room & {description:string}, example: preparedRooms[id] ?? null};
   }
+  itemNames(raw: string, exactOnly = false): { items: ItemName[] } {
+    if (raw.length > 128) throw new InputError("Item names can be up to 128 characters.");
+    const query = resourceKey(raw);
+    const allowed = (name: string) => !reservedItemName(name) && !this.isMonetary(name) && !this.assetResources.has(name);
+    if (!allowed(query)) return { items: [] };
+    const choices = new Map<string, ItemName>();
+    const add = (item: ItemName) => {
+      if (choices.size < maxItemNames && allowed(item.name) && !choices.has(item.name))
+        choices.set(item.name, item);
+    };
+    const starters = starterItems(query, exactOnly);
+    const exact = this.db.prepare("SELECT name FROM item_names WHERE name=?").get(query);
+    if (exact) add(starters.find(item => item.name === query) ?? { name: query });
+    for (const starter of starters) add(starter);
+    if (query && !exactOnly && choices.size < maxItemNames) {
+      const prefixes = this.db.prepare("SELECT name FROM item_names WHERE name BETWEEN ? AND ? ORDER BY name");
+      for (const row of prefixes.iterate(query, query + "\u{10ffff}")) {
+        add({ name: String(row.name) });
+        if (choices.size === maxItemNames) break;
+      }
+      if (query.length >= 2 && choices.size < maxItemNames) {
+        const words = this.db.prepare("SELECT name FROM item_names WHERE instr(name,' ' || ?) > 0 ORDER BY name");
+        for (const row of words.iterate(query)) {
+          add({ name: String(row.name) });
+          if (choices.size === maxItemNames) break;
+        }
+      }
+    }
+    return { items: [...choices.values()] };
+  }
   listRooms(query:BrowseQuery & {createdBy?: string}={}) {
     const {q,offset,limit}=pageQuery(query,20),now=new Date().toISOString();
     const creatorFilter = query.createdBy ? ' AND EXISTS (SELECT 1 FROM room_requests c WHERE c.actor=? AND c.room_id=r.id)' : '';
@@ -147,7 +186,12 @@ export class Store {
     this.db
       .prepare("INSERT INTO offers(id,room,actor,name,terms) VALUES(?,?,?,?,?)")
       .run(id, room, actor, name, JSON.stringify(terms));
-    for(const side of ['give','need'] as const)for(const lot of terms[side])this.db.prepare('INSERT INTO offer_lots VALUES(?,?,?)').run(id,side,lot.resource);
+    const lotIndex = this.db.prepare("INSERT INTO offer_lots VALUES(?,?,?)");
+    const catalogue = this.db.prepare("INSERT OR IGNORE INTO item_names VALUES(?)");
+    for (const side of ["give", "need"] as const) for (const lot of terms[side]) {
+      lotIndex.run(id, side, lot.resource);
+      if (!isExample(order)) catalogue.run(lot.resource);
+    }
   }
   rememberReview(ref: string, members: Order[]) {
     const add = this.db.prepare("INSERT OR IGNORE INTO review_members(ref,offer) VALUES(?,?)");

@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { InputError, field, parseTerms } from "../matching/model.ts";
+import { InputError, field, parseTerms, resourceKey } from "../matching/model.ts";
+import { maxItemNames, reservedItemName } from "../matching/item-names.ts";
+import type { ItemName } from "../matching/item-names.ts";
 import type { Order, Terms, Fit } from "../matching/model.ts";
 import { findFits } from "../matching/search.ts";
 import { inspectProposal } from "../matching/proposal.ts";
@@ -76,12 +78,12 @@ export type DraftResult = {
 };
 export type AiRun = {
   id: string;
-  kind: "draft" | "research";
+  kind: "draft" | "research" | "item-names";
   state: "running" | "complete" | "error";
   created: string;
   steps: { action: string; detail: string }[];
   models: ModelReceipt[];
-  result: ResearchResult | DraftResult | null;
+  result: ResearchResult | DraftResult | { kind: "item-names"; items: ItemName[] } | null;
   error: string;
   stale: boolean;
 };
@@ -283,6 +285,16 @@ export class Assistance {
   async wait(id: string) {
     await this.jobs.get(id);
   }
+  async itemNames(actor: string, input: Json): Promise<{ items: ItemName[] }> {
+    const prompt = resourceKey(field(input.q, "item name", 128));
+    if (reservedItemName(prompt) || this.store.isMonetary(prompt)) return { items: [] };
+    const run = this.start(actor, "item-names", { prompt, requestId: input.requestId });
+    await this.wait(run.id);
+    const completed = this.get(actor, run.id);
+    if (completed.result?.kind !== "item-names")
+      throw new AiUnavailable(completed.error || "Item suggestions are unavailable.");
+    return { items: completed.result.items };
+  }
   private async execute(
     actor: string,
     id: string,
@@ -343,6 +355,22 @@ export class Assistance {
           : "More information is needed; no conditions were invented.",
       );
       run.result = { kind: "draft", draft, questions };
+    } else if (run.kind === "item-names") {
+      const response = await this.model.complete(
+        safePrompt + " Translate or expand the item name into up to five short equivalent catalogue labels. Include the everyday English term when one exists. Preserve model, material, dimensions, units and other qualifiers. Do not suggest more general goods or change quantities. Return an empty list for money, payment assets or items without a plausible equivalent. Return only the labels in queries.",
+        { text: prompt },
+        planSchema,
+      );
+      run.models.push(response.receipt);
+      const queries = object(response.value).queries;
+      if (!Array.isArray(queries) || queries.length > 5)
+        throw new InputError("The suggested item names could not be verified.");
+      const matches = new Map<string, ItemName>();
+      for (const candidate of queries) {
+        const name = field(candidate, "suggested item name", 128);
+        for (const item of this.store.itemNames(name, true).items) matches.set(item.name, item);
+      }
+      run.result = { kind: "item-names", items: [...matches.values()].slice(0, maxItemNames) };
     } else {
       const opening = this.negotiation.get(actor, openingId!).opening;
       step(

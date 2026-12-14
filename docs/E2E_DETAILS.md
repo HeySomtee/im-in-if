@@ -4,6 +4,8 @@ Use the same notebook and pen accounts from the [barter walkthrough](E2E_GUIDE.m
 
 | What to try | When and how to tell it worked |
 | --- | --- |
+| A new item name | Type a distinctive item on desktop and choose **Keep “…”**. Publish the offer. On the phone start a manual offer, search for the first few letters and choose that name. The confirmation shows what the matcher will use. |
+| Another language | Type a name in the item field. When signed in with AI available, **Find names in other languages** looks up possible equivalents. Choose a suggestion or keep your wording. Only the typed item goes to the model. |
 | Guest examples | Skip this if already checked. In **Laptop exchange**, add the repair shop’s offer to close the 60 CKB gap. In **Saturday at the hall**, add the friends’ eight admissions. The short flare appears only when a valid Fit forms. Practice participants cannot approve. [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange) |
 | Draft ownership | In a room with open offers, expand **Browse offers and build a private draft** if shown. Use **Add**, then **Remove** in the **My draft** column. Both published offers stay in the room. An optional shared proposal lets each participant remove their own offer until agreement. |
 | AI and drafts | While making the notebook offer, try the optional AI draft. Check its quantities before publishing. If you choose to test a shared proposal separately, use **Find a way · AI** before sending a counteroffer. The recipient finds **Review counteroffer** in **My trades**. Its suggestion requires your review. Leave and return to an unfinished offer in the same account and browser to check the saved draft. |

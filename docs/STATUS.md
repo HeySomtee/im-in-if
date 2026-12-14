@@ -1,4 +1,10 @@
 # Current handoff — December 14, 2026
+## Shared item names in the offer form
+
+The [stationery walkthrough](E2E_GUIDE.md#2-complete-the-free-stationery-trade) now pairs a desktop offer written as **ntbk** with a phone request written as **cuaderno**. Each person explicitly selects **notebook**. The same field works when editing an AI draft. Undo restores the original wording before publication. Published custom names become searchable across accounts, including when someone starts an offer before choosing a room.
+
+Two isolated accounts reached Review Fit using a newly published custom item and a translated item selection. Desktop and phone browser checks covered touch, keyboard selection, Undo, draft refresh and aligned quantity fields at 1366, 390 and 320 px. One live model lookup suggested **notebook** for **caiet de hârtie**. Other-language results depend on the model and available catalogue names. An empty result leaves the typed item usable.
+
 ## Owner corrections and repeatable manual E2E
 
 The [manual E2E guide](E2E_GUIDE.md) follows a desktop buyer and phone seller through a free trade, a paid ticket and a provider currency exchange. The room now puts approval, handover and checkout beside the work mat. Finished trades leave the active inbox. Wallet views distinguish on-chain funds from directional Fiber capacity and offer recovery actions for an unavailable route.

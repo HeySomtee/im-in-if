@@ -10,6 +10,7 @@ import {
   PageFooter,
   api,
   fitUrl,
+  needsInvitation,
   readDraft,
   useRemote,
   writeDraft,
@@ -174,7 +175,7 @@ export function AssistedComposer(props: Parameters<typeof Composer>[0]) {
           {notice}
         </p>
       )}
-      <Composer key={revision} {...props} />
+      <Composer key={revision} {...props} languageHelp={!!status.data?.configured && !needsInvitation()} />
       <details className="assist-draft" ref={disclosure}>
         <summary>
           <span className="assist-mark" aria-hidden="true">

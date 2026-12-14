@@ -1,0 +1,43 @@
+.live-workspace .offer-lot-row { align-items: start; }
+.offer-lot-row > .offer-remove { align-self: start; margin-top: 16px; }
+.item-picker { min-width: 0; }
+.item-picker-anchor { position: relative; }
+.item-picker-menu {
+  position: absolute;
+  z-index: 8;
+  inset: calc(100% + 4px) 0 auto;
+  padding: 4px;
+  border: 1px solid var(--cp-line);
+  border-top-color: #66848d;
+  border-radius: 7px;
+  background: #182329;
+  box-shadow: 0 8px 20px #07111566;
+}
+.item-picker-menu ul { list-style: none; margin: 0; padding: 0; max-height: min(236px, 34dvh); overflow-y: auto; overscroll-behavior: contain; }
+.item-picker-menu li {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 2px 12px; min-height: 34px; padding: 8px 9px;
+  border-radius: 4px; cursor: pointer; color: var(--cp-ink);
+  font-size: 13px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.item-picker-menu li:hover, .item-picker-menu li[aria-selected="true"] { background: #2a3d45; }
+.item-picker-menu small, .item-picker-note { color: var(--cp-muted); font-size: 11px; }
+.item-picker-menu li[data-custom] { color: var(--cp-ice); }
+.item-picker-menu li + li[data-custom] { border-top: 1px solid var(--cp-line); border-radius: 0; }
+.item-picker-language, .item-picker-status button { color: var(--cp-ice); text-decoration: underline; text-underline-offset: 3px; }
+.item-picker-language { padding: 6px 9px; min-height: 34px; font-size: 12px; text-align: start; }
+.item-picker-note { display: block; padding: 6px 9px; }
+.item-picker-status:not(:empty) {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding-top: 3px; color: var(--cp-muted); font-size: 12px; overflow-wrap: anywhere;
+}
+.item-picker-status b { color: var(--cp-ice); font-weight: 500; }
+.item-picker-status button { min-height: 32px; padding-inline: 4px; }
+@media (max-width: 760px) {
+  .item-picker-menu li { align-content: center; min-height: 44px; }
+  .item-picker-language, .item-picker-status button { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .item-picker-menu { background: Canvas; border-color: CanvasText; }
+  .item-picker-menu li[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

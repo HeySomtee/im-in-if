@@ -4,12 +4,16 @@ import { Action, Lots } from '../design/system';
 import { baseUnits, humanUnits } from '../market/units';
 import { field, parseTerms } from '../matching/model';
 import type { Terms } from '../matching/model';
-import { knownAsset, knownAssets } from './asset-display';
+import { knownAsset } from './asset-display';
+import { ItemNamePicker } from './ItemNamePicker';
+import type { ItemName } from './ItemNamePicker';
 import { ErrorNotice, readDraft, removeDraft, writeDraft } from './navigation';
 import './journey.css';
 
-type DraftLot = { resource: string; quantity: string };
-const blank = (): DraftLot => ({ resource: '', quantity: '1' });
+type DraftLot = ItemName & { quantity: string; rowId?: string };
+const blank = (): DraftLot => ({ resource: '', quantity: '1', rowId: crypto.randomUUID() });
+
+const effectiveName = (row: ItemName) => row.matchedName || row.resource;
 const freshDraft = () => ({
   requestId: crypto.randomUUID(),
   name: '',
@@ -21,10 +25,11 @@ const freshDraft = () => ({
 
 export function draftFromTerms(initial?: { name: string } & Terms) {
   if (!initial) return freshDraft();
-  const rows = (lots: Terms['give']) =>
+  const rows = (lots: Terms['give']): DraftLot[] =>
     lots.map((lot) => {
       const asset = knownAsset(lot.resource);
       return {
+        rowId: crypto.randomUUID(),
         resource:
           asset?.symbol ??
           (lot.resource === 'ckb shannon' ? 'CKB' : lot.resource),
@@ -53,21 +58,22 @@ export function draftFromTerms(initial?: { name: string } & Terms) {
 function reviewedOffer(draft: ReturnType<typeof freshDraft>) {
   const numeric = (rows: DraftLot[]) =>
     rows.map((row) => {
-      const asset = knownAsset(row.resource);
+      const resource = effectiveName(row);
+      const asset = knownAsset(resource);
       if (asset)
         return {
           resource: asset.resource,
           quantity: Number(baseUnits(row.quantity, asset.decimals)),
         };
-      if (/^(usdt|usdc|cwbtc)$/i.test(row.resource.normalize('NFKC').trim()))
+      if (/^(usdt|usdc|cwbtc)$/i.test(resource.normalize('NFKC').trim()))
         throw Error(
           'This token is a price reference only. Its exact Fiber asset is not configured.',
         );
-      return { resource: row.resource, quantity: Number(row.quantity) };
+      return { resource, quantity: Number(row.quantity) };
     });
   const generatedTitle = [
-    draft.give[0]?.resource.trim(),
-    draft.need[0]?.resource.trim(),
+    effectiveName(draft.give[0]).trim(),
+    effectiveName(draft.need[0]).trim(),
   ]
     .join(' for ')
     .slice(0, 80);
@@ -90,11 +96,15 @@ function Rows({
   example,
   items,
   set,
+  resources,
+  languageHelp,
 }: {
   label: string;
   example: string;
   items: DraftLot[];
   set: (rows: DraftLot[]) => void;
+  resources: string[];
+  languageHelp: boolean;
 }) {
   const update = (index: number, patch: Partial<DraftLot>) =>
     set(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
@@ -103,22 +113,12 @@ function Rows({
       <legend>{label}</legend>
       {items.map((lot, index) => {
         const decimals =
-          knownAsset(lot.resource)?.decimals ??
-          (lot.resource.trim().toLowerCase() === 'ckb' ? 8 : 0);
+          knownAsset(effectiveName(lot))?.decimals ??
+          (effectiveName(lot).trim().toLowerCase() === 'ckb' ? 8 : 0);
         return (
-          <div className="offer-lot-row" key={index}>
-            <label>
-              <span>Item or service</span>
-              <input
-                required
-                maxLength={128}
-                list="offer-resources"
-                placeholder={example}
-                aria-label={`${label}, item or service ${index + 1}`}
-                value={lot.resource}
-                onChange={(e) => update(index, { resource: e.target.value })}
-              />
-            </label>
+          <div className="offer-lot-row" key={lot.rowId ?? index}>
+            <ItemNamePicker item={lot} placeholder={example} label={`${label}, item or service ${index + 1}`}
+              resources={resources} languageHelp={languageHelp} change={value => update(index, value)} />
             <label>
               <span>Quantity</span>
               <input
@@ -173,6 +173,7 @@ type ComposerProps = {
   startInReview?: boolean;
   onReviewChange?: (reviewing: boolean) => void;
   joinToPublish?: string;
+  languageHelp?: boolean;
 };
 export function Composer({
   room,
@@ -187,6 +188,7 @@ export function Composer({
   startInReview,
   onReviewChange,
   joinToPublish,
+  languageHelp = false,
 }: ComposerProps) {
   const key = draftKey ?? `im-in-if.if-draft.${room}`;
   const fresh = () => draftFromTerms(initial);
@@ -344,36 +346,20 @@ export function Composer({
     <form onSubmit={submit} className="composer offer-composer" ref={firstItem}>
       <fieldset disabled={pending}>
         {counter && <p className="counter-target-name">{draft.name}</p>}
-        <datalist id="offer-resources">
-          {knownAssets().map((asset) => (
-            <option key={asset.resource} value={asset.symbol}>
-              {asset.label} · Fiber testnet
-            </option>
-          ))}
-          {!knownAssets().some((asset) => asset.symbol === 'CKB') && (
-            <option value="CKB" />
-          )}
-          {resources
-            .filter((r) => r !== 'ckb shannon' && !knownAsset(r))
-            .map((r) => (
-              <option key={r} value={r} />
-            ))}
-        </datalist>
         <Rows
           label={counter ? 'Gives up to' : 'I can give'}
           example="e.g. notebook"
           items={draft.give}
+          resources={resources} languageHelp={languageHelp}
           set={(give) => setDraft({ ...draft, give })}
         />
         <Rows
           label={counter ? 'Needs at least' : 'I want in return'}
           example="e.g. pen"
           items={draft.need}
+          resources={resources} languageHelp={languageHelp}
           set={(need) => setDraft({ ...draft, need })}
         />
-        <p className="offer-match-hint">
-          Use the same item name and unit as the person you’re trading with.
-        </p>
         <details className="offer-options">
           <summary>
             {counter ? 'Availability dates' : 'Offer title and dates'}{' '}

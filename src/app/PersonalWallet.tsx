@@ -15,6 +15,7 @@ import { api, establishSession, safeReturnHash } from "./navigation";
 import { assetAmount } from "./asset-display";
 import { watchTrades } from "./live";
 import type { Channel } from "@nervosnetwork/fiber-js";
+import { isUnsignedCkbRequest } from "./channel-request";
 
 type Network = { actor: string; assets: FiberAsset[]; peer: Peer | null };
 export default function PersonalWallet() {
@@ -27,7 +28,8 @@ export default function PersonalWallet() {
     [device, setDevice] = useState(false),
     [pass, setPass] = useState("");
   const [wallet, setWallet] = useState<BrowserWallet | null>(null),
-    [channels, setChannels] = useState<Channel[]>([]);
+    [channels, setChannels] = useState<Channel[]>([]),
+    [loadingChannels, setLoadingChannels] = useState(true);
   const [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState("");
@@ -86,7 +88,10 @@ export default function PersonalWallet() {
         void wallet
           .balances()
           .then((r) => {
-            if (alive) setChannels(r.channels);
+            if (alive) {
+              setChannels(r.channels);
+              setLoadingChannels(false);
+            }
           })
           .catch(() => {});
     };
@@ -129,6 +134,9 @@ export default function PersonalWallet() {
     }
   }
   const asset = network?.assets.find((a) => a.resource === assetId);
+  const amountField = useRef<HTMLInputElement>(null);
+  const pendingChannel = channels.find((channel) => channel.channel_id === pendingRef);
+  const canClearRequest = isUnsignedCkbRequest(pendingChannel);
   async function unlock() {
     if (!network) return;
     const next = await openWallet(network.actor, pass, false, network.assets);
@@ -165,6 +173,7 @@ export default function PersonalWallet() {
     current.current = null;
     setWallet(null);
     setChannels([]);
+    setLoadingChannels(true);
     setBalance(undefined);
     setOnline(false);
   }
@@ -319,6 +328,9 @@ export default function PersonalWallet() {
                 and cell reserves also apply. A peer must accept and supply any
                 receiving liquidity.
               </p>
+              {asset && !asset.typeScript && (
+                <p>For the CKB testnet pilot, commit 500 CKB and leave extra on-chain for the network fee.</p>
+              )}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -339,8 +351,10 @@ export default function PersonalWallet() {
                     );
                     setPendingRef(result.temporary_channel_id);
                     setNotice(
-                      "Channel requested. Wait for peer acceptance and on-chain confirmation before spending.",
+                      "Channel requested. Keep this wallet open until funding confirms.",
                     );
+                    const updated = await wallet.balances().catch(() => null);
+                    if (updated) setChannels(updated.channels);
                   });
                 }}
               >
@@ -363,6 +377,7 @@ export default function PersonalWallet() {
                   <input
                     required
                     inputMode="decimal"
+                    ref={amountField}
                     value={quantity}
                     readOnly={review}
                     onChange={(e) => setQuantity(e.target.value)}
@@ -397,26 +412,47 @@ export default function PersonalWallet() {
                 </div>
               </form>
             </details>
-            {pendingRef && (
-              <details open={channels.length === 0 || undefined}>
+            {pendingRef && (loadingChannels || (pendingChannel && pendingChannel.state.state_name !== "Closed")) && (
+              <details open={canClearRequest || channels.length === 0 || undefined}>
                 <summary>Requested channel</summary>
                 <p>
-                  Give the pilot operator these public details to review your
-                  channel and arrange receiving capacity.
+                  Keep this wallet open while the peer accepts the request.
+                  If it stays in negotiation, check whether you can clear it and try again.
                 </p>
                 <code>{pendingRef}</code>
-                <Action
-                  onClick={() =>
-                    void run("copy-channel", async () => {
-                      await navigator.clipboard.writeText(
-                        `Fiber testnet channel ${pendingRef}\nParticipant node ${wallet.nodeId}`,
-                      );
-                      setNotice("Channel request and node ID copied.");
-                    })
-                  }
-                >
-                  Copy channel request
-                </Action>
+                <div className="wallet-row">
+                  {canClearRequest && network.peer && (
+                    <Action
+                      disabled={!!busy || !online}
+                      onClick={() => void run("clear-channel", async () => {
+                        const result = await wallet.clearChannelRequest(network.peer!, pendingRef);
+                        setChannels(result.channels);
+                        setPendingRef("");
+                        setQuantity("");
+                        setReview(false);
+                        setNotice("Request cleared. Review a new channel amount when ready.");
+                        const details = amountField.current?.closest("details");
+                        if (details) details.open = true;
+                        amountField.current?.focus();
+                      })}
+                    >
+                      {busy === "clear-channel" ? "Checking with peer…" : "Clear stalled request"}
+                    </Action>
+                  )}
+                  <Action
+                    disabled={!!busy}
+                    onClick={() =>
+                      void run("copy-channel", async () => {
+                        await navigator.clipboard.writeText(
+                          `Fiber testnet channel ${pendingRef}\nParticipant node ${wallet.nodeId}`,
+                        );
+                        setNotice("Channel request and node ID copied.");
+                      })
+                    }
+                  >
+                    Copy channel request
+                  </Action>
+                </div>
               </details>
             )}
             <details>

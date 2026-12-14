@@ -36,6 +36,8 @@ If your existing notebook offer still says **2**, choose **Offer 3 notebooks** i
 
 **Before starting:** the buyer needs **20 test CKB available in a ready payment channel**. The seller needs receiving capacity. [One-time funding help](WALLETS.md#fund-a-personal-payment-wallet)
 
+If the wallet is still negotiating, open **Requested channel → Clear stalled request**. If it clears, follow the funding steps with 500 test CKB and wait for a ready channel before returning to checkout.
+
 1. Publish matching offers in one room: buyer gives **20 CKB** for **1 test ticket**; seller gives **1 test ticket** for **10 CKB**.
 2. **Both:** **My trades → Review Fit → Approve these exact transfers**. Expect **20 gross − 10 fee = 10 to the seller**.
 3. On the agreement, scroll to **Settle from your wallet → Open my payment wallet**. Keep both wallet tabs open. New wallets open automatically; older ones need **Unlock wallet**.

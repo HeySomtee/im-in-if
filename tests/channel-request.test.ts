@@ -6,7 +6,7 @@ import { isOpeningChannel, isUnsignedCkbRequest } from "../src/app/channel-reque
 test("wallet recovery requires an outbound CKB request before funding negotiation advances", () => {
   // The pinned Fiber RPC can report a proposed local balance before a transaction exists.
   const request = {
-    state: { state_name: "NegotiatingFunding", state_flags: "OUR_INIT_SENT" },
+    state: { state_name: "NegotiatingFunding", state_flags: "OUR_INIT_SENT|INIT_SENT" },
     channel_outpoint: null,
     latest_commitment_transaction_hash: null,
     remote_balance: "0x0",
@@ -14,9 +14,19 @@ test("wallet recovery requires an outbound CKB request before funding negotiatio
   } as unknown as Channel;
   assert.equal(isUnsignedCkbRequest(request), true);
   assert.equal(isUnsignedCkbRequest(undefined), false);
+  assert.equal(isUnsignedCkbRequest({
+    ...request, state: { ...request.state, state_flags: "OUR_INIT_SENT" },
+  }), true);
   for (const state_name of ["Closed", "ChannelReady", "AwaitingChannelReady", "SigningCommitment", "AwaitingTxSignatures"])
     assert.equal(isUnsignedCkbRequest({ ...request, state: { ...request.state, state_name } }), false);
-  for (const state_flags of ["INIT_SENT", "THEIR_INIT_SENT", "AWAITING_EXTERNAL_FUNDING", ""])
+  for (const state_flags of [
+    "INIT_SENT",
+    "THEIR_INIT_SENT|INIT_SENT",
+    "OUR_INIT_SENT|THEIR_INIT_SENT|INIT_SENT",
+    "OUR_INIT_SENT|INIT_SENT|AWAITING_EXTERNAL_FUNDING",
+    "AWAITING_EXTERNAL_FUNDING",
+    "",
+  ])
     assert.equal(isUnsignedCkbRequest({ ...request, state: { ...request.state, state_flags } }), false);
   assert.equal(isUnsignedCkbRequest({ ...request, remote_balance: "0x1" }), false);
   assert.equal(isUnsignedCkbRequest({ ...request, channel_outpoint: "0x01" }), false);

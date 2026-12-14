@@ -1,6 +1,22 @@
 # Record the product that actually runs
 
-Audience: hackathon judges assessing a user-facing Fiber product. Render hosting is live; use the exact verified scope in STATUS. This is a shot plan, not a completed recording or submission. Confirm final quest requirements before recording; no organizer video-duration limit has been verified.
+Audience: hackathon judges assessing a user-facing Fiber product. Render hosting is live; use the exact verified scope in STATUS. This is a shot plan, not a completed recording or submission. Check the final CKBoost quest before export. The public announcement asks for a working video demonstration and gives no runtime cap.
+
+## Runtime and coverage
+
+The final export must be **9:00 or less**, including the opening, end card and credits. Aim for a **7:40 first cut** and shorten it if the same features remain clear. Give each working feature one visible action and its result. Keep amounts, approvals and receipts readable. Trim loading, typing, repeated taps and confirmation waits first.
+
+| First-cut window | What the viewer should see |
+| --- | --- |
+| 0:00–0:22 | The animated pen-for-notebooks barter, the late offer that completes the five-person Fit, and the illustrated payment paths. Introduce IF and Fit in context. |
+| 0:22–1:45 | Enter from the landing page, create and find a room, and publish the barter offers. Show both people approve and complete the trade with no fee. In the prepared laptop room, show the remaining gap and the last offer turning it into a valid Fit. |
+| 1:45–2:50 | Turn a description into an editable IF. Share an Opening, show an AI suggestion grounded in stored offers, then show a counteroffer reach its owner and require their approval. Hold on the changed terms and the resulting Fit. |
+| 2:50–4:10 | Start with the desktop buyer using UTXO Global. Cut to the phone seller connecting JoyID and signing a CKB testnet deposit into their in-app wallet. Show the confirmed deposit, the Fiber channel opening and its ready balance. Include a quick refresh to show the account and wallet connection return. |
+| 4:10–5:30 | Show both people approve a paid Fit. Read the gross, fee and net amounts. Name Fiber during the route check, fee hold and net payout. Finish on the payout and treasury receipts. If using the operator-funded rehearsal, use its original payment and fee sequence. |
+| 5:30–7:15 | Stay in portrait for Currencies. Show the provider’s input/output choices, shared capacity and capped fee, the two-source quote and reservation, both approvals, the two exact-asset payments and the treasury receipt. If needed, cut from a fresh quote to the clearly labeled archived exchange. |
+| 7:15–7:40 | Reopen the Fit and its saved receipts. Show where to check an existing payment hash and where account and wallet recovery live. Close with the first target users, the success-fee model and the judge’s starting link. |
+
+Use the [capture instructions](../recordings/README.md#record-the-desktop-buyer-and-phone-seller) to keep the wallet shots tied to their participants. If extra context needs time, use the remaining 1:20 before the hard cap. Verify the actual exported file duration and watch it once at normal speed.
 
 ## Required story opening — approximately 20 seconds
 
@@ -33,7 +49,7 @@ For the full-video review, play the opening muted once. Ask a new viewer which t
 
 Name Fiber’s job as each integrated feature appears. Use a short voice line or caption over the visible action. For wallet setup, offers, matching, AI, quotes and approvals, describe what the app itself does. Introduce Fiber at channel opening, invoice and route checks, payments, fee reservation and receipt recovery, wherever the footage shows those actions.
 
-Switch to portrait phone footage when the walkthrough reaches **Currencies**. Use the [currency exchange recording direction](../recordings/README.md#film-the-currency-exchange-in-portrait) for framing, exact taps and the return to the wider shot after the treasury receipt.
+Use portrait for the phone seller’s JoyID shot. Keep the full **Currencies** sequence in portrait, from the first provider screen through the treasury receipt. Use the [currency exchange recording direction](../recordings/README.md#film-the-currency-exchange-in-portrait) for framing, exact taps and the return to the wider shot after the treasury receipt.
 
 | Shot | Visible action and proof | Narration / Fiber callout |
 | --- | --- | --- |
@@ -41,7 +57,7 @@ Switch to portrait phone footage when the walkthrough reaches **Currencies**. Us
 | One missing connection | In a labeled example room, connect the last contribution; show net conditions | “A repair shop wants the spare dock. Its independent bid completes the Fit.” Call the room an example. The flare means matching succeeded only. |
 | Real user-created conditions | Create an unfamiliar IF; share an Opening; inspect a counteroffer | “Everyone keeps a minimum. Changed terms need their owner’s approval.” Show the deterministic conditions. |
 | AI assistance | Describe an IF or research a stored Opening, inspect tool evidence, review an editable result | “AI searches actual offers; our verifier checks its suggestion. People publish and approve.” Name actual provider/model provenance from the result. No AI payment authority. |
-| In-app wallet and deposit | Show the automatically prepared wallet, then **Add funds** or a confirmed deposit. | “The app creates my wallet in this browser. My connected wallet signs a CKB testnet transfer to it.” On-screen caption: **CKB testnet deposit**. |
+| In-app wallet and deposit | Show the desktop buyer connect UTXO Global. Cut to the phone seller connecting JoyID, opening their own in-app wallet and approving **Add funds**. Hold on the confirmed deposit. | “The app creates my wallet in this browser. My connected wallet signs a CKB testnet transfer to it.” On-screen caption: **CKB testnet deposit**. |
 | Fiber channel | Show **Open a payment channel**, then the confirmed ready channel and spendable balance. Use a jump cut for confirmation. | “Fiber negotiates a channel with a peer and locks the funds on CKB. Once the channel is ready, I can pay over Fiber.” |
 | Payment preflight | Show the payer authorize the transfer. If the route check appears on screen, hold it briefly. | “The wallet asks Fiber to check the route and routing fee before sending.” |
 | Agreement and invoices | Show distinct approvals and the gross / 10 CKB / net terms; show a bound invoice | “A Fiber invoice binds the amount, network and recipient. Each payer authorizes their own leg.” Approval, payment and delivery remain distinct. |

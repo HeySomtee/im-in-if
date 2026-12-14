@@ -2,6 +2,10 @@
 
 Start with the [22-second animated opening](opening/README.md), then cut to the live room board. Use the [walkthrough shot list](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening) for the full edit.
 
+## Name Fiber’s role as it appears
+
+Add a one-line voiceover or caption when each Fiber feature appears. Label **Add funds** as a **CKB testnet deposit**. At channel opening, explain that Fiber negotiates with a peer and locks the funding on CKB. On the payment screens, say what Fiber does at that moment, such as checking a route, carrying an exact-asset payment, reserving the fee with a hold invoice, or checking the original payment hash. Introduce the currency quote as the app’s pricing step and name Fiber when the two payments travel. Use the [shot-by-shot narration](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening).
+
 ## Film the currency exchange in portrait
 
 Switch to the app’s **portrait phone view** on the first **Currencies** shot. Carry that framing through the provider quote, both parties’ terms, the payments and the treasury receipt. Cut back to the wider walkthrough after the fee receipt. The opening’s illustrated payment paths introduce the idea earlier in the film.

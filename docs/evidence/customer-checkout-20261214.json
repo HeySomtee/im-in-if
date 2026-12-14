@@ -131,6 +131,19 @@
       "testnetProviderPageRequested": "https://testnet.joyid.dev",
       "utxoGlobalChoiceVisible": true,
       "signatures": 0
+    },
+    "isolatedHttpsProductionBuild": {
+      "freshAcceptedInvitations": 2,
+      "cookies": [
+        "Secure",
+        "HttpOnly",
+        "SameSite=Strict"
+      ],
+      "websocketFitDelivery": true,
+      "handovers": 2,
+      "paymentLegs": 0,
+      "receiptSurvivedReload": true,
+      "outsiderReceiptRead": 403
     }
   },
   "providerSettlement": {

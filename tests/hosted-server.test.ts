@@ -16,7 +16,8 @@ test("hosted HTTP boundary, participant recovery and consistent backup",{timeout
  const port=(reservation.address() as {port:number}).port;await new Promise<void>(r=>reservation.close(()=>r()));
  const origin="https://release.example";
  const env={...process.env,PORT:String(port),IF_PUBLIC_ORIGIN:origin,IF_BIND_ADDRESS:"127.0.0.1",IF_DATA_DIR:data,FIBER_CONFIG:join(data,"missing.json"),OPENAI_API_KEY:"",ANTHROPIC_API_KEY:"",MARKET_DATA_PRIMARY_API_KEY:""};
- const child=spawn(process.execPath,["src/server/start.ts"],{env,windowsHide:true,stdio:["ignore","pipe","pipe"]});
+ const fixedClock = new URL("./fixtures/fixed-wall-clock.mjs", import.meta.url);
+ const child=spawn(process.execPath,["--import",fixedClock.href,"src/server/start.ts"],{env,windowsHide:true,stdio:["ignore","pipe","pipe"]});
  const stopped=once(child,"close");
  const call=(path:string, options:{method?:string;cookie?:string;host?:string;origin?:string;forwarded?:string;body?:unknown}={})=>new Promise<{status:number;headers:IncomingHttpHeaders;body:any}>((resolve,reject)=>{
    const body=options.body===undefined?undefined:JSON.stringify(options.body);

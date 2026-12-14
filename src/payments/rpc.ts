@@ -117,6 +117,9 @@ export interface Channel {
   local_balance: string;
   remote_balance: string;
   offered_tlc_balance: string;
+  channel_outpoint?: string | null;
+  tlc_expiry_delta?: string;
+  tlc_fee_proportional_millionths?: string;
   enabled: boolean;
 }
 export const liveFiber: FiberAdapter = {

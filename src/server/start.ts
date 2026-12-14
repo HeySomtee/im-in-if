@@ -301,7 +301,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         if(input.confirm!==true) throw new InputError("Check that the original payment has a final unpaid outcome.");
         await fiber.personal.agreeToReplace(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"payment hash",66)); break;
       case "/api/checkout/pay-invoice":
-        return json(res,200,await fiber.personal.releaseInvoice(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"reviewed invoice hash",66)));
+        return json(res,200,await fiber.personal.releaseInvoice(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"reviewed invoice hash",66),input.routeHint === true));
       case "/api/checkout/proof":
         await fiber.personal.prove(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"payment hash",66),field(input.proof,"payment proof",66)); break;
       case "/api/checkout/confirm":

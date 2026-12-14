@@ -9,7 +9,7 @@ import { parseDocument } from "yaml";
 import { configurePeerFunding } from "../../scripts/personal-peer-config";
 import { ccc } from "@ckb-ccc/ccc";
 import type { FiberAsset } from "../payments/assets";
-import type { PersonalCheckoutView } from "../payments/personal";
+import type { PersonalCheckoutView, PersonalPayments } from "../payments/personal";
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
@@ -206,7 +206,25 @@ export async function openWallet(
         max_fee_amount: "0x0",
         max_parts: "0x1",
       };
-      await running.sendPayment({ ...params, dry_run: true });
+      try {
+        await running.sendPayment({ ...params, dry_run: true });
+      } catch (error) {
+        if (leg.kind !== "payout" || !/no path found/i.test(String(error))) throw error;
+        // A browser without last-hop gossip can use our peer's verified channel.
+        const payment = await api<Awaited<ReturnType<PersonalPayments["releaseInvoice"]>>>(
+          "checkout/pay-invoice", { agreement: id, leg: leg.key, hash, routeHint: true },
+        );
+        if (!payment.routeHint || payment.hash !== hash || payment.invoice !== encoded)
+          throw Error("The original payout invoice changed. Review the payment before continuing.");
+        const hint = payment.routeHint;
+        params.hop_hints = [{
+          pubkey: hint.pubkey,
+          channel_outpoint: rpcHex(hint.channel_outpoint),
+          fee_rate: "0x0",
+          tlc_expiry_delta: rpcHex(hint.tlc_expiry_delta),
+        }];
+        await running.sendPayment({ ...params, dry_run: true });
+      }
       await saveWalletRecord(key, true);
       const result = await running.sendPayment(params);
       if (result.payment_hash !== hash)

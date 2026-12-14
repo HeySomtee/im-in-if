@@ -1,3 +1,7 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parsePilotPolicy, processPilotRequests } from "../scripts/peer-auto-accept.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parse, parseDocument } from "yaml";
@@ -155,4 +159,43 @@ test("operator can review only a pending inbound request for the approved peer, 
       "10",
     ),
   );
+});
+
+test("automatic pilot admits two exact CKB nodes and never resubmits a reserved slot", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "if-peer-pilot-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const seller = "03" + "ef".repeat(32), sellerChannel = "0x" + "2a".repeat(32);
+  const body = { network: "CKB testnet", buyer: key, seller, expiresAt: new Date(Date.now() + 60_000).toISOString() };
+  const policy = parsePilotPolicy(body);
+  assert.throws(() => parsePilotPolicy({ ...body, network: "CKB mainnet" }));
+  assert.throws(() => parsePilotPolicy({ ...body, seller: key }));
+  assert.throws(() => parsePilotPolicy({ ...body, expiresAt: "2099-01-01T00:00:00Z" }));
+  const buyer = pending;
+  const recipient = { ...pending, pubkey: seller, channel_id: sellerChannel };
+  const calls: string[][] = [];
+  const submit = async (args: string[]) => {
+    calls.push(args);
+    if (args[0] === sellerChannel) throw Error("lost response");
+  };
+  const ineligible = [
+    { ...buyer, remote_balance: "0x1" },
+    { ...recipient, funding_udt_type_script: cwbtcTypeScript },
+    { ...buyer, pubkey: treasury.pubkey },
+  ];
+  assert.deepEqual(await processPilotRequests(dir, policy, ineligible, assets, treasury, submit), []);
+  const competing = [{ ...buyer, channel_id: "0x" + "3a".repeat(32) }, buyer];
+  assert.deepEqual(await processPilotRequests(dir, policy, competing, assets, treasury, submit), []);
+  const results = (await Promise.all([
+    processPilotRequests(dir, policy, [buyer, recipient], assets, treasury, submit),
+    processPilotRequests(dir, policy, [buyer, recipient], assets, treasury, submit),
+  ])).flat().sort((a, b) => a.role.localeCompare(b.role));
+  assert.deepEqual(results, [{ role: "buyer", state: "submitted" }, { role: "seller", state: "needs-review" }]);
+  assert.deepEqual(calls.map(([channel, , asset, amount]) => [channel, asset, amount]).sort(), [
+    [id, "CKB", "100"],
+    [sellerChannel, "CKB", "101"],
+  ]);
+  await readFile(join(dir, "peer-auto-accept", "seller.intent.json"));
+  const replacement = { ...recipient, channel_id: "0x" + "4a".repeat(32) };
+  assert.deepEqual(await processPilotRequests(dir, policy, [replacement], assets, treasury, submit), []);
+  assert.equal(calls.length, 2);
 });

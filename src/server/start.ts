@@ -1,3 +1,4 @@
+import { startPilotPeerAcceptance } from "../../scripts/peer-auto-accept.ts";
 import { walletPeerUpgrade } from "./wallet-peer.ts";
 import { liveUpdates } from "./live.ts";
 import { tradeAudience, tradeInbox } from "./trade-inbox.ts";
@@ -40,6 +41,8 @@ const publicPeer = fiberConfig && (!transport.hosted || process.env.IF_MANAGED_F
   address: transport.hosted ? "/dns4/" + new URL(transport.publicOrigin).hostname + "/tcp/443/wss" : "/ip4/127.0.0.1/tcp/" + transport.port + "/ws",
   pubkey: fiberConfig.wallets.find(w => w.id === fiberConfig.protocolWallet)!.pubkey,
 } : null;
+if (transport.hosted && process.env.IF_MANAGED_FIBER === "1" && process.env.FIBER_CONFIG)
+  startPilotPeerAcceptance(data, process.env.FIBER_CONFIG);
 const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
 store.backfillTradeReviews();
 // A restart resumes only fee collection that every participant already authorized.

@@ -9,7 +9,8 @@ import { InputError } from "../src/matching/model.ts";
 test("aliases suggest choices without changing the words submitted by either participant", (t) => {
   const store = new Store(":memory:", true);
   t.after(() => store.db.close());
-  const names = (q: string) => store.itemNames(q).items.map(item => item.name);
+  const room = store.createRoom("Stationery").id;
+  const names = (q: string) => store.itemNames(q, room).items.map(item => item.name);
   assert.deepEqual(names("  ＮＴＢＫ "), ["notebook", "laptop"]);
   assert.deepEqual(names("notebook"), ["notebook", "laptop"]);
   for (const q of ["cuaderno", "buku   tulis", "cahier", "notebooks"])
@@ -18,7 +19,6 @@ test("aliases suggest choices without changing the words submitted by either par
   assert.deepEqual(names("%"), []);
   assert.throws(() => names("x".repeat(129)), InputError);
 
-  const room = store.createRoom("Stationery").id;
   function publish(actor: string, give: string, need: string) {
     return store.publish(actor, {
       room, name: actor, give: [{ resource: give, quantity: 1 }], need: [{ resource: need, quantity: 1 }],
@@ -47,16 +47,46 @@ test("previously published names survive withdrawal, catalogue migration and sep
   }
   store.publish("maker", { room, name: "Goods", give: [{ resource: "CHALK", quantity: 2 }], need: [{ resource: "paper", quantity: 1 }] });
   store.configureAssets(["fiber:chalk"], ["CHALK"]);
-  assert.deepEqual(store.itemNames("chalk").items, []);
-  assert.deepEqual(store.itemNames("ckb").items, []);
-  // Simulate the schema on a pre-picker instance with existing board records.
-  store.db.exec("DROP TABLE item_names; DELETE FROM meta WHERE key='item-names-v1'");
+  assert.deepEqual(store.itemNames("chalk", room).items, []);
+  assert.deepEqual(store.itemNames("ckb", room).items, []);
+  const other = store.createRoom("Other workshop").id;
+  store.publish("owner", { room: other, name: "Laptop", give: [{ resource: "Lenovo ThinkPad X1 Yoga", quantity: 1 }], need: [{ resource: "pencil", quantity: 1 }] });
+  // A deployed v1 database has a flat catalogue alongside its original offers.
+  store.db.exec(`CREATE TABLE item_names(name TEXT PRIMARY KEY) WITHOUT ROWID;
+    INSERT INTO item_names SELECT DISTINCT name FROM room_item_names;
+    DROP TABLE room_item_names; DELETE FROM meta WHERE key='room-item-names-v1';
+    INSERT OR IGNORE INTO meta VALUES('item-names-v1');`);
   store.db.close();
   store = new Store(path);
   store.configureAssets([], []);
-  const matches = store.itemNames("tool").items;
+  const matches = store.itemNames("tool", room).items;
   assert.equal(matches.length, 6);
   assert.equal(matches[0].name, "maker tool 0");
-  assert.deepEqual(store.itemNames("maker tool 8").items, [{ name: "maker tool 8" }]);
-  assert.deepEqual(store.itemNames("chalk").items, []);
+  assert.deepEqual(store.itemNames("maker tool 8", room).items, [{ name: "maker tool 8" }]);
+  assert.deepEqual(store.itemNames("chalk", room).items, []);
+  for (const q of ["", "thinkpad", "lenovo"]) {
+    assert.ok(store.itemNames(q, other).items.some(i => i.name === "lenovo thinkpad x1 yoga"));
+    assert.ok(!store.itemNames(q, room).items.some(i => i.name === "lenovo thinkpad x1 yoga"));
+    assert.ok(!store.itemNames(q).items.some(i => i.name === "lenovo thinkpad x1 yoga"));
+  }
+  assert.deepEqual(store.itemNames("tool", other).items, []);
+});
+
+test("browsing room names reaches every published item without typing or including currencies", (t) => {
+  const store = new Store(":memory:");
+  t.after(() => store.db.close());
+  const room = store.createRoom("Model library").id;
+  const other = store.createRoom("Other library").id;
+  const models = Array.from({ length: 21 }, (_, i) => "thinkpad model " + i);
+  for (const name of models) {
+    store.publish("maker", { room, name, give: [{ resource: name, quantity: 1 }], need: [{ resource: "CKB", quantity: 1 }] });
+  }
+  const first = store.roomItems(room);
+  assert.equal(first.items.length, 16);
+  assert.ok(first.nextOffset !== null);
+  const rest = store.roomItems(room, first.nextOffset);
+  assert.equal(rest.nextOffset, null);
+  assert.deepEqual([...first.items, ...rest.items].map(item => item.name).sort(), [...models].sort());
+  assert.deepEqual(store.roomItems(other), { items: [], nextOffset: null });
+  assert.throws(() => store.roomItems(room, -1), InputError);
 });

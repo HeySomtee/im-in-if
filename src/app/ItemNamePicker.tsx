@@ -1,44 +1,53 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { resourceKey } from '../matching/model';
-import { reservedItemName } from '../matching/item-names';
-import type { ItemName as Suggestion } from '../matching/item-names';
+import { reservedItemName, starterItems } from '../matching/item-names';
+import type { ItemName as Suggestion, RoomItemPage } from '../matching/item-names';
 import { knownAsset, knownAssets } from './asset-display';
-import { api } from './navigation';
+import { api, useRemote } from './navigation';
 import './item-picker.css';
 
 type Result = { items: Suggestion[] };
+const commonItems = starterItems('', false);
 export type ItemName = { resource: string; matchedName?: string };
 
-export function ItemNamePicker({ item, label, placeholder, resources, languageHelp, change }: {
+export function ItemNamePicker({ item, label, placeholder, room, recent, languageHelp, change }: {
   item: ItemName;
   label: string;
   placeholder: string;
-  resources: string[];
+  room: string;
+  recent: RoomItemPage | null;
   languageHelp: boolean;
   change: (item: ItemName) => void;
 }) {
   const id = useId(), input = useRef<HTMLInputElement>(null);
   const text = item.resource || item.matchedName || '';
-  const query = resourceKey(text);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [browse, setBrowse] = useState(false);
+  const [pages, setPages] = useState<number[]>([0]);
+  const offset = pages[pages.length - 1];
+  const query = browse ? '' : resourceKey(text);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState('');
   const [lookup, setLookup] = useState<{ query: string; items: Suggestion[]; failed?: boolean }>();
   const [otherNames, setOtherNames] = useState<{ query: string; items: Suggestion[]; message: string }>();
   const [looking, setLooking] = useState(false);
   const languageRequest = useRef<AbortController | null>(null);
+  const laterPage = useRemote<RoomItemPage>(open && !query && room && offset
+    ? 'room-items?' + new URLSearchParams({ room, offset: String(offset) }) : null);
+  const page = offset ? laterPage.data : recent;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !query) return;
     const request = new AbortController();
     const timer = window.setTimeout(() => {
-      api<Result>('item-names?q=' + encodeURIComponent(query), undefined, request.signal)
+      api<Result>('item-names?' + new URLSearchParams({ q: query, room }), undefined, request.signal)
         .then(({ items }) => setLookup({ query, items }))
         .catch(() => {
           if (!request.signal.aborted) setLookup({ query, items: [], failed: true });
         });
     }, 160);
     return () => { clearTimeout(timer); request.abort(); };
-  }, [open, query]);
+  }, [open, query, room]);
 
   useEffect(() => () => languageRequest.current?.abort(), []);
   function resetLanguage() {
@@ -49,12 +58,14 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
   }
   function close() {
     setOpen(false);
+    setBrowse(false);
+    setPages([0]);
     setHighlight('');
     resetLanguage();
   }
-  function choose(name?: string) {
+  function choose(name?: string, fromList = false) {
     change({ resource: item.resource, matchedName: name });
-    input.current?.focus();
+    (fromList ? toggle : input).current?.focus({ preventScroll: true });
     close();
   }
 
@@ -67,20 +78,21 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
   const names = new Set<string>();
   const add = (choice: Suggestion) => {
     const key = resourceKey(choice.name);
-    if (names.has(key) || choices.length >= 6) return;
+    if (names.has(key) || (query && choices.length >= 6)) return;
     names.add(key);
     choices.push(choice);
   };
   for (const symbol of currencies) {
     if (query && resourceKey(symbol).startsWith(query)) add({ name: symbol, detail: 'Currency' });
   }
+  if (!query) for (const hit of page?.items ?? []) add(commonItems.find(item => item.name === hit.name) ?? hit);
   for (const hit of translated?.items ?? []) add(hit);
-  for (const hit of found?.items ?? []) add(hit);
-  for (const resource of resources) {
-    if (!reservedItemName(resource) && !isCurrency(resource) && resourceKey(resource).includes(query))
-      add({ name: resource });
+  if (query) for (const hit of found?.items ?? []) add(hit);
+  if (!query && !offset) {
+    for (const hit of commonItems) add(hit);
+    for (const symbol of currencies) add({ name: symbol, detail: 'Currency' });
   }
-  if (!query) for (const symbol of currencies) add({ name: symbol, detail: 'Currency' });
+  const quickItems = recent?.items.length ? recent.items : !room || recent ? commonItems : [];
 
   const actions = choices.map(choice => ({ ...choice, key: 'item-' + choice.name, custom: false }));
   if (query && !names.has(query) && !exactCurrency && !reservedItemName(query)) {
@@ -98,7 +110,7 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
     setLooking(true);
     setHighlight('');
     try {
-      const { items } = await api<Result>('ai/item-names', { q: text.trim(), requestId: crypto.randomUUID() }, controller.signal);
+      const { items } = await api<Result>('ai/item-names', { q: text.trim(), room, requestId: crypto.randomUUID() }, controller.signal);
       if (!controller.signal.aborted) {
         input.current?.focus({ preventScroll: true });
         setOtherNames({ query, items, message: items.length ? 'Related names found' : 'No other shared names found.' });
@@ -114,7 +126,7 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
   }
   function select(index: number) {
     const action = actions[index];
-    if (action) choose(action.custom ? undefined : action.name);
+    if (action) choose(action.custom ? undefined : action.name, browse);
   }
   return <div className="item-picker" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) close();
@@ -127,10 +139,10 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
         aria-activedescendant={open && activeIndex >= 0 ? id + '-option-' + activeIndex : undefined}
         aria-describedby={item.matchedName || exactCurrency ? id + '-status' : undefined}
         autoComplete="off" value={text}
-        onClick={() => setOpen(true)} onFocus={() => setOpen(true)}
+        onClick={() => { setBrowse(false); setPages([0]); setOpen(true); }} onFocus={() => setOpen(true)}
         onChange={event => {
           change({ resource: event.target.value, matchedName: undefined });
-          setHighlight(''); resetLanguage(); setOpen(true);
+          setBrowse(false); setPages([0]); setHighlight(''); resetLanguage(); setOpen(true);
         }}
         onKeyDown={event => {
           if (event.nativeEvent.isComposing) return;
@@ -148,7 +160,24 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
             if (activeIndex >= 0) select(activeIndex); else close();
           }
         }} /></label>
-      {open && <div className="item-picker-menu">
+      <button type="button" className="item-picker-toggle" ref={toggle}
+        aria-label={(open ? 'Close options for ' : 'Browse options for ') + label} aria-haspopup="listbox"
+        aria-expanded={open} aria-controls={open ? id + '-list' : undefined}
+        onClick={() => {
+          if (open) close(); else { setBrowse(true); setOpen(true); }
+        }}
+        onKeyDown={event => {
+          if (event.key === 'Escape') close();
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault(); setBrowse(true); setOpen(true); input.current?.focus();
+            if (actions.length) setHighlight(actions[event.key === 'ArrowDown' ? 0 : actions.length - 1].key);
+          }
+        }}>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </button>
+      {open && <div className="item-picker-menu" onKeyDown={event => {
+        if (event.key === 'Escape') { event.preventDefault(); toggle.current?.focus(); close(); }
+      }}>
         <ul role="listbox" aria-label="Suggested item names" id={id + '-list'}>
           {actions.map((action, index) => <li key={action.key} role="option" id={id + '-option-' + index}
             aria-selected={highlight === action.key} data-custom={action.custom || undefined}
@@ -156,6 +185,15 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
             <span>{action.name}</span>{action.detail && <small>{action.detail}</small>}
           </li>)}
         </ul>
+        {!query && (offset > 0 || page?.nextOffset != null) && <div className="item-picker-pages">
+          {offset > 0 && <button type="button" onClick={() => {
+            (browse ? toggle : input).current?.focus({ preventScroll: true }); setHighlight(''); setPages(pages.slice(0, -1));
+          }}>Previous items</button>}
+          {page?.nextOffset != null && <button type="button" onClick={() => {
+            (browse ? toggle : input).current?.focus({ preventScroll: true }); setHighlight(''); setPages([...pages, page.nextOffset!]);
+          }}>More room items</button>}
+          {offset > 0 && !page && <span role="status">{laterPage.error ? 'Could not load this page.' : 'Loading…'}</span>}
+        </div>}
         {languageHelp && query.length >= 2 && !exactCurrency && !reservedItemName(query) && !translated &&
           <button type="button" className="item-picker-language" aria-disabled={looking}
             onClick={findOtherNames}>{looking ? 'Searching other names…' : 'Find names in other languages'}</button>}
@@ -164,10 +202,14 @@ export function ItemNamePicker({ item, label, placeholder, resources, languageHe
         </span>
       </div>}
     </div>
+    {!open && !text && quickItems.length > 0 && <div className="item-picker-quick" role="group" aria-label={(recent?.items.length ? 'Recent room items for ' : 'Common items for ') + label}>
+      {quickItems.slice(0, 3).map(option =>
+        <button key={option.name} type="button" onClick={() => choose(option.name, true)}>{option.name}</button>)}
+    </div>}
     <div className="item-picker-status" id={id + '-status'} aria-live="polite">
       {item.matchedName ? <>
         <span><b aria-hidden="true">✓</b> {exactCurrency ? 'Currency' : 'Matched to'} {item.matchedName}</span>
-        <button type="button" onClick={() => choose()} aria-label={'Undo match to ' + item.matchedName}>Undo</button>
+        <button type="button" onClick={() => choose(undefined, !item.resource)} aria-label={'Undo match to ' + item.matchedName}>Undo</button>
       </> : exactCurrency ? <span><b aria-hidden="true">◆</b> Currency · {knownAsset(text)?.symbol ?? 'CKB'}</span> : null}
     </div>
   </div>;

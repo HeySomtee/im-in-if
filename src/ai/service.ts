@@ -263,7 +263,7 @@ export class Assistance {
       return { id: run.id, fresh: true };
     });
     if (result.fresh) {
-      const work = this.execute(actor, result.id, prompt, opening?.id)
+      const work = this.execute(actor, result.id, prompt, opening?.id, kind === "item-names" ? String(input.room ?? "") : "")
         .catch((error) => {
           const run = this.get(actor, result.id);
           run.state = "error";
@@ -288,7 +288,8 @@ export class Assistance {
   async itemNames(actor: string, input: Json): Promise<{ items: ItemName[] }> {
     const prompt = resourceKey(field(input.q, "item name", 128));
     if (reservedItemName(prompt) || this.store.isMonetary(prompt)) return { items: [] };
-    const run = this.start(actor, "item-names", { prompt, requestId: input.requestId });
+    const room = input.room == null || input.room === "" ? "" : field(input.room, "room");
+    const run = this.start(actor, "item-names", { prompt, room, requestId: input.requestId });
     await this.wait(run.id);
     const completed = this.get(actor, run.id);
     if (completed.result?.kind !== "item-names")
@@ -300,6 +301,7 @@ export class Assistance {
     id: string,
     prompt: string,
     openingId?: string,
+    itemRoom = "",
   ) {
     const run = this.get(actor, id);
     const step = (action: string, detail: string) => {
@@ -368,7 +370,7 @@ export class Assistance {
       const matches = new Map<string, ItemName>();
       for (const candidate of queries) {
         const name = field(candidate, "suggested item name", 128);
-        for (const item of this.store.itemNames(name, true).items) matches.set(item.name, item);
+        for (const item of this.store.itemNames(name, itemRoom, true).items) matches.set(item.name, item);
       }
       run.result = { kind: "item-names", items: [...matches.values()].slice(0, maxItemNames) };
     } else {

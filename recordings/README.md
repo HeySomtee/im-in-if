@@ -12,7 +12,7 @@ Start at **Make an offer → Draft with AI**. Enter this exact request:
 
 > Saya menawarkan maksimal 12 cangkir keramik jika saya menerima setidaknya 2 jam penggunaan tungku. Tidak ada batasan waktu.
 
-Meaning: “I offer up to 12 ceramic cups if I receive at least 2 hours of kiln use. There is no time restriction.” Select **Draft with AI**, wait for the saved run, then frame the extracted conditions. The expected interpretation is a give cap of **12 cangkir keramik**, a need minimum of **2 jam penggunaan tungku**, and no start or expiry date. The model must not invent a price, payment asset, participant, location or timezone. If it asks a clarification, show and answer it instead of implying that a draft succeeded. Check the actual returned terms before continuing.
+Meaning: “I offer up to 12 ceramic cups if I receive at least 2 hours of kiln use. There is no time restriction.” Select **Generate draft**, wait for the saved run, then frame the extracted conditions. The expected interpretation is a give cap of **12 cangkir keramik**, a need minimum of **2 jam penggunaan tungku**, and no start or expiry date. The model must not invent a price, payment asset, participant, location or timezone. If it asks a clarification, show and answer it instead of implying that a draft succeeded. Check the actual returned terms before continuing.
 
 Select **Use these conditions** and show the editable form. Confirm both quantities and the resource names. A resource name must use the same vocabulary as the offers it will match; any wording change is a visible user review, not an automatic cross-language match. Stop before posting unless that separate action is part of the intended recorded trade. The draft never approves a Fit or authorizes a payment.
 

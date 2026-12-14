@@ -46,7 +46,7 @@ export function watchTrades() {
 export function liveTopic(path: string): Exclude<Topic, "ready"> | null {
   const name = path.split("?")[0];
   if (name === "trade-inbox" || name === "activity") return "inbox";
-  if (["rooms", "board", "openings", "opening", "providers"].includes(name)) return "trades";
+  if (["rooms", "board", "openings", "opening", "providers", "room-items"].includes(name)) return "trades";
   if (/^(?:account|wallet|fiber|checkout|provider(?:s)?|currency-fit(?:s)?)(?:\/|$)/.test(name)) return "personal";
   return null;
 }

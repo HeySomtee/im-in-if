@@ -28,6 +28,13 @@
 .app-back { display: inline-flex; align-items: center; min-height: 34px; color: var(--cp-ice) !important; font-size: 12px; text-decoration: underline !important; }
 .app-create { max-width: 720px; padding-top: 20px; }
 .app-create .app-heading { margin-block: 18px 24px; }
+.app-create .offer-heading {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 6px 12px;
+}
+.offer-heading p { grid-column: 1 / -1; margin: 0; }
+.offer-heading .offer-ai-toggle { gap: 6px; white-space: nowrap; }
+.offer-heading .offer-ai-toggle[aria-expanded="true"] { border-color: var(--cp-ice); }
 .app-form { border: 1px solid #5e7886; padding: 24px; background: #202e36; border-radius: 10px; }
 .app-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .app-form label { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
@@ -112,6 +119,7 @@
 .live-workspace .offer-composer .offer-actions > .ui-action { margin-left: 0; }
 .live-workspace .offer-composer .offer-actions > .ui-primary { color: #182324; }
 .live-workspace .offer-room { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.app-create > .offer-room { margin-bottom: 8px; column-gap: 12px; }
 .live-workspace .offer-fee p { margin-top: 3px; }
 @media (max-width:760px) {
   .live-workspace .offer-composer :is(.offer-add,.offer-remove,.offer-room button,.offer-options summary,.offer-fee summary) { min-height: 44px; }

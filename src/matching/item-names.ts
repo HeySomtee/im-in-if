@@ -5,6 +5,11 @@ export interface ItemName {
   detail?: string;
 }
 
+export interface RoomItemPage {
+  items: ItemName[];
+  nextOffset: number | null;
+}
+
 // These are suggestions for the composer only. Published item identities are
 // still compared exactly by the matcher, including an explicitly kept alias.
 const starters = [

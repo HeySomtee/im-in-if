@@ -45,7 +45,7 @@ If the wallet is still negotiating, open **Requested channel → Clear stalled r
 5. Expect **Payment proof verified**. Both choose **Confirm my exchange is complete**.
 6. Choose **Back to my Fit**, then find **Exchange receipt**. Expect **Collected by treasury**, a payout record and a separate fee record.
 
-For pending payments use **Check my payment receipt**. Do not submit a replacement. If the wallet is already open elsewhere, return to that tab and choose **Close wallet** (older wallets use **Lock wallet**), then reopen from the Fit.
+Use **Check my payment receipt** to read the original payment’s Fiber status. If it is pending, keep both payment wallets open and check the same receipt. If Fiber reports a failure, read the reason above the payment list before retrying. If the wallet is already open elsewhere, return to that tab and choose **Close wallet** (older wallets use **Lock wallet**), then reopen from the Fit.
 
 ## 5. Try a fresh currency exchange
 

@@ -1,0 +1,142 @@
+{
+  "network": "public CKB testnet",
+  "fiberVersion": "0.11.0-rc1",
+  "scope": "Isolated integrated app, two browser profiles and three newly funded native Fiber nodes. Payments used real testnet invoices and participant channel liquidity. Native nodes performed the signing and sends.",
+  "cases": [
+    {
+      "scenario": "paid ticket",
+      "confirmedAt": "2026-12-14T10:10:23.156Z",
+      "participantConfirmations": 2,
+      "transfers": [
+        {
+          "kind": "payout",
+          "amount": "10",
+          "asset": "CKB",
+          "paymentHash": "0x4f28fac9c4b72d477df3ef6ff8eec6e4f04fa0ea58a49aeac29703db673a1cb3",
+          "senderStatus": "Success",
+          "recipientStatus": "Paid",
+          "routingFee": "0",
+          "sha256ProofMatched": true,
+          "appState": "proven"
+        },
+        {
+          "kind": "protocol-fee",
+          "amount": "10",
+          "asset": "CKB",
+          "paymentHash": "0xef7bdd09b4217cb7954c3e9bbf593ff93173b9452dd49055bfe2cd239449ed27",
+          "senderStatus": "Success",
+          "recipientStatus": "Paid",
+          "routingFee": "0",
+          "sha256ProofMatched": true,
+          "appState": "paid"
+        }
+      ]
+    },
+    {
+      "scenario": "provider currency exchange",
+      "confirmedAt": "2026-12-14T10:11:23.091Z",
+      "participantConfirmations": 2,
+      "transfers": [
+        {
+          "kind": "payout",
+          "amount": "100",
+          "asset": "CKB",
+          "paymentHash": "0xa924c4b9d6e70d21d492530c3b766877e18faa68958c7591b4f21d02e0e5b6e5",
+          "senderStatus": "Success",
+          "recipientStatus": "Paid",
+          "routingFee": "0",
+          "sha256ProofMatched": true,
+          "appState": "proven"
+        },
+        {
+          "kind": "payout",
+          "amount": "0.00000266",
+          "asset": "CWBTC",
+          "paymentHash": "0x24773702ff03607ba238bf3d93e4483c191f8bc15bfd49fbbcb6674e9ea74c6a",
+          "senderStatus": "Success",
+          "recipientStatus": "Paid",
+          "routingFee": "0",
+          "sha256ProofMatched": true,
+          "appState": "proven"
+        },
+        {
+          "kind": "protocol-fee",
+          "amount": "10",
+          "asset": "CKB",
+          "paymentHash": "0xaf55718c7cb22b32338e31cf07ea3622791599ff4788b7298d56d6464db93b18",
+          "senderStatus": "Success",
+          "recipientStatus": "Paid",
+          "routingFee": "0",
+          "sha256ProofMatched": true,
+          "appState": "paid"
+        }
+      ]
+    }
+  ],
+  "onChainTransactions": {
+    "distribution": {
+      "hash": "0x43e6a0d60af475ac7fe67c057f6ad38d26817705c329183bd21326fdf8ca3436",
+      "status": "committed"
+    },
+    "CKBgrant": {
+      "hash": "0xbdb2fa4ed2dfe4785d9570f7cd9436aa11b44c262add760441019f538183e78a",
+      "status": "committed"
+    },
+    "tokenGrant": {
+      "hash": "0x2dfc3b72e89a8a8f45ec848b739bc933dec30140f48d148c49338814ccfd153f",
+      "status": "committed"
+    },
+    "ticket": {
+      "hash": "0x66bab0052a05663223e7e943f60cd4ec17ad2710ae5fbe2f7df0f0071790bf9c",
+      "status": "committed"
+    },
+    "fees": {
+      "hash": "0xc53bffde4558798a1c0939ae5ccc1277925c37fdf62739d5f3e5d9d48c0274b6",
+      "status": "committed"
+    },
+    "token": {
+      "hash": "0x14ec16ce4d3c8bb50f6f0c59ddccd63722bb2992549b75aa41d749cc537b9c61",
+      "status": "committed"
+    }
+  },
+  "budget": {
+    "totalCKBUsedIncludingDistributionChannelReservesFeesAndPayouts": "2380.00013998",
+    "capCKB": "4000",
+    "totalCWBTCUsedIncludingChannelFundingAndPayout": "0.00100266",
+    "capCWBTC": "10"
+  },
+  "browserVerification": {
+    "hostedRevision": "a35df48f013ff63451ffd1e4a9500e1fe4c41312",
+    "publicGuestViewportWidths": [
+      1366,
+      390,
+      320
+    ],
+    "publicGuestFlows": [
+      "Home and interactive Fit",
+      "Trade rooms",
+      "Account access",
+      "In-app wallet guest recovery navigation"
+    ],
+    "publicGuestPageErrors": 0,
+    "simulatedRouteRetry": "A failed zero-fee dry-run estimate or a failed prior payment with no path can use a treasury-authorized last-hop hint. The browser exercise followed a successful estimate and failed original payout, retained the fee hold and completed on the same invoice hash.",
+    "simulatedRapidClicks": "Five unique sends across the ticket and currency checkouts. Both success fees captured once. Receipts survived reload.",
+    "installedWalletSignatures": "Physical JoyID passkey and UTXO Global extension signing were not exercised in this run.",
+    "publicPracticeRooms": {
+      "Laptop exchange": "1366 px, final offer, valid Fit, flare, reset, preview approvals unavailable",
+      "Saturday at the hall": "390 px, final offer, valid Fit, flare, reset, preview approvals unavailable",
+      "font": "DM Sans loaded in both rooms"
+    },
+    "joyIdPhoneLayout": {
+      "testnetProviderPageRequested": "https://testnet.joyid.dev",
+      "utxoGlobalChoiceVisible": true,
+      "signatures": 0
+    }
+  },
+  "providerSettlement": {
+    "reservation": "fulfilled",
+    "initialCwbtcBaseUnits": "100000",
+    "finalCwbtcBaseUnits": "99734",
+    "unitsConsumed": "266"
+  }
+}

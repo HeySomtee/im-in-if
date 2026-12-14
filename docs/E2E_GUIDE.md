@@ -2,7 +2,7 @@
 
 [Open I’m In If](https://im-in-if-8lka.onrender.com). Use **desktop for the buyer** and **your phone for the seller**, signed into different participant accounts. On phones, **Menu** contains Trade rooms and My trades.
 
-**Returning to a trade?** Open **My trades → History → Open trade**. For a paid agreement, select **Continue to payment → Open my payment wallet**. If the success fee already says **Reserved on Fiber**, continue under **You pay**. **Check my payment receipt** reads the original payment. Keep the same browser profile on each device.
+**Returning to a trade?** Open **My trades → History → Open trade**. For a paid agreement, select **Continue to payment → Open my payment wallet**. If your existing ticket shows **11 CKB approved** and **10 CKB Reserved on Fiber**, the remaining payout is **1 CKB**. Under **You pay**, choose **Check my payment receipt** first. If it reports a failed route, follow step 4.3 using that same invoice and the displayed 1 CKB. Keep the same browser profile on each device.
 
 ## 1. Get into each account
 
@@ -24,15 +24,15 @@ If your existing notebook offer says **2**, the notebook owner can open **My tra
 ## 3. Prepare wallets once for the paid checks
 
 1. On desktop open **Connect wallet** (or your shortened address) and choose **UTXO Global Wallet**. On the phone open **Wallets** and choose **JoyID**. Use CKB testnet. Each person approves their own wallet prompts.
-2. From the same menu open **In-app wallet**. To deposit, select **Add funds**, choose the **Funding wallet**, enter the amount, then **Review transfer → Sign in my wallet**. Alternatively, **Receive on-chain → Copy my address** gives the deposit address. Wait for **Available on-chain** to update.
+2. From the same menu choose **In-app wallet**. If prompted, select **Open wallet** (older passphrase wallets show **Unlock wallet**). Choose **Add funds**. In the funding tab, select the **Funding wallet**, enter the amount, then **Review transfer → Sign in my wallet**. Return to the in-app wallet tab. Alternatively, **Receive on-chain → Copy my address** gives the deposit address. Wait for **Available on-chain** to update.
 3. In the in-app wallet check **Can send** and **Can receive** for the asset. For the ticket example below, the buyer needs **20 test CKB** of outgoing liquidity to cover the reservation and payout. The seller needs **10 test CKB** of incoming liquidity. Keep both wallets online. If you already have these amounts in ready channels, go straight to checkout.
-4. If a channel needs funding, use **Open a payment channel** (or **Open another channel**), choose the asset and amount, then **Review channel funding → Commit …**. Commitment uses real testnet funds and requires peer acceptance. **Review channel request** shows a pending request. If you need receiving capacity, open **Arrange incoming capacity** in checkout and share your node ID with the pilot operator. Wait for the required direction to become available. [Pilot channel setup](WALLETS.md#fund-a-personal-payment-wallet)
+4. If the wallet shows **Peer offline**, choose **Connect testnet peer**. If a channel needs funding, use **Open a payment channel** (or **Open another channel**), choose the asset and amount, then **Review channel funding → Commit …**. Commitment uses real testnet funds and requires peer acceptance. **Review channel request** shows a pending request. If you need receiving capacity, open **Arrange incoming capacity** in checkout and share your node ID with the pilot operator. Wait for the required direction to become available. [Pilot channel setup](WALLETS.md#fund-a-personal-payment-wallet)
 
 ## 4. Complete a paid ticket trade
 
 1. As in step 2, publish two offers in the same room. The **buyer gives 20 CKB for 1 test ticket**. The **seller gives 1 test ticket for 10 CKB**. Both choose **My trades → Review Fit → Approve exact transfers**. Check the split before approving. The total is 20 CKB, the seller gets 10 and the success fee is 10.
 2. Both open **Continue to payment → Open my payment wallet** from the agreement. The seller’s wallet prepares the receiving invoice. The buyer chooses **Review reservation → Reserve 10 CKB** and waits for **Reserved on Fiber**.
-3. Buyer, under **You pay**, choose **Review payment → Pay 10 CKB**. Wait for **Payment proof verified**. If a payment is pending, **Check my payment receipt** reads its status. If Fiber reports a failed route, check both people’s directional capacity and peer connections before reviewing the original payment again.
+3. Buyer, under **You pay**, choose **Review payment → Pay 10 CKB**. Wait for **Payment proof verified**. If a payment is pending, **Check my payment receipt** reads its status. If Fiber reports a failed route, check the buyer’s **Can send** and the seller’s **Can receive** in their CKB channels. Keep both wallets online. Once both amounts cover the payout, use **Review payment** on the original invoice. A receipt check only reads its status.
 4. After the ticket and payout have arrived, each chooses **Review completion → Confirm my exchange is complete**. Reopen the trade and check the **Exchange receipt** for the payout and **Collected by treasury** for the separate fee.
 
 ## 5. Exchange CKB for test cWBTC

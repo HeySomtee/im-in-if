@@ -211,6 +211,10 @@ export class PersonalPayments {
   completed(id: string) {
     return this.state(id) === "complete";
   }
+  isClosed(id: string) {
+    const state = this.state(id);
+    return state === "complete" || state === "cancelled";
+  }
   payoutsProven(id: string) {
     const a = this.agreement(id);
     return this.legs(a)

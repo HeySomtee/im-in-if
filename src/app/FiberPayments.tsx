@@ -322,7 +322,7 @@ function PairedPayments({
       onStatus?.(
         agreement.completed
           ? "Exchange complete"
-          : `${paid}/${payouts} payouts verified`,
+          : payouts ? `${paid}/${payouts} payouts verified` : "Awaiting handover",
       );
   }, [agreement, fee, paid, payouts, onStatus]);
   return (
@@ -535,7 +535,7 @@ function PairedPayments({
                 {agreement.completed
                   ? "Exchange complete."
                   : agreement.paymentsComplete
-                    ? "Payouts verified. Confirm completion."
+                    ? payouts ? "Payouts verified. Confirm completion." : "Confirm your handover."
                     : "Payments come before completion."}
               </h3>
               <p className="live-note">
@@ -557,13 +557,13 @@ function PairedPayments({
                 : "Confirm my exchange is complete"}
             </Action>
           </div>
-          <p className="live-note">
+          {payouts > 0 && <p className="live-note">
             {fee
               ? "The 10 CKB success fee is paid by the primary recipient from the gross payout, after every payout and completion confirmation. "
               : ""}
             Each payment is independent. No atomic swap or physical-delivery
             guarantee is implied.
-          </p>
+          </p>}
         </>
       )}
       <dialog

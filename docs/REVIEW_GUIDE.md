@@ -25,7 +25,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 | --- | --- | --- |
 | Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings, Counteroffers and verified AI assistance are persistent. Reference prices and provider capacity reservations are live/persistent; exact-asset settlement has deterministic failure tests and actual [testnet cWBTC provider receipts](evidence/CWBTC_REHEARSAL.md). Genuine stablecoin routes remain unverified. |
 | Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
-| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [personal checkout](../src/payments/personal.ts), [owner walkthrough](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) | The [CKB](evidence/FIBER_REHEARSAL.md) and [cWBTC](evidence/CWBTC_REHEARSAL.md) receipts document the earlier operator-funded testnet rehearsals. Follow the owner walkthrough for a fresh customer-funded payout and held fee. |
+| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [personal checkout](../src/payments/personal.ts), [owner walkthrough](E2E_GUIDE.md#4-complete-a-paid-ticket-trade) | The [CKB](evidence/FIBER_REHEARSAL.md) and [cWBTC](evidence/CWBTC_REHEARSAL.md) receipts document the earlier operator-funded testnet rehearsals. Follow the owner walkthrough for a fresh customer-funded payout and held fee. |
 | Technical soundness | [Matcher](../src/matching/search.ts), [personal checkout, proof and fee recovery tests](../tests/personal-checkout.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
 | Ease of use | [Personal journey](design/studies/personal-exchange.md), [input audit](design/studies/landing-presence.md) | Automated accessibility results do not replace task-based user observation. |
 | Market viability | [Product audience](../PRODUCT.md), [compliance gates](HACKATHON.md) | Repair-shop pilot and demand are hypotheses until real users supply evidence. |
@@ -35,7 +35,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 
 ## Account access path
 
-Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. The [personal checkout](E2E_GUIDE.md#4-run-one-paid-fit-with-your-own-wallets) gives each participant a separate funded Fiber wallet. Keep its browser profile and passphrase. The archived December 10 receipts came from operator-funded testnet wallets. [Wallet setup](WALLETS.md) · [Release evidence](STATUS.md)
+Follow [account access](ACCOUNTS.md) to save a recovery method and return from another browser. The [personal checkout](E2E_GUIDE.md#4-complete-a-paid-ticket-trade) gives each participant a separate funded Fiber wallet. Keep its browser profile and passphrase. The archived December 10 receipts came from operator-funded testnet wallets. [Wallet setup](WALLETS.md) · [Release evidence](STATUS.md)
 
 ## AI and market path
 

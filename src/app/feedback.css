@@ -1,0 +1,6 @@
+.feedback-layer { position: fixed; z-index: 1100; inset-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); pointer-events: none; display: flex; justify-content: center; }
+.feedback-toast { --rim: #94bab7; display: flex; align-items: center; gap: 10px; max-width: min(100%, 32rem); pointer-events: auto; border: 1px solid #52666a; border-top-color: var(--rim); border-radius: 12px; padding: 4px 4px 4px 14px; background: #1c2c32f8; box-shadow: 0 8px 28px #01060744; color: #eef4ee; font: 500 13px/1.45 'DM Sans', sans-serif; overflow-wrap: anywhere; }
+.feedback-toast[data-tone="error"] { --rim: #d7a58f; }
+.feedback-toast > svg { flex: none; color: var(--rim); }
+.feedback-toast button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: #cfdddf; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.feedback-toast button:focus-visible { outline: 2px solid #afd5e3; outline-offset: -3px; }

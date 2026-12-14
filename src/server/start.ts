@@ -212,7 +212,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/providers/quotes')return json(res,200,providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0)));
     if(req.method==='GET' && url.pathname==='/api/providers/quote')return json(res,200,providers.quote(actor,field(url.searchParams.get('id'),'quote')));
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
-    if(req.method==='GET' && url.pathname==='/api/trade-inbox')return json(res,200,tradeInbox(store,negotiation,actor,url.searchParams.get('room')??undefined,Number(url.searchParams.get('offset')??0)));
+    if(req.method==='GET' && url.pathname==='/api/trade-inbox')return json(res,200,tradeInbox(store,negotiation,actor,url.searchParams.get('room')??undefined,Number(url.searchParams.get('offset')??0), id => fiber.isArchived(actor,id)));
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
     if(req.method==='GET' && url.pathname==='/api/openings')return json(res,200,negotiation.list(actor,{q:url.searchParams.get('q')??'',room:url.searchParams.get('room')??undefined,mine:url.searchParams.get('mine')==='1',offset:Number(url.searchParams.get('offset')??0)}));
     if(req.method==='GET' && url.pathname==='/api/session')return json(res,200,{actor,assets:fiber.assets,participation:participants.status(actor)});
@@ -256,6 +256,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         const quote = store.db.prepare("SELECT q.actor requester,p.actor provider FROM provider_quotes q JOIN provider_ifs p ON p.id=q.provider WHERE q.id=?").get(result.id);
         if (quote) { audience.add(String(quote.requester)); audience.add(String(quote.provider)); }
       }
+      if (["/api/fiber/handover", "/api/checkout/confirm", "/api/checkout/cancel"].includes(url.pathname)) live.notify("inbox", audience);
       live.notify("personal", audience);
     });
     switch (url.pathname) {

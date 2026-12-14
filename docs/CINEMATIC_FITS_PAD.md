@@ -20,7 +20,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Motion and controls
 
-- Opening: 2.58s, once per browser session. Opposed IF fragments meet, one seam catches light, two drafting shutters part, the full identity lands at the measured header target. Replay, Skip and Escape work. Reduced motion uses a static 320ms identity. Resize, hidden-tab and preference changes finish cleanly. No sound, network asset or route/payment side effect.
+- Opening: 1.84s, once per browser session. Opposed IF fragments meet, one seam catches light, two drafting shutters part, the full identity lands at the measured header target. The header replays the entrance and Escape dismisses it. Reduced motion presents the docked identity immediately. Resize, hidden-tab and preference changes finish cleanly. No sound, network asset or route/payment side effect.
 - Bid: 700ms offer seating and 800ms dock-route trace. A completed $50 opening adds a 1200ms bounded camera emphasis, proposal outline and inspector reflection. A $35 bid connects but leaves $15; it does not show a completed boundary. Controls remain usable during motion; reduced motion shows the final state directly.
 - Work mat and Schematic buttons change only the drawing surface. The four real relationships and every offer remain unchanged. Drafting guides are decorative, with no invented network data or measurements.
 - Paired desktop panel tops/bottoms align in exchange, review and offers-only states. Mobile panels retain natural height; primary action ends at y=461.75px.

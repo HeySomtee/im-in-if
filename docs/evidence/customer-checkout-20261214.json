@@ -121,7 +121,17 @@
     "publicGuestPageErrors": 0,
     "simulatedRouteRetry": "A failed zero-fee dry-run estimate or a failed prior payment with no path can use a treasury-authorized last-hop hint. The browser exercise followed a successful estimate and failed original payout, retained the fee hold and completed on the same invoice hash.",
     "simulatedRapidClicks": "Five unique sends across the ticket and currency checkouts. Both success fees captured once. Receipts survived reload.",
-    "installedWalletSignatures": "Physical JoyID passkey and UTXO Global extension signing were not exercised in this run."
+    "installedWalletSignatures": "Physical JoyID passkey and UTXO Global extension signing were not exercised in this run.",
+    "publicPracticeRooms": {
+      "Laptop exchange": "1366 px, final offer, valid Fit, flare, reset, preview approvals unavailable",
+      "Saturday at the hall": "390 px, final offer, valid Fit, flare, reset, preview approvals unavailable",
+      "font": "DM Sans loaded in both rooms"
+    },
+    "joyIdPhoneLayout": {
+      "testnetProviderPageRequested": "https://testnet.joyid.dev",
+      "utxoGlobalChoiceVisible": true,
+      "signatures": 0
+    }
   },
   "providerSettlement": {
     "reservation": "fulfilled",

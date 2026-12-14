@@ -17,3 +17,41 @@
   .trade-handoff-copy { flex: auto; }
   .trade-handoff-row .ui-action, .handoff-more, .room-draft-tools > summary { min-height: 44px; }
 }
+
+.trade-handoff-row { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; gap: 14px; border-radius: 12px; background: linear-gradient(125deg,#29414b88,#1b272d); }
+.trade-handoff-mark { display: grid; place-items: center; width: 36px; height: 36px; color: var(--cp-ice); border: 1px solid #66818c; border-radius: 10px; }
+.live-workspace .trade-handoff-copy h3 { font-size: 14px; line-height: 1.4; margin: 0 0 5px; }
+.trade-handoff-copy .trade-handoff-title { display: block; font-size: 12px; font-weight: 500; margin-bottom: 5px; }
+.trade-handoff-copy p { font-size: 12px; }
+.trade-handoff-row > .ui-action { white-space: nowrap; align-self: center; }
+.trade-handoff-row > .live-error { grid-column: 1/-1; }
+.trade-resume-row { padding-block: 14px; }
+.trade-resume-row .trade-handoff-mark { color: var(--cp-sand); }
+.trade-handoff-terms { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--cp-muted); font-size: 12px; }
+.trade-handoff-terms > span { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.trade-handoff .handoff-more { margin-top: 10px; text-decoration: none; width: fit-content; }
+.trade-handoff.is-compact { margin-block: 0 18px; }
+.trade-dialog { box-sizing: border-box; width: min(500px,calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 24px; color: var(--cp-ink,#e7e4da); background: #20313b; border: 1px solid #91b2c1; border-radius: 14px; overflow: auto; }
+.trade-dialog::backdrop { background: #081013b8; backdrop-filter: blur(5px); }
+.trade-dialog-heading { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.trade-dialog-heading h2 { font-size: 18px; line-height: 1.4; margin: 0; }
+.trade-dialog-heading .ui-action { padding: 0; width: 34px; flex-shrink: 0; }
+.trade-dialog > p { color: #c5d5de; font-size: 13px; line-height: 1.65; margin: 0 0 20px; }
+.trade-dialog p strong { overflow-wrap: anywhere; }
+.trade-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.trade-dialog-actions .ui-action { white-space: nowrap; }
+.trade-change-terms { display: grid; gap: 12px; margin: 0; padding: 18px 0; border-block: 1px solid #526d79; }
+.trade-change-terms > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.trade-change-terms dt { font-size: 12px; color: #bacdd6; text-transform: none; letter-spacing: 0; }
+.trade-change-terms dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+@media(max-width:620px) {
+  .trade-handoff-row { grid-template-columns: 28px minmax(0,1fr); gap: 10px; padding: 16px; }
+  .trade-handoff-mark { width: 28px; height: 28px; border-radius: 8px; }
+  .trade-handoff-row > .ui-action { grid-column: 2; justify-self: start; margin-top: 4px; }
+  .trade-dialog { padding: 20px 16px; }
+  .trade-dialog-heading .ui-action { width: 44px; min-height: 44px; }
+  .trade-dialog-actions { flex-direction: column-reverse; }
+  .trade-dialog-actions .ui-action { min-height: 44px; width: 100%; }
+}
+@media(prefers-reduced-transparency:reduce) { .trade-dialog::backdrop { backdrop-filter: none; background: #081013e6; } }
+@media(forced-colors:active) { .trade-handoff-row,.trade-dialog { background: Canvas; color: CanvasText; border-color: CanvasText; } .trade-handoff-mark { color: CanvasText; border-color: CanvasText; } .trade-dialog::backdrop { background: Canvas; opacity: .85; backdrop-filter: none; } }

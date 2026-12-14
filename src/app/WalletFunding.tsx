@@ -1,4 +1,4 @@
-import { ExchangeIdentity } from "./ExchangeIdentity";
+import { AppShell } from "./navigation";
 import { ccc } from "@ckb-ccc/ccc";
 import { useEffect, useRef, useState } from "react";
 import { Action } from "../design/system";
@@ -277,15 +277,8 @@ export default function WalletFunding() {
     void work(fn);
   };
   return (
-    <main className="compact-preview payment-wallet">
-      <nav className="wallet-topbar">
-        <a href="/#me" aria-label="I’m In If home">
-          <ExchangeIdentity />
-        </a>
-        <a className="app-back" href="/wallet">
-          My payment wallet
-        </a>
-      </nav>
+    <AppShell><main className="compact-preview payment-wallet wallet-funding-page">
+      <a className="wallet-return" href="/wallet">← My payment wallet</a>
       <header>
         <h1>
           {backup
@@ -535,6 +528,6 @@ export default function WalletFunding() {
       {!deposit && !recovery && (
         <a href="/fund-wallet?mode=recover">Recover on-chain funds</a>
       )}
-    </main>
+    </main></AppShell>
   );
 }

@@ -28,6 +28,8 @@ The inspector has a translucent slate material over a patterned backing, with an
 
 The opening brings the stacked text and italic If together, catches a blue-white contact flare, opens the approved shutters and lands at the measured header position. It runs once per session with logo/Replay, Skip and Escape controls. Reduced motion skips the cinematic movement and flare. A bid quietly seats the shop; only the shared matcher's invalid-to-valid transition adds a short nonmodal corner cue and Fit boundary. A $35 bid still leaves $15 with no flash. No motion depicts payment through the cash legs. Controls remain available, and replay must preserve terms.
 
+The December 14 Home and Account corrections extend this material with a working three-person exchange illustration and a section rail for account recovery, wallet sign-in, browsers and switching accounts. The Home example uses the shared verifier and changes local illustration state only. Account's protected recovery and sign-out tasks use native dialogs; the page distinguishes account recovery from the separate payment-wallet backup. See the [Home and Account correction study](docs/design/studies/home-account-corrections.md) for the direction, evidence and remaining integrated review gate.
+
 ## Specular edges
 
 Adapt Chessdict’s pointer-transparent 1px rim, masked to the border, with opposed linear reflections for pills and arcs for circles. Do not import its product or approval history.

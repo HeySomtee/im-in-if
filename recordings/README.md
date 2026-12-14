@@ -4,6 +4,22 @@ Start with the [22-second animated opening](opening/README.md), then cut to the 
 
 The exported video must be **9:00 or less**. Aim for **7:40** and trim further wherever the same feature proof stays clear. Use the [runtime and coverage plan](../docs/DEMO_RUNBOOK.md#runtime-and-coverage) to check the cut.
 
+## Show an Indonesian offer draft
+
+Use a short AI drafting shot to demonstrate language input. Keep the on-screen label **AI-assisted drafting · Indonesian input · reviewed by the user**. The app navigation remains in English; do not call this a translated interface or claim that every language has been tested.
+
+Start at **Make an offer → Draft with AI**. Enter this exact request:
+
+> Saya menawarkan maksimal 12 cangkir keramik jika saya menerima setidaknya 2 jam penggunaan tungku. Tidak ada batasan waktu.
+
+Meaning: “I offer up to 12 ceramic cups if I receive at least 2 hours of kiln use. There is no time restriction.” Select **Draft with AI**, wait for the saved run, then frame the extracted conditions. The expected interpretation is a give cap of **12 cangkir keramik**, a need minimum of **2 jam penggunaan tungku**, and no start or expiry date. The model must not invent a price, payment asset, participant, location or timezone. If it asks a clarification, show and answer it instead of implying that a draft succeeded. Check the actual returned terms before continuing.
+
+Select **Use these conditions** and show the editable form. Confirm both quantities and the resource names. A resource name must use the same vocabulary as the offers it will match; any wording change is a visible user review, not an automatic cross-language match. Stop before posting unless that separate action is part of the intended recorded trade. The draft never approves a Fit or authorizes a payment.
+
+Narration: “I can describe an offer in Indonesian. The assistant turns it into editable conditions. I check the item names, the maximum I give and the minimum I need before posting.” Record the provider/model receipt and capture date in the take notes. Reopen the saved run for retakes to avoid another model request. Retain the actual input and output in the private recording evidence; never include API keys or account recovery material.
+
+In a December 14 browser run, OpenAI gpt-6.2-sol returned **12 cangkir keramik** and **2 jam penggunaan tungku**. The tester selected **Use these conditions** and verified the two editable quantities. The offer stayed unpublished. Record the live result and its provenance when filming.
+
 ## Record the desktop buyer and phone seller
 
 Use two participant accounts for the same paid Fit. The desktop buyer connects **UTXO Global**. The phone seller connects **JoyID** and signs a testnet deposit into their own in-app wallet. Identify the buyer and seller at the cut so viewers can follow the same trade across devices.

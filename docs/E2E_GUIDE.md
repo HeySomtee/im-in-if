@@ -1,68 +1,47 @@
-# One simple test pass
+# Test one trade from start to finish
 
-[Open the app](https://im-in-if-8lka.onrender.com). Use two browser profiles so you can act as two people. Keep your existing accounts and completed checks. **Already at step 3? Continue there.**
+[Open I’m In If](https://im-in-if-8lka.onrender.com). Use **desktop for the buyer** and **your phone for the seller**, signed into different participant accounts. On phones, **Menu** contains Trade rooms and My trades.
 
-## Find your wallets
+**Returning to a trade?** Open **My trades → History → Open trade**. For a paid agreement, select **Continue to payment → Open my payment wallet**. If the success fee already says **Reserved on Fiber**, continue under **You pay**. **Check my payment receipt** reads the original payment. Keep the same browser profile on each device.
 
-- **Connect UTXO Global:** at the top of the app, choose **Connect wallet → UTXO Global Wallet**, then approve in the extension. On a phone, choose **Wallets → UTXO Global Wallet**. Set the extension to **CKB testnet**. JoyID is in the same list.
-- **In-app wallet:** it is prepared automatically when you join or sign in. Open **Connect wallet → In-app wallet**, or **your shortened address → In-app wallet** once connected. On a phone, use **Wallets → In-app wallet**. [Open it directly](https://im-in-if-8lka.onrender.com/wallet). There is no Create wallet step. Older wallets still ask for their original passphrase.
-- **Add test funds:** in the in-app wallet choose **Add funds**. Select UTXO Global under **Funding wallet**, enter an amount, then **Review transfer → Sign in my wallet**. Approve in the extension.
-- **Check refresh:** return to the app and refresh. Your account should stay signed in. An authorized external wallet should restore its balance and shortened address. The copy icon copies the full address.
+## 1. Get into each account
 
-Connecting shares an address; adding funds is a separate transfer you approve. Before paid tests, complete the one-time [payment channel setup](WALLETS.md#fund-a-personal-payment-wallet). Keep this browser profile while it holds funds or open channels.
+On the hosted app choose **Join or sign in**. A new participant enters one complete unused **Invitation code** and chooses **Join with invitation**. A returning participant chooses **Sign in with a recovery key** or **Sign in with a linked wallet**. If **My trades** already shows your offers, continue with that account.
 
-## 1. Post the notebooks
+Each admitted account gets its own in-app wallet in this browser. **Connecting an external wallet and adding funds are separate actions.** You can do the entire stationery trade without either.
 
-**Person A:** choose [**Make an offer**](https://im-in-if-8lka.onrender.com/#new-if). Give **3 notebooks** and ask for **1 pen**. Choose **Choose a room**, select your room, then **Publish offer**. For a new room, use **Create a room → Create room and review offer → Publish offer**.
+## 2. Complete the free stationery trade
 
-If asked to join, enter your invitation under **Invitation code → Join with invitation**. Returning users open **Account → Sign in with a recovery key** or **Sign in with a linked wallet**. Private test access details are in `scratch/render-access/owner-access.txt` in the Desktop project.
+| Who | What to do | What to look for |
+| --- | --- | --- |
+| Desktop | Choose **Make an offer**. In **I can give**, enter **notebooks**, quantity **3**. In **I want in return**, enter **pen**, quantity **1**. Choose **Choose a room → Create a room**. Give it a unique name, then **Create room and review offer → Publish offer**. | Your offer appears in that room. |
+| Phone | Open **Menu → Trade rooms**. Search for the room name and open it. Choose **Make an offer**. Give **1 pen** and ask for **3 notebooks**. Choose **Review offer → Publish offer**. | Both people can find **Review Fit** in their own **My trades**. |
+| Both | Choose **Review Fit**. On a small screen, **Review decision** takes you to the terms. Check the two transfers, then each choose **Approve exact transfers**. | After the second approval, both see the saved trade agreement. |
+| Both | Exchange the items. **Confirm handover** takes you to the handover controls. Each selects **Confirm my exchange is complete**. | After both confirmations the trade shows **Exchange complete**. The record is in **My trades → History → Open trade**. No payment or fee. |
 
-## 2. Post the pen
+If your existing notebook offer says **2**, the notebook owner can open **My trades → Review change → Update my offer** after checking the proposed quantity. The other person gets the revised Fit in their own My trades.
 
-**Person B, in the other browser profile:** open **Trade rooms**, find the same room, then **Make an offer**. Give **1 pen** and ask for **3 notebooks**. Choose **Review offer → Publish offer**.
+## 3. Prepare wallets once for the paid checks
 
-On a phone, **Trade rooms** and **My trades** are under **Menu**.
+1. On desktop open **Connect wallet** (or your shortened address) and choose **UTXO Global Wallet**. On the phone open **Wallets** and choose **JoyID**. Use CKB testnet. Each person approves their own wallet prompts.
+2. From the same menu open **In-app wallet**. To deposit, select **Add funds**, choose the **Funding wallet**, enter the amount, then **Review transfer → Sign in my wallet**. Alternatively, **Receive on-chain → Copy my address** gives the deposit address. Wait for **Available on-chain** to update.
+3. In the in-app wallet check **Can send** and **Can receive** for the asset. For the ticket example below, the buyer needs **20 test CKB** of outgoing liquidity to cover the reservation and payout. The seller needs **10 test CKB** of incoming liquidity. Keep both wallets online. If you already have these amounts in ready channels, go straight to checkout.
+4. If a channel needs funding, use **Open a payment channel** (or **Open another channel**), choose the asset and amount, then **Review channel funding → Commit …**. Commitment uses real testnet funds and requires peer acceptance. **Review channel request** shows a pending request. If you need receiving capacity, open **Arrange incoming capacity** in checkout and share your node ID with the pilot operator. Wait for the required direction to become available. [Pilot channel setup](WALLETS.md#fund-a-personal-payment-wallet)
 
-## 3. Review and approve
+## 4. Complete a paid ticket trade
 
-1. **Both people:** open **My trades → Review Fit**. It also appears in your room.
-2. Check that **3 notebooks** go one way and **1 pen** goes the other. Each chooses **Approve these exact transfers**.
-3. After the second approval, both screens should show **Trade agreement**.
-4. After exchanging the items, each chooses **Confirm my exchange is complete**. Expect **no fee**.
+1. As in step 2, publish two offers in the same room. The **buyer gives 20 CKB for 1 test ticket**. The **seller gives 1 test ticket for 10 CKB**. Both choose **My trades → Review Fit → Approve exact transfers**. Check the split before approving. The total is 20 CKB, the seller gets 10 and the success fee is 10.
+2. Both open **Continue to payment → Open my payment wallet** from the agreement. The seller’s wallet prepares the receiving invoice. The buyer chooses **Review reservation → Reserve 10 CKB** and waits for **Reserved on Fiber**.
+3. Buyer, under **You pay**, choose **Review payment → Pay 10 CKB**. Wait for **Payment proof verified**. If a payment is pending, **Check my payment receipt** reads its status. If Fiber reports a failed route, check both people’s directional capacity and peer connections before reviewing the original payment again.
+4. After the ticket and payout have arrived, each chooses **Review completion → Confirm my exchange is complete**. Reopen the trade and check the **Exchange receipt** for the payout and **Collected by treasury** for the separate fee.
 
-If your existing notebook offer still says **2**, choose **Offer 3 notebooks** in your room first. Later, reopen the result through **My trades → Agreements → View agreement**.
+## 5. Exchange CKB for test cWBTC
 
-## 4. Run one paid Fit with your own wallets
+Use the phone for the exchange view. The requester needs outgoing CKB and incoming cWBTC. The provider needs outgoing cWBTC and incoming CKB. The cWBTC channel requires the exact configured test token and CKB for its cell reserves. [Fiber’s cWBTC tutorial](https://www.fiber.world/docs/build/cwbtc-payment)
 
-**Before starting:** the buyer needs **20 test CKB available in a ready payment channel**. The seller needs receiving capacity. [One-time funding help](WALLETS.md#fund-a-personal-payment-wallet)
+1. **Provider:** open **More → Currencies → Provider IFs → Your provider IF** (use **Menu** on a phone). Give the IF a name. Accept **CKB**, choose **CWBTC** as the output, enter available capacity and a fee (e.g. 1%), then **Review provider IF → Publish provider IF**.
+2. **Requester:** find that provider in **Provider IFs**. Enter **100** under **Amount in CKB** and choose **Review a quote**. Check the quoted cWBTC and the total CKB including the extra 10 CKB success fee. Tick the reservation acknowledgement, then **Reserve this capacity → Prepare a currency Fit → Direct currency exchange → Prepare exact Fit**.
+3. **Both:** open the trade in **Currencies → Currency Fits**. Check the transfers and choose **Review my decision** if you need to jump to your controls. Tick the exact-terms acknowledgement and select **Approve my exact terms**. Then **Go to payments → Open my payment wallet**.
+4. **Requester:** reserve the fee. **Both:** pay your own outgoing invoice, check the incoming payment, then confirm completion as in step 4. The finished receipt has **two distinct payouts and one collected CKB fee**. The cWBTC quantity changes with the quote. Each leg settles separately.
 
-If the wallet is still negotiating, open **Requested channel → Clear stalled request**. If it clears, follow the funding steps with 500 test CKB and wait for a ready channel before returning to checkout.
-
-1. Publish matching offers in one room: buyer gives **20 CKB** for **1 test ticket**; seller gives **1 test ticket** for **10 CKB**.
-2. **Both:** **My trades → Review Fit → Approve these exact transfers**. Expect **20 gross − 10 fee = 10 to the seller**.
-3. On the agreement, scroll to **Settle from your wallet → Open my payment wallet**. Keep both wallet tabs open. New wallets open automatically; older ones need **Unlock wallet**.
-4. **Buyer:** **Review reservation → Reserve 10 CKB**. Wait for **Reserved on Fiber**. Under **You pay**, choose **Review payment → Pay 10 CKB**.
-5. Expect **Payment proof verified**. Both choose **Confirm my exchange is complete**.
-6. Choose **Back to my Fit**, then find **Exchange receipt**. Expect **Collected by treasury**, a payout record and a separate fee record.
-
-Use **Check my payment receipt** to read the original payment’s Fiber status. If it is pending, keep both payment wallets open and check the same receipt. If Fiber reports a failure, read the reason above the payment list before retrying. If the wallet is already open elsewhere, return to that tab and choose **Close wallet** (older wallets use **Lock wallet**), then reopen from the Fit.
-
-## 5. Try a fresh currency exchange
-
-Both people need funded channels in the assets they send. Use configured **test CKB / test cWBTC**.
-
-1. **Provider:** **More → Currencies → Provider IFs → Your provider IF**. Choose input/output currencies, capacity and fee. Select **Review provider IF → Publish provider IF**.
-2. **Requester:** open that provider, enter an amount, then **Review a quote**. Check the terms, tick the confirmation, then **Reserve this capacity → Prepare a currency Fit → Direct currency exchange → Prepare exact Fit**.
-3. **Both:** **Currencies → Currency Fits**, open the trade, tick the terms confirmation, then **Approve my exact terms → Go to payments → Open my payment wallet**.
-4. Reserve the CKB success fee as above. Each pays their outgoing currency and checks its receipt. Both confirm completion.
-5. Return to the currency Fit and choose **View receipts**. Check **both currencies** and the **collected fee**.
-
-On a phone, use **Menu** instead of **More**. Missing tokens or a route blocks this test; a quote alone is not a completed swap.
-
-## 6. Inspect the previously settled currency swap
-
-Optional, read-only. In the prepared **Payer / requester** account, [open the saved currency Fit](https://im-in-if-8lka.onrender.com/#currency-fits/af8f3f65-eaca-431a-ba0a-4bb3af952584) and choose **View receipts**. Its old receipts came from operator-funded wallets. They do not prove your fresh payment test.
-
-## Send corrections
-
-Send the page, button pressed, what happened and what you expected. A screenshot helps. [Extra checks](E2E_DETAILS.md) are optional; do not restart tests that already passed.
+**If you get stuck**, send the step number, which person you were using, and the status under the relevant payment. Keep invitations and recovery keys private. [Optional checks and archived receipt](E2E_DETAILS.md)

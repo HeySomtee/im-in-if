@@ -1,0 +1,144 @@
+/* The board, decision and checkout form one task surface. */
+.live-workspace .app-room .ui-action,
+.live-workspace .journey-page .ui-action,
+.trade-dialog .ui-action { white-space: nowrap; flex-wrap: nowrap; }
+.live-workspace .live-layout.app-fit-review { align-items: start; }
+.live-workspace .app-fit-review .room-review-board { align-self: start; }
+.live-fits-pad { width: 100%; min-width: 0; }
+.live-fits-pad .live-canvas { flex: none; isolation: isolate; }
+.live-fits-pad .fp-drawing { display: block; max-width: none; }
+.live-fits-pad .live-node { padding: 10px; }
+.live-fits-pad .live-node .fp-initial { flex: 0 0 16px; }
+.live-fits-pad .live-node .fp-person { width: 100%; gap: 6px; }
+.live-fits-pad .live-node .fp-resource { margin-top: 8px; }
+.live-fits-pad .live-wire { color: #b9d9e3; }
+.live-fits-pad .live-wire path { stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.live-fits-pad .live-wire.is-selected { color: #d9edf1; }
+.live-fits-pad .live-wire.is-selected path { stroke: #d9edf1; stroke-width: 1.6; }
+.live-fits-pad.is-settled .fp-fit-boundary { stroke: #b2d8c8; stroke-dasharray: none; }
+.live-fits-pad .live-canvas-empty { inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 32px; text-align: center; }
+.live-fits-pad .live-canvas-empty strong { font-size: 14px; color: #deebe8; font-weight: 500; }
+.live-fits-pad .live-canvas-empty > span { font-size: 12px; max-width: 32ch; line-height: 1.6; color: #b8cbd0; }
+.live-fits-pad .live-canvas-empty > svg { color: var(--cp-sand); margin-bottom: 2px; }
+.live-ledger-row { position: relative; cursor: pointer; transition: background-color 140ms ease; }
+.live-ledger-row:hover { background: #25343b; }
+.live-ledger-row:focus-within { background: #293941; }
+.live-ledger-row .live-inspect-offer { font-weight: 500; }
+.room-checkout { min-width: 0; padding: 20px; scroll-margin-top: 72px; border-top: 1px solid #405761; }
+.room-checkout:focus { outline: none; }
+.room-checkout:focus-visible { outline: 1px solid var(--cp-ice); outline-offset: -2px; }
+.room-decision { scroll-margin-top: 72px; }
+.room-decision:focus { outline: none; }
+.room-decision:focus-visible { outline: 1px solid var(--cp-ice); outline-offset: 6px; }
+.live-workspace .room-decision h3 { font-size: 13px; margin: 0 0 12px; }
+.room-decision > .ui-action { width: 100%; margin-top: 6px; }
+.live-fee-quote dd { flex-shrink: 0; }
+.live-fee-quote dd .ui-currency { flex-wrap: nowrap; white-space: nowrap; }
+.live-workspace .room-fee-summary > p { color: var(--cp-muted); font-size: 11px; line-height: 1.5; margin: 0 0 8px; overflow-wrap: anywhere; }
+.room-fee-summary .live-fee-quote dt { min-width: 0; overflow-wrap: anywhere; }
+.room-checkout > :is(.fiber-payments,.personal-checkout) { border: 0; border-radius: 0; padding: 0; margin: 0; background: transparent; }
+.room-checkout > :is(.fiber-payments,.personal-checkout) h2 { font-size: 18px; line-height: 1.4; }
+.room-checkout .fiber-heading { align-items: start; }
+.room-board-next { padding: 22px; border-top: 1px solid #405761; }
+.room-board-next > strong { font-weight: 500; font-size: 14px; color: var(--cp-ink); }
+.live-workspace .room-board-next > p { font-size: 12px; line-height: 1.6; color: var(--cp-muted); max-width: 60ch; margin: 8px 0 18px; }
+.room-participants { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.room-participants > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-size: 11px; color: #bed0d7; overflow-wrap: anywhere; }
+.room-participants > span svg { flex: 0 0 16px; }
+.room-participants [data-approved=true] { color: #d0e4d9; }
+.live-workspace .room-withdraw-action { margin-top: 12px; color: #dcc3b7; }
+.room-agreed-resume { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 22px; border: 1px solid #536d78; border-radius: 12px; background: #1a2a31; }
+.room-agreed-resume > div { flex: 1 1 320px; }
+.live-workspace .room-agreed-resume h2 { font-size: 16px; }
+.live-workspace .room-agreed-resume p { color: var(--cp-muted); line-height: 1.6; margin-top: 8px; }
+
+/* Progress is a diagram of observed state, never a payment animation. */
+.live-workspace .journey-progress { gap: 0; border: 1px solid #40545d; border-radius: 12px; overflow: hidden; margin: 4px 0 20px; background: #182329; }
+.journey-progress li { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; border-right: 1px solid #40545d; min-width: 0; }
+.journey-progress li:first-child { padding-left: 16px; }
+.journey-progress .journey-step-mark { flex: 0 0 30px; display: grid; place-items: center; width: 30px; height: 30px; margin: 0; border: 1px solid #607782; border-radius: 50%; color: #aabfc8; }
+.journey-progress li > div { min-width: 0; }
+.journey-progress li > div > span { font-size: 11px; line-height: 1.5; margin-top: 4px; }
+.journey-progress li[data-state=done] .journey-step-mark { border-color: #8baaa3; color: #c6e6d9; }
+.journey-progress li[data-state=current] { background: #2a373b; }
+.journey-progress li[data-state=current] .journey-step-mark { border-color: var(--cp-sand); color: var(--cp-sand); }
+.journey-progress li[data-state=upcoming] strong { color: #aebec6; }
+
+/* Publish confirmation: one aligned action group, no floating dismiss column. */
+.journey-posted { grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 24px; padding: 20px; }
+.live-workspace .journey-posted-copy h2 { font-size: 18px; }
+.live-workspace .journey-posted-copy p { margin-top: 8px; }
+.journey-posted .journey-mini-terms { margin-bottom: 0; }
+.journey-posted-actions { display: grid; grid-template-columns: repeat(2,auto); gap: 10px; justify-content: start; align-items: start; }
+.journey-posted-actions > .ui-action,.journey-posted-actions .journey-share .ui-action { width: 100%; }
+.journey-posted .journey-share > [role=status] { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
+.journey-posted-actions .journey-dismiss { color: var(--cp-muted); }
+.journey-room-actions { align-items: center; }
+.journey-room-actions .journey-share > [role=status] { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
+
+/* Current work and durable history have separate, dense destinations. */
+.journey-layout.is-full-width { grid-template-columns: minmax(0,1fr); }
+.journey-page .app-heading { align-items: center; }
+.journey-page .my-trade-actions { gap: 8px; }
+.journey-page .journey-offer-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.journey-page .journey-offer-list > li { border: 1px solid #3e515b; border-radius: 12px; padding: 18px; background: linear-gradient(130deg,#26384170,#172127); min-width: 0; }
+.journey-page .journey-mini-terms { margin-block: 18px; gap: 16px; }
+.journey-offer-list .journey-mini-terms .ui-lots { flex-direction: column; align-items: start; }
+.journey-page .journey-offer-foot { align-items: center; gap: 10px; }
+.journey-page .journey-offer-foot > span { max-width: 50%; line-height: 1.5; }
+.journey-page .journey-offer-foot > .ui-action { color: var(--cp-ink); flex-shrink: 0; }
+.journey-page .journey-side-content { padding: 4px 0; }
+.journey-page .journey-side-content > .ui-action { width: 100%; font-size: 12px; padding-inline: 10px; }
+.journey-page .journey-history-list > li { display: grid; grid-template-columns: 110px minmax(0,1fr) auto; gap: 24px; padding: 20px 0; }
+.journey-history-date { display: flex; flex-direction: column; gap: 5px; }
+.journey-history-date time { color: var(--cp-sand); font-size: 13px; }
+.journey-history-date span { color: var(--cp-muted); font-size: 11px; }
+.journey-page .journey-history-list h3 { margin: 0; }
+
+@media(max-width:1100px) {
+  .journey-page .journey-offer-list { grid-template-columns: minmax(0,1fr); }
+  .journey-posted { grid-template-columns: minmax(0,1fr); }
+  .journey-posted-actions { display: flex; flex-wrap: wrap; }
+  .journey-posted-actions > .ui-action,.journey-posted-actions .journey-share .ui-action { width: auto; }
+}
+@media(max-width:760px) {
+  .live-workspace .app-fit-review { display: flex; flex-direction: column; }
+  .live-workspace .app-fit-review .room-review-board { order: 1; }
+  .live-workspace .app-fit-review:has(.room-checkout) .room-review-board { order: 0; }
+  .live-workspace .app-fit-review:has(.room-checkout) .cp-inspector-frame { order: 1; }
+  .room-checkout,.room-board-next { padding: 18px 16px; }
+  .live-workspace .app-room .live-heading { flex-direction: row; align-items: start; flex-wrap: wrap; }
+  .live-heading .journey-room-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .live-workspace .journey-progress { grid-template-columns: minmax(0,1fr); }
+  .journey-progress li,.journey-progress li:first-child { padding: 12px 14px; border-right: 0; border-bottom: 1px solid #40545d; }
+  .journey-progress li:last-child { border-bottom: 0; }
+  .journey-progress li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex: 1; }
+  .journey-progress li > div > span { margin-top: 0; text-align: right; max-width: 50%; font-size: 10px; }
+  .journey-progress strong { font-size: 12px; }
+  .journey-progress .journey-step-mark { width: 26px; height: 26px; flex-basis: 26px; }
+  .journey-page .app-heading { flex-wrap: wrap; align-items: start; }
+  .journey-page .app-heading .ui-action { max-width: none; flex-wrap: nowrap; }
+  .journey-page .my-trade-actions { width: 100%; }
+  .journey-page .my-trade-actions .ui-primary { margin-left: auto; }
+  .journey-page .journey-mini-terms { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .journey-page .journey-history-list > li { grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+  .journey-history-date { grid-column: 1/-1; flex-direction: row; gap: 12px; align-items: baseline; }
+  .journey-posted-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .journey-posted-actions .ui-action { font-size: 12px; padding-inline: 9px; width: 100%; }
+  .journey-posted-actions .journey-share .ui-action { width: 100%; }
+}
+@media(max-width:360px) {
+  .journey-progress li > div { display: block; }
+  .journey-progress li > div > span { display: block; max-width: none; text-align: left; margin-top: 2px; }
+  .journey-posted-actions { grid-template-columns: minmax(0,1fr); }
+  .journey-page .journey-history-list > li { grid-template-columns: minmax(0,1fr); }
+  .journey-page .journey-history-list .ui-action { justify-self: start; }
+}
+@media(prefers-reduced-motion:reduce) { .live-ledger-row { transition: none; } }
+@media(forced-colors:active) {
+  .journey-progress,.journey-page .journey-offer-list > li,.room-agreed-resume { background: Canvas; border-color: CanvasText; }
+  .journey-progress li[data-state=current] { background: Canvas; outline: 1px solid Highlight; outline-offset: -2px; }
+  .journey-progress .journey-step-mark { color: CanvasText; border-color: CanvasText; }
+  .live-fits-pad .live-wire { color: CanvasText; }
+  .live-fits-pad .live-wire.is-selected path { stroke: Highlight; }
+}

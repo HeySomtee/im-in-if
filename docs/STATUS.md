@@ -1,4 +1,13 @@
 # Current handoff — December 14, 2026
+## Owner corrections and repeatable manual E2E
+
+The [manual E2E guide](E2E_GUIDE.md) follows a desktop buyer and phone seller through a free trade, a paid ticket and a provider currency exchange. The room now puts approval, handover and checkout beside the work mat. Finished trades leave the active inbox. Wallet views distinguish on-chain funds from directional Fiber capacity and offer recovery actions for an unavailable route.
+
+- Two fresh browser accounts published their own notebook and pen offers. Both discovered the same Fit independently, approved it and confirmed handover. An unrelated account could not read settlement. Cold startup, replay, refresh and mobile widths of 320 and 390 pixels were exercised.
+- In separate desktop/mobile browser contexts, both the paid ticket and the CKB/cWBTC exchange ran through the actual app and database with a simulated Fiber transport. Five unique sends across the two trades, two fee collections after handover, zero additional sends on double-click or receipt replay. Each participant could return from the persisted receipt to the right Fit.
+- The Indonesian drafting check used the configured model and returned editable quantities of twelve cups and two hours of kiln use. The currency run requested live market prices and verified the exact quote before either participant approved. The [recording notes](../recordings/README.md#show-an-indonesian-offer-draft) describe how to film it.
+- The integrated engineering check passed all 128 tests, TypeScript, documentation validation, a production build and isolated startup. The existing wallet bundle size advisory remains.
+- Existing testnet receipt evidence is archived below. The new browser run does not supply a new public-network payout or independent JoyID passkey signature. Freshly started testnet nodes had zero channel liquidity. Phone signing, real routing and fresh network receipts remain distinct verification steps.
 
 ## Stalled CKB channel recovery — December 14
 

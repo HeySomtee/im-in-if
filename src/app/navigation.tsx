@@ -119,19 +119,21 @@ export function offerReviewUrl(room: string) {
 export const InboxContext = createContext<ReturnType<typeof useRemote<TradeInbox>> | null>(null);
 
 export function AppShell({ children, home = false, personal = false, openings = false, market = false, ready = true, fitValid = false, fitKnown = true, proposalKey = 'app' }: { children: ReactNode; home?: boolean; personal?: boolean; openings?: boolean; market?: boolean; ready?: boolean; fitValid?: boolean; fitKnown?: boolean; proposalKey?: string }) {
+  const inWallet = location.pathname === "/wallet" || location.pathname === "/fund-wallet";
+  const link = (hash: string) => inWallet ? "/" + hash : hash;
   const updates = useContext(InboxContext);
   const attention = updates?.data?.attention ?? 0;
   const badge = attention > 0 && <span className="trade-count" aria-label={attention + ' trade updates needing your review'}>{attention > 99 ? '99+' : attention}</span>;
   const accountPage = /^#\/?account(?:[?]|$)/.test(location.hash);
   const roomPage = /^#\/?(?:rooms|board)(?:[/?]|$)/.test(location.hash);
   const primaryLinks = <>
-    <a href="#" aria-current={home ? 'page' : undefined}>Home</a>
-    <a href="#rooms" aria-current={roomPage ? 'page' : undefined}>Trade rooms</a>
-    <a href="#me" aria-current={personal && !accountPage ? 'page' : undefined}>My trades{badge}</a>
+    <a href={link("#")} aria-current={home ? 'page' : undefined}>Home</a>
+    <a href={link("#rooms")} aria-current={roomPage ? 'page' : undefined}>Trade rooms</a>
+    <a href={link("#me")} aria-current={personal && !accountPage ? 'page' : undefined}>My trades{badge}</a>
   </>;
   const moreLinks = <>
-    <a href="#openings" aria-current={openings ? 'page' : undefined}>Shared proposals</a>
-    <a href="#market" aria-current={market ? 'page' : undefined}>Currencies</a>
+    <a href={link("#openings")} aria-current={openings ? 'page' : undefined}>Shared proposals</a>
+    <a href={link("#market")} aria-current={market ? 'page' : undefined}>Currencies</a>
   </>;
   const menu = (mobile: boolean) => <details className={mobile ? 'product-nav-menu' : 'product-more-menu'} onKeyDown={event => {
     if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
@@ -143,9 +145,9 @@ export function AppShell({ children, home = false, personal = false, openings = 
       if ((event.target as Element).closest('a')) event.currentTarget.parentElement?.removeAttribute('open');
     }}>{mobile && primaryLinks}{moreLinks}</div>
   </details>;
-  return <WorkspaceShell product ready={ready} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey}
+  return <WorkspaceShell product brandHref={inWallet ? "/" : undefined} ready={ready && !inWallet} fitValid={fitValid} fitKnown={fitKnown} proposalKey={proposalKey}
     navigation={<><div className="product-nav-links">{primaryLinks}{menu(false)}</div>{menu(true)}</>}
-    controls={ready ? <><a className="product-account-link" href={accountPage ? location.hash : accountAccessUrl()} aria-current={accountPage ? 'page' : undefined}>{needsInvitation() ? 'Join or sign in' : 'Account'}</a><FiberWallet/></> : undefined}
+    controls={ready ? <><a className="product-account-link" href={link(accountPage ? location.hash : accountAccessUrl())} aria-current={accountPage ? 'page' : undefined}>{needsInvitation() ? 'Join or sign in' : 'Account'}</a>{inWallet ? <a className="ui-action wallet-current-link" href="/wallet" aria-current={location.pathname === "/wallet" ? "page" : undefined}>Wallet</a> : <FiberWallet/>}</> : undefined}
   >{children}</WorkspaceShell>;
 }
 export function SearchBox({ value, onSearch, label, placeholder }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string }) {

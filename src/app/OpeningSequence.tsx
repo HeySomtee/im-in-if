@@ -1,35 +1,39 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { ExchangeIdentity } from "./ExchangeIdentity";
 import "./opening-sequence.css";
 
 const SEEN_KEY = "im-in-if.cinematic-opening.v1";
 const MOTION = { opening: 1840, fit: 890, openingContact: .38, fitContact: .42, lightInterval: 1050 };
 type Cue = "opening" | "fit";
-type Props = { replayToken: number; targetSelector: string; fitValid: boolean; fitKnown?: boolean; proposalKey: string };
+type Props = { autoplay?: boolean; replayToken: number; targetSelector: string; fitValid: boolean; fitKnown?: boolean; proposalKey: string };
 
 function Flare() {
   return <div className="oi-light" aria-hidden="true"><i className="oi-streak" /><i className="oi-ghost" /></div>;
 }
 
 /** Opening is skippable; a verified Fit gets a smaller, nonblocking corner cue. */
-export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnown = true, proposalKey }: Props) {
+export function OpeningSequence({ autoplay = true, replayToken, targetSelector, fitValid, fitKnown = true, proposalKey }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   const playRef = useRef<(kind: Cue) => void>(() => {});
   const finishRef = useRef<(only?: Cue) => void>(() => {});
   const previousFit = useRef({ fitValid, proposalKey, known: fitKnown });
-  const lastContact = useRef(-Infinity);
 
-  useEffect(() => {
+
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     const fitStage = fitRef.current;
     if (!dialog || !fitStage) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lastContact = -Infinity;
     let tracks: Animation[] = [];
     let current: Cue | null = null;
     let generation = 0;
     let restoreTarget = () => {};
     let priorFocus: HTMLElement | null = null;
+    const remember = () => {
+      try { sessionStorage.setItem(SEEN_KEY, "seen"); } catch { /* Storage is optional. */ }
+    };
 
     const finish = (only?: Cue) => {
       if (only && current !== only) return;
@@ -42,7 +46,10 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
       restoreTarget = () => {};
       fitStage.hidden = true;
       delete fitStage.dataset.cinema;
-      if (dialog.open) dialog.close();
+      if (dialog.open) {
+        delete document.documentElement.dataset.identityInFlight;
+        dialog.close();
+      }
       delete dialog.dataset.cinema;
       if (wasOpening && priorFocus?.isConnected && priorFocus !== document.body) priorFocus.focus({ preventScroll: true });
       priorFocus = null;
@@ -51,7 +58,7 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
     const play = async (kind: Cue) => {
       if (reduce.matches) {
         if (kind === "opening") {
-          try { sessionStorage.setItem(SEEN_KEY, "seen"); } catch { /* Storage is optional. */ }
+          remember();
         }
         return;
       }
@@ -61,8 +68,7 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
       finish();
       current = kind;
       const token = ++generation;
-      // Measure the real letterforms, including on a cold font load.
-      await document.fonts.ready;
+      // The fixed-size wordmark box is measurable before the font download finishes.
       if (generation !== token || reduce.matches || document.hidden) return;
       const target = document.querySelector<HTMLElement>(targetSelector);
       let destination = target?.getBoundingClientRect();
@@ -79,15 +85,15 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
       const duration = opening ? MOTION.opening : MOTION.fit;
       const contact = opening ? MOTION.openingContact : MOTION.fitContact;
       const contactAt = performance.now() + duration * contact;
-      const showLight = contactAt - lastContact.current >= MOTION.lightInterval;
-      if (showLight) lastContact.current = contactAt;
+      const showLight = contactAt - lastContact >= MOTION.lightInterval;
+      if (showLight) lastContact = contactAt;
 
       if (opening) {
         // After a footer replay, restore visible focus beside the landed identity.
         priorFocus = revealHeader ? target.closest<HTMLElement>("button,a") : document.activeElement instanceof HTMLElement ? document.activeElement : null;
         try { dialog.showModal(); } catch { finish(); return; }
-        try { sessionStorage.setItem(SEEN_KEY, "seen"); } catch { /* Storage is optional. */ }
-        dialog.querySelector<HTMLButtonElement>(".oi-skip")?.focus({ preventScroll: true });
+        document.documentElement.dataset.identityInFlight = "true";
+        dialog.focus({ preventScroll: true });
       } else fitStage.hidden = false;
       stage.dataset.cinema = kind;
       stage.dataset.light = showLight ? "on" : "off";
@@ -154,12 +160,17 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
           { transform: `translateX(${side === "left" ? -102 : 102}%)`, offset: 1 },
         ]);
         animate(stage.querySelector(".oi-caption"), [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .24 }, { opacity: 1, offset: .60 }, { opacity: 0, offset: .76 }, { opacity: 0, offset: 1 }]);
-        animate(stage.querySelector(".oi-skip"), [{ opacity: 1, offset: 0 }, { opacity: 1, offset: .80 }, { opacity: 0, offset: 1 }]);
       }
-      if (main) main.onfinish = () => { if (generation === token) finish(); };
+      if (main) main.onfinish = () => { if (generation === token) {
+        if (opening) remember();
+        finish();
+      } };
     };
     playRef.current = kind => { void play(kind).catch(() => finish()); };
-    finishRef.current = finish;
+    finishRef.current = kind => {
+      if (kind === "opening" && current === "opening") remember();
+      finish(kind);
+    };
     const onVisibility = () => { if (document.hidden) finish(); };
     const onResize = () => finish();
     const onMotionChange = () => finish();
@@ -176,12 +187,13 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
     };
   }, [targetSelector]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (replayToken === 0) {
+      if (!autoplay) return;
       try { if (sessionStorage.getItem(SEEN_KEY) === "seen") return; } catch { /* Storage is optional. */ }
     }
     playRef.current("opening");
-  }, [replayToken, targetSelector]);
+  }, [autoplay, replayToken, targetSelector]);
 
   useEffect(() => {
     if (!fitKnown) return;
@@ -193,13 +205,12 @@ export function OpeningSequence({ replayToken, targetSelector, fitValid, fitKnow
   }, [fitValid, fitKnown, proposalKey]);
 
   return <>
-    <dialog ref={dialogRef} className="opening-sequence" aria-label="I’m In If opening" onCancel={event => { event.preventDefault(); finishRef.current("opening"); }}>
+    <dialog ref={dialogRef} className="opening-sequence" aria-label="I’m In If opening" tabIndex={-1} onCancel={event => { event.preventDefault(); finishRef.current("opening"); }}>
       <div className="oi-curtain oi-curtain-left" aria-hidden="true" />
       <div className="oi-curtain oi-curtain-right" aria-hidden="true" />
       <Flare />
       <div className="oi-flight" aria-hidden="true"><ExchangeIdentity /></div>
       <p className="oi-caption">Independent offers. A shared way forward.</p>
-      <button className="oi-skip" type="button" onClick={() => finishRef.current("opening")}>Skip opening <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M3 10h12m-4-4 4 4-4 4M17 4v12" /></svg></button>
     </dialog>
     <div ref={fitRef} className="fit-flare" hidden aria-hidden="true"><Flare /><div className="oi-flight"><ExchangeIdentity /></div></div>
   </>;

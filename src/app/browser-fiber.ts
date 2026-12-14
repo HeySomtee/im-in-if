@@ -141,20 +141,28 @@ export async function openWallet(
       if (!leg.hash) throw Error("This leg needs its original invoice first.");
       const result = (await running.getPayment({
         payment_hash: rpcHex(leg.hash),
-      })) as {
-        status: string;
-        payment_hash: string;
-        payment_preimage?: string;
+      })) as Awaited<ReturnType<Fiber["getPayment"]>> & {
+        payment_preimage?: HexString | null;
       };
-      if (
-        result.status !== "Success" ||
-        result.payment_hash !== leg.hash ||
-        !/^0x[0-9a-f]{64}$/i.test(result.payment_preimage ?? "")
-      )
-        throw Error(
-          "This wallet has no successful receipt for that payment yet.",
-        );
-      return result.payment_preimage!;
+      if (result.payment_hash !== leg.hash)
+        throw Error("Fiber returned a different payment reference. Check the original invoice.");
+
+      switch (result.status) {
+        case "Created":
+          throw Error("Fiber is still preparing this payment. Check the original receipt again shortly.");
+        case "Inflight":
+          throw Error("This payment is still pending on Fiber. Keep both payment wallets open and check the original receipt.");
+        case "Failed": {
+          const reason = result.failed_error?.trim().slice(0, 240);
+          throw Error(reason ? "Fiber reports that the payment failed. " + reason : "Fiber reports that the payment failed.");
+        }
+        case "Success":
+          if (result.payment_preimage && /^0x[0-9a-f]{64}$/i.test(result.payment_preimage))
+            return result.payment_preimage;
+          throw Error("Fiber reports that the payment succeeded. The wallet is missing its verification proof. Keep this payment reference.");
+        default:
+          throw Error("Fiber returned an unknown payment status. Keep this payment reference.");
+      }
     }
     async function pay(id: string, leg: PersonalLeg) {
       await checkActor();

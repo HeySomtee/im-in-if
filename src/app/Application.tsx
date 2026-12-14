@@ -6,7 +6,7 @@ import { Account } from "./Account";
 import { ProviderDirectory, MyProvider, ProviderDetail, ProviderQuoteReview, ProviderRequests } from './Providers';
 import { Market } from './Market';
 import { Openings, ShareOpening, OpeningDetail, ConnectOpening, CounterOpening } from './Openings';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Store, Board } from '../server/store';
 import { Action } from '../design/system';
 import { AssistedComposer, OpeningAssistant } from './Assistance';
@@ -92,6 +92,16 @@ function NewRoom({ intent }: { intent?: string }) {
 }
 function NewIf({ room, general = false, review = false }: { room: string; general?: boolean; review?: boolean }) {
   const [reviewing, setReviewing] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const assistantButton = useRef<HTMLButtonElement>(null);
+  const reviewChanged = useCallback((next: boolean) => {
+    setReviewing(next);
+    if (next) setAssistantOpen(false);
+  }, []);
+  function closeAssistant() {
+    setAssistantOpen(false);
+    assistantButton.current?.focus();
+  }
   const remote = useRemote<Board>(room ? `board?${new URLSearchParams({ room, matches: '0' })}` : null);
   const chosen = remote.data?.room;
   const back = general ? '#me' : roomUrl(room);
@@ -99,8 +109,14 @@ function NewIf({ room, general = false, review = false }: { room: string; genera
   const returnTo = general ? offerReviewUrl(room) : `${roomUrl(room)}/new-if?review=1`;
   return <AppShell personal={general}><main className="app-page app-create">
     <a className="app-back" href={back}>{general ? 'Back to my trades' : `Back to ${chosen?.name ?? 'room'}`}</a>
-    <div className="app-heading"><div><h1>{reviewing ? 'Review your offer' : 'Make an offer'}</h1>
-      <p>{reviewing ? 'Check what you give and what you want before publishing.' : 'What can you give someone, and what would you like in return?'}</p></div></div>
+    <div className="app-heading offer-heading">
+      <h1>{reviewing ? 'Review your offer' : 'Make an offer'}</h1>
+      {!reviewing && (!room || chosen) && <Action ref={assistantButton} className="offer-ai-toggle"
+        aria-controls="offer-draft-assistant" aria-expanded={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}>
+        <span aria-hidden="true" className="assist-mark">✳</span> Draft with AI
+      </Action>}
+      <p>{reviewing ? 'Check what you give and what you want before publishing.' : 'What can you give someone, and what would you like in return?'}</p>
+    </div>
     {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh}/>}
     {room && !remote.data && !remote.error && <p role="status">Opening your draft…</p>}
     {general && !reviewing && (!room || chosen) && <p className="offer-room">
@@ -108,7 +124,8 @@ function NewIf({ room, general = false, review = false }: { room: string; genera
       <a className="journey-text-link" href="#rooms?intent=items">{chosen ? 'Change room' : 'Choose a room to see its items'}</a>
     </p>}
     {(!room || chosen) && <AssistedComposer room={room} roomName={chosen?.name} draftKey={general ? generalOfferDraftKey : undefined}
-      chooseRoom={general ? chooseRoom : undefined} startInReview={review} onReviewChange={setReviewing} joinToPublish={room && needsInvitation() ? accountAccessUrl(returnTo) : undefined}
+      assistantOpen={assistantOpen} closeAssistant={closeAssistant}
+      chooseRoom={general ? chooseRoom : undefined} startInReview={review} onReviewChange={reviewChanged} joinToPublish={room && needsInvitation() ? accountAccessUrl(returnTo) : undefined}
       close={() => { location.hash = back; }} save={async value => {
         const posted = await api<{ id: string }>('orders', { ...value, room });
         location.hash = `${roomUrl(room)}?posted=${encodeURIComponent(posted.id)}`;

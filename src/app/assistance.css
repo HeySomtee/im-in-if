@@ -27,7 +27,7 @@
   background: #18262bb3;
 }
 .assist-request label,
-.assist-draft-body label {
+.assist-draft label {
   display: block;
   font-weight: 500;
   margin-bottom: 10px;
@@ -179,37 +179,15 @@
 }
 .assist-draft {
   margin-bottom: 22px;
+  padding: 16px 20px;
   border: 1px solid var(--cp-line);
   border-radius: 10px;
   background: #18262bb3;
 }
-.assist-draft > summary {
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  list-style: none;
-  min-height: 54px;
-}
-.assist-draft > summary::-webkit-details-marker {
-  display: none;
-}
-.assist-draft > summary > span:last-child {
-  margin-left: auto;
-  color: var(--cp-muted);
-}
-.assist-draft small {
-  font-size: 11px;
-  color: var(--cp-muted);
-  margin-left: 10px;
-}
 .assist-mark {
   color: var(--cp-ice);
-  font-size: 18px;
-}
-.assist-draft-body {
-  padding: 4px 20px 20px;
+  font-size: 15px;
+  line-height: 1;
 }
 .assist-draft-result {
   border-top: 1px solid var(--cp-line);
@@ -250,10 +228,7 @@
   .assist-evidence summary {
     min-height: 44px;
   }
-  .assist-draft small {
-    display: block;
-    margin: 4px 0 0;
-  }
+  .assist-draft { padding: 16px; }
   .assist-changes > div {
     align-items: flex-start;
   }

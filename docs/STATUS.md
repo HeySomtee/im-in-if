@@ -2,7 +2,7 @@
 
 ## Stalled CKB channel recovery — December 14
 
-The participant wallet checks for an unsigned CKB request and checks the hosted peer before clearing it. Desktop and 390px browser fixtures exercised keyboard recovery, a peer that already had a channel under a final ID, and a reload after clearing. These fixtures moved no funds. The buyer's channel was ready during the hosted read-only check. Recovery and funding on the seller's phone, followed by the buyer-funded ticket Fit, still need live confirmation. [Wallet recovery steps](WALLETS.md#fund-a-personal-payment-wallet)
+The participant wallet checks for an unsigned CKB request and checks the hosted peer before clearing it. Desktop and 390px browser fixtures exercised keyboard recovery, a peer that already had a channel under a final ID, and a reload after clearing. These fixtures moved no funds. The buyer's channel was ready during the hosted read-only check. Recovery and funding on the seller's phone, followed by the buyer-funded ticket Fit, still need live confirmation. The initial browser fixture used the short flag name, while Fiber v0.11.0-rc1 emits a composite alias with its outbound flag. In a replay with two unfunded loopback Fiber nodes, restarting the receiving peer reproduced the orphaned request with that response. The updated guard allowed the original sender to clear it and request another channel. Neither node accepted or funded a channel, and no transactions were submitted. The guard rejects records with a remote init or funding evidence. [Wallet recovery steps](WALLETS.md#fund-a-personal-payment-wallet)
 
 ## Wallet access correction — December 13
 

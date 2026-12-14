@@ -14,8 +14,8 @@ Each admitted account gets its own in-app wallet in this browser. **Connecting a
 
 | Who | What to do | What to look for |
 | --- | --- | --- |
-| Desktop | Choose **Make an offer**. In **I can give**, enter **notebooks**, quantity **3**. In **I want in return**, enter **pen**, quantity **1**. Choose **Choose a room → Create a room**. Give it a unique name, then **Create room and review offer → Publish offer**. | Your offer appears in that room. |
-| Phone | Open **Menu → Trade rooms**. Search for the room name and open it. Choose **Make an offer**. Give **1 pen** and ask for **3 notebooks**. Choose **Review offer → Publish offer**. | Both people can find **Review Fit** in their own **My trades**. |
+| Desktop | Choose **Make an offer**. In **I can give**, type **ntbk** and choose **notebook · Paper stationery**, quantity **3**. In **I want in return**, enter **pen**, quantity **1**. Choose **Choose a room → Create a room**. Give it a unique name, then **Create room and review offer → Publish offer**. | **Matched to notebook** confirms which item you chose. Try **Undo** before publishing to restore **ntbk**, then choose notebook again. |
+| Phone | Open **Menu → Trade rooms**. Search for the room name and open it. Choose **Make an offer**. Give **1 pen**. In **I want in return**, type **cuaderno**, choose **notebook · Paper stationery**, quantity **3**. Choose **Review offer → Publish offer**. | Both people can find **Review Fit** in their own **My trades**. |
 | Both | Choose **Review Fit**. On a small screen, **Review decision** takes you to the terms. Check the two transfers, then each choose **Approve exact transfers**. | After the second approval, both see the saved trade agreement. |
 | Both | Exchange the items. **Confirm handover** takes you to the handover controls. Each selects **Confirm my exchange is complete**. | After both confirmations the trade shows **Exchange complete**. The record is in **My trades → History → Open trade**. No payment or fee. |
 

@@ -52,6 +52,19 @@ function fixture(values: unknown[]) {
     calls: () => calls,
   };
 }
+test("manual item lookup grounds translations in shared names and reuses one private AI request", async (t) => {
+  const f = fixture([{ queries: ["kiln hour", "cuaderno", "invented gadget", "CKB", "kiln"] }]);
+  t.after(() => f.store.db.close());
+  const input = { q: "hora de horno", requestId: randomUUID() };
+  const result = await f.service.itemNames("potter", input);
+  assert.deepEqual(result.items.map(item => item.name), ["kiln hour", "notebook"]);
+  assert.deepEqual(await f.service.itemNames("potter", input), result);
+  assert.deepEqual(await f.service.itemNames("potter", { q: "USDT", requestId: randomUUID() }), { items: [] });
+  assert.equal(f.calls(), 1);
+  await assert.rejects(f.service.itemNames("potter", { ...input, q: "different" }), Conflict);
+  assert.deepEqual(f.store.itemNames("invented gadget").items, []);
+});
+
 test("AI drafts are validated and editable, never published; ambiguity does not invent terms", async (t) => {
   const f = fixture([
     {

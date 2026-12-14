@@ -973,14 +973,7 @@ export function CounterOpening({ id, target, params }: { id: string; target: str
               counter
               initial={candidate ? { name: original.name, ...candidate.terms } : original}
               draftKey={`im-in-if.counter.${id}.${row.version}.${target}${suggestionId ? `.ai.${suggestionId}.${suggestionIndex}` : ""}`}
-              room={row.room}
-              resources={[
-                ...new Set(
-                  row.members.flatMap((o) =>
-                    [...o.give, ...o.need].map((l) => l.resource),
-                  ),
-                ),
-              ]}
+              room={original.room}
               close={() => {
                 location.hash = openingUrl(id);
               }}

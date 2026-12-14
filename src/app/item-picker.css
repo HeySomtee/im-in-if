@@ -2,6 +2,27 @@
 .offer-lot-row > .offer-remove { align-self: start; margin-top: 16px; }
 .item-picker { min-width: 0; }
 .item-picker-anchor { position: relative; }
+.live-workspace .offer-lot-row .item-picker-anchor input { padding-inline-end: 40px; }
+.item-picker-toggle {
+  position: absolute; inset-inline-end: 1px; bottom: 1px;
+  display: grid; place-items: center; width: 34px; height: 32px;
+  color: var(--cp-ice); border-radius: 4px; cursor: pointer;
+}
+.item-picker-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.item-picker-toggle:focus-visible { outline-offset: -3px; }
+.item-picker-quick, .item-picker-pages { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+.item-picker-quick { margin-top: 4px; }
+.live-workspace .item-picker-quick button, .live-workspace .item-picker-pages button {
+  min-height: 32px; max-width: 100%; padding-inline: 8px;
+  color: var(--cp-ice); font-size: 12px; text-align: start;
+  overflow-wrap: anywhere; cursor: pointer;
+}
+.live-workspace .item-picker-quick button {
+  background: transparent; border: 1px solid var(--cp-line); border-radius: 5px;
+}
+.live-workspace .item-picker-quick button:hover, .live-workspace .item-picker-toggle:hover { background: #26363d; }
+.item-picker-pages { border-top: 1px solid var(--cp-line); align-items: center; margin-top: 4px; }
+.live-workspace .item-picker-pages button { text-decoration: underline; text-underline-offset: 3px; }
 .item-picker-menu {
   position: absolute;
   z-index: 8;
@@ -34,8 +55,10 @@
 .item-picker-status b { color: var(--cp-ice); font-weight: 500; }
 .item-picker-status button { min-height: 32px; padding-inline: 4px; }
 @media (max-width: 760px) {
+  .live-workspace .offer-lot-row .item-picker-anchor input { padding-inline-end: 48px; }
+  .item-picker-toggle { width: 44px; height: 44px; bottom: 0; }
   .item-picker-menu li { align-content: center; min-height: 44px; }
-  .item-picker-language, .item-picker-status button { min-height: 44px; }
+  .item-picker-language, .item-picker-status button, .live-workspace .item-picker-quick button, .live-workspace .item-picker-pages button { min-height: 44px; }
 }
 @media (forced-colors: active) {
   .item-picker-menu { background: Canvas; border-color: CanvasText; }

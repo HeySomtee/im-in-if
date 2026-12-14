@@ -5,10 +5,13 @@ export function isOpeningChannel(state: string): boolean {
 }
 
 export function isUnsignedCkbRequest(channel: Channel | undefined): boolean {
-  return !!channel &&
+  if (!channel || channel.state.state_name !== "NegotiatingFunding") return false;
+  const flags = channel.state.state_flags;
+  // Fiber v0.11.0-rc1 also emits INIT_SENT when its composite mask overlaps
+  // OUR_INIT_SENT. A remote init still adds its own THEIR_INIT_SENT flag.
+  const locallyInitiated = flags === "OUR_INIT_SENT" || flags === "OUR_INIT_SENT|INIT_SENT";
+  return locallyInitiated &&
     !channel.funding_udt_type_script &&
-    channel.state.state_name === "NegotiatingFunding" &&
-    channel.state.state_flags === "OUR_INIT_SENT" &&
     channel.channel_outpoint == null &&
     channel.latest_commitment_transaction_hash == null &&
     channel.remote_balance === "0x0";

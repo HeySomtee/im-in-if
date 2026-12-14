@@ -14,6 +14,7 @@ import { MarketPrices, PriceUnavailable, priceAsset, referenceConversion } from 
 import { Negotiation } from './negotiation.ts';
 import { WalletProofs } from '../payments/wallet-proofs.ts';
 import { FiberService, readFiberConfig } from "../payments/service.ts";
+import { liveFiber, normalizePubkey, rpc, type Channel } from "../payments/rpc.ts";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { mkdirSync, existsSync } from "node:fs";
@@ -37,9 +38,10 @@ const providers = new Providers(store, prices);
 const walletProofs = new WalletProofs(store);
 const fiberConfig = readFiberConfig(process.env.FIBER_CONFIG ?? ".fiber/app-config.json");
 const fiber = new FiberService(store, fiberConfig);
-const publicPeer = fiberConfig && (!transport.hosted || process.env.IF_MANAGED_FIBER === "1") ? {
+const peerWallet = fiberConfig?.wallets.find(w => w.id === fiberConfig.protocolWallet);
+const publicPeer = peerWallet && (!transport.hosted || process.env.IF_MANAGED_FIBER === "1") ? {
   address: transport.hosted ? "/dns4/" + new URL(transport.publicOrigin).hostname + "/tcp/443/wss" : "/ip4/127.0.0.1/tcp/" + transport.port + "/ws",
-  pubkey: fiberConfig.wallets.find(w => w.id === fiberConfig.protocolWallet)!.pubkey,
+  pubkey: peerWallet.pubkey,
 } : null;
 if (transport.hosted && process.env.IF_MANAGED_FIBER === "1" && process.env.FIBER_CONFIG)
   startPilotPeerAcceptance(data, process.env.FIBER_CONFIG);
@@ -174,6 +176,29 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(session.fresh && req.headers.cookie?.includes("if_session=") && url.pathname!=="/api/session")throw new Denied("This browser session ended. Reload to continue.");
     if(session.fresh)sessionCookie(res,session);
     if(req.method==="GET" && url.pathname==="/api/checkout/network") { participants.require(actor); return json(res,200,{peer:publicPeer,assets:fiber.assets,actor}); }
+    if (req.method === "POST" && url.pathname === "/api/checkout/channel-recovery") {
+      participants.require(actor);
+      if (!publicPeer || !peerWallet) return json(res, 503, { error: "The payment peer is unavailable." });
+      const { reference, node } = await body(req);
+      if (typeof reference !== "string" || !/^0x[a-f0-9]{64}$/i.test(reference) ||
+          typeof node !== "string" || !/^(?:0x)?0[23][a-f0-9]{64}$/i.test(node))
+        throw new InputError("Enter a valid testnet channel reference.");
+      const pubkey = normalizePubkey(node);
+      try {
+        await liveFiber.check(peerWallet);
+        // Read pending first. An acceptance can replace the temporary ID with a
+        // different final ID before the second read.
+        const pending = await rpc<{ channels: Channel[] }>(peerWallet, "list_channels", [{ pubkey, only_pending: true }]);
+        const active = await rpc<{ channels: Channel[] }>(peerWallet, "list_channels", [{ pubkey }]);
+        const peerHasChannel = [...pending.channels, ...active.channels].some((channel) =>
+          normalizePubkey(channel.pubkey) === pubkey &&
+          channel.state.state_name !== "Closed" &&
+          (channel.channel_id === reference || !channel.funding_udt_type_script));
+        return json(res, 200, { clear: !peerHasChannel });
+      } catch {
+        return json(res, 503, { error: "Could not check the testnet peer. Try again when it is available." });
+      }
+    }
     if(req.method==='GET' && url.pathname==='/api/currency-fits')return json(res,200,currencyFits.list(actor,Number(url.searchParams.get("offset")??0)));
     if(req.method==='GET' && url.pathname==='/api/currency-fit')return json(res,200,currencyFits.get(actor,field(url.searchParams.get('id'),'currency Fit')));
     if(req.method==='GET' && url.pathname==='/api/fiber/assets')return json(res,200,fiber.capabilities());

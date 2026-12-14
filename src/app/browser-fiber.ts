@@ -13,6 +13,7 @@ import type { PersonalCheckoutView } from "../payments/personal";
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
+import { isOpeningChannel, isUnsignedCkbRequest } from "./channel-request";
 import { saveWalletRecord, walletKeys, walletRecord } from "./wallet-vault";
 
 const chain =
@@ -308,7 +309,7 @@ export async function openWallet(
                 asset.typeScript.hash_type &&
               c.funding_udt_type_script?.args === asset.typeScript.args
             : !c.funding_udt_type_script) &&
-          !/channel_?ready|closed/i.test(c.state.state_name),
+          isOpeningChannel(c.state.state_name),
       );
       if (original)
         throw Error(
@@ -333,6 +334,43 @@ export async function openWallet(
       );
       return opened;
     }
+    async function clearChannelRequest(peer: Peer, reference: string) {
+      await connect(peer);
+      const key = "latest-channel/" + actor;
+      if ((await walletRecord<string>(key)) !== reference)
+        throw Error("Check the latest channel request before continuing.");
+
+      async function findRequest() {
+        return (await balances()).channels.find((channel) =>
+          channel.channel_id === reference &&
+          normalized(channel.pubkey) === normalized(peer.pubkey),
+        );
+      }
+      const request = await findRequest();
+      if (!request || !isUnsignedCkbRequest(request))
+        throw Error("This request has changed. Review the current channel status.");
+      const { clear } = await api<{ clear: boolean }>("checkout/channel-recovery", {
+        reference,
+        node: info.pubkey,
+      });
+      if (!clear)
+        throw Error("The peer still has a CKB channel for this wallet. Check its status before opening another.");
+      if (!isUnsignedCkbRequest(await findRequest()))
+        throw Error("This request changed during the check. Review its current status.");
+      // The Fiber RPC queues the stop. Verify its effect even if the reply was lost.
+      await running.abandonChannel({ channel_id: rpcHex(reference) }).catch(() => {});
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const channel = await findRequest();
+        if (!channel || channel.state.state_name === "Closed") break;
+        if (!isUnsignedCkbRequest(channel))
+          throw Error("This request has advanced. Review the current channel status.");
+        if (attempt === 7)
+          throw Error("The request is still negotiating. Keep this wallet open and check with the pilot operator.");
+        await new Promise((done) => setTimeout(done, 250));
+      }
+      await saveWalletRecord(key, "");
+      return balances();
+    }
     async function closeChannel(id: string) {
       await checkActor();
       return running.shutdownChannel({ channel_id: rpcHex(id), force: false });
@@ -342,10 +380,8 @@ export async function openWallet(
       const pendingFilter: Parameters<Fiber["listChannels"]>[0] & {
         only_pending: boolean;
       } = { only_pending: true };
-      const [regular, pending] = await Promise.all([
-        running.listChannels({}),
-        running.listChannels(pendingFilter),
-      ]);
+      const pending = await running.listChannels(pendingFilter);
+      const regular = await running.listChannels({});
       const distinct = new Map(
         [...pending.channels, ...regular.channels]
           .filter((c) => c.channel_id)
@@ -371,6 +407,7 @@ export async function openWallet(
           JSON.stringify([normalized(peer.pubkey), asset.resource]),
         openChannel,
       ),
+      clearChannelRequest,
       closeChannel,
       balances,
       onchainBalance,

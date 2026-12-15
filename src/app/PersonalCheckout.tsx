@@ -58,7 +58,7 @@ type Props = {
   wallet?: CheckoutWallet;
   inWallet?: boolean;
   channels?: readonly Channel[];
-  onSetupChannel?: (asset: FiberAsset, direction: "send" | "receive") => void;
+  onSetupChannel?: (asset: FiberAsset, direction: "send" | "receive", leg: string, amount: string) => void;
 };
 export function PersonalCheckout({
   agreementId,
@@ -398,7 +398,7 @@ function CheckoutLeg({ leg, error, wallet, channels, onSetupChannel, busy, activ
   const relevant = (leg.payer || leg.recipient) && !["held", "paid", "proven"].includes(leg.state);
   const needsCapacity = active && !!wallet && short && relevant &&
     (leg.payer || (!externalEntry && (!leg.hash || isLocalInvoice(leg, wallet))));
-  const setup = () => { setReviewedHash(null); onSetupChannel?.(leg.asset, direction); };
+  const setup = () => { setReviewedHash(null); onSetupChannel?.(leg.asset, direction, leg.key, String(leg.amount)); };
   const crossCurrency = !fee && view.legs.some(
     (other) => other.kind === "payout" && other.asset.resource !== leg.asset.resource,
   );

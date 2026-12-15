@@ -12,6 +12,7 @@ import { PreviewStudio } from './PreviewStudio';
 import { Landing } from './Landing';
 import { NegotiationPreview } from './NegotiationPreview';
 const WalletPage = React.lazy(() => import("./PersonalWallet"));
+const OrderWallet = React.lazy(() => import("./HeldCurrencyOrderWallet"));
 const FundingPage = React.lazy(() => import("./WalletFunding"));
 function Site() {
   const [hash, setHash] = useState(location.hash);
@@ -21,7 +22,7 @@ function Site() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  if (location.pathname === "/wallet" || location.pathname === "/fund-wallet") return <React.Suspense fallback={<main className="payment-wallet"><p role="status">Opening your payment wallet…</p></main>}>{location.pathname === "/wallet" ? <WalletPage/> : <FundingPage/>}</React.Suspense>;
+  if (location.pathname === "/wallet" || location.pathname === "/fund-wallet") return <React.Suspense fallback={<main className="payment-wallet"><p role="status">Opening your payment wallet…</p></main>}>{location.pathname === "/wallet" ? <WalletPage OrderWallet={OrderWallet}/> : <FundingPage/>}</React.Suspense>;
   return hash.startsWith('#preview-negotiation') ? <NegotiationPreview /> : hash.startsWith('#preview-archive') ? <PreviewStudio /> : hash.startsWith('#preview') ? <CompactPreview signature={!hash.startsWith('#preview-compact')} /> : hash === '#design' ? <DesignLibrary /> : hash === '#landing-archive' ? <Landing /> : <Application hash={hash} />;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><Site /><FeedbackHost /></React.StrictMode>);

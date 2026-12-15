@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { parseTerms } from "../src/matching/model.ts";
 import type { Order } from "../src/matching/model.ts";
 import { findFits, verifyFit } from "../src/matching/search.ts";
-import { CKB_RESOURCE, SHANNONS_PER_CKB } from "../src/matching/fee.ts";
+import { CKB_RESOURCE, LEGACY_FEE_POLICY, SHANNONS_PER_CKB, fitMembers } from "../src/matching/fee.ts";
 import { Store, Conflict } from "../src/server/store.ts";
 const lots = (items: Record<string, number>) =>
   Object.entries(items).map(([resource, quantity]) => ({ resource, quantity }));
@@ -20,27 +20,27 @@ function order(
     ...parseTerms({ give: lots(give), need: lots(need) }),
   };
 }
-test("Jules net 1200 CKB needs gross 1210, and the matcher allocates the exact gross payout", () => {
+test("Jules net 1200 CKB needs gross 1201, and the matcher allocates the exact gross payout", () => {
   const jules = order("jules", { laptop: 1 }, { CKB: 1200 });
-  for (const amount of [1200, 1209]) {
+  for (const amount of [1200, 1200.99999999]) {
     const group = [jules, order("buyer", { CKB: amount }, { laptop: 1 })];
     assert.equal(verifyFit(group), null);
     assert.equal(findFits(group).fits.length, 0);
   }
-  const group = [jules, order("buyer", { CKB: 1210 }, { laptop: 1 })];
+  const group = [jules, order("buyer", { CKB: 1201 }, { laptop: 1 })];
   const fit = verifyFit(group)!;
-  assert.equal(fit.id, "wallet:ckb10:buyer~jules");
+  assert.equal(fit.id, "wallet:ckb1:buyer~jules");
   assert.deepEqual(fit.fee, {
-    policy: "ckb10",
+    policy: "ckb1",
     resource: CKB_RESOURCE,
     recipient: "jules",
-    amount: 10 * SHANNONS_PER_CKB,
-    gross: 1210 * SHANNONS_PER_CKB,
+    amount: SHANNONS_PER_CKB,
+    gross: 1201 * SHANNONS_PER_CKB,
     net: 1200 * SHANNONS_PER_CKB,
   });
   assert.equal(
     fit.transfers.find((t) => t.to === "jules")!.quantity,
-    1210 * SHANNONS_PER_CKB,
+    1201 * SHANNONS_PER_CKB,
   );
   assert.equal(
     jules.need[0].quantity,
@@ -51,7 +51,7 @@ test("Jules net 1200 CKB needs gross 1210, and the matcher allocates the exact g
 });
 test("one fee belongs to the primary recipient; secondary cash recipients keep their own minimum", () => {
   const fit = verifyFit([
-    order("buyer", { CKB: 1215 }, { laptop: 1, charger: 1 }),
+    order("buyer", { CKB: 1206 }, { laptop: 1, charger: 1 }),
     order("jules", { laptop: 1 }, { CKB: 1200 }),
     order("repair", { charger: 1 }, { CKB: 5 }),
   ])!;
@@ -64,7 +64,7 @@ test("one fee belongs to the primary recipient; secondary cash recipients keep t
     fit.transfers
       .filter((t) => t.resource === CKB_RESOURCE)
       .reduce((sum, t) => sum + t.quantity, 0),
-    1215 * SHANNONS_PER_CKB,
+    1206 * SHANNONS_PER_CKB,
   );
 });
 test("barter and non-CKB trades carry no fee; CKB input normalizes exactly to integer shannons", () => {
@@ -99,7 +99,7 @@ test("fee policy invalidates old pending votes and preserves the approved net mi
   const a = db.publish("buyer", {
     room,
     name: "Buyer",
-    give: lots({ CKB: 1210 }),
+    give: lots({ CKB: 1201 }),
     need: lots({ laptop: 1 }),
   });
   const b = db.publish("jules", {
@@ -111,16 +111,29 @@ test("fee policy invalidates old pending votes and preserves the approved net mi
   const fit = db.snapshot("buyer", room).fits[0];
   const legacyId = [a.id, b.id].sort().join("~");
   db.db.prepare("INSERT INTO votes VALUES(?,?)").run(legacyId, "buyer");
+  db.db.prepare("INSERT INTO votes VALUES(?,?)").run("wallet:ckb10:" + legacyId, "buyer");
   assert.deepEqual(db.snapshot("buyer", room).fits[0].voters, []);
   assert.throws(() => db.approve("buyer", legacyId), Conflict);
   db.approve("buyer", fit.id);
   db.approve("jules", fit.id);
   const agreement = db.snapshot("jules", room).agreements[0];
-  assert.equal(agreement.fit.fee!.amount, 10 * SHANNONS_PER_CKB);
+  assert.equal(agreement.fit.fee!.amount, SHANNONS_PER_CKB);
   assert.equal(
     agreement.members.find((o) => o.actor === "jules")!.need[0].quantity,
     1200 * SHANNONS_PER_CKB,
   );
+});
+
+test("members can still reopen an agreement signed with the original 10 CKB policy", t => {
+  const store = new Store(":memory:", false);
+  t.after(() => store.db.close());
+  const members = [order("buyer", {CKB: 1210}, {laptop: 1}), order("seller", {laptop: 1}, {CKB: 1200})];
+  const original = verifyFit(members, undefined, true, LEGACY_FEE_POLICY)!;
+  const signed = {fit: original, members, acceptedAt: "2026-12-14T12:00:00.000Z"};
+  store.db.prepare("INSERT INTO deals(id,record) VALUES(?,?)").run(original.id, JSON.stringify(signed));
+  assert.equal(original.fee?.amount, 10 * SHANNONS_PER_CKB);
+  assert.deepEqual(store.agreementForMembers(fitMembers(original.id)), signed);
+  assert.notEqual(verifyFit(members)?.id, original.id);
 });
 
 test("primary-recipient ties are stable across order permutations and CKB precision/caps are exact", () => {

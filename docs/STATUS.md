@@ -2,6 +2,8 @@
 
 ## Wallet balances and the two-device exchange
 
+On 15 December, the hosted personal checkout recorded both payout proofs for the two-device exchange and both participant confirmations. Desktop received **0.000001 test cWBTC**, phone received **1 test CKB**, and the original approved **10 test CKB** fee was paid. The hosted peer reported one ready token channel for each wallet. Desktop could then send **0.000001 cWBTC** and receive zero, and phone could send zero and receive **0.000001 cWBTC**. These are Fiber channel balances. The [larger three-person filming target](../recordings/README.md#put-the-currency-exchange-inside-the-main-fit) is a separate take.
+
 A reload during a token-channel request can leave the browser with an empty funding flag. In Edge with the pinned Fiber WASM and a fresh native peer, both the send and receive-only cases reproduced the stuck **Opening** state. The browser and peer reconnected with no matching request at the peer. After the fix each wallet identified its unsigned request, cleared it and submitted a replacement that reached the peer. These were unfunded test identities. **Check with peer** also works during later funding stages, where clearing stays unavailable. [Wallet recovery](E2E_GUIDE.md#awaiting-peer-acceptance)
 
 The operator found both participant nodes offline and no matching cWBTC channel on the hosted peer. The last on-chain check showed 100 test cWBTC in each wallet. The wallet now checks connectivity while visible and checks the hosted peer twice before clearing an unsigned request for the selected asset. [Recover a channel request](E2E_GUIDE.md#awaiting-peer-acceptance)

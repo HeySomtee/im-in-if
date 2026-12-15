@@ -40,7 +40,12 @@ async function fixture(t: TestContext) {
   const peerNode = "03" + "ab".repeat(32);
   const scope: CapacityScope = { kind: "order", id: "test-order" };
   const need = { resource: token.resource, direction: "receive" as const, amount: "10" };
-  const terms = { id: scope.id, version: "frozen-v1", requirements: [need] };
+  const terms = {
+    id: scope.id,
+    version: "frozen-v1",
+    walletNode: null as string | null,
+    requirements: [need],
+  };
   const remote: { connected: boolean; channels: Pending[] } = { connected: true, channels: [] };
   const service = new CapacityRequests(
     store,
@@ -120,6 +125,9 @@ test("capacity groups simultaneous obligations without double counting or mixing
   assert.equal(groupedCapacity(needs, () => [5n])[0].shortfall, "5");
   assert.equal(groupedCapacity(needs, () => [4n, 6n])[0].split, false);
   assert.equal(groupedCapacity(needs, () => [5n, 5n])[0].split, true);
+  const payment = [{ resource: "ckb", direction: "send" as const, amount: "10" }];
+  assert.equal(groupedCapacity(payment, () => [6n])[0].split, true);
+  assert.equal(groupedCapacity(payment, () => [6n], true)[0].split, false);
 });
 
 test("capacity uses the authenticated exact actor, node, testnet asset, direction and live unlocked balance", async (t) => {
@@ -183,6 +191,18 @@ test("approval signs every amount and ceiling, deduplicates two tabs and cannot 
   assert.equal(f.service.get(replacement.id).state, "cancelled");
 });
 
+test("order approval binds capacity to its signed wallet; a role that owes nothing needs no new channel", async (t) => {
+  const f = await fixture(t);
+  const row = await f.pending();
+  f.terms.walletNode = f.peerNode;
+  await assert.rejects(f.service.inspect(f.actor, f.auth), Denied);
+  await assert.rejects(f.service.act(f.actor, "check", { ...f.auth, id: row.id }), Denied);
+  f.terms.walletNode = f.node;
+  f.terms.requirements = [];
+  f.remote.connected = false;
+  assert.equal((await f.service.inspect(f.actor, f.auth)).ready, true);
+});
+
 test("restart uses the original request; a pending or manually accepted row never counts as available", async (t) => {
   const f = await fixture(t);
   const row = await f.pending();
@@ -199,6 +219,7 @@ test("restart uses the original request; a pending or manually accepted row neve
     Conflict,
   );
   await restarted.act(f.actor, "funded", { ...f.auth, id: row.id, channelId: finalId });
+  assert.equal(restarted.get(row.id).state, "peer-review");
   assert.equal((await restarted.inspect(f.actor, f.auth)).ready, false);
   f.remote.channels.push(
     f.channel({
@@ -208,6 +229,8 @@ test("restart uses the original request; a pending or manually accepted row neve
       local_balance: "10",
     }),
   );
+  assert.equal((await restarted.inspect(f.actor, f.auth)).requests.length, 1);
+  restarted.peer!.manualAcceptance = async () => finalId;
   const ready = await restarted.inspect(f.actor, f.auth);
   assert.equal(ready.ready, true);
   assert.equal(ready.requests.length, 0);
@@ -236,6 +259,7 @@ test("operator policy rejects another token, a mismatched pending request and an
     network: "CKB testnet",
     id: "test-budget",
     operatorNode: f.peerNode,
+    participants: { nodes: [f.node] },
     expiresAt: new Date(Date.now() + 60_000).toISOString(),
     maxChannels: 2,
     maxPerParticipant: 1,
@@ -244,6 +268,10 @@ test("operator policy rejects another token, a mismatched pending request and an
     totalPeerUnits: { [f.need.resource]: "10" },
   };
   assert.throws(() => parseCapacityPolicy({ ...policy, expiresAt: "2000-01-01" }, f.service.assets));
+  assert.equal(
+    await operator.apply(row, { ...policy, participants: { nodes: [f.peerNode] } }),
+    "operator-review",
+  );
   assert.equal(
     await operator.apply(row, { ...policy, totalPeerUnits: { [nativeCkb.resource]: "20" } }),
     "waiting",
@@ -270,10 +298,12 @@ test("operator policy rejects another token, a mismatched pending request and an
       local_balance: "3",
     }),
   ];
+  assert.equal(await operator.apply(row, policy), "operator-review");
+  evidence.channels = [f.channel()];
   assert.equal(await operator.apply(row, policy), "opening");
-  assert.deepEqual(calls, [7n]);
+  assert.deepEqual(calls, [10n]);
   await operator.apply(row, policy);
-  assert.deepEqual(calls, [7n]);
+  assert.deepEqual(calls, [10n]);
 });
 
 test("a wallet target requests only the missing native incoming amount and passes the operator reserve separately", async (t) => {
@@ -343,6 +373,7 @@ test("a wallet target requests only the missing native incoming amount and passe
     network: "CKB testnet",
     id: "native-target",
     operatorNode: f.peerNode,
+    participants: "all-admitted",
     expiresAt: new Date(Date.now() + 60000).toISOString(),
     maxChannels: 1,
     maxPerParticipant: 1,
@@ -375,6 +406,7 @@ test("an unknown operator RPC outcome consumes its slot across a restart", async
     network: "CKB testnet",
     id: "one-attempt",
     operatorNode: f.peerNode,
+    participants: { nodes: [f.node] },
     expiresAt: new Date(Date.now() + 60000).toISOString(),
     maxChannels: 1,
     maxPerParticipant: 1,

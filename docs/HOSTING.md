@@ -95,6 +95,7 @@ To opt into budgeted acceptance for arbitrary participants, set `IF_CAPACITY_POL
 | --- | --- |
 | `network`, `operatorNode` | Literal `CKB testnet` and the dedicated node's lowercase compressed public key. |
 | `id`, `expiresAt` | Unique budget name and future UTC expiration. Reusing the name preserves all previous debits. |
+| `participants` | An object with `nodes` listing the exact approved public keys. An explicitly approved general pilot may use the literal `all-admitted`. |
 | `maxChannels`, `maxPerParticipant` | Positive limits on acceptances for the policy and for each participant. |
 | `totalPeerUnits` | Map of exact resource IDs to lifetime contribution caps in base-unit decimal strings. Use the values from the private queue. For CKB, the contribution includes the peer reserve. |
 | `maxHotWalletCkb` | Maximum CKB in all on-chain cells owned by this operator lock, including CKB inside token cells, in shannons. |

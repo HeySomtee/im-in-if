@@ -1,6 +1,11 @@
 /** Exact units, one resource per Fiber channel. A pending channel contributes zero usable balance. */
 export type CapacityNeed = { resource: string; direction: "send" | "receive"; amount: string };
-export type CapacityTerms = { id: string; version: string; requirements: CapacityNeed[] };
+export type CapacityTerms = {
+  id: string;
+  version: string;
+  walletNode?: string | null;
+  requirements: CapacityNeed[];
+};
 export type CapacityLine = CapacityNeed & {
   available: string;
   largest: string;
@@ -26,7 +31,11 @@ export function capacityLine(need: CapacityNeed, total: bigint, largest: bigint)
   };
 }
 /** Group obligations payable at the same time. Each signed payment needs one usable route. */
-export function groupedCapacity(requirements: CapacityNeed[], balances: (n: CapacityNeed) => bigint[]) {
+export function groupedCapacity(
+  requirements: CapacityNeed[],
+  balances: (n: CapacityNeed) => bigint[],
+  aggregateTarget = false,
+) {
   const groups = new Map<string, CapacityNeed[]>();
   for (const need of requirements) {
     const key = need.resource + "/" + need.direction;
@@ -41,7 +50,9 @@ export function groupedCapacity(requirements: CapacityNeed[], balances: (n: Capa
     const total = routes.reduce((a, b) => a + b, 0n);
     const largest = routes.reduce((a, b) => (a > b ? a : b), 0n);
     const line = capacityLine({ ...group[0], amount: String(wanted) }, total, largest);
-    if (total < wanted) return line;
+    if (aggregateTarget) return { ...line, split: false };
+    // Opening only the missing capacity must also produce a route for every individual payment.
+    if (total < wanted) routes.push(wanted - total);
     // Assign each leg to the smallest sufficient channel. Never count the same capacity twice.
     line.split = amounts.some((amount) => {
       let index = -1;

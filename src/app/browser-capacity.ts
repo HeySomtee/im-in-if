@@ -63,6 +63,8 @@ export function makeBrowserCapacity(ctx: Inputs) {
   const running = new Map<string, Promise<void>>();
   async function preview(scope: CapacityScope, wanted?: CapacityNeed) {
     const remote = await post<CapacityPreview>("preview", { scope, wanted });
+    if (!remote.lines.length)
+      return { ...remote, limits: [] as CapacityLimit[], consistent: true, ready: true };
     // The pinned worker serializes commands while negotiating. Keep the peer-side status visible.
     const local = running.size ? undefined : await ctx.channels();
     const peer = remote.peer.toLowerCase().replace(/^0x/, "");
@@ -93,7 +95,12 @@ export function makeBrowserCapacity(ctx: Inputs) {
       }
       limit[line.direction] = String(BigInt(limit[line.direction]) + BigInt(line.shortfall));
     }
-    return { ...remote, limits, consistent, ready: remote.ready && consistent };
+    return {
+      ...remote,
+      limits: remote.lines.some((l) => l.split) ? [] : limits,
+      consistent,
+      ready: !remote.lines.length || (remote.ready && consistent),
+    };
   }
   async function authorize(view: Awaited<ReturnType<typeof preview>>, wanted?: CapacityNeed) {
     if (!view.connected || !view.consistent)

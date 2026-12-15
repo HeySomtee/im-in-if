@@ -17,6 +17,7 @@ import { normalizePubkey, type Channel } from "../payments/rpc.ts";
 type ChannelRow = Channel & { received_tlc_balance?: string; is_acceptor?: boolean };
 export interface CapacityPeer {
   pubkey: string;
+  manualAcceptance?(row: CapacityRequest): Promise<string | null>;
   read(node: string): Promise<{ connected: boolean; channels: ChannelRow[] }>;
 }
 export type ResolveCapacity = (
@@ -111,7 +112,8 @@ export class CapacityRequests {
       CREATE UNIQUE INDEX IF NOT EXISTS capacity_open_asset ON capacity_requests(node,resource)
         WHERE state NOT IN ('ready','cancelled');
       CREATE UNIQUE INDEX IF NOT EXISTS capacity_reference ON capacity_requests(reference) WHERE reference!='';
-      CREATE TABLE IF NOT EXISTS capacity_start_snapshot(request TEXT PRIMARY KEY,known TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS capacity_start_snapshot(request TEXT PRIMARY KEY,known TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS capacity_funding_hints(request TEXT PRIMARY KEY,channel TEXT NOT NULL);`);
   }
   get(id: string) {
     const row = this.store.db.prepare("SELECT * FROM capacity_requests WHERE id=?").get(id);
@@ -126,7 +128,7 @@ export class CapacityRequests {
       .get(node, resource);
     return row ? decode(row) : null;
   }
-  async terms(actor: string, scope: CapacityScope, wanted?: unknown) {
+  async terms(actor: string, scope: CapacityScope, wanted?: unknown): Promise<CapacityTerms> {
     if (scope.kind !== "wallet") return this.resolve(actor, scope);
     const [resource, direction, quantity] = scope.id.split("/");
     const need = (wanted ?? { resource, direction, amount: quantity }) as CapacityNeed;
@@ -151,30 +153,50 @@ export class CapacityRequests {
     if (!this.peer) throw new Conflict("The pilot peer is unavailable.");
     const scope = scopeOf(input.scope);
     const terms = await this.terms(actor, scope, input.wanted);
-    const remote = await this.peer.read(node);
+    if (terms.walletNode && normalizePubkey(terms.walletNode) !== node)
+      throw new Denied("Open the wallet that approved this order.");
+    const remote = terms.requirements.length
+      ? await this.peer.read(node)
+      : { connected: false, channels: [] };
     for (const need of terms.requirements) units(need.amount, true);
-    const lines = groupedCapacity(terms.requirements, (need) => {
-      const asset = this.assets.find((a) => a.resource === need.resource);
-      if (!asset) throw new Conflict("This order uses an unavailable channel currency.");
-      const rows = remote.channels.filter(
-        (c) =>
-          normalizePubkey(c.pubkey) === node &&
-          c.enabled &&
-          c.state.state_name === "ChannelReady" &&
-          matchesAssetScript(c.funding_udt_type_script, asset.typeScript),
-      );
-      return rows.map((c) => {
-        const value =
-          need.direction === "receive"
-            ? BigInt(c.local_balance) - BigInt(c.offered_tlc_balance || "0")
-            : BigInt(c.remote_balance) - BigInt(c.received_tlc_balance || "0");
-        return value > 0n ? value : 0n;
-      });
-    });
+    const lines = groupedCapacity(
+      terms.requirements,
+      (need) => {
+        const asset = this.assets.find((a) => a.resource === need.resource);
+        if (!asset) throw new Conflict("This order uses an unavailable channel currency.");
+        const rows = remote.channels.filter(
+          (c) =>
+            normalizePubkey(c.pubkey) === node &&
+            c.enabled &&
+            c.state.state_name === "ChannelReady" &&
+            matchesAssetScript(c.funding_udt_type_script, asset.typeScript),
+        );
+        return rows.map((c) => {
+          const value =
+            need.direction === "receive"
+              ? BigInt(c.local_balance) - BigInt(c.offered_tlc_balance || "0")
+              : BigInt(c.remote_balance) - BigInt(c.received_tlc_balance || "0");
+          return value > 0n ? value : 0n;
+        });
+      },
+      scope.kind === "wallet",
+    );
     const requests: CapacityRequest[] = [];
     for (const resource of new Set(lines.map((l) => l.resource))) {
       const row = this.active(node, resource);
       if (!row || row.actor !== actor) continue;
+      if (row.reference && !row.finalId && row.state === "peer-review" && this.peer.manualAcceptance) {
+        const final = await this.peer.manualAcceptance(row);
+        if (final && /^0x[a-f0-9]{64}$/.test(final)) {
+          this.store.db
+            .prepare(
+              "UPDATE capacity_requests SET state='opening',finalId=? WHERE id=? AND state='peer-review'",
+            )
+            .run(final, row.id);
+          row.finalId = final;
+          row.state = "opening";
+        }
+      }
       const asset = this.assets.find((a) => a.resource === resource)!;
       const rows = remote.channels.filter(
         (c) =>
@@ -234,17 +256,20 @@ export class CapacityRequests {
       inFlight,
       networkFeeCap: this.networkFeeCap,
       connected: remote.connected,
-      ready: remote.connected && lines.length > 0 && lines.every((l) => l.shortfall === "0" && !l.split),
+      ready: !lines.length || (remote.connected && lines.every((l) => l.shortfall === "0" && !l.split)),
     };
   }
   private limitStillNeeded(
-    lines: { resource: string; direction: "send" | "receive"; shortfall: string }[],
+    lines: { resource: string; direction: "send" | "receive"; shortfall: string; split: boolean }[],
     limit: CapacityLimit,
   ) {
-    return (["send", "receive"] as const).every(
-      (direction) =>
-        (lines.find((line) => line.resource === limit.resource && line.direction === direction)
-          ?.shortfall ?? "0") === limit[direction],
+    return (
+      !lines.some((l) => l.resource === limit.resource && l.split) &&
+      (["send", "receive"] as const).every(
+        (direction) =>
+          (lines.find((line) => line.resource === limit.resource && line.direction === direction)
+            ?.shortfall ?? "0") === limit[direction],
+      )
     );
   }
   async authorize(actor: string, input: Input) {
@@ -257,6 +282,10 @@ export class CapacityRequests {
     )
       throw new Conflict("Review the current channel amounts with your wallet connected.");
     const required = new Map<string, { send: bigint; receive: bigint }>();
+    if (view.lines.some((l) => l.split))
+      throw new Conflict(
+        "These amounts need one route per payment. Ask the operator to rebalance existing channels first.",
+      );
     for (const line of view.lines) {
       if (line.shortfall === "0") continue;
       const pair = required.get(line.resource) ?? { send: 0n, receive: 0n };
@@ -418,6 +447,8 @@ export class CapacityRequests {
     }
     if (action === "check") {
       const terms = await this.terms(actor, row.scope);
+      if (terms.walletNode && normalizePubkey(terms.walletNode) !== row.node)
+        throw new Denied("Open the wallet that approved this order.");
       if (terms.version !== row.version || ["ready", "cancelled"].includes(row.state))
         throw new Conflict("This channel allowance has ended.");
       return row;
@@ -427,10 +458,8 @@ export class CapacityRequests {
       if (!/^0x[a-f0-9]{64}$/.test(id) || (!!row.finalId && row.finalId !== id))
         throw new Conflict("The funded channel differs from the original request.");
       this.store.db
-        .prepare(
-          "UPDATE capacity_requests SET finalId=?,state='opening' WHERE id=? AND state IN ('starting','peer-review','opening','accepting')",
-        )
-        .run(id, row.id);
+        .prepare("INSERT OR IGNORE INTO capacity_funding_hints(request,channel) VALUES(?,?)")
+        .run(row.id, id);
       return this.get(row.id);
     }
     throw new NotFound("Unknown capacity action.");

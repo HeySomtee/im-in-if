@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve as filePath } from "node:path";
 import { CapacityRequests, type ResolveCapacity } from "./capacity-requests.ts";
 import { Conflict, type Store } from "./store.ts";
 import type { FiberService } from "../payments/service.ts";
@@ -43,6 +45,34 @@ export function makeCapacityService(
     peer
       ? {
           pubkey: peer.pubkey,
+          async manualAcceptance(row) {
+            if (!process.env.IF_DATA_DIR || !/^0x[a-f0-9]{64}$/.test(row.reference)) return null;
+            const base = filePath(process.env.IF_DATA_DIR, "peer-liquidity", row.reference);
+            try {
+              const [intent, receipt] = await Promise.all(
+                [".intent.json", ".accepted.json"].map(async (ext) =>
+                  JSON.parse(await readFile(base + ext, "utf8")),
+                ),
+              );
+              const plan = intent.plan;
+              const asset = fiber.assets.find((a) => a.resource === row.resource);
+              if (
+                !asset ||
+                receipt.digest !== intent.digest ||
+                createHash("sha256").update(JSON.stringify(plan)).digest("hex") !== receipt.digest ||
+                plan.network !== "CKB testnet" ||
+                plan.treasury !== peer.pubkey.toLowerCase().replace(/^0x/, "") ||
+                plan.channel !== row.reference ||
+                plan.customerNode !== row.node ||
+                plan.asset !== asset.symbol ||
+                JSON.stringify(plan.typeScript) !== JSON.stringify(asset.typeScript)
+              )
+                return null;
+              return receipt.channel;
+            } catch {
+              return null;
+            }
+          },
           async read(node) {
             await liveFiber.check(peer);
             const [all, pending, connected] = await Promise.all([

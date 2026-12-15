@@ -361,7 +361,7 @@ export function Home() {
           <summary>Fees and testnet payments</summary>
           <p>
             Posting and finding a Fit are free. A completed Fit with a CKB
-            payout carries one 10 CKB fee from the main recipient’s approved
+            payout carries one 1 CKB fee from the main recipient’s approved
             gross. Their stated minimum is the net amount. Trades without a CKB
             payout and unsettled trades are free.
           </p>

@@ -297,7 +297,7 @@ test("provider settlement requires exact configured assets and both explicit app
     q = await quote(f),
     plan = f.settlement.create("buyer", { quote: q.id });
   assert.equal(f.adapter.sends, 0);
-  assert.equal(plan.fit.fee?.amount, 1000000000);
+  assert.equal(plan.fit.fee?.amount, 100000000);
   assert.equal(f.settlement.create("buyer", { quote: q.id }).id, plan.id);
   await assert.rejects(() =>
     f.settlement.approve("stranger", {
@@ -649,9 +649,9 @@ test("provider fee and CKB recipient minimum both survive exact settlement", asy
   assert.equal(q.conversion.grossOutput, "100000000000");
   assert.equal(q.conversion.providerFee, "1000000000");
   assert.equal(q.conversion.netOutput, "99000000000");
-  assert.equal(q.recipientNet, "98000000000");
+  assert.equal(q.recipientNet, "98900000000");
   assert.equal(p.fit.fee!.gross, 99000000000);
-  assert.equal(p.fit.fee!.net, 98000000000);
+  assert.equal(p.fit.fee!.net, 98900000000);
   const provider = f.providers.mine("provider")!;
   await assert.rejects(
     () =>
@@ -662,7 +662,7 @@ test("provider fee and CKB recipient minimum both survive exact settlement", asy
         from: "USDT",
         to: "CKB",
         amount: "10000000",
-        minimum: "98100000000",
+        minimum: "98900000001",
       }),
     /recipient minimum/,
   );

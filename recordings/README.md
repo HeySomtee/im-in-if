@@ -22,7 +22,7 @@ In a December 14 browser run, OpenAI gpt-6.2-sol returned **12 cangkir keramik**
 
 ## Record the desktop buyer and phone seller
 
-Use two participant accounts for the same paid Fit. The desktop buyer connects **UTXO Global**. The phone seller connects **JoyID** and signs a testnet deposit into their own in-app wallet. Identify the buyer and seller at the cut so viewers can follow the same trade across devices.
+Use a desktop buyer with **UTXO Global**, a phone seller with **JoyID**, and a currency provider on a third participant account. Label each person at the cut. Follow the same agreement when the seller hands over the item and receives their preferred currency.
 
 Fund the seller’s **JoyID Testnet** address before the take. On the actual phone, start the built-in screen recorder in portrait. Capture **Wallets → JoyID**, then **Wallets → In-app wallet → Add funds**. Select JoyID as **Funding wallet** and choose **Review transfer → Sign in my wallet**. Hold on the confirmed deposit or **View transaction**. If the passkey prompt is hidden by the recorder, cut from transfer review to the confirmed result. Transfer the original phone recording to the edit workstation.
 
@@ -44,7 +44,20 @@ Capture the responsive app at **390 × 844 CSS pixels** or a comparable portrait
 
 ## Which exchange to show
 
-Use a fresh personal-wallet exchange if its real testnet payout and treasury receipts have been checked. Prepare the two participants, liquidity and on-chain funding before filming. Start on the quote. Jump cuts can skip wallet unlock, confirmation waits and repeated taps. Capture one approval, the reserved 10 CKB, the net CKB payout and the provider’s own outgoing token payment. End on **Collected by treasury** and show the payer, asset, amount and distinct hashes that belong to that Fit. The presenter can say, “A Fit costs nothing to find. When both people finish, the 10 CKB already reserved from the payout becomes our fee.” [Customer rehearsal](../docs/E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc)
+### Put the currency exchange inside the main Fit
+
+The buyer wants a ticket and offers CKB. The seller offers that ticket and wants **0.01 test cWBTC**. Show their two offers together in a shared Opening. Now bring in a third person who wants CKB and can provide cWBTC. All three get what they asked for in one Fit.
+
+1. Prepare a **fixed amount** quote for the seller’s **0.01 test cWBTC**. Use a test price both parties accept and show the actual CKB gross, success fee and provider net. Keep a fixed price labeled as such.
+2. From the reserved quote, choose **Prepare a currency Fit → Or choose one of your Openings**. Select the ticket proposal and choose **Prepare exact Fit**. Check that the same agreement lists all three people and all three transfers.
+3. After channel setup and before paying, capture **Fiber channels → cWBTC → Can send** on the provider and the seller. The provider needs at least **0.01 cWBTC** outgoing and the seller at least **0.01 cWBTC** incoming on a usable route. Arrange the CKB side for the agreed payout and fee. The smaller E2E channel allocation was **0.000001 cWBTC**.
+4. In portrait, hold on **Payment proof verified** for the token leg. Return to the same two channel balances. Show the provider’s **Can send** decreasing and the seller’s increasing by the **actual receipt amount**. Label each wallet. The **On-chain balances** card shows funds held outside Fiber channels. Finish with the CKB payout, physical handover and treasury receipt for this agreement.
+
+Voiceover over the payment: “The buyer paid in CKB. The seller handed over the ticket and received cWBTC. The provider made both preferences fit. You can see the tokens arrive in the seller’s Fiber channel.”
+
+**0.01 cWBTC is the filming target.** Use the receipts and amounts from the actual take. If capacity is smaller, use the original verified amount and punch in on the changing digits. Keep the 15 December two-person exchange or the older archive under its own caption if shown as supporting evidence. The three-person take needs its own verified receipts before the edit can call it complete.
+
+Show the fee displayed on the filmed agreement. Jump cuts can skip unlocks and confirmation waits. Keep the payer, asset, amount and receipt for each payment visible. End on **Collected by treasury** for this mixed Fit. A separate two-person test can establish that the setup works before filming. [Customer rehearsal](../docs/E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc)
 
 If fresh token liquidity is unavailable, film the provider’s real quote and mark the state **Quote only**. Then cut to the December 10 sequence below with the on-screen title **Archived operator-funded testnet exchange · December 10**. Its provider received gross and later sent the fee. Use that original wallet story on the voice track. If the visual needs a link between the two sequences, use the opening animation and identify it as a concept illustration. Keep the customer checkout proof and the archive’s receipts attached to their respective trades.
 

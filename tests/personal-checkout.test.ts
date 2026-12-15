@@ -212,7 +212,7 @@ test("either party can inspect the signed payout and peer without disclosing, re
   assert.equal((await check("buyer")).peerStatus, "expired");
   assert.equal(reads, beforeExpiry);
 });
-test("the buyer supplies 1,210, Jules receives 1,200, and a held 10 is collected once after both confirm", async (t) => {
+test("the buyer supplies 1,201, Jules receives 1,200, and a held 1 is collected once after both confirm", async (t) => {
   const { store, network, checkout, id, service, cfg } = setup();
   t.after(() => store.db.close());
   await assert.rejects(checkout.snapshot("other", id), Denied);
@@ -222,7 +222,7 @@ test("the buyer supplies 1,210, Jules receives 1,200, and a held 10 is collected
     payout = initial.legs.find((l) => l.kind === "payout")!;
   assert.equal(fee.amount, FIT_FEE);
   assert.equal(payout.amount, 120000000000);
-  assert.equal(fee.amount + payout.amount, 121000000000);
+  assert.equal(fee.amount + payout.amount, 120100000000);
   await assert.rejects(checkout.prepareHold("jules", id, fee.key), Denied);
   const secret = "0x" + randomBytes(32).toString("hex");
   const invoice = network.issue(
@@ -439,7 +439,7 @@ test("fee allocation across small contributions conserves everyone's approved sp
       recipient: "jules",
       gross: 12e8,
       net: 2e8,
-      amount: FIT_FEE,
+      amount: 10e8,
     },
     transfers: shares.map((quantity, i) => ({
       from: String(i),
@@ -453,7 +453,7 @@ test("fee allocation across small contributions conserves everyone's approved sp
     legs
       .filter((l) => l.kind === "protocol-fee")
       .reduce((n, l) => n + l.quantity, 0),
-    FIT_FEE,
+    10e8,
   );
   assert.equal(
     legs.filter((l) => l.kind === "payout").reduce((n, l) => n + l.quantity, 0),

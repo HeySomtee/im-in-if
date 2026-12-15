@@ -1,6 +1,7 @@
 import { checkoutTransfers, TREASURY } from "../matching/checkout";
 import { TestAssetNotice } from "./TestAssetNotice";
 import { humanUnits } from "../market/units";
+import { FIT_FEE } from "../matching/fee";
 import { PRICE_ASSETS } from "../market/prices";
 import { AssetIdentity } from "./AssetIdentity";
 import type { Lot } from "../matching/model";
@@ -126,13 +127,13 @@ export function PrepareCurrencyFit({
               <h2>{remote.data.providerName}</h2>
               <dl>
                 <div>
-                  <dt>Direct exchange gross input</dt>
+                  <dt>Total you pay</dt>
                   <dd>
                     {humanUnits(
                       String(
                         BigInt(remote.data.conversion.input) +
                           (remote.data.conversion.from === "CKB"
-                            ? 1000000000n
+                            ? BigInt(FIT_FEE)
                             : 0n),
                       ),
                       PRICE_ASSETS[remote.data.conversion.from].decimals,
@@ -141,17 +142,17 @@ export function PrepareCurrencyFit({
                   </dd>
                 </div>
                 <div>
-                  <dt>Final recipient net</dt>
+                  <dt>You receive after fees</dt>
                   <dd>
                     {remote.data.conversion.to === "CKB" &&
-                    BigInt(remote.data.conversion.netOutput) <= 1000000000n
+                    BigInt(remote.data.conversion.netOutput) <= BigInt(FIT_FEE)
                       ? "Below the success fee"
                       : humanUnits(
                           remote.data.recipientNet ??
                             String(
                               BigInt(remote.data.conversion.netOutput) -
                                 (remote.data.conversion.to === "CKB"
-                                  ? 1000000000n
+                                  ? BigInt(FIT_FEE)
                                   : 0n),
                             ),
                           PRICE_ASSETS[remote.data.conversion.to].decimals,
@@ -177,13 +178,13 @@ export function PrepareCurrencyFit({
                 An Opening’s full transfers are checked in the next review.
               </p>
             </section>
-            <TestAssetNotice symbols={[remote.data.conversion.from,remote.data.conversion.to]} />
+            <TestAssetNotice symbols={[remote.data.conversion.from,remote.data.conversion.to]} marketReference={remote.data.pricing !== "fixed"} />
             {missing.length > 0 && (
               <div className="currency-notice">
                 <h2>{missing.join(" / ")} is not ready for payment.</h2>
                 <p>
                   This local setup has no configured exact testnet asset for
-                  that currency. Your reference quote stays available.{" "}
+                  that currency. Your quote stays available.{" "}
                   <a href="#network">View network readiness</a>.
                 </p>
               </div>
@@ -332,7 +333,9 @@ export function CurrencyFits({ params }: { params: URLSearchParams }) {
                     <a href={currencyFitUrl(p.id)}>
                       <div>
                         <span>
-                          {p.state === "committed"
+                          {p.quoteTerms.state === "cancelled" || p.quoteTerms.state === "expired"
+                            ? "No exchange made"
+                            : p.state === "committed"
                             ? p.quoteTerms.state === "fulfilled"
                               ? "Payouts verified"
                               : "Ready for payment"
@@ -448,6 +451,8 @@ export function CurrencyFitReview({ id }: { id: string }) {
     }
   }
   const expired = !!p && p.state === "review" && Date.parse(p.expiresAt) <= now;
+  const closed = expired || p?.quoteTerms.state === "cancelled" || p?.quoteTerms.state === "expired";
+  const canViewQuote = !!p && (p.requester === p.actor || p.providerActor === p.actor);
   return (
     <AppShell market>
       <main className="app-page currency-fit-page">
@@ -457,14 +462,15 @@ export function CurrencyFitReview({ id }: { id: string }) {
         <div className="app-heading">
           <div>
             <h1>
-              {paymentStatus === "Exchange complete"
+              {closed ? "No exchange made" : paymentStatus === "Exchange complete"
                 ? "Your exchange is complete."
                 : p?.state === "committed"
                   ? "The terms are agreed."
                   : "Review every side of the Fit."}
             </h1>
             <p>
-              {paymentStatus === "Exchange complete"
+              {closed ? (p?.quoteTerms.state === "cancelled" ? "The reservation was released." : "The reservation expired.") :
+                paymentStatus === "Exchange complete"
                 ? "All payouts, completion confirmations and any success fee are recorded."
                 : p?.state === "committed"
                   ? "Each participant authorizes their own payment below."
@@ -472,7 +478,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
             </p>
           </div>
           <div className="currency-heading-actions">
-            {p && (
+            {p && !closed && (
               <Action primary onClick={jump}>
                 {paymentStatus === "Exchange complete"
                   ? "View receipts"
@@ -481,6 +487,8 @@ export function CurrencyFitReview({ id }: { id: string }) {
                     : "Review my decision"}
               </Action>
             )}
+            {p && closed && canViewQuote &&
+              <a className="ui-action ui-primary" href={"#providers/quote/" + encodeURIComponent(p.quote)}>Review closed quote</a>}
             <a className="ui-action" href="#network">
               Network readiness
             </a>
@@ -540,7 +548,8 @@ export function CurrencyFitReview({ id }: { id: string }) {
                     </li>
                   ))}
                 </ul>
-                <TestAssetNotice symbols={p.assets.map(a=>a.symbol)} />
+                <TestAssetNotice symbols={p.assets.map(a=>a.symbol)}
+                  marketReference={p.quoteTerms.pricing !== "fixed"} />
                 <details className="currency-asset-set">
                   <summary>Exact asset identities</summary>
                   {p.assets.map((a) => (
@@ -589,8 +598,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
                     </dl>
                   )}
                   <p>
-                    Provider fee: {p.quoteTerms.conversion.feeBps / 100}% of
-                    reference output, already reflected in these terms.
+                    The provider fee of {p.quoteTerms.conversion.feeBps / 100}% is included in these amounts.
                   </p>
                   <p className="currency-risk">
                     Payments are separate. If one party pays and another does
@@ -663,12 +671,6 @@ export function CurrencyFitReview({ id }: { id: string }) {
                       Release this reservation
                     </Action>
                   )}
-                  {p.requester === p.actor &&
-                    (p.quoteTerms.state === "cancelled" || p.quoteTerms.state === "expired") && (
-                      <a className="ui-action" href={"#providers/" + encodeURIComponent(p.quoteTerms.provider)}>
-                        Request a fresh quote
-                      </a>
-                    )}
                   {p.state === "committed" && (
                     <>
                       <a className="ui-action" href={fitUrl(p.room, p.fit.id)}>

@@ -211,6 +211,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/provider')return json(res,200,providers.get(actor,field(url.searchParams.get('id'),'provider IF')));
     if(req.method==='GET' && url.pathname==='/api/providers/quotes')return json(res,200,providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0)));
     if(req.method==='GET' && url.pathname==='/api/providers/quote')return json(res,200,providers.quote(actor,field(url.searchParams.get('id'),'quote')));
+    if (req.method === "GET" && url.pathname === "/api/providers/quote/live") {
+      const quote = await providers.liveQuote(actor, field(url.searchParams.get("id"), "quote"));
+      const fit = store.db.prepare("SELECT id FROM provider_fits WHERE quote=?").get(quote.id);
+      return json(res, 200, { ...quote, fitId: fit?.id });
+    }
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
     if(req.method==='GET' && url.pathname==='/api/trade-inbox')return json(res,200,tradeInbox(store,negotiation,actor,url.searchParams.get('room')??undefined,Number(url.searchParams.get('offset')??0), id => fiber.isArchived(actor,id)));
     if(req.method==='GET' && url.pathname==='/api/opening')return json(res,200,negotiation.get(actor,field(url.searchParams.get('id'),'Opening')));
@@ -282,7 +287,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       case '/api/providers/save': return json(res,201,providers.save(actor,input));
       case '/api/providers/pause': return json(res,200,providers.pause(actor,input));
       case '/api/providers/estimate': return json(res,201,await providers.estimate(actor,input));
-      case '/api/providers/reserve': return json(res,200,providers.reserve(actor,input));
+      case '/api/providers/accept-fixed': return json(res,200,providers.acceptFixed(actor,input));
+      case '/api/providers/reserve': return json(res,200,await providers.reserveLive(actor,input));
       case '/api/providers/cancel': return json(res,200,providers.cancel(actor,input));
       case '/api/ai/draft': return json(res,202,assistance.start(actor,'draft',input));
       case '/api/ai/item-names': return json(res,200,await assistance.itemNames(actor,input));

@@ -2,7 +2,7 @@ import { FIT_FEE } from "../matching/fee.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { field, InputError } from "../matching/model.ts";
 import { Store, Conflict, Denied, NotFound } from "../server/store.ts";
-import { PRICE_ASSETS, priceAsset, referenceConversion } from "./prices.ts";
+import { PRICE_ASSETS, PriceUnavailable, priceAsset, referenceConversion } from "./prices.ts";
 import type { PriceAsset, PriceSnapshot } from "./prices.ts";
 
 type Input = Record<string, unknown>;
@@ -40,6 +40,13 @@ export type ProviderQuote = {
   state:
     "quoted" | "held" | "cancelled" | "expired" | "committed" | "fulfilled";
   conversion: ReturnType<typeof referenceConversion>;
+  pricing?: "market" | "fixed";
+  fixedOutput?: string;
+  fixedAccepted?: boolean;
+  canAcceptFixed?: boolean;
+  fitId?: string;
+  termsKey?: string;
+  marketError?: string;
   minimum: string;
   created: string;
   expiresAt: string;
@@ -62,6 +69,38 @@ type QuoteRow = {
   expires: string;
   record: string;
 };
+const HOLD_MS = 30 * 60_000;
+type Conversion = ProviderQuote["conversion"];
+type Branch = { from: PriceAsset; to: PriceAsset; amount: string; feeBps: number };
+
+function proposedConversion(branch: Branch, fixedOutput?: string): Conversion {
+  // A customer's fixed output is what reaches their wallet, after both fees.
+  const net = fixedOutput
+    ? BigInt(fixedOutput) + (branch.to === "CKB" ? BigInt(FIT_FEE) : 0n)
+    : 0n;
+  const gross = net * 10_000n / (10_000n - BigInt(branch.feeBps));
+  if (gross > 1_000_000_000_000n)
+    throw new InputError("The fixed amount plus fees exceeds the supported size.");
+  return {
+    from: branch.from, to: branch.to, input: branch.amount, feeBps: branch.feeBps,
+    grossOutput: String(gross), providerFee: String(gross - net), netOutput: String(net),
+    prices: [], expiresAt: "", referenceOnly: true,
+  };
+}
+
+function recipientAmount(conversion: Conversion) {
+  const net = BigInt(conversion.netOutput) - (conversion.to === "CKB" ? BigInt(FIT_FEE) : 0n);
+  return String(net > 0n ? net : 0n);
+}
+
+function termsKey(quote: ProviderQuote) {
+  const c = quote.conversion;
+  // A feed timestamp alone does not change the amounts the user is approving.
+  return createHash("sha256").update(JSON.stringify([
+    quote.id, quote.pricing, quote.providerVersion, c.from, c.to, c.input, c.feeBps,
+    c.grossOutput, c.providerFee, c.netOutput, quote.recipientNet, quote.minimum,
+  ])).digest("hex");
+}
 function units(value: unknown, zero = false): string {
   if (typeof value !== "string" || !/^\d{1,16}$/.test(value))
     throw new InputError("Enter an integer base-unit amount.");
@@ -102,7 +141,7 @@ export class Providers {
   private expire() {
     this.store.db
       .prepare(
-        "UPDATE provider_quotes SET state='expired' WHERE state IN ('quoted','held') AND expires<=?",
+        "UPDATE provider_quotes SET state='expired' WHERE state IN ('quoted','held') AND expires<>'' AND expires<=?",
       )
       .run(new Date(this.clock()).toISOString());
   }
@@ -372,6 +411,32 @@ export class Providers {
     if (!row) throw new NotFound("This quote is unavailable.");
     return row;
   }
+  private availability(quote: ProviderQuote, provider: Provider) {
+    if (provider.state !== "open") return "The provider paused new requests.";
+    if (!provider.inputs.includes(quote.conversion.from) || !provider.outputs.some(output => output.asset === quote.conversion.to))
+      return "This provider no longer exchanges these two currencies.";
+    if (provider.version !== quote.providerVersion) return "Provider terms changed. Review a new quote.";
+    if (quote.marketError) return quote.marketError;
+    if (quote.recipientNet === "0") return "The exchange amount does not cover the fees.";
+    if (BigInt(quote.recipientNet ?? recipientAmount(quote.conversion)) < BigInt(quote.minimum))
+      return "Waiting for the amount after fees to reach your minimum.";
+    const available = provider.outputs.find(o => o.asset === quote.conversion.to)?.available ?? "0";
+    if (BigInt(available) < BigInt(quote.conversion.netOutput))
+      return "The provider has insufficient shared capacity for this amount.";
+    if (quote.pricing === "fixed" && !quote.fixedAccepted)
+      return "Waiting for the provider to accept this fixed price.";
+    return "";
+  }
+  private currentView(quote: ProviderQuote, provider: Provider): ProviderQuote {
+    const unavailableReason = this.availability(quote, provider);
+    return {
+      ...quote, unavailableReason,
+      termsKey: quote.marketError ? undefined : termsKey(quote),
+      canAcceptFixed: quote.providerOwn && quote.pricing === "fixed" && !quote.fixedAccepted
+        && !this.availability({ ...quote, fixedAccepted: true }, provider),
+      canReserve: quote.own && !unavailableReason,
+    };
+  }
   quote(actor: string, id: string): ProviderQuote {
     this.expire();
     const row = this.quoteRow(id),
@@ -379,32 +444,52 @@ export class Providers {
     if (row.actor !== actor && provider.actor !== actor)
       throw new NotFound("This quote belongs to another exchange.");
     const saved = JSON.parse(row.record) as ProviderQuote;
-    const available =
-      this.view(actor, provider).outputs.find(
-        (o) => o.asset === saved.conversion.to,
-      )?.available ?? "0";
     const unavailableReason =
       row.state === "quoted"
-        ? provider.state !== "open"
-          ? "The provider paused new requests."
-          : provider.version !== saved.providerVersion
-            ? "Provider terms changed. Request a new quote."
-            : BigInt(available) < BigInt(saved.conversion.netOutput)
-              ? "Shared capacity is no longer sufficient. Request another quote."
-              : ""
+        ? this.availability(saved, this.view(actor, provider))
         : row.state === "expired"
           ? "This quote expired. Request a fresh one."
           : "";
     return {
       ...saved,
       state: row.state,
+      expiresAt: row.expires,
       own: row.actor === actor,
       providerOwn: provider.actor === actor,
       unavailableReason,
       canReserve:
-        row.actor === actor && row.state === "quoted" && !unavailableReason,
+        row.actor === actor && row.state === "quoted" && !saved.pricing && !unavailableReason,
       canCancel: row.state === "quoted" || row.state === "held",
     };
+  }
+  async liveQuote(actor: string, id: string): Promise<ProviderQuote> {
+    let quote = this.quote(actor, id);
+    if (quote.state !== "quoted" || !quote.pricing) return quote;
+    if (quote.pricing === "market") {
+      const snapshot = await this.priceSnapshot();
+      // The user or the provider may have closed or reserved it during the network read.
+      quote = this.quote(actor, id);
+      if (quote.state !== "quoted") return quote;
+      const provider = this.get(actor, quote.provider);
+      quote = { ...quote, providerName: provider.name, providerVersion: provider.version };
+      const c = quote.conversion;
+      try {
+        if (!snapshot) throw new PriceUnavailable("Waiting for fresh market prices. Your quote will update automatically.");
+        const conversion = referenceConversion(snapshot, { from: c.from, to: c.to, amount: c.input, feeBps: provider.feeBps }, this.clock());
+        quote = { ...quote, conversion, recipientNet: recipientAmount(conversion), marketError: undefined };
+      } catch (error) {
+        if (!(error instanceof PriceUnavailable || error instanceof InputError)) throw error;
+        quote = { ...quote, marketError: error.message };
+      }
+    }
+    return this.currentView(quote, this.get(actor, quote.provider));
+  }
+  private async priceSnapshot() {
+    try {
+      return await this.prices.read();
+    } catch {
+      return null;
+    }
   }
   quotes(actor: string, provider?: string, offset = 0) {
     this.expire();
@@ -448,6 +533,15 @@ export class Providers {
         input.minimum == null || input.minimum === ""
           ? "0"
           : units(input.minimum, true);
+    const pricing = input.pricing;
+    if (pricing !== undefined && pricing !== "market" && pricing !== "fixed")
+      throw new InputError("Choose a market or fixed price.");
+    if (from === to) throw new InputError("Choose two different currencies.");
+    if (pricing !== "fixed" && input.fixedOutput != null && input.fixedOutput !== "")
+      throw new InputError("Choose a fixed price to enter an exact receive amount.");
+    const fixedOutput = pricing === "fixed" ? units(input.fixedOutput) : undefined;
+    if (fixedOutput && minimum !== "0")
+      throw new InputError("Choose a fixed amount or a market minimum.");
     const current = this.get(actor, id);
     if (current.own)
       throw new Denied("Use another participant to request a provider quote.");
@@ -455,7 +549,9 @@ export class Providers {
       throw new Conflict(
         "This provider IF changed or is paused. Refresh it first.",
       );
-    const prices = await this.prices.read();
+    if (!current.inputs.includes(from) || !current.outputs.some(o => o.asset === to))
+      throw new InputError("This currency branch is not offered.");
+    const prices = pricing === "fixed" ? null : await this.priceSnapshot();
     const saved = this.once(actor, "estimate", input, () => {
       const row = this.row(id);
       if (row.version !== version || row.state !== "open")
@@ -481,19 +577,25 @@ export class Providers {
         throw new Conflict(
           "Quote limit reached. Reuse your current quote or try again later.",
         );
-      const conversion = referenceConversion(
-        prices,
-        { from, to, amount, feeBps: provider.feeBps },
-        this.clock(),
-      );
-      const recipientNet =
-        BigInt(conversion.netOutput) - (to === "CKB" ? BigInt(FIT_FEE) : 0n);
-      if (recipientNet <= 0n || recipientNet < BigInt(minimum))
+      const branch = { from, to, amount, feeBps: provider.feeBps };
+      let marketError: string | undefined;
+      let conversion = proposedConversion(branch, fixedOutput);
+      if (pricing !== "fixed") {
+        try {
+          if (!prices) throw new PriceUnavailable("Waiting for fresh market prices. Your quote will update automatically.");
+          conversion = referenceConversion(prices, branch, this.clock());
+        } catch (error) {
+          if (pricing !== "market" || !(error instanceof PriceUnavailable)) throw error;
+          marketError = error.message;
+        }
+      }
+      const recipientNet = recipientAmount(conversion);
+      if (!pricing && (recipientNet === "0" || BigInt(recipientNet) < BigInt(minimum)))
         throw new Conflict(
           "The amount after the provider fee and any 10 CKB success fee is below the recipient minimum.",
         );
       if (
-        BigInt(conversion.netOutput) >
+        !pricing && BigInt(conversion.netOutput) >
         BigInt(provider.outputs.find((o) => o.asset === to)!.available)
       )
         throw new Conflict(
@@ -506,10 +608,14 @@ export class Providers {
         providerVersion: version,
         state: "quoted",
         conversion,
-        recipientNet: String(recipientNet),
+        pricing,
+        fixedOutput,
+        fixedAccepted: pricing === "fixed" ? false : undefined,
+        marketError,
+        recipientNet,
         minimum,
         created: new Date(this.clock()).toISOString(),
-        expiresAt: conversion.expiresAt,
+        expiresAt: pricing ? "" : conversion.expiresAt,
         own: true,
         providerOwn: false,
         settlementEnabled: false,
@@ -531,25 +637,64 @@ export class Providers {
         );
       return { id: quote.id };
     });
+    const quote = this.quote(actor, saved.id);
+    return quote.state === "quoted" && quote.pricing ? this.currentView(quote, this.get(actor, id)) : quote;
+  }
+  acceptFixed(actor: string, input: Input) {
+    const saved = this.once(actor, "accept-fixed", input, () => {
+      const quote = this.quote(actor, field(input.id, "quote"));
+      if (!quote.providerOwn) throw new Denied("Only this provider can accept a fixed price.");
+      if (quote.state !== "quoted" || quote.pricing !== "fixed")
+        throw new Conflict("This fixed price is no longer open.");
+      if (input.confirm !== true || !input.termsKey || input.termsKey !== termsKey(quote))
+        throw new Conflict("Review the exact fixed amounts before accepting.");
+      const accepted = { ...quote, fixedAccepted: true };
+      const reason = this.availability(accepted, this.get(actor, quote.provider));
+      if (reason) throw new Conflict(reason);
+      this.store.db.prepare("UPDATE provider_quotes SET record=json_set(record,'$.fixedAccepted',json('true')) WHERE id=?")
+        .run(quote.id);
+      return { id: quote.id };
+    });
     return this.quote(actor, saved.id);
   }
+  async reserveLive(actor: string, input: Input) {
+    const prior = this.existing(actor, "reserve", input);
+    if (prior.result) return this.quote(actor, prior.result.id);
+    const quote = this.quote(actor, field(input.id, "quote"));
+    if (!quote.own) throw new Denied("Only the requester can reserve this capacity.");
+    if (!quote.pricing || quote.state !== "quoted") return this.reserve(actor, input);
+    const displayed = await this.liveQuote(actor, quote.id);
+    return this.hold(actor, input, displayed);
+  }
   reserve(actor: string, input: Input) {
+    return this.hold(actor, input);
+  }
+  private hold(actor: string, input: Input, displayed?: ProviderQuote) {
     const saved = this.once(actor, "reserve", input, () => {
       const row = this.quoteRow(field(input.id, "quote")),
-        quote = this.quote(actor, row.id),
+        stored = this.quote(actor, row.id),
         provider = this.row(row.provider);
       if (row.actor !== actor)
         throw new Denied("Only the requester can reserve this capacity.");
-      if (quote.state === "held") return { id: row.id };
-      if (quote.state !== "quoted")
+      if (stored.state === "held") return { id: row.id };
+      if (stored.state !== "quoted")
         throw new Conflict(
           "This quote expired or was cancelled. Request a new one.",
         );
       if (
         provider.state !== "open" ||
-        provider.version !== quote.providerVersion
+        provider.version !== (displayed?.providerVersion ?? stored.providerVersion)
       )
         throw new Conflict("Provider terms changed. Request a fresh quote.");
+      const quote = displayed ?? stored;
+      if (stored.pricing) {
+        if (!displayed || !quote.termsKey || quote.termsKey !== input.termsKey)
+          throw new Conflict(quote.marketError || "The price changed. Review the latest amounts before reserving.");
+        if (stored.pricing === "market" && Date.parse(quote.conversion.expiresAt) <= this.clock())
+          throw new Conflict("Checking the latest market price. Review the refreshed amounts.");
+        const reason = this.availability(quote, this.view(actor, provider));
+        if (reason) throw new Conflict(reason);
+      }
       if (input.confirm !== true)
         throw new InputError(
           "Confirm this is a reservation of declared capacity, not funds.",
@@ -584,9 +729,9 @@ export class Providers {
         throw new Conflict(
           "Another request used this shared capacity. Request a fresh quote.",
         );
-      this.store.db
-        .prepare("UPDATE provider_quotes SET state='held' WHERE id=?")
-        .run(row.id);
+      const expiresAt = stored.pricing ? new Date(this.clock() + HOLD_MS).toISOString() : stored.expiresAt;
+      this.store.db.prepare("UPDATE provider_quotes SET state='held',expires=?,record=? WHERE id=?")
+        .run(expiresAt, JSON.stringify({ ...quote, expiresAt, termsKey: undefined }), row.id);
       return { id: row.id };
     });
     return this.quote(actor, saved.id);

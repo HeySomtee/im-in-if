@@ -4,6 +4,8 @@ The provider workflow starts as a persistent planning market: people publish cur
 
 ## Funded direct currency orders
 
+Choose **Currency exchange** for a two-person order. **Complete a room Fit** lets a provider supply the missing currency in a shared proposal. **Watch price** saves a private estimate and updates it with the market. A watch places no order and reserves no inventory.
+
 A direct order lets a customer and a provider exchange supported testnet currencies at different times. Before either person approves, review the exact assets, the total each wallet will send, the amount each will receive and the fee. The order names the hosted I’m In If peer as the escrow operator. Each participant authorizes their own funds. The browser wallet must connect to submit its hold and receive its payout. After the hold arrives, the trade page can close.
 
 1. In **Currencies**, select a provider and the currencies to exchange. A fixed order specifies the exact net payout. A market order requires a positive minimum. A market estimate can change until the provider accepts. Only a full fill at a fresh price from agreeing sources can proceed. The customer receives the full calculated payout when it is above their minimum.

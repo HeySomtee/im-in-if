@@ -1,5 +1,9 @@
 # Current handoff — December 15, 2026
 
+## Currency orders and private price watches
+
+The currency-only checkout accepts a fixed payout or a market order with a minimum after fees. A two-account browser run placed both kinds through the provider form, reopened each from the provider’s requests and verified that a third account could not read it. The market example waited below its floor. A private price watch held no inventory. Choosing **Complete a room Fit** kept the provider on the shared-proposal path. This check used the real application and controlled prices. Funded Fiber evidence is tracked separately. [Currency provider guide](PROVIDER_IFS.md)
+
 ## Wallet balances and the two-device exchange
 
 On 15 December, the hosted personal checkout recorded both payout proofs for the two-device exchange and both participant confirmations. Desktop received **0.000001 test cWBTC**, phone received **1 test CKB**, and the original approved **10 test CKB** fee was paid. The hosted peer reported one ready token channel for each wallet. Desktop could then send **0.000001 cWBTC** and receive zero, and phone could send zero and receive **0.000001 cWBTC**. These are Fiber channel balances. The [larger three-person filming target](../recordings/README.md#put-the-currency-exchange-inside-the-main-fit) is a separate take.

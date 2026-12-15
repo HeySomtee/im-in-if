@@ -7,15 +7,33 @@ import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
 import { WalletDialog } from "./WalletDialog";
 import { walletCapacity } from "./wallet-capacity";
-import { notify } from "./Feedback";
 import "./personal-checkout.css";
 
 export type PersonalLeg = PersonalCheckoutView["legs"][number];
 export interface CheckoutWallet {
+  nodeId: string;
   invoice(leg: PersonalLeg): Promise<string>;
   pay(leg: PersonalLeg): Promise<{ proof?: string; message: string }>;
   receipt(leg: PersonalLeg): Promise<string>;
   received(leg: PersonalLeg): Promise<boolean>;
+}
+function isLocalInvoice(leg: PersonalLeg, wallet: CheckoutWallet) {
+  return !!leg.receivingNode && leg.receivingNode === wallet.nodeId.toLowerCase().replace(/^0x/, "");
+}
+
+function checkoutError(error: unknown) {
+  const detail = error instanceof Error ? error.message : String(error);
+  if (/max outbound liquidity|insufficient balance.*route/i.test(detail))
+    return "This wallet has too little available to send on one channel. Check Can send for this currency.";
+  if (/invoice does not support hop hints/i.test(detail))
+    return "Fiber rejected the routing request for this invoice. Keep the original payment record and check its receipt.";
+  if (/payment failed/i.test(detail) && /no path found|failed to build route/i.test(detail))
+    return "The original payment failed. Fiber found no zero-fee route to the receiving wallet. Once that wallet is reachable, review this same invoice to retry.";
+  if (/no path found|could not (?:build|route)|failed to build route/i.test(detail))
+    return "Fiber couldn’t find a zero-fee route to this invoice. Check the original payment receipt before retrying. The receiving wallet must be reachable even when both channel balances are sufficient.";
+  if (/ErrorObject|ServerError\(-?\d+\)|\[object Object\]/.test(detail))
+    return "Fiber couldn’t complete the wallet request. Check the original payment record before trying again.";
+  return detail || "Unable to complete this wallet action.";
 }
 const statuses: Record<string, string> = {
   waiting: "Awaiting invoice",
@@ -53,10 +71,9 @@ export function PersonalCheckout({
   );
   const view = remote.data;
   const [pending, setPending] = useState(""),
-    [error, setError] = useState(""),
+    [error, setError] = useState<{ key: string; message: string } | null>(null),
     [notice, setNotice] = useState("");
   const [release, setRelease] = useState(false);
-  const [failedLeg, setFailedLeg] = useState("");
   const [handover, setHandover] = useState(false);
   const actionLock = useRef(false);
   const heading = useId();
@@ -74,8 +91,7 @@ export function PersonalCheckout({
     for (const leg of view.legs) {
       const prepare =
         leg.state === "waiting" &&
-        ((leg.recipient && leg.kind === "payout") ||
-          (leg.payer && leg.kind === "protocol-fee"));
+        leg.payer && leg.kind === "protocol-fee";
       const check =
         leg.payer &&
         leg.kind === "payout" &&
@@ -99,13 +115,7 @@ export function PersonalCheckout({
           const proof = await wallet.receipt(leg).catch(() => null);
           if (!proof) return;
           await api("checkout/proof", { ...base, hash: leg.hash, proof });
-        } else if (leg.kind === "protocol-fee")
-          await api("checkout/hold", base);
-        else
-          await api("checkout/invoice", {
-            ...base,
-            invoice: await wallet.invoice(leg),
-          });
+        } else await api("checkout/hold", base);
         remote.refresh();
       })()
         .catch(() => {
@@ -135,23 +145,13 @@ export function PersonalCheckout({
     if (actionLock.current) return;
     actionLock.current = true;
     setPending(key);
-    setFailedLeg("");
-    setError("");
+    setError(null);
     setNotice("");
     try {
       const message = await work();
       setNotice(message);
-      notify(message, "success");
     } catch (e) {
-      const detail = e instanceof Error ? e.message : String(e);
-      const message = /no path found/i.test(detail)
-        ? "Fiber could not find a route to the recipient. Check the sending and receiving channels, then review the same payment again."
-        : /max outbound liquidity|insufficient balance.*route/i.test(detail)
-          ? "Your ready channel has too little outgoing capacity for this payment."
-          : detail || "Unable to complete this wallet action.";
-      setError(message);
-      setFailedLeg(key);
-      notify(message, "error");
+      setError({ key, message: checkoutError(e) });
     } finally {
       actionLock.current = false;
       setPending("");
@@ -162,7 +162,6 @@ export function PersonalCheckout({
     return api("checkout/" + path, { agreement: agreementId, ...fields });
   }
   const active = view?.state === "active";
-  const routeIssue = /route|channel|capacity|liquidity/i.test(error) && view?.legs.find(leg => leg.key === failedLeg && leg.payer);
   const outgoing = new Map<
     string,
     { amount: number; asset: PersonalLeg["asset"] }
@@ -192,7 +191,7 @@ export function PersonalCheckout({
               assetAmount(feeShare.amount, feeShare.asset) +
               " from your Fiber wallet before sending the payout."
             : awaiting?.recipient
-              ? "Open your payment wallet so the payer can send what you’re owed."
+              ? "Choose where to receive your payout below."
               : awaiting
                 ? "Waiting for " + awaiting.to + " to supply a receiving invoice."
                 : "Check your transfer below. Each payment uses the payer’s own testnet funds.";
@@ -210,15 +209,11 @@ export function PersonalCheckout({
       {remote.error && (
         <ErrorNotice message={remote.error} retry={remote.refresh} />
       )}
-      {error && (
+      {error && !view?.legs.some(leg => leg.key === error.key) && (
         <p role="alert" className="personal-error">
-          {error}
+          {error.message}
         </p>
       )}
-      {routeIssue && onSetupChannel && <div className="checkout-capacity-note">
-        <p>Check your outgoing {routeIssue.asset.label} capacity. If it covers the payment, ask the recipient to check their incoming capacity and keep their wallet online.</p>
-        <Action onClick={() => onSetupChannel(routeIssue.asset, "send")}>Check outgoing channel</Action>
-      </div>}
       {pending && <p className="personal-inflight" role="status">Checking with your wallet and Fiber…</p>}
       {notice && (
         <p role="status" className="personal-notice">
@@ -262,7 +257,7 @@ export function PersonalCheckout({
               trying again.
             </p>
           ) : null}
-          {!inWallet && (active || view.state === "collecting") && (
+          {!inWallet && outgoing.size > 0 && (active || view.state === "collecting") && (
             <a className="ui-action ui-primary" href={walletLink(agreementId)}>
               Open my payment wallet
             </a>
@@ -277,6 +272,7 @@ export function PersonalCheckout({
               .map((leg) => (
                 <li key={leg.key}>
                   <CheckoutLeg
+                    error={error?.key === leg.key ? error.message : ""}
                     {...{
                       leg,
                       wallet, channels, onSetupChannel,
@@ -301,7 +297,7 @@ export function PersonalCheckout({
               {!view.confirmed && view.payoutsComplete && <>
                 <Action primary disabled={busy || !view.holdsReady} onClick={() => setHandover(true)}>Review completion</Action>
                 {handover && <WalletDialog title="Confirm your exchange" onClose={() => setHandover(false)}>
-                <p>Check the payments and any physical items you agreed to exchange. {view.fee ? "Once everyone confirms, the treasury collects the reserved success fee." : "Once everyone confirms, the exchange is complete."}</p>
+                <p>Check the receipt in the wallet that received each payout and any physical items you agreed to exchange. {view.fee ? "Once everyone confirms, the treasury collects the reserved success fee." : "Once everyone confirms, the exchange is complete."}</p>
                 <Action
                   primary
                   disabled={busy || !view.holdsReady || !view.payoutsComplete}
@@ -310,7 +306,7 @@ export function PersonalCheckout({
                       setHandover(false);
                       if (wallet)
                         for (const leg of view.legs.filter(
-                          (l) => l.recipient && l.kind === "payout",
+                          (l) => l.recipient && l.kind === "payout" && (!l.receivingNode || isLocalInvoice(l, wallet)),
                         )) {
                           if (!(await wallet.received(leg)))
                             throw Error(
@@ -368,6 +364,7 @@ export function PersonalCheckout({
 }
 type LegProps = {
   leg: PersonalLeg;
+  error: string;
   wallet?: CheckoutWallet;
   channels?: readonly Channel[];
   onSetupChannel?: Props["onSetupChannel"];
@@ -377,7 +374,7 @@ type LegProps = {
   post: (path: string, fields?: object) => Promise<unknown>;
   run: (key: string, work: () => Promise<string>) => Promise<void>;
 };
-function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view, post, run }: LegProps) {
+function CheckoutLeg({ leg, error, wallet, channels, onSetupChannel, busy, active, view, post, run }: LegProps) {
   const fee = leg.kind === "protocol-fee",
     title = fee
       ? "Success fee"
@@ -389,13 +386,17 @@ function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view
   const [invoice, setInvoice] = useState(""),
     [proof, setProof] = useState(""),
     [reviewedHash, setReviewedHash] = useState<string | null>(null);
+  const [externalEntry, setExternalEntry] = useState(false);
+  const [editingInvoice, setEditingInvoice] = useState(false);
+  const receiveForm = useId();
   const formatted = assetAmount(leg.amount, leg.asset);
   const capacity = channels ? walletCapacity(channels, leg.asset) : null;
   const direction = leg.payer ? "send" : "receive";
   const available = capacity && (leg.payer ? capacity.largestOutgoing : capacity.largestIncoming);
   const short = available !== null && available < BigInt(leg.amount);
   const relevant = (leg.payer || leg.recipient) && !["held", "paid", "proven"].includes(leg.state);
-  const needsCapacity = active && !!wallet && short && relevant;
+  const needsCapacity = active && !!wallet && short && relevant &&
+    (leg.payer || (!externalEntry && (!leg.hash || isLocalInvoice(leg, wallet))));
   const setup = () => { setReviewedHash(null); onSetupChannel?.(leg.asset, direction); };
   const crossCurrency = !fee && view.legs.some(
     (other) => other.kind === "payout" && other.asset.resource !== leg.asset.resource,
@@ -407,7 +408,8 @@ function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view
     !fee &&
     active &&
     !leg.disclosed &&
-    (leg.state === "waiting" || expired);
+    (leg.state === "waiting" || leg.state === "open" || leg.state === "expired");
+  const showChoice = canReceive && (!leg.hash || expired || editingInvoice);
   const canReserve =
     allowed &&
     fee &&
@@ -424,7 +426,9 @@ function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view
   async function register(value: string) {
     await post("invoice", { leg: leg.key, invoice: value.trim() });
     setInvoice("");
-    return "Receiving invoice attached.";
+    setExternalEntry(false);
+    setEditingInvoice(false);
+    return "Receiving invoice saved.";
   }
   async function submitProof(value: string) {
     await post("proof", { leg: leg.key, hash: leg.hash, proof: value.trim() });
@@ -447,6 +451,7 @@ function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view
           ? "Invoice expired"
           : statuses[leg.state] || leg.state}
       </span>
+      {error && <p role="alert" className="personal-error">{error}</p>}
       {needsCapacity && onSetupChannel && <div className="checkout-capacity-note">
         <span>{capacity?.ready ? "Available to " + direction + " on one channel" : "Ready channel capacity"} · {assetAmount(available!.toString(), leg.asset)}. This transfer needs {formatted}.</span>
         <Action onClick={setup}>{direction === "send" ? "Set up outgoing capacity" : "Arrange incoming capacity"}</Action>
@@ -464,16 +469,44 @@ function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view
           Prepare fee reservation
         </Action>
       )}
-      {canReceive && wallet && (
-        <Action
-          disabled={busy}
-          onClick={() =>
-            execute(async () => register(await wallet.invoice(leg)))
-          }
-        >
-          Create my receiving invoice
-        </Action>
+      {active && leg.recipient && !fee && leg.state === "open" && !expired && !showChoice && (
+        <div className="receiving-instructions">
+          <p>{wallet && isLocalInvoice(leg, wallet)
+            ? "On a phone, keep this wallet tab in front until the payment arrives. Switching apps can pause it."
+            : "Your invoice is saved. You can leave this trade while the wallet that issued the invoice stays online."}</p>
+          {!wallet && <a href={walletLink(view.id)}>Reopen wallet if receiving in this browser</a>}
+          {canReceive && <Action disabled={busy} onClick={() => setEditingInvoice(true)}>Change receiving wallet</Action>}
+        </div>
       )}
+      {showChoice && <div className="receiving-options">
+        {editingInvoice && <p>The current invoice stays in use until you save its replacement.</p>}
+        <div className="receiving-actions">
+          {wallet ? (
+            <Action primary disabled={busy} onClick={() => execute(async () => register(await wallet.invoice(leg)))}>
+              Receive in this browser
+            </Action>
+          ) : <a className="ui-action ui-primary" href={walletLink(view.id)}>Use my in-app wallet</a>}
+          <Action aria-expanded={externalEntry} aria-controls={receiveForm} disabled={busy}
+            onClick={() => setExternalEntry(!externalEntry)}>Use an always-on Fiber wallet</Action>
+          {editingInvoice && <Action disabled={busy} onClick={() => { setEditingInvoice(false); setExternalEntry(false); }}>Keep current invoice</Action>}
+        </div>
+        {externalEntry ? <form id={receiveForm} onSubmit={event => {
+          event.preventDefault();
+          execute(() => register(invoice));
+        }}>
+          <p>Your Fiber node must keep running when you close this app. Create a signed testnet invoice for {formatted} using SHA-256 and this exact description.</p>
+          <code>{leg.reference}</code>
+          <Action disabled={busy} onClick={() => execute(async () => {
+            await navigator.clipboard.writeText(leg.reference);
+            return "Invoice description copied.";
+          })}>Copy description</Action>
+          <label>Receiving invoice
+            <textarea required autoComplete="off" spellCheck={false} maxLength={8192}
+              value={invoice} onChange={e => setInvoice(e.target.value)} />
+          </label>
+          <Action primary type="submit" disabled={busy || !invoice.trim()}>Attach receiving invoice</Action>
+        </form> : <p>The in-app wallet runs in this browser. An always-on Fiber wallet can receive after you close the app.</p>}
+      </div>}
       {leg.payable && leg.payer && wallet && (
         <div>
           {!reviewedHash || reviewedHash !== leg.hash ? (
@@ -528,36 +561,9 @@ function CheckoutLeg({ leg, wallet, channels, onSetupChannel, busy, active, view
           Check my payment receipt
         </Action>
       )}
-      {allowed && (canReceive || leg.payable || canProve) && (
+      {allowed && (leg.payable || canProve) && (
         <details>
           <summary>Use another Fiber wallet</summary>
-          {canReceive && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                execute(() => register(invoice));
-              }}
-            >
-              <p>
-                Create a signed Fiber testnet invoice for {formatted} with
-                SHA-256 and this exact description.
-              </p>
-              <code>{leg.reference}</code>
-              <label>
-                Receiving invoice
-                <textarea
-                  required
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={invoice}
-                  onChange={(e) => setInvoice(e.target.value)}
-                />
-              </label>
-              <Action type="submit" disabled={busy || !invoice.trim()}>
-                Attach receiving invoice
-              </Action>
-            </form>
-          )}
           {leg.payable && !leg.invoice && (
             <Action
               disabled={busy}

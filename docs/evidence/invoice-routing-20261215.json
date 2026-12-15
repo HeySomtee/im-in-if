@@ -1,0 +1,66 @@
+{
+  "observedOn": "2026-12-15",
+  "network": "public CKB testnet",
+  "runtime": "native Fiber v0.11.0-rc1",
+  "environment": "Three previously funded disposable QA nodes. Each native RPC endpoint was bound to loopback. Each node's chain, public identity and version were checked at startup.",
+  "scope": "Simulation of routing with newly signed SHA-256 recipient invoices against existing channels. Every send_payment and send_payment_with_router request set dry_run to true.",
+  "ckbTopology": {
+    "path": ["disposable sender", "disposable forwarding peer", "disposable recipient"],
+    "sendableOnFirstEdgeCKB": 25,
+    "sendableOnSecondEdgeCKB": 110,
+    "payoutCKB": 1,
+    "forwardingFee": 0
+  },
+  "observations": [
+    {
+      "case": "Previously issued invoice format with a last-hop hint",
+      "signedFeatureAttribute": { "feature": [] },
+      "method": "send_payment",
+      "result": "InvalidParameter: Failed to validate payment request: invoice does not support hop hints"
+    },
+    {
+      "case": "New invoice explicitly permits the peer's last-hop hint",
+      "newInvoiceOption": { "allow_trampoline_routing": true },
+      "signedFeatureAttribute": { "feature": ["TRAMPOLINE_ROUTING_OPTIONAL"] },
+      "signedFinalExpiryDelta": "0x927c00",
+      "method": "send_payment",
+      "arguments": {
+        "invoice": "original signed invoice",
+        "max_fee_amount": "0x0",
+        "max_parts": "0x1",
+        "dry_run": true,
+        "hop_hints": "one verified peer-to-recipient zero-fee CKB channel",
+        "trampoline_hops": "omitted"
+      },
+      "result": "Created",
+      "estimatedFee": "0x0",
+      "originalPaymentHashMatched": true,
+      "successfulRepetitions": 2
+    },
+    {
+      "case": "Legacy signed CKB invoice on an explicit two-hop path",
+      "method": "send_payment_with_router",
+      "result": "NoPathFound in the payer's graph with graph sync disabled. Repeated attempts for 64 seconds with graph sync enabled on all three local nodes also returned NoPathFound."
+    },
+    {
+      "case": "Legacy signed CKB invoice on one visible direct edge",
+      "method": "send_payment_with_router",
+      "result": "Created, fee 0x0 on repeated runs. A later run immediately after node startup returned NoPathFound. The explicit router still depends on channel graph availability."
+    },
+    {
+      "case": "One base unit of test cWBTC on its existing single direct token channel",
+      "method": "send_payment_with_router",
+      "result": "Created, fee 0x0",
+      "originalPaymentHashMatched": true
+    }
+  ],
+  "afterEachSimulation": {
+    "get_payment": "No payment record for that invoice hash",
+    "get_invoice": "Open"
+  },
+  "newPaymentsSubmitted": 0,
+  "fundsMoved": 0,
+  "onChainTransactionsSubmitted": 0,
+  "productionAccountsUsed": 0,
+  "scopeLimit": "No claim about funds settling, the user's payer/recipient graph, the browser wallet completing the same flow, or an offline browser node receiving payment."
+}

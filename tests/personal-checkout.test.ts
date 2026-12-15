@@ -192,6 +192,8 @@ test("the buyer supplies 1,210, Jules receives 1,200, and a held 10 is collected
     payout.key,
     invoice.invoice_address,
   );
+  assert.equal((await checkout.snapshot("jules", id)).legs.find(l => l.key === payout.key)?.receivingNode, userKey.toLowerCase().replace(/^0x/, ""));
+  assert.equal((await checkout.snapshot("buyer", id)).legs.find(l => l.key === payout.key)?.receivingNode, null);
   assert.equal(
     (await checkout.snapshot("buyer", id)).legs.find(
       (l) => l.key === payout.key,

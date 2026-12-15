@@ -14,6 +14,8 @@ Use the same notebook and pen accounts from the [barter walkthrough](E2E_GUIDE.m
 | Wallet sign-in | In the active account, open **Account → Wallet sign-in → Choose a wallet**. Try JoyID or UTXO Global on testnet. Sign the account-link message. In a fresh browser, use **Sign in with a linked wallet** and the same wallet. The original offers should return. Try the other wallet with the other account. Write down which real wallet prompts you personally completed. |
 | Recovery and phone | If you use a recovery key, save and activate it privately first. Sign in on your phone with that key. Your posted offers, agreements and rooms should return. Unpublished drafts stay in their original browser. Try the board scroll, search focus, checkboxes and tap targets. You only need to revisit the relevant screen. |
 
+To check receiving while away, open **You receive → Use an always-on Fiber wallet** in a fresh trade and attach an invoice from a Fiber wallet that stays online independently of the phone. Close the seller’s app. The buyer checks the amount, pays once and checks the original receipt. Later, the seller checks the incoming receipt in the wallet that issued the invoice, returns to the saved trade and confirms handover. [Receiving setup](WALLETS.md#receive-while-the-app-is-closed)
+
 The newest [customer checkout evidence](evidence/customer-checkout-20261214.json) contains the five public-testnet payment hashes for the paid ticket and the CKB/cWBTC exchange. Those receipts belong to the isolated engineering rehearsal. Your hosted trade will have different hashes.
 
 For each issue, record the screen, what you tried, what you expected and what happened. Keep invitations, recovery keys, wallet secrets and payment authorizations outside the report.

@@ -33,6 +33,8 @@ Funds outside a channel can be withdrawn through **Withdraw on-chain funds**. Ne
 
 ## Local protection and recovery
 
+The in-app wallet runs while this browser is active. See [Receive while the app is closed](#receive-while-the-app-is-closed) for a wallet that runs independently.
+
 Automatic preparation generates two independent secp256k1 keys and encrypts them with an account-bound, nonextractable AES key in IndexedDB. This is browser-local storage, not an OS keystore or passkey. Site scripts can use the key; it does not protect against compromised same-origin code or browser access. It adds no server custody. Atomic insertion preserves the existing identity across simultaneous tabs and never replaces a legacy passphrase-encrypted record.
 
 **Back up deposit key** downloads an encrypted recovery file. New wallets ask for a **Recovery-file password** of at least 12 characters; existing wallets use their original passphrase. Keep the file and password separately. It restores only the on-chain deposit key, not live Fiber channel state. Keep the original browser profile while channels are open. Signing into the same app account on another device does not restore its browser wallet.
@@ -42,6 +44,14 @@ For uncertain payments, reopen the original Fit and choose **Check my payment re
 ## Account access
 
 The separate [account flow](ACCOUNTS.md) uses explicit link/sign-in messages to restore the same persisted account. It reuses the CCC chooser but does not reuse ownership-proof challenges. A linked wallet may be removed with the saved recovery key; removal revokes other sessions. Signing an account message does not authorize a payment or fund a channel.
+
+## Receive while the app is closed
+
+Under **You receive** in the agreed trade, choose **Use an always-on Fiber wallet** if you control a testnet Fiber node or wallet that stays online independently of this device. Use **Copy description** and generate a signed SHA-256 invoice in that wallet for the exact amount and asset shown. Paste it and choose **Attach receiving invoice**. The payer can use this invoice until it expires. Keep that receiving node online with sufficient incoming channel capacity. You can close I’m In If and return to the agreement later to check the payout and confirm the handover.
+
+**Use my in-app wallet → Receive in this browser** creates an invoice on this device. On a phone, keep the wallet tab in the foreground while the buyer pays. Switching apps or tabs can pause the wallet even if the screen stays on. Closing the wallet stops its node. Once the receipt arrives, you can return later for handover. **Change receiving wallet** is available until the invoice is released to the payer. After release, both participants use the original payment record and the existing expiry recovery flow.
+
+For a shop or currency provider that wants to receive while the phone is away, set up one independently operated testnet Fiber wallet on an always-on computer or server. Keep its keys private and its channel database on persistent storage. Connect it to a reachable peer and arrange enough incoming capacity for each asset you accept. Reuse ready channels across sales while capacity lasts, and issue a new invoice for each agreed payout. Ordinary sellers can use the built-in wallet without setting up a server. [Fiber node setup](https://www.fiber.world/docs/quick-start/run-a-node)
 
 ## Dependencies
 

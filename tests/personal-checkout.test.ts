@@ -9,6 +9,7 @@ import { nativeCkb, scriptBytes, tokenAsset } from "../src/payments/assets.ts";
 import type { FiberAsset } from "../src/payments/assets.ts";
 import type {
   FiberAdapter,
+  Channel,
   Wallet,
   Invoice,
   Payment,
@@ -163,6 +164,54 @@ function setup(other = "laptop", tokenOnly = false) {
     cfg,
   };
 }
+test("either party can inspect the signed payout and peer without disclosing, reserving, sending or proving anything", async (t) => {
+  const { store, network, id, checkout } = setup();
+  t.after(() => store.db.close());
+  const initial = await checkout.snapshot("buyer", id);
+  const payout = initial.legs.find(leg => leg.kind === "payout")!;
+  const hash = digest("0x" + "11".repeat(32));
+  const invoice = network.issue(hash, payout.amount, userKey, payout.reference);
+  await checkout.registerInvoice("jules", id, payout.key, invoice.invoice_address);
+  const channel: Channel = {
+    channel_id: "0x" + "23".repeat(32),
+    pubkey: userKey, funding_udt_type_script: null, state: {state_name:"ChannelReady"}, enabled:true,
+    local_balance: "0x" + payout.amount.toString(16), remote_balance:"0x0", offered_tlc_balance:"0x0",
+    channel_outpoint:"0x" + "11".repeat(36), tlc_expiry_delta:"0x927c00", tlc_fee_proportional_millionths:"0x0",
+  };
+  let connected = true, reads = 0;
+  Object.assign(network, {
+    channels: async () => { reads++; if (network.offline) throw Error("Offline"); return [channel]; },
+    isPeerConnected: async (_peer: Wallet, key: string) => { assert.equal(key, userKey); return connected; },
+  });
+  const check = (actor: string) => checkout.inspectPayoutRoute(actor, id, payout.key, hash);
+  await assert.rejects(check("other"), Denied);
+  await assert.rejects(checkout.inspectPayoutRoute("buyer", id, initial.legs.find(l => l.kind === "protocol-fee")!.key, hash), Denied);
+  await assert.rejects(checkout.inspectPayoutRoute("buyer", id, payout.key, digest("0x12")), /changed/);
+  assert.equal(reads, 0);
+  const first = await check("buyer");
+  assert.deepEqual(first, { hash, expiresAt:new Date(Number(BigInt(invoice.invoice.data.timestamp)) + 3600_000).toISOString(), acceptsHints:false, peerStatus:"ready" });
+  invoice.invoice.data.attrs.push({ feature:["TRAMPOLINE_ROUTING_OPTIONAL"] });
+  assert.equal((await check("jules")).acceptsHints, true);
+  connected = false;
+  assert.equal((await check("buyer")).peerStatus, "disconnected");
+  connected = true;
+  channel.offered_tlc_balance = "0x1";
+  assert.equal((await check("buyer")).peerStatus, "insufficient");
+  channel.offered_tlc_balance = "0x0";
+  channel.tlc_fee_proportional_millionths = "0x1";
+  assert.equal((await check("buyer")).peerStatus, "insufficient");
+  channel.funding_udt_type_script = token.typeScript!;
+  assert.equal((await check("buyer")).peerStatus, "no-channel");
+  network.offline = true;
+  assert.equal((await check("jules")).peerStatus, "unavailable");
+  const unchanged = store.db.prepare("SELECT state,disclosed,verified FROM checkout_invoices WHERE hash=?").get(hash);
+  assert.deepEqual({ ...unchanged }, {state:"open", disclosed:0, verified:null});
+  assert.equal(network.holdCount + network.charges + network.cancelled, 0);
+  const beforeExpiry = reads;
+  store.db.prepare("UPDATE checkout_invoices SET expires=1 WHERE hash=?").run(hash);
+  assert.equal((await check("buyer")).peerStatus, "expired");
+  assert.equal(reads, beforeExpiry);
+});
 test("the buyer supplies 1,210, Jules receives 1,200, and a held 10 is collected once after both confirm", async (t) => {
   const { store, network, checkout, id, service, cfg } = setup();
   t.after(() => store.db.close());

@@ -9,7 +9,7 @@ import { Conflict, Denied, Store } from "../server/store.ts";
 import type { Agreement } from "../server/store.ts";
 import { scriptBytes, type FiberAsset } from "./assets.ts";
 import { invoiceAllowsRouteHints, invoiceExpiry, normalizePubkey, verifyInvoice } from "./rpc.ts";
-import type { FiberAdapter, Invoice, Wallet } from "./rpc.ts";
+import type { Channel, FiberAdapter, Invoice, Wallet } from "./rpc.ts";
 import { paymentHash } from "./observe.ts";
 
 type Row = {
@@ -25,6 +25,25 @@ type Row = {
   verified: string | null;
 };
 type Run = "active" | "collecting" | "complete" | "cancelling" | "cancelled";
+export type PayoutRouteCheck = {
+  hash: string;
+  expiresAt: string;
+  acceptsHints: boolean | null;
+  peerStatus: "ready" | "disconnected" | "no-channel" | "insufficient" | "unavailable" | "expired";
+};
+
+function readyReceivingChannel(channel: Channel, pubkey: string, asset: FiberAsset) {
+  const script = channel.funding_udt_type_script;
+  return normalizePubkey(channel.pubkey) === pubkey && channel.state.state_name === "ChannelReady" &&
+    channel.enabled && (script ? scriptBytes(script) : null) === (asset.typeScript ? scriptBytes(asset.typeScript) : null);
+}
+
+function canForwardPayout(channel: Channel, quantity: number): channel is Channel & { channel_outpoint: string; tlc_expiry_delta: string } {
+  return channel.tlc_fee_proportional_millionths === "0x0" &&
+    !!channel.channel_outpoint && /^0x[0-9a-f]{72}$/i.test(channel.channel_outpoint) &&
+    !!channel.tlc_expiry_delta && /^0x[0-9a-f]+$/i.test(channel.tlc_expiry_delta) &&
+    BigInt(channel.local_balance) - BigInt(channel.offered_tlc_balance) >= BigInt(quantity);
+}
 const hashBytes = (bytes: Buffer | string) =>
   "0x" + createHash("sha256").update(bytes).digest("hex");
 function invoiceReference(agreement: string, leg: string) {
@@ -364,24 +383,44 @@ export class PersonalPayments {
       this.setObserved(row, { ...created, status: created.status ?? "Open" });
     });
   }
+  async inspectPayoutRoute(actor: string, id: string, key: string, hash: string): Promise<PayoutRouteCheck> {
+    return this.exclusive(id, async () => {
+      const leg = this.legs(this.agreement(id, actor)).find(item => item.key === key);
+      if (leg?.kind !== "payout" || (leg.payer !== actor && leg.receiver !== actor))
+        throw new Denied("Only the payer and recipient can check this payout.");
+      const row = this.row(id, key);
+      if (this.state(id) !== "active" || !row?.invoice || row.state !== "open" || row.hash !== hash)
+        throw new Conflict("This payout changed. Reopen the current payment record.");
+      const result: PayoutRouteCheck = { hash, expiresAt: new Date(row.expires).toISOString(), acceptsHints: null, peerStatus: "unavailable" };
+      if (row.expires <= Date.now()) return { ...result, peerStatus: "expired" };
+      const peer = this.node();
+      const parsed = await this.fiber.parse(peer, row.invoice).catch(() => null);
+      if (!parsed) return result;
+      const recipient = normalizePubkey(row.pubkey);
+      if (!parsed.invoice.signature || invoiceExpiry(parsed.invoice) !== row.expires)
+        throw new Conflict("The stored invoice could not be verified. Keep the original payment record.");
+      verifyInvoice(parsed.invoice, { hash, amount: leg.quantity, asset: leg.asset, recipient: { ...peer, pubkey: recipient } }, true);
+      result.acceptsHints = invoiceAllowsRouteHints(parsed.invoice);
+      if (!this.fiber.channels || !this.fiber.isPeerConnected) return result;
+      const network = await Promise.all([
+        this.fiber.channels(peer), this.fiber.isPeerConnected(peer, recipient),
+      ]).catch(() => null);
+      if (row.expires <= Date.now()) return { ...result, peerStatus: "expired" };
+      if (!network) return result;
+      const [channels, connected] = network;
+      const ready = channels.filter(c => readyReceivingChannel(c, recipient, leg.asset));
+      if (!ready.length) result.peerStatus = "no-channel";
+      else if (!connected) result.peerStatus = "disconnected";
+      else result.peerStatus = ready.some(c => canForwardPayout(c, leg.quantity)) ? "ready" : "insufficient";
+      return result;
+    });
+  }
   private async payoutRouteHint(row: Row, asset: FiberAsset, quantity: number) {
     const peer = this.node();
     const pubkey = normalizePubkey(row.pubkey);
     const channels = await this.fiber.channels?.(peer);
-    const script = asset.typeScript ? scriptBytes(asset.typeScript) : null;
     for (const channel of channels ?? []) {
-      if (
-        normalizePubkey(channel.pubkey) !== pubkey ||
-        channel.state.state_name !== "ChannelReady" ||
-        !channel.enabled ||
-        channel.tlc_fee_proportional_millionths !== "0x0" ||
-        !channel.channel_outpoint ||
-        !/^0x[0-9a-f]{72}$/i.test(channel.channel_outpoint) ||
-        !channel.tlc_expiry_delta ||
-        !/^0x[0-9a-f]+$/i.test(channel.tlc_expiry_delta) ||
-        (channel.funding_udt_type_script ? scriptBytes(channel.funding_udt_type_script) : null) !== script ||
-        BigInt(channel.local_balance) - BigInt(channel.offered_tlc_balance) < BigInt(quantity)
-      ) continue;
+      if (!readyReceivingChannel(channel, pubkey, asset) || !canForwardPayout(channel, quantity)) continue;
 
       const parsed = await this.fiber.parse(peer, row.invoice!);
       // In v0.11 the signed minimum defaults to 24 hours when the attribute is absent.

@@ -367,6 +367,9 @@
 .payment-review-value span,.checkout-capacity-note span { color:#c3d0d3; }
 .checkout-capacity-note { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; font-size:12px; }
 .personal-inflight, .wallet-feedback { color:#c3e4df; }
+.payout-route-check { display:grid; justify-items:start; min-width:0; }
+.payout-route-result:not(:empty) { display:grid; gap:6px; margin-block:8px 4px; max-width:60ch; }
+.payout-route-result p { margin:0; }
 .compact-preview .embedded-checkout { max-width: none; gap:12px; }
 .embedded-checkout .personal-total { padding:9px 0; }
 .embedded-checkout .personal-legs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:8px 16px; }

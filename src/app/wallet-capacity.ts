@@ -1,14 +1,7 @@
 import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
+import { matchesAssetScript } from "../payments/channel-state.ts";
 
-export function matchesAssetScript(script: Channel["funding_udt_type_script"] | null, type: FiberAsset["typeScript"]) {
-  return type
-    ? !!script &&
-        script.code_hash.toLowerCase() === type.code_hash.toLowerCase() &&
-        script.hash_type === type.hash_type &&
-        script.args.toLowerCase() === type.args.toLowerCase()
-    : !script;
-}
 export function channelUsesAsset(channel: Channel, asset: FiberAsset) {
   return matchesAssetScript(channel.funding_udt_type_script, asset.typeScript);
 }

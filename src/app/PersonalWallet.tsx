@@ -1,6 +1,6 @@
 import { WalletDialog } from "./WalletDialog";
 import { notify } from "./Feedback";
-import { assetChannels, channelStage, matchesAssetScript, walletCapacity } from "./wallet-capacity";
+import { assetChannels, channelStage, walletCapacity } from "./wallet-capacity";
 import { cwbtcTypeScript } from "../../scripts/personal-peer-config";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Action } from "../design/system";
@@ -13,12 +13,12 @@ import {
   type Peer,
 } from "./browser-fiber";
 import { preparePaymentWallet } from "./payment-wallet-setup";
-import { walletMode, walletRecord } from "./wallet-vault";
+import { walletMode } from "./wallet-vault";
 import { AppShell, api, establishSession, safeReturnHash } from "./navigation";
 import { humanUnits } from "../market/units";
 import { watchTrades } from "./live";
 import type { Channel } from "@nervosnetwork/fiber-js";
-import { isUnsignedCkbRequest } from "./channel-request";
+import { isUnsignedChannelRequest, matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
 
 type Network = { actor: string; assets: FiberAsset[]; peer: Peer | null };
 const symbolOf = (a: FiberAsset) => a.symbol === "CWBTC" ? "cWBTC" : a.symbol;
@@ -32,8 +32,7 @@ export default function PersonalWallet() {
     fit = params.get("fit"),
     back = safeReturnHash(params.get("back")) || "#me";
   const [balances, setBalances] = useState<Record<string, string | null>>({}),
-    [balanceRead, setBalanceRead] = useState(0),
-    [pendingRef, setPendingRef] = useState("");
+    [balanceRead, setBalanceRead] = useState(0);
   const [submitted, setSubmitted] = useState<{ id: string; resource: string; knownIds: string[] }[]>([]);
   const [network, setNetwork] = useState<Network | null>(null),
     [device, setDevice] = useState(false),
@@ -52,7 +51,8 @@ export default function PersonalWallet() {
   const [panel, setPanel] = useState<"channels" | "fund" | "address" | "recovery" | null>(null);
   const [direction, setDirection] = useState<"send" | "receive">("send");
   const [closeId, setCloseId] = useState(""),
-    [online, setOnline] = useState(false);
+    [online, setOnline] = useState<boolean | null>(null);
+  const [checkedRequest, setCheckedRequest] = useState<{ id: string; status: PeerRequestStatus } | null>(null);
   const checkout = useMemo(
     () => (wallet && fit ? wallet.checkout(fit) : undefined),
     [wallet, fit],
@@ -69,11 +69,7 @@ export default function PersonalWallet() {
       .then(async (value) => {
         await preparePaymentWallet(value.actor);
         const mode = await walletMode(value.actor);
-        const previous = await walletRecord<string>(
-          "latest-channel/" + value.actor,
-        );
         if (alive) {
-          setPendingRef(previous ?? "");
           setNetwork(value);
           setDevice(mode === "device");
           setAssetId(value.assets[0]?.resource ?? "");
@@ -128,6 +124,46 @@ export default function PersonalWallet() {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [wallet]);
+  useEffect(() => {
+    const peer = network?.peer;
+    if (!wallet || !peer) return;
+    let active = true, reading = false, nextAttempt = 0;
+    const refresh = async () => {
+      if (document.hidden || reading) return;
+      reading = true;
+      try {
+        const connected = navigator.onLine && await wallet.peerConnected(peer);
+        if (!active) return;
+        setOnline(connected);
+        if (!connected) {
+          setCheckedRequest(null);
+          if (navigator.onLine && Date.now() >= nextAttempt) {
+            nextAttempt = Date.now() + 30_000;
+            await wallet.connect(peer);
+            if (active) setOnline(navigator.onLine);
+          }
+        }
+      } catch {
+        if (active) { setOnline(false); setCheckedRequest(null); }
+      } finally { reading = false; }
+    };
+    const onOffline = () => { setOnline(false); setCheckedRequest(null); };
+    const onReturn = () => { if (!document.hidden) void refresh(); };
+    void refresh();
+    const timer = setInterval(refresh, 7_000);
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("focus", onReturn);
+    window.addEventListener("online", onReturn);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("focus", onReturn);
+      window.removeEventListener("online", onReturn);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [wallet, network]);
   useEffect(() => {
     if (!network || !wallet) return;
     let alive = true;
@@ -202,6 +238,7 @@ export default function PersonalWallet() {
     if (pending.length !== submitted.length) setSubmitted(pending);
   }, [channels, network, checking, submitted]);
   function selectAsset(resource: string) {
+    setCheckedRequest(null);
     setAssetId(resource);
     setQuantity("");
     setReview(false);
@@ -220,6 +257,7 @@ export default function PersonalWallet() {
   }
   function closePanel() {
     setPanel(null);
+    setCheckedRequest(null);
     setCloseId("");
     setReview(false);
   }
@@ -250,16 +288,37 @@ export default function PersonalWallet() {
     setReview(false);
     setWallet(next);
     setPass("");
-    if (network.peer) {
-      try {
-        await next.connect(network.peer);
+  }
+  async function reconnect() {
+    const peer = network?.peer;
+    if (!wallet || !peer) return;
+    await run("connect", async () => {
+      await wallet.connect(peer);
+      if (wallet === current.current) {
         setOnline(true);
-      } catch {
-        setNotice(
-          "Wallet unlocked. Connect the testnet peer to use a channel.",
-        );
+        announce("Connected to the testnet peer.");
       }
-    }
+    });
+  }
+  async function reviewRequest(reference: string, clear: boolean) {
+    const peer = network?.peer;
+    if (!wallet || !peer || !asset) return;
+    await run(clear ? "clear-channel" : "check-channel", async () => {
+      if (!clear) {
+        const status = await wallet.checkChannelRequest(peer, reference, asset);
+        if (status === "offline") setOnline(false);
+        setCheckedRequest({ id: reference, status });
+        return;
+      }
+      setCheckedRequest(null);
+      const result = await wallet.clearChannelRequest(peer, reference, asset);
+      channelVersion.current++;
+      setChannels(result.channels);
+      setSubmitted(previous => previous.filter(r => r.id !== reference));
+      setQuantity("");
+      closePanel();
+      announce(symbolOf(asset) + " request cleared. Choose how to fund the new channel.");
+    });
   }
 
   const automaticallyOpened = useRef(false);
@@ -277,13 +336,15 @@ export default function PersonalWallet() {
     setLoadingChannels(true);
     setChannelError(false);
     setBalances({});
-    setOnline(false);
+    setOnline(null);
+    setCheckedRequest(null);
   }
   function channelGuidance() {
     if (channelError) return "Channel details are unavailable. The wallet will check again.";
     if (!capacity || !selected) return "Checking this asset’s channels…";
     if (waitingForState) return "Request submitted. Checking its status on Fiber.";
     if (hasOpening) {
+      if (online === false) return "Reconnect this wallet to check its channel request.";
       const awaiting = selected.openings.every(c => channelStage(c) === "awaiting-peer");
       const message = awaiting ? selectedSymbol + " channel awaiting peer acceptance." :
         selectedSymbol + " channel funding is in progress.";
@@ -375,12 +436,10 @@ export default function PersonalWallet() {
             <div><span>Can receive</span><strong>{capacity && asset ? displayCapacity(capacity.incoming, asset) : channelError ? "Unavailable" : "Checking…"}</strong></div>
           </div>
           <p role="status">{channelGuidance()}</p>
-          <span className="wallet-peer-status" data-online={online}>{online ? "Peer connected" : "Peer offline"}</span>
+          <span className="wallet-peer-status" data-online={online === true}>{online === null && network.peer ? "Checking peer…" : online ? "Peer connected" : "Peer offline"}</span>
           <div className="wallet-ledger-tools">
-            {!online && network.peer && <Action disabled={!!busy} primary onClick={() => void run("connect", async () => {
-              await wallet.connect(network.peer!); setOnline(true); announce("Connected to the testnet peer.");
-            })}>Connect testnet peer</Action>}
-            <Action primary={online} disabled={!asset || checking || (!network.peer && !selected?.rows.length) || !!busy}
+            {online === false && network.peer && <Action primary disabled={!!busy} onClick={() => void reconnect()}>Connect testnet peer</Action>}
+            <Action primary={online === true} disabled={!asset || checking || (!network.peer && !selected?.rows.length) || !!busy}
               onClick={() => { setDirection("send"); setPanel(blockFunding || capacity?.ready || selected?.rows.some(c => channelStage(c) === "disabled") ? "channels" : "fund"); }}>
               {capacity?.ready ? "Manage channels" : hasOpening || waitingForState ? "Review channel request" :
                 blockFunding || selected?.rows.some(c => channelStage(c) === "disabled") ? "Channel details" : "Open a payment channel"}</Action>
@@ -409,7 +468,6 @@ export default function PersonalWallet() {
                     }
                     const result = await wallet.openChannel(network.peer, asset, n, destination, receiveOnly);
                     setReview(false);
-                    setPendingRef(result.temporary_channel_id);
                     setSubmitted(previous => [...previous, { id: result.temporary_channel_id, resource: asset.resource,
                       knownIds: selected?.rows.map(c => c.channel_id) ?? [] }]);
                     setPanel("channels");
@@ -515,11 +573,16 @@ export default function PersonalWallet() {
                 const rowCapacity = stage === "ready" ? walletCapacity([c], asset) : null;
                 const matchesPeer = !!network.peer &&
                   c.pubkey.toLowerCase().replace(/^0x/, "") === network.peer.pubkey.toLowerCase().replace(/^0x/, "");
-                const canClear = matchesPeer && c.channel_id === pendingRef && isUnsignedCkbRequest(c);
+                const canCheck = matchesPeer && isUnsignedChannelRequest(c, asset.typeScript);
+                const peerStatus = checkedRequest?.id === c.channel_id ? checkedRequest.status : undefined;
                 return <details key={c.channel_id} open={opening || undefined}>
-                  <summary>{selectedSymbol} channel · {channelLabels[stage]}</summary>
+                  <summary>{selectedSymbol} channel · {stage === "awaiting-peer" && peerStatus === "missing" ? "Stalled request" : channelLabels[stage]}</summary>
                   {rowCapacity && <p>{displayCapacity(rowCapacity.outgoing, asset)} available to send · {displayCapacity(rowCapacity.incoming, asset)} available to receive.</p>}
-                  {stage === "awaiting-peer" && <p>The peer must accept this request. Keep this wallet running during channel setup.</p>}
+                  {stage === "awaiting-peer" && <p role="status">{online === false || peerStatus === "offline"
+                    ? "Reconnect this wallet to check the request."
+                    : peerStatus === "missing" ? "The peer has no matching channel. Clear this unsigned request to start again."
+                    : peerStatus === "present" ? "The peer has a channel for this asset. Keep this request while funding is checked."
+                    : "Check whether the peer has this request before waiting for funding."}</p>}
                   {stage === "opening" && <p>Fiber is setting up this channel. Funds become usable when it is ready and enabled.</p>}
                   {stage === "closed" && <p>Closed channel. This reference belongs to your wallet history.</p>}
                   {stage === "closing" && <p>Channel closing. Check for the on-chain confirmation.</p>}
@@ -527,18 +590,13 @@ export default function PersonalWallet() {
                   {stage === "unknown" && <p>Fiber reports {c.state.state_name}. Check the channel before opening another.</p>}
                   <code>{c.channel_id}</code>
                   <div className="wallet-row">
+                    {canCheck && online === false && <Action disabled={!!busy} onClick={() => void reconnect()}>Connect testnet peer</Action>}
+                    {canCheck && online === true && <Action aria-disabled={!!busy}
+                      onClick={() => { if (!busy) void reviewRequest(c.channel_id, peerStatus === "missing"); }}>
+                      {busy === "check-channel" ? "Checking with peer…" : busy === "clear-channel" ? "Clearing request…" :
+                        peerStatus === "missing" ? "Clear stalled request" : "Check with peer"}
+                    </Action>}
                     {opening && <Action disabled={!!busy} onClick={() => void copyDetails(c.channel_id)}>Copy channel request</Action>}
-                    {canClear && network.peer && <Action disabled={!!busy || !online} onClick={() => void run("clear-channel", async () => {
-                      const result = await wallet.clearChannelRequest(network.peer!, c.channel_id);
-                      channelVersion.current++;
-                      setChannels(result.channels);
-                      setPendingRef("");
-                      setSubmitted(previous => previous.filter(r => r.id !== c.channel_id));
-                      setQuantity(""); setReview(false);
-                      announce("CKB request cleared.");
-                      const updated = assetChannels(result.channels, asset);
-                      if (!updated.openings.length && !updated.unresolved && !updated.capacity.ready) setPanel("fund");
-                    })}>{busy === "clear-channel" ? "Checking with peer…" : "Clear stalled request"}</Action>}
                     {c.state.state_name === "ChannelReady" && <Action disabled={!!busy} onClick={() => void run("close", async () => {
                       if (closeId !== c.channel_id) { setCloseId(c.channel_id); return; }
                       await wallet.closeChannel(c.channel_id);

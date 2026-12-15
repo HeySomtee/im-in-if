@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { matchesAssetScript, type PeerRequestStatus } from "./channel-state.ts";
 import {
   nativeCkb,
   scriptBytes,
@@ -127,6 +128,21 @@ export interface Channel {
   tlc_expiry_delta?: string;
   tlc_fee_proportional_millionths?: string;
   enabled: boolean;
+}
+
+export async function readPeerRequest(
+  wallet: Wallet, pubkey: string, reference: string, script: TypeScript | null,
+): Promise<PeerRequestStatus> {
+  await liveFiber.check(wallet);
+  // Acceptance can replace the temporary ID with a final ID between these reads.
+  const pending = await rpc<{ channels: Channel[] }>(wallet, "list_channels", [{ pubkey, only_pending: true }]);
+  const active = await rpc<{ channels: Channel[] }>(wallet, "list_channels", [{ pubkey }]);
+  if (!await liveFiber.isPeerConnected?.(wallet, pubkey)) return "offline";
+  const present = [...pending.channels, ...active.channels].some(channel =>
+    normalizePubkey(channel.pubkey) === pubkey && channel.state.state_name !== "Closed" &&
+    (channel.channel_id === reference || matchesAssetScript(channel.funding_udt_type_script, script)),
+  );
+  return present ? "present" : "missing";
 }
 export const liveFiber: FiberAdapter = {
   async route(sender, recipient, amount, asset) {

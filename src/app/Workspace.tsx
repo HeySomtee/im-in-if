@@ -470,48 +470,52 @@ export function Workspace({
                   </div>
                 </div>
               )}
-            {!fitId && (
-              <>
-                <nav className="app-tabs" aria-label="Room sections">
-                  {(["offers", "fits", "history"] as const).map((value) => (
-                    <a
-                      key={value}
-                      href={`${roomUrl(room)}${value === "offers" ? "" : `?tab=${value}`}`}
-                      aria-current={tab === value ? "page" : undefined}
-                    >
-                      {value === "offers"
-                        ? "Offers"
-                        : value === "fits"
-                          ? "Suggested Fits"
-                          : "History"}
-                    </a>
-                  ))}
-                </nav>
-                {tab !== "history" && (
-                  <div className="app-offer-search">
-                    <SearchBox
-                      label="Search offers"
-                      placeholder="Find an offer or item…"
-                      value={q}
-                      onSearch={(q) => updateQuery({ q, offset: 0 })}
-                    />
-                    <label className="app-mine">
-                      <input
-                        type="checkbox"
-                        checked={mine}
-                        onChange={(e) =>
-                          updateQuery({
-                            mine: e.target.checked ? "1" : "",
-                            offset: 0,
-                          })
-                        }
-                      />{" "}
-                      My IFs
-                    </label>
-                  </div>
-                )}
-              </>
+          </>
+        )}
+        {remote.hasLoaded && !fitId && (
+          <>
+            <nav className="app-tabs" aria-label="Room sections">
+              {(["offers", "fits", "history"] as const).map((value) => (
+                <a
+                  key={value}
+                  href={`${roomUrl(room)}${value === "offers" ? "" : `?tab=${value}`}`}
+                  aria-current={tab === value ? "page" : undefined}
+                >
+                  {value === "offers"
+                    ? "Offers"
+                    : value === "fits"
+                      ? "Suggested Fits"
+                      : "History"}
+                </a>
+              ))}
+            </nav>
+            {tab !== "history" && !emptyRoom && (
+              <div className="app-offer-search">
+                <SearchBox
+                  label="Search offers"
+                  placeholder="Find an offer or item…"
+                  value={q}
+                  onSearch={(q) => updateQuery({ q, offset: 0 })}
+                />
+                <label className="app-mine">
+                  <input
+                    type="checkbox"
+                    checked={mine}
+                    onChange={(e) =>
+                      updateQuery({
+                        mine: e.target.checked ? "1" : "",
+                        offset: 0,
+                      })
+                    }
+                  />{" "}
+                  My IFs
+                </label>
+              </div>
             )}
+          </>
+        )}
+        {board && (
+          <>
             {fitId ? (
               !agreement && (!fit || fit.id !== fitId) ? (
                 <div className="app-empty">

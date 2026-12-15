@@ -7,7 +7,12 @@ import type { BrowserWallet, Peer } from "./browser-fiber";
 import type { CapacityRequest } from "../server/capacity-requests";
 import "./capacity-setup.css";
 type View = Awaited<ReturnType<BrowserWallet["capacity"]["preview"]>>;
-export type CapacityApproval = { ready: boolean; confirm: () => Promise<void> };
+export type CapacityApproval = {
+  version: string;
+  ready: boolean;
+  canOpen: boolean;
+  confirm: () => Promise<void>;
+};
 function sameScope(row: CapacityRequest, view: View) {
   return (
     row.version === view.version &&
@@ -79,7 +84,21 @@ export function CapacitySetup({
     throw Error("Channel setup approved. Continue when the peer confirms usable capacity.");
   }, [view, peer, wallet, key, error]);
   useEffect(() => {
-    onApproval?.(view && !error ? { ready: view.ready, confirm: authorize } : null);
+    onApproval?.(
+      view && !error
+        ? {
+            version: view.version,
+            ready: view.ready,
+            confirm: authorize,
+            canOpen:
+              view.connected &&
+              view.consistent &&
+              !view.requests.length &&
+              view.limits.length > 0 &&
+              !view.limits.some((l) => view.inFlight.includes(l.resource)),
+          }
+        : null,
+    );
     return () => onApproval?.(null);
   }, [view, error, authorize, onApproval]);
   useEffect(() => {

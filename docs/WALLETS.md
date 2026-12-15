@@ -63,6 +63,12 @@ Keep the original wallet open while Fiber negotiates and signs the funding trans
 
 To return, unlock the same browser wallet and reopen the original order or wallet capacity target. A saved request uses the same limits. If networking stopped during negotiation and the original unsigned transaction cannot be recovered, keep the channel record and give the operator the request ID before initiating another. Deposit-key recovery and ordinary channel closing continue to use the wallet instructions above. The isolated test suite covers amounts, version changes, duplicate approvals, operator limits and uncertain outcomes. [Capacity checks](../tests/capacity-provisioning.test.ts)
 
+## Approve a currency order
+
+Open the order in the wallet belonging to that participant. The customer checks **You pay** and **Minimum you receive** for a market order, or **You receive** for a fixed order. **Approve and hold** includes the exact amount in its label. The provider can **Accept and hold** their exact outgoing amount once the customer’s hold is verified and the terms qualify. Each person reviews the fee, funding deadline and any additional channel funding before approving.
+
+Use **Check exchange status** for a receipt update. Reopening the original wallet can resume its saved approval once its channels are usable. **Approve channel setup and continue** asks before committing additional funds. If the browser lost its local authorization, **Continue approved order** restores the approved terms on the original wallet. After both payouts arrive, **Order details and receipts** shows each transfer and the earned fee as an escrow accounting credit. During recovery, use **Receive my payout** or **Receive my refund** if the original receiving invoice needs replacing. A cancellation may show **Releasing the holds** or **Returning collected funds** until Fiber confirms the outcome. [Held order contract](PROVIDER_IFS.md)
+
 ## Dependencies
 
 The initial connector package brought an unused P2P stack; the app instead uses the smaller adapter/controller package. `ws` is pinned through an override to 8.23.0 to remove its reported high-severity advisory. Remaining low-severity `elliptic` advisories are transitive through JoyID/CKB utilities; no patched upstream replacement is currently selected. Do not run a forced major-version downgrade to silence the audit. Review upstream releases before public/mainnet deployment.

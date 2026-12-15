@@ -1,5 +1,5 @@
 import { WalletDialog } from "./WalletDialog";
-import { CapacitySetup, type CapacityApproval } from "./CapacitySetup";
+import { CapacitySetup } from "./CapacitySetup";
 import type { CapacityNeed, CapacityScope } from "../payments/capacity-plan";
 import type { ComponentType } from "react";
 import { notify } from "./Feedback";
@@ -31,7 +31,7 @@ const channelLabels: Record<ReturnType<typeof channelStage>, string> = {
   disabled: "Disabled", closing: "Closing", closed: "Closed", unknown: "Checking state",
 };
 export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentType<{
-  id:string; wallet:BrowserWallet; prepareCapacity?:()=>Promise<void>;
+  id:string; wallet:BrowserWallet; assets:FiberAsset[]; peer:Peer|null;
 }>} = {}) {
   const params = new URLSearchParams(location.search),
     fit = params.get("fit"), currencyOrder = params.get("order"),
@@ -55,7 +55,7 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
     [review, setReview] = useState(false);
   const [panel, setPanel] = useState<"channels" | "fund" | "address" | "recovery" | "capacity" | null>(null);
   const [capacityScope,setCapacityScope]=useState<CapacityScope|null>(null),[capacityTarget,setCapacityTarget]=useState("");
-  const [wanted,setWanted]=useState<CapacityNeed|undefined>(), [orderApproval,setOrderApproval]=useState<CapacityApproval|null>(null);
+  const [wanted,setWanted]=useState<CapacityNeed|undefined>();
   const [direction, setDirection] = useState<"send" | "receive">("send");
   const [closeId, setCloseId] = useState(""),
     [online, setOnline] = useState<boolean | null>(null);
@@ -375,7 +375,7 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
     <AppShell><main className="compact-preview payment-wallet wallet-overview">
       <header className="wallet-page-heading">
         <div><h1>In-app wallet</h1><p>CKB testnet · This browser</p></div>
-        <a className="wallet-return" href={"/" + back}>← {fit ? "Back to my Fit" : "My trades"}</a>
+        <a className="wallet-return" href={"/" + back}>← {fit ? "Back to my Fit" : currencyOrder && back.startsWith("#providers") ? "Back to exchange" : "My trades"}</a>
       </header>
       {error && <p className="personal-error" role="alert">{error}</p>}
       {notice && <p className="wallet-feedback" role="status">{notice}</p>}
@@ -422,13 +422,8 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
           channels={checking ? undefined : channels} onSetupChannel={setupChannel}/>
       )}
       {network && wallet && <>
-        {currencyOrder && <section className="wallet-order-capacity">
-          <CapacitySetup wallet={wallet} peer={network.peer} assets={network.assets} scope={{kind:"order",id:currencyOrder}} onApproval={setOrderApproval}/>
-          {OrderWallet && <OrderWallet id={currencyOrder} wallet={wallet} prepareCapacity={async()=>{
-            if(!orderApproval)throw Error("Wait for the wallet capacity check.");
-            await orderApproval.confirm();
-          }}/>}
-        </section>}
+          {currencyOrder && OrderWallet && <OrderWallet key={currencyOrder} id={currencyOrder} wallet={wallet}
+            assets={network.assets} peer={network.peer}/>}
         <section className="wallet-ledger" aria-labelledby="wallet-balance">
           <div className="wallet-ledger-head"><h2 id="wallet-balance">On-chain balances</h2>
             <Action className="wallet-refresh" onClick={() => { setBalances({}); setBalanceRead(n => n + 1); }}>Refresh balances</Action></div>

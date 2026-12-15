@@ -14,6 +14,8 @@ These are supported adapter integrations, not claims that every wallet has been 
 
 ## What connecting does
 
+Open **In-app wallet → Payment history** to see verified Fit payouts, collected success fees and completed currency-order transfers. Each row shows the amount, counterparty and local verification time. Select a row to reopen its agreement or order. **View on-chain transactions** opens the testnet explorer for deposits and withdrawals at this wallet’s address.
+
 At the top of the desktop app, **Connect wallet** opens the chooser. On a phone, use **Wallets**. Select **UTXO Global Wallet**, **JoyID**, or another available adapter. The connected desktop header shows on-chain balance, shortened address and copy control; phone users see them inside Wallets. The address control opens wallet actions.
 
 The chooser remembers only provider and signer names. Refresh checks existing permission without requesting a connection or signature. A revoked, locked or absent provider is not shown as connected. **Disconnect wallet** clears the preference. Account sign-in remains a signed-message flow; its HTTP-only session cookie survives refresh.

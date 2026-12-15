@@ -5,11 +5,13 @@ export function WalletDialog({
   title,
   onClose,
   pending = false,
+  sheet = false,
   children,
 }: {
   title: string;
   onClose: () => void;
   pending?: boolean;
+  sheet?: boolean;
   children: ReactNode;
 }) {
   const element = useRef<HTMLDialogElement>(null);
@@ -29,7 +31,7 @@ export function WalletDialog({
   return (
     <dialog
       ref={element}
-      className="wallet-dialog"
+      className={sheet ? "wallet-dialog wallet-payment-sheet" : "wallet-dialog"}
       aria-labelledby={label}
       onCancel={(event) => {
         event.preventDefault();

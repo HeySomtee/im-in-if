@@ -145,7 +145,8 @@ export class CapacityOperator {
     if (needs.some((r) => r.split)) return "operator-review";
     const needed = BigInt(needs.find((r) => r.direction === "receive")?.shortfall ?? "0");
     const allowance = BigInt(row.limit.receive);
-    if (needed > allowance) return "terms-changed";
+    const outgoing = BigInt(needs.find((r) => r.direction === "send")?.shortfall ?? "0");
+    if (needed !== allowance || outgoing !== send || (!needed && !outgoing)) return "terms-changed";
     const contribution = needed + (asset.typeScript ? 0n : evidence.reserve);
     if (
       asset.typeScript &&
@@ -157,6 +158,8 @@ export class CapacityOperator {
     const latest = await this.service.terms(row.actor, row.scope);
     if (
       latest.version !== row.version ||
+      JSON.stringify(latest.requirements.filter((r) => r.resource === row.resource)) !==
+        JSON.stringify(terms.requirements.filter((r) => r.resource === row.resource)) ||
       (latest.walletNode && normalizePubkey(latest.walletNode) !== row.node)
     )
       return "terms-changed";

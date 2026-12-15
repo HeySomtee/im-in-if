@@ -199,8 +199,22 @@ test("order approval binds capacity to its signed wallet; a role that owes nothi
   await assert.rejects(f.service.act(f.actor, "check", { ...f.auth, id: row.id }), Denied);
   f.terms.walletNode = f.node;
   f.terms.requirements = [];
+  await assert.rejects(f.service.act(f.actor, "check", { ...f.auth, id: row.id }), Conflict);
   f.remote.connected = false;
   assert.equal((await f.service.inspect(f.actor, f.auth)).ready, true);
+});
+
+test("the peer recovers an abandoned order's exact channel independently and preserves uncertain acceptances", async (t) => {
+  const f = await fixture(t);
+  const row = await f.pending();
+  f.remote.channels[0].state = { state_name: "Closed" };
+  f.service.peer!.manualAcceptance = async () => "unconfirmed";
+  assert.equal((await f.service.reconcileEvidence(row)).state, "accepting");
+  f.service.peer!.manualAcceptance = async () => finalId;
+  assert.equal((await f.service.reconcileEvidence(f.service.get(row.id))).state, "opening");
+  f.remote.channels.push(f.channel({ channel_id: finalId, state: { state_name: "Closed" } }));
+  assert.equal((await f.service.reconcileEvidence(f.service.get(row.id))).state, "cancelled");
+  assert.equal(f.service.active(f.node, f.limit.resource), null);
 });
 
 test("restart uses the original request; a pending or manually accepted row never counts as available", async (t) => {

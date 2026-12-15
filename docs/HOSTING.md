@@ -89,6 +89,8 @@ Participants request capacity for an approved order, a paid Fit, or an explicit 
 
 For a manual review, follow the **peer-liquidity.ts review** procedure above using that channel ID, node, currency and current additional receiving amount. For a native channel also include the operator's CKB cell reserve in the contribution. For a token channel reserve CKB separately. Wait for both ends to report a ready enabled channel. A shareable request ID or an acceptance record alone is insufficient.
 
+If an order ends during setup, use `node scripts/capacity-queue.ts` to find the original request, then `node scripts/peer-liquidity.ts list` and the peer’s private channel history to identify it by node, exact asset and reference. A never-started approval can be withdrawn in the wallet. An unsigned negotiation can be allowed to expire. Keep or return an already funded channel through the original wallet’s channel controls. Reconnect the participant wallet so the observer can reconcile an enabled or closed channel for the original reference. It reconciles even after the trade ends. A missing channel, unknown acceptance result or closed temporary ID with an unresolved final receipt leaves the request locked for investigation. Preserve the original intent, peer database and signatures.
+
 To opt into budgeted acceptance for arbitrary participants, set `IF_CAPACITY_POLICY_FILE` to the absolute path of a private JSON file on persistent storage. Use a dedicated, pre-funded testnet peer. Leave the old two-node pilot policy and Fiber's native auto-accept disabled on this peer. The normal service can observe pending requests with no policy file. The operator configuration has these fields.
 
 | Field | Operator decision |

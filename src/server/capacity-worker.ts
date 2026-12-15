@@ -76,6 +76,7 @@ export function startCapacityOperator(
   let active = false;
   let stopped = false;
   let lastNotice = "";
+  let cursor = "";
   function notice(message: string) {
     if (message !== lastNotice) console.warn("Capacity operator. " + message);
     lastNotice = message;
@@ -85,11 +86,16 @@ export function startCapacityOperator(
     active = true;
     try {
       const opening = service.store.db
-        .prepare("SELECT id FROM capacity_requests WHERE state='starting' ORDER BY created LIMIT 100")
-        .all();
+        .prepare(
+          "SELECT id FROM capacity_requests WHERE state IN ('starting','accepting','opening','peer-review') AND id>? ORDER BY id LIMIT 100",
+        )
+        .all(cursor);
+      cursor = opening.length === 100 ? String(opening[opening.length - 1].id) : "";
       for (const item of opening) {
         try {
-          await service.discover(service.get(String(item.id)));
+          const row = service.get(String(item.id));
+          if (row.state === "starting") await service.discover(row);
+          else await service.reconcileEvidence(row);
         } catch {
           notice("Check the private peer connection for request " + item.id + ".");
         }

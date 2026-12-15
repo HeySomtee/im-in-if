@@ -195,6 +195,7 @@ export function makeBrowserCapacity(ctx: Inputs) {
           throw Error("The signing wallet changed.");
         return signNegotiatedFunding(result.unsigned_funding_tx, signer, ctx.owner, asset, row.limit);
       });
+      await post("check", { id: row.id });
       const response = await ctx.fiber.submitSignedFundingTx({
         channel_id: result.channel_id,
         signed_funding_tx: signed,

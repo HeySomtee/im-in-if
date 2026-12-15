@@ -48,12 +48,14 @@ export function makeCapacityService(
           async manualAcceptance(row) {
             if (!process.env.IF_DATA_DIR || !/^0x[a-f0-9]{64}$/.test(row.reference)) return null;
             const base = filePath(process.env.IF_DATA_DIR, "peer-liquidity", row.reference);
+            let intent;
             try {
-              const [intent, receipt] = await Promise.all(
-                [".intent.json", ".accepted.json"].map(async (ext) =>
-                  JSON.parse(await readFile(base + ext, "utf8")),
-                ),
-              );
+              intent = JSON.parse(await readFile(base + ".intent.json", "utf8"));
+            } catch (error) {
+              return (error as NodeJS.ErrnoException).code === "ENOENT" ? null : "unconfirmed";
+            }
+            try {
+              const receipt = JSON.parse(await readFile(base + ".accepted.json", "utf8"));
               const plan = intent.plan;
               const asset = fiber.assets.find((a) => a.resource === row.resource);
               if (
@@ -67,10 +69,10 @@ export function makeCapacityService(
                 plan.asset !== asset.symbol ||
                 JSON.stringify(plan.typeScript) !== JSON.stringify(asset.typeScript)
               )
-                return null;
+                return "unconfirmed";
               return receipt.channel;
             } catch {
-              return null;
+              return "unconfirmed";
             }
           },
           async read(node) {

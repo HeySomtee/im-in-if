@@ -185,47 +185,9 @@ export class CapacityRequests {
     for (const resource of new Set(lines.map((l) => l.resource))) {
       const row = this.active(node, resource);
       if (!row || row.actor !== actor) continue;
-      if (row.reference && !row.finalId && row.state === "peer-review" && this.peer.manualAcceptance) {
-        const final = await this.peer.manualAcceptance(row);
-        if (final && /^0x[a-f0-9]{64}$/.test(final)) {
-          this.store.db
-            .prepare(
-              "UPDATE capacity_requests SET state='opening',finalId=? WHERE id=? AND state='peer-review'",
-            )
-            .run(final, row.id);
-          row.finalId = final;
-          row.state = "opening";
-        }
-      }
-      const asset = this.assets.find((a) => a.resource === resource)!;
-      const rows = remote.channels.filter(
-        (c) =>
-          normalizePubkey(c.pubkey) === node &&
-          matchesAssetScript(c.funding_udt_type_script, asset.typeScript) &&
-          (c.channel_id === row.reference || c.channel_id === row.finalId) &&
-          c.enabled &&
-          c.state.state_name === "ChannelReady",
-      );
-      const ended = remote.channels.some(
-        (c) =>
-          normalizePubkey(c.pubkey) === node &&
-          matchesAssetScript(c.funding_udt_type_script, asset.typeScript) &&
-          (c.channel_id === row.reference || c.channel_id === row.finalId) &&
-          c.state.state_name === "Closed",
-      );
-      if (rows.length && remote.connected) {
-        this.store.db
-          .prepare(
-            "UPDATE capacity_requests SET state='ready' WHERE id=? AND state NOT IN ('ready','cancelled')",
-          )
-          .run(row.id);
-      } else if (ended && remote.connected) {
-        this.store.db
-          .prepare(
-            "UPDATE capacity_requests SET state='cancelled' WHERE id=? AND state NOT IN ('ready','cancelled')",
-          )
-          .run(row.id);
-      } else if (
+      const observed = await this.reconcileEvidence(row, remote);
+      if (["ready", "cancelled"].includes(observed.state)) continue;
+      if (
         row.state === "approved" &&
         row.scope.kind === scope.kind &&
         row.scope.id === scope.id &&
@@ -234,7 +196,7 @@ export class CapacityRequests {
         this.store.db
           .prepare("UPDATE capacity_requests SET state='cancelled' WHERE id=? AND state='approved'")
           .run(row.id);
-      } else requests.push(row);
+      } else requests.push(observed);
     }
     const inFlight = this.assets
       .filter((asset) =>
@@ -258,6 +220,51 @@ export class CapacityRequests {
       connected: remote.connected,
       ready: !lines.length || (remote.connected && lines.every((l) => l.shortfall === "0" && !l.split)),
     };
+  }
+  /** A completed/cancelled order can still have a real channel. Preserve it and reconcile its own evidence. */
+  async reconcileEvidence(row: CapacityRequest, read?: Awaited<ReturnType<CapacityPeer["read"]>>) {
+    if (!this.peer || !row.reference || ["approved", "ready", "cancelled"].includes(row.state))
+      return row;
+    let current = row;
+    if (!row.finalId && ["peer-review", "accepting"].includes(row.state) && this.peer.manualAcceptance) {
+      const final = await this.peer.manualAcceptance(row);
+      if (final === "unconfirmed") {
+        this.store.db
+          .prepare("UPDATE capacity_requests SET state='accepting' WHERE id=? AND state='peer-review'")
+          .run(row.id);
+        return this.get(row.id);
+      }
+      if (final && /^0x[a-f0-9]{64}$/.test(final)) {
+        this.store.db
+          .prepare(
+            "UPDATE capacity_requests SET state='opening',finalId=? WHERE id=? AND state IN ('peer-review','accepting')",
+          )
+          .run(final, row.id);
+        current = this.get(row.id);
+      }
+    }
+    if (!current.finalId && current.state === "accepting") return current;
+    const evidence = read ?? (await this.peer.read(row.node));
+    if (!evidence.connected) return current;
+    const asset = this.assets.find((a) => a.resource === current.resource);
+    if (!asset) return current;
+    const exact = evidence.channels.find(
+      (c) =>
+        c.channel_id === (current.finalId || current.reference) &&
+        normalizePubkey(c.pubkey) === current.node &&
+        matchesAssetScript(c.funding_udt_type_script, asset.typeScript),
+    );
+    const terminal =
+      exact?.state.state_name === "Closed"
+        ? "cancelled"
+        : exact?.enabled && exact.state.state_name === "ChannelReady"
+          ? "ready"
+          : null;
+    if (!terminal) return current;
+    this.store.db
+      .prepare("UPDATE capacity_requests SET state=? WHERE id=? AND state=? AND finalId=?")
+      .run(terminal, current.id, current.state, current.finalId);
+    return this.get(current.id);
   }
   private limitStillNeeded(
     lines: { resource: string; direction: "send" | "receive"; shortfall: string; split: boolean }[],
@@ -292,6 +299,11 @@ export class CapacityRequests {
       pair[line.direction] += BigInt(line.shortfall);
       required.set(line.resource, pair);
     }
+    if (
+      input.limits.length > this.assets.length ||
+      input.limits.some((l) => !l || typeof l !== "object")
+    )
+      throw new InputError("Review a limit for each required currency.");
     const limits: CapacityLimit[] = input.limits.map((l) => ({
       resource: String(l.resource),
       send: units(l.send),
@@ -446,12 +458,16 @@ export class CapacityRequests {
       return this.discover(row, input.reference.toLowerCase());
     }
     if (action === "check") {
-      const terms = await this.terms(actor, row.scope);
-      if (terms.walletNode && normalizePubkey(terms.walletNode) !== row.node)
-        throw new Denied("Open the wallet that approved this order.");
-      if (terms.version !== row.version || ["ready", "cancelled"].includes(row.state))
+      const plan = await this.inspect(actor, { ...input, node: row.node, scope: row.scope });
+      const current = this.get(row.id);
+      if (
+        plan.version !== row.version ||
+        !plan.connected ||
+        !this.limitStillNeeded(plan.lines, row.limit) ||
+        !["peer-review", "accepting", "opening"].includes(current.state)
+      )
         throw new Conflict("This channel allowance has ended.");
-      return row;
+      return current;
     }
     if (action === "funded") {
       const id = String(input.channelId);

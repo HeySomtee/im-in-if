@@ -79,7 +79,7 @@ If the wallet instead lists an older request under **Review channel request**, e
 
 - **Phone needs test cWBTC to send?** Open the payment wallet. Choose **Receive on-chain → Copy my address → Get test cWBTC**. Claim to that address. Check **On-chain balances → Refresh balances** after confirmation.
 - **Wallet needs to receive?** The peer supplies that asset on its side of the channel. A participant opening a channel still needs test CKB for the cell reserve and network fee, even when contributing zero tokens. The phone selling a ticket only needs CKB receiving capacity for that trade.
-- **Channel setup appears in a direct order?** Read the currency, amount, CKB reserve limit and maximum network fee before approving. If additional setup is needed after approval, choose **Approve channel setup and continue** only after reviewing the new limits.
+- **Direct order reports no route?** The wallet checks the exact invoice on existing channels first, including routes through another peer. You can retry the same order. For a new direct channel, review **Direct channel setup** and its currency, amount, CKB reserve limit and maximum network fee. Select **Approve channel setup** only if you want to commit the displayed funds. If the app reports that testnet escrow is unavailable, the pilot operator must restore it before the exchange can settle.
 - **Setting up before the test?** In **Fiber channels**, choose **Set capacity target**. Choose the asset, direction and desired amount, then **Check required capacity**. Review the limits and choose **Approve channel setup**. A funded, authorized peer is needed for new incoming liquidity. [Operator procedure](HOSTING.md#provide-receiving-liquidity-for-a-participant)
 
 ### If you get stuck

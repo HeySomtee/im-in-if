@@ -111,6 +111,7 @@ test("a real disposable deposit key signs only witnesses for a verified native c
 test("the exact token and token amount must stay within the channel and change outputs", async () => {
   const { raw, client, owner, asset, limit } = await environment(true);
   await checkNegotiatedFunding(raw, client, owner, asset, limit);
+  await assert.rejects(checkNegotiatedFunding(raw, client, owner, asset, { ...limit, receive: "10" }), /exceeds/);
   const wrong = structuredClone(raw);
   wrong.outputs[0].type = { ...wrong.outputs[0].type!, args: "0x00" };
   await assert.rejects(checkNegotiatedFunding(wrong, client, owner, asset, limit), /exceeds/);

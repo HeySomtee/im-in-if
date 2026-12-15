@@ -129,6 +129,19 @@ test("capacity groups simultaneous obligations without double counting or mixing
   assert.equal(groupedCapacity(payment, () => [6n])[0].split, true);
   assert.equal(groupedCapacity(payment, () => [6n], true)[0].split, false);
 });
+test("one new channel carries exactly the whole legs that existing channels cannot handle", () => {
+  function plan(legs: number[], ready: number[], aggregate = false) {
+    return groupedCapacity(legs.map(amount => ({resource: "ckb", direction: "send", amount: String(amount)})),
+      () => ready.map(BigInt), aggregate)[0];
+  }
+  const one = plan([10], [6]);
+  assert.deepEqual([one.available, one.shortfall, one.newChannel], ["6", "4", "10"]);
+  assert.equal(plan([10], [6], true).newChannel, "4");
+  assert.equal(plan([10], [10, 6]).newChannel, "0");
+  assert.equal(plan([10, 4, 2], [6]).newChannel, "10");
+  assert.equal(plan([6, 5, 5], [10]).newChannel, "6");
+  assert.equal(plan([8, 6, 6, 5, 5], [12, 10, 8]).newChannel, "0");
+});
 
 test("direct-route repair can request only the failed side of an approved order", async t => {
   const f = await fixture(t);
@@ -138,6 +151,23 @@ test("direct-route repair can request only the failed side of an approved order"
   const receiving = await f.service.inspect(f.actor, { ...f.auth, scope: { ...scope, leg: "receive" } });
   assert.deepEqual(receiving.lines.map(l => [l.resource, l.direction, l.shortfall]), [[token.resource, "receive", "10"]]);
   await assert.rejects(f.service.inspect(f.actor, { ...f.auth, scope: { ...scope, leg: "other" } }), /direction/);
+});
+test("a fragmented balance requires review of the full new channel and one opening per asset", async t => {
+  const f = await fixture(t);
+  f.remote.channels = [f.channel({ channel_id: finalId, enabled: true, state: { state_name: "ChannelReady" }, local_balance: "6" })];
+  const quoted = await f.service.inspect(f.actor, f.auth);
+  assert.deepEqual([quoted.lines[0].available, quoted.lines[0].newChannel], ["6", "10"]);
+  await assert.rejects(f.service.authorize(f.actor, await f.payload([{ ...f.limit, receive: "4" }])), Conflict);
+  const unsigned = f.channel();
+  f.remote.channels.push(unsigned);
+  assert.equal((await f.service.inspect(f.actor, f.auth)).ready, false);
+  await assert.rejects(f.service.authorize(f.actor, await f.payload()), /already|existing/i);
+  f.remote.channels.pop();
+  const [approved] = await f.service.authorize(f.actor, await f.payload());
+  assert.equal(approved.limit.receive, "10");
+  f.remote.channels[0].local_balance = "10";
+  await assert.rejects(f.service.act(f.actor, "start", { ...f.auth, id: approved.id }), Conflict);
+  assert.equal(f.service.get(approved.id).state, "cancelled");
 });
 test("capacity uses the authenticated exact actor, node, testnet asset, direction and live unlocked balance", async (t) => {
   const f = await fixture(t);
@@ -158,6 +188,7 @@ test("capacity uses the authenticated exact actor, node, testnet asset, directio
   ];
   const view = await f.service.inspect(f.actor, f.auth);
   assert.equal(view.lines[0].shortfall, "3");
+  assert.equal(view.lines[0].newChannel, "10");
   assert.equal(view.ready, false);
   await assert.rejects(f.service.inspect("different", f.auth), Denied);
   await assert.rejects(f.service.inspect(f.actor, { ...f.auth, node: f.peerNode }), Denied);
@@ -194,7 +225,7 @@ test("approval signs every amount and ceiling, deduplicates two tabs and cannot 
   assert.equal(f.service.get(a.id).state, "cancelled");
   const [replacement] = await f.service.authorize(f.actor, await f.payload());
   f.remote.channels.push(
-    f.channel({ enabled: true, state: { state_name: "ChannelReady" }, local_balance: "6" }),
+    f.channel({ enabled: true, state: { state_name: "ChannelReady" }, local_balance: "10" }),
   );
   await assert.rejects(f.service.act(f.actor, "start", { ...f.auth, id: replacement.id }), Conflict);
   assert.equal(f.service.get(replacement.id).state, "cancelled");
@@ -318,11 +349,10 @@ test("operator policy rejects another token, a mismatched pending request and an
       channel_id: finalId,
       enabled: true,
       state: { state_name: "ChannelReady" },
-      local_balance: "3",
+      local_balance: "6",
     }),
   ];
-  assert.equal(await operator.apply(row, policy), "operator-review");
-  evidence.channels = [f.channel()];
+  assert.equal(await operator.apply(row, { ...policy, totalPeerUnits: { [f.need.resource]: "4" } }), "operator-review");
   assert.equal(await operator.apply(row, policy), "opening");
   assert.deepEqual(calls, [10n]);
   await operator.apply(row, policy);

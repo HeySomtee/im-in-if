@@ -1,9 +1,26 @@
 import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
 import { isUnsignedChannelRequest, matchesAssetScript } from "../payments/channel-state.ts";
+import { groupedCapacity, type CapacityLine } from "../payments/capacity-plan.ts";
 
 export function channelUsesAsset(channel: Channel, asset: FiberAsset) {
   return matchesAssetScript(channel.funding_udt_type_script, asset.typeScript);
+}
+
+/** Independently reproduce the peer's indivisible-payment plan using our side of each direct channel. */
+export function agreesWithChannelPlan(lines: CapacityLine[], channels: readonly Channel[], assets: readonly FiberAsset[], aggregate: boolean) {
+  return lines.every(line => {
+    const asset = assets.find(a => a.resource === line.resource);
+    if (!asset || !line.payments?.length) return false;
+    const legs = line.payments.map(amount => ({ resource: line.resource, direction: line.direction, amount }));
+    const balances = channels.map(c => {
+      const capacity = walletCapacity([c], asset);
+      return line.direction === "send" ? capacity.largestOutgoing : capacity.largestIncoming;
+    });
+    const [own] = groupedCapacity(legs, () => balances, aggregate);
+    return own.amount === line.amount && own.available === line.available &&
+      own.largest === line.largest && own.newChannel === line.newChannel;
+  });
 }
 
 export function channelStage(channel: Channel) {

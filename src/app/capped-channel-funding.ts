@@ -79,6 +79,7 @@ export async function checkNegotiatedFunding(
   });
   const fee = totalInput - totalOutput,
     send = BigInt(limit.send);
+  const channelUnits = send + BigInt(limit.receive);
   const channel = tx.outputs[0];
   const data = tx.outputsData[0];
   if (
@@ -89,8 +90,8 @@ export async function checkNegotiatedFunding(
     channel.lock.args === "0x" ||
     tx.outputs.slice(1).some((o) => !inputLocks.has(o.lock.hash())) ||
     (type
-      ? !channel.type?.eq(type) || !/^0x[0-9a-f]{32}$/i.test(data) || ccc.numLeFromBytes(data) < send
-      : !!channel.type || data !== "0x" || channel.capacity < send) ||
+      ? !channel.type?.eq(type) || !/^0x[0-9a-f]{32}$/i.test(data) || ccc.numLeFromBytes(data) !== channelUnits
+      : !!channel.type || data !== "0x" || channel.capacity < channelUnits) ||
     fee < 0n ||
     fee > BigInt(limit.networkFee) ||
     ownCkb < 0n ||

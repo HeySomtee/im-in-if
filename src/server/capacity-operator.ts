@@ -142,10 +142,9 @@ export class CapacityOperator {
         ),
       row.scope.kind === "wallet",
     );
-    if (needs.some((r) => r.split)) return "operator-review";
-    const needed = BigInt(needs.find((r) => r.direction === "receive")?.shortfall ?? "0");
+    const needed = BigInt(needs.find((r) => r.direction === "receive")?.newChannel ?? "0");
     const allowance = BigInt(row.limit.receive);
-    const outgoing = BigInt(needs.find((r) => r.direction === "send")?.shortfall ?? "0");
+    const outgoing = BigInt(needs.find((r) => r.direction === "send")?.newChannel ?? "0");
     if (needed !== allowance || outgoing !== send || (!needed && !outgoing)) return "terms-changed";
     const contribution = needed + (asset.typeScript ? 0n : evidence.reserve);
     if (

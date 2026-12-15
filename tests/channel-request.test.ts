@@ -63,3 +63,20 @@ test("an existing channel waiting for confirmation still blocks duplicate reques
   assert.equal(isOpeningChannel("ChannelReady"), false);
   assert.equal(isOpeningChannel("Closed"), false);
 });
+
+test("a browser interrupted before the first flag can recover only its unsigned public outbound request", () => {
+  const row = {
+    is_public: true, is_acceptor: false, funding_udt_type_script: cwbtcTypeScript,
+    state: {state_name: "NegotiatingFunding", state_flags: ""},
+    channel_outpoint: null, latest_commitment_transaction_hash: null, remote_balance: "0x0",
+  };
+  const eligible = (overrides: Record<string, unknown> = {}) =>
+    isUnsignedChannelRequest({...row, ...overrides} as unknown as Channel, cwbtcTypeScript);
+  assert.equal(eligible(), true);
+  for (const protectedRow of [
+    {is_public: false}, {is_acceptor: true}, {is_acceptor: undefined},
+    {state: {state_name: "NegotiatingFunding"}}, {remote_balance: "0x1"},
+    {channel_outpoint: "0x01"}, {latest_commitment_transaction_hash: "0x01"},
+    {state: {state_name: "AwaitingTxSignatures", state_flags: ""}}, {funding_udt_type_script: null},
+  ]) assert.equal(eligible(protectedRow), false);
+});

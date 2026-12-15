@@ -18,9 +18,10 @@ export function isUnsignedChannelRequest(channel: Channel | undefined, script: T
   if (!channel || !("is_acceptor" in channel) || channel.is_acceptor !== false ||
       channel.state.state_name !== "NegotiatingFunding") return false;
   const flags = channel.state.state_flags;
-  // Fiber v0.11.0-rc1 also emits INIT_SENT when its composite mask overlaps
-  // OUR_INIT_SENT. A remote init still adds its own THEIR_INIT_SENT flag.
-  const locallyInitiated = flags === "OUR_INIT_SENT" || flags === "OUR_INIT_SENT|INIT_SENT";
+  // The browser can persist the public outbound actor before its first flag is set.
+  // A synthetic opening record without an actor is never reported as public.
+  const beforeFirstInit = flags === "" && channel.is_public === true;
+  const locallyInitiated = beforeFirstInit || flags === "OUR_INIT_SENT" || flags === "OUR_INIT_SENT|INIT_SENT";
   return locallyInitiated &&
     matchesAssetScript(channel.funding_udt_type_script, script) &&
     channel.channel_outpoint == null &&

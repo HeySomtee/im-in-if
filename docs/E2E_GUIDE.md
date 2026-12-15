@@ -119,10 +119,10 @@
 
 - [ ] **Both** — Open the [payment wallet](https://im-in-if-8lka.onrender.com/wallet) in your original browser. Select **cWBTC**.
 - [ ] **Peer offline?** Choose **Connect testnet peer**. Keep the phone wallet visible during setup.
-- [ ] Open **Review channel request**. Expand the pending row and select **Check with peer**.
+- [ ] Open **Review channel request**. Expand the row and select **Check with peer**, including when it says **Opening**.
 - [ ] **Stalled request?** Choose **Clear stalled request**. [Open one replacement](#if-a-channel-needs-funding).
 - [ ] **Peer has a channel?** Choose **Copy channel request**. Send it to the operator, labeled **Desktop** or **Phone**.
-- [ ] **Opening?** Keep the wallet running while funding confirms.
+- [ ] **Opening after the check?** If the peer sees the channel, keep the wallet open for funding. If the peer has no match and the wallet keeps a funding record, choose **Copy channel request** for the operator.
 - [ ] **Desktop** — Continue when **Can receive** shows at least **0.000001 cWBTC**.
 - [ ] **Phone** — Continue when **Can send** shows at least **0.000001 cWBTC**.
 

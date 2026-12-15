@@ -18,7 +18,7 @@ import { AppShell, api, establishSession, safeReturnHash } from "./navigation";
 import { humanUnits } from "../market/units";
 import { watchTrades } from "./live";
 import type { Channel } from "@nervosnetwork/fiber-js";
-import { isUnsignedChannelRequest, matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
+import { matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
 
 type Network = { actor: string; assets: FiberAsset[]; peer: Peer | null };
 const symbolOf = (a: FiberAsset) => a.symbol === "CWBTC" ? "cWBTC" : a.symbol;
@@ -264,10 +264,13 @@ export default function PersonalWallet() {
   async function copyDetails(reference?: string) {
     if (!wallet || !asset) return;
     await run("copy-channel", async () => {
+      const row = reference && selected?.rows.find(c => c.channel_id === reference);
       const details = [
         "Fiber on CKB testnet · " + symbolOf(asset),
         ...(reference ? ["Channel " + reference] : []),
         "Participant node " + wallet.nodeId,
+        ...(row ? ["Wallet state " + row.state.state_name + (row.state.state_flags ? " · " + row.state.state_flags : ""),
+          ...(row.channel_outpoint ? ["Funding outpoint " + row.channel_outpoint] : [])] : []),
         ...(asset.typeScript ? ["Token type script " + JSON.stringify(asset.typeScript)] : []),
         direction === "receive" ? "Please supply incoming " + symbolOf(asset) + " on the peer’s side." :
           "Please review this " + symbolOf(asset) + " channel on the peer and confirm funding status.",
@@ -573,17 +576,22 @@ export default function PersonalWallet() {
                 const rowCapacity = stage === "ready" ? walletCapacity([c], asset) : null;
                 const matchesPeer = !!network.peer &&
                   c.pubkey.toLowerCase().replace(/^0x/, "") === network.peer.pubkey.toLowerCase().replace(/^0x/, "");
-                const canCheck = matchesPeer && isUnsignedChannelRequest(c, asset.typeScript);
+                const canCheck = matchesPeer && opening;
                 const peerStatus = checkedRequest?.id === c.channel_id ? checkedRequest.status : undefined;
+                const canClear = stage === "awaiting-peer" && canCheck && peerStatus === "missing";
                 return <details key={c.channel_id} open={opening || undefined}>
-                  <summary>{selectedSymbol} channel · {stage === "awaiting-peer" && peerStatus === "missing" ? "Stalled request" : channelLabels[stage]}</summary>
+                  <summary>{selectedSymbol} channel · {canClear ? "Stalled request" : channelLabels[stage]}</summary>
                   {rowCapacity && <p>{displayCapacity(rowCapacity.outgoing, asset)} available to send · {displayCapacity(rowCapacity.incoming, asset)} available to receive.</p>}
                   {stage === "awaiting-peer" && <p role="status">{online === false || peerStatus === "offline"
                     ? "Reconnect this wallet to check the request."
                     : peerStatus === "missing" ? "The peer has no matching channel. Clear this unsigned request to start again."
                     : peerStatus === "present" ? "The peer has a channel for this asset. Keep this request while funding is checked."
                     : "Check whether the peer has this request before waiting for funding."}</p>}
-                  {stage === "opening" && <p>Fiber is setting up this channel. Funds become usable when it is ready and enabled.</p>}
+                  {stage === "opening" && <p role="status">{online === false || peerStatus === "offline"
+                    ? "Reconnect this wallet to check funding with the peer."
+                    : peerStatus === "missing" ? "The peer has no matching channel. Keep this funding record and copy the channel request for review."
+                    : peerStatus === "present" ? "The peer has a matching channel. Keep this wallet open for the next funding update."
+                    : "Your wallet is opening this channel. Check with the peer for its current status."}</p>}
                   {stage === "closed" && <p>Closed channel. This reference belongs to your wallet history.</p>}
                   {stage === "closing" && <p>Channel closing. Check for the on-chain confirmation.</p>}
                   {stage === "disabled" && <p>This channel is disabled and cannot carry payments.</p>}
@@ -591,10 +599,10 @@ export default function PersonalWallet() {
                   <code>{c.channel_id}</code>
                   <div className="wallet-row">
                     {canCheck && online === false && <Action disabled={!!busy} onClick={() => void reconnect()}>Connect testnet peer</Action>}
-                    {canCheck && online === true && <Action aria-disabled={!!busy}
-                      onClick={() => { if (!busy) void reviewRequest(c.channel_id, peerStatus === "missing"); }}>
+                    {canCheck && online !== false && <Action aria-disabled={!!busy}
+                      onClick={() => { if (!busy) void reviewRequest(c.channel_id, canClear); }}>
                       {busy === "check-channel" ? "Checking with peer…" : busy === "clear-channel" ? "Clearing request…" :
-                        peerStatus === "missing" ? "Clear stalled request" : "Check with peer"}
+                        canClear ? "Clear stalled request" : "Check with peer"}
                     </Action>}
                     {opening && <Action disabled={!!busy} onClick={() => void copyDetails(c.channel_id)}>Copy channel request</Action>}
                     {c.state.state_name === "ChannelReady" && <Action disabled={!!busy} onClick={() => void run("close", async () => {

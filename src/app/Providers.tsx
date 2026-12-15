@@ -8,6 +8,7 @@ import type {
 import { PRICE_ASSETS } from "../market/prices";
 import type { PriceAsset } from "../market/prices";
 import { baseUnits, humanUnits, feeBasisPoints } from "../market/units";
+import { FIT_FEE } from "../matching/fee";
 import { Action, GlassPanel } from "../design/system";
 import {
   AppShell,
@@ -24,13 +25,24 @@ import {
 } from "./navigation";
 import { CurrencyChoice } from "./Market";
 import { CurrencyNavigation } from "./CurrencyNavigation";
+import { currencyFitUrl } from "./CurrencyFits";
 import "./providers.css";
 const assets = Object.keys(PRICE_ASSETS) as PriceAsset[];
 const providerUrl = (id: string) => `#providers/${encodeURIComponent(id)}`;
 const quoteUrl = (id: string) => `#providers/quote/${encodeURIComponent(id)}`;
 const money = (value: string, asset: PriceAsset) =>
-  `${humanUnits(value, PRICE_ASSETS[asset].decimals)} ${asset}`;
+  `${humanUnits(value, PRICE_ASSETS[asset].decimals)} ${asset === "CWBTC" ? "cWBTC" : asset}`;
+type Pricing = NonNullable<ProviderQuote["pricing"]>;
+function customerAmounts(quote: ProviderQuote) {
+  const { from, to, input, netOutput } = quote.conversion;
+  const give = BigInt(input) + (from === "CKB" ? BigInt(FIT_FEE) : 0n);
+  const receive = BigInt(quote.recipientNet ?? (
+    BigInt(netOutput) - (to === "CKB" ? BigInt(FIT_FEE) : 0n)
+  ));
+  return { give: String(give), receive: String(receive > 0n ? receive : 0n) };
+}
 function useProviderAction(key: string) {
+  const inFlight = useRef(false);
   const retry = useRef(
     readDraft<{ fingerprint: string; requestId: string } | null>(
       key,
@@ -44,7 +56,8 @@ function useProviderAction(key: string) {
     action: string,
     input: Record<string, unknown>,
   ): Promise<T | null> {
-    if (pending) return null;
+    if (inFlight.current) return null;
+    inFlight.current = true;
     setPending(true);
     setError("");
     const fingerprint = JSON.stringify({ action, input });
@@ -64,6 +77,7 @@ function useProviderAction(key: string) {
       setError((err as Error).message);
       return null;
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   }
@@ -106,7 +120,7 @@ function Inventory({ provider }: { provider: Provider }) {
       </ul>
       <p>
         Every accepted input currency draws from these same output pools.
-        Planning reservations expire with their quotes. Approved Fits keep
+        A reservation holds its amount for 30 minutes. Approved Fits keep
         capacity held until payouts are verified.
       </p>
     </section>
@@ -370,7 +384,7 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
                 ))}
               <div>
                 <dt>Provider fee</dt>
-                <dd>{draft.fee}% at market reference rates</dd>
+                <dd>{draft.fee}% of output</dd>
               </div>
             </dl>
             <p className="provider-boundary">
@@ -497,7 +511,7 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
               </label>
             </details>
             <p className="provider-boundary">
-              Two sources set the market rate. Your fee is capped at 5%.
+              Market quotes use two price sources. Customers can also propose an exact amount for you to accept. Your fee is capped at 5%.
               Capacity is declared, not deposited. Testnet cWBTC uses a BTC reference; the test token has no monetary value.
             </p>
             <div className="app-form-actions">
@@ -556,17 +570,20 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
   const viable = provider.inputs.filter((asset) =>
     provider.outputs.some((o) => o.asset !== asset),
   );
-  const key = `im-in-if.provider-request.${provider.id}.${provider.version}`;
+  const key = `im-in-if.provider-request-total.${provider.id}.${provider.version}`;
   const [draft, setDraft] = useState(() =>
     readDraft(key, () => ({
       from: viable[0],
       to: provider.outputs.find((o) => o.asset !== viable[0])!.asset,
       amount: "",
       minimum: "",
+      pricing: "market" as Pricing,
+      fixedOutput: "",
     })),
   );
   const action = useProviderAction(key + ".retry"),
     [error, setError] = useState("");
+  const fixed = draft.pricing === "fixed";
   useEffect(() => writeDraft(key, draft), [key, draft]);
   return (
     <form
@@ -575,15 +592,21 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
         e.preventDefault();
         setError("");
         try {
+          const total = BigInt(baseUnits(draft.amount, PRICE_ASSETS[draft.from].decimals));
+          const amount = total - (draft.from === "CKB" ? BigInt(FIT_FEE) : 0n);
+          if (amount <= 0n) throw new Error("Enter more than 10 CKB so there is an amount to exchange after the success fee.");
           const quote = await action.send<ProviderQuote>("estimate", {
             id: provider.id,
             version: provider.version,
             from: draft.from,
             to: draft.to,
-            amount: baseUnits(draft.amount, PRICE_ASSETS[draft.from].decimals),
-            minimum: draft.minimum.trim()
-              ? baseUnits(draft.minimum, PRICE_ASSETS[draft.to].decimals, true)
-              : "0",
+            amount: String(amount),
+            pricing: fixed ? "fixed" : "market",
+            ...(fixed
+              ? { fixedOutput: baseUnits(draft.fixedOutput, PRICE_ASSETS[draft.to].decimals) }
+              : { minimum: draft.minimum.trim()
+                  ? baseUnits(draft.minimum, PRICE_ASSETS[draft.to].decimals, true)
+                  : "0" }),
           });
           if (quote) location.hash = quoteUrl(quote.id);
         } catch (err) {
@@ -593,7 +616,7 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
     >
       <fieldset disabled={action.pending || provider.state !== "open"}>
         <CurrencyChoice
-          label="I would pay in"
+          label="Pay with"
           options={viable}
           value={draft.from}
           change={(from) =>
@@ -601,6 +624,7 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
               ...draft,
               from,
               minimum: draft.to === from ? "" : draft.minimum,
+              fixedOutput: draft.to === from ? "" : draft.fixedOutput,
               to:
                 draft.to === from
                   ? provider.outputs.find((o) => o.asset !== from)!.asset
@@ -609,7 +633,7 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
           }
         />
         <label>
-          Amount in {draft.from}
+          Total you pay · {draft.from}
           <input
             type="text"
             inputMode="decimal"
@@ -620,36 +644,51 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
           />
         </label>
         <CurrencyChoice
-          label="I would receive"
+          label="Receive"
           options={provider.outputs.map((o) => o.asset)}
           value={draft.to}
           exclude={draft.from}
-          change={(to) => setDraft({ ...draft, to, minimum: "" })}
+          change={(to) => setDraft({ ...draft, to, minimum: "", fixedOutput: "" })}
         />
+        <fieldset className="market-choice quote-pricing-choice">
+          <legend>Pricing</legend>
+          <div>
+            {(["market", "fixed"] as const).map((pricing) => (
+              <label key={pricing}>
+                <input type="radio" name="pricing" checked={(draft.pricing ?? "market") === pricing}
+                  onChange={() => setDraft({ ...draft, pricing })} />
+                <span>{pricing === "market" ? "Market price" : "Fixed amount"}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label>
-          Minimum after all fees · {draft.to}
+          {fixed ? "Receive exactly" : "Minimum to receive (optional)"} · {draft.to}
           <input
             type="text"
             inputMode="decimal"
             maxLength={24}
-            value={draft.minimum}
-            onChange={(e) => setDraft({ ...draft, minimum: e.target.value })}
-            placeholder="Optional · no minimum"
+            required={fixed}
+            value={fixed ? (draft.fixedOutput ?? "") : draft.minimum}
+            onChange={(e) => setDraft({ ...draft, [fixed ? "fixedOutput" : "minimum"]: e.target.value })}
+            aria-describedby="quote-pricing-note"
           />
         </label>
-        <p className="provider-boundary">
-          {provider.feeBps / 100}% provider fee. A CKB recipient pays the
-          separate 10 CKB success fee. CKB output minimums include both fees;
-          CKB input needs 10 CKB extra funding. A quote does not reserve
-          capacity.
+        <p className="provider-boundary" id="quote-pricing-note">{fixed
+          ? "Ask the provider to accept this exact amount after fees."
+          : "Follow the market price after fees. Set a minimum to wait for a better price."}
+          {" "}{draft.from === "CKB" ? "Your total already includes the 10 CKB success fee." :
+            draft.to === "CKB" ? "Your payout includes a deduction of 10 CKB on success." : ""}
         </p>
         {(error || action.error) && (
           <ErrorNotice message={error || action.error} />
         )}
         <Action primary type="submit">
-          {action.pending ? "Checking market rates…" : "Review a quote"}
+          {action.pending ? (fixed ? "Sending offer…" : "Checking market price…") :
+            fixed ? "Send fixed offer" : "Review market quote"}
         </Action>
       </fieldset>
+      <TestAssetNotice symbols={[draft.from, draft.to]} marketReference={!fixed} />
     </form>
   );
 }
@@ -678,8 +717,7 @@ export function ProviderDetail({ id }: { id: string }) {
               <div>
                 <h1>{provider.name}</h1>
                 <p>
-                  {provider.note ||
-                    "Choose what you will pay and what you want to receive. Review the quote before reserving."}
+                  {provider.note || "Choose which currencies to exchange with this provider."}
                 </p>
               </div>
               <span className="assist-label">
@@ -689,7 +727,6 @@ export function ProviderDetail({ id }: { id: string }) {
                 · revision {provider.version}
               </span>
             </div>
-            <PlanningNote />
             <div className="provider-detail-layout">
               <section className="provider-detail-main">
                 <div className="provider-flow">
@@ -746,21 +783,19 @@ export function ProviderDetail({ id }: { id: string }) {
                 label={
                   provider.own
                     ? "Provider next step"
-                    : "Choose a currency branch"
+                    : "Request an exchange"
                 }
               >
                 <div className="provider-inspector">
                   <h2>
                     {provider.own
                       ? "Your terms are ready to share."
-                      : "Choose your branch."}
+                      : "Request an exchange"}
                   </h2>
                   {provider.own ? (
                     <>
                       <p>
-                        Other participants can review a market quote and reserve
-                        your declared capacity. Use a separate browser profile
-                        to try the requester’s view.
+                        Participants can follow the market price or send you a fixed offer to review.
                       </p>
                       <a
                         className="ui-action"
@@ -779,9 +814,9 @@ export function ProviderDetail({ id }: { id: string }) {
                       provider={provider}
                     />
                   )}
-                  <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} />
+                  {provider.own && <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} marketReference={false} />}
                   <p className="provider-boundary">
-                    A held quote can become a currency Fit when both exact assets and routes are configured. No money moves from this screen.
+                    Each person approves the exchange before paying through Fiber.
                   </p>
                 </div>
               </GlassPanel>
@@ -793,300 +828,233 @@ export function ProviderDetail({ id }: { id: string }) {
     </AppShell>
   );
 }
+function quoteStateLabel(quote: ProviderQuote, state = quote.state) {
+  switch (state) {
+    case "cancelled": return "Released";
+    case "expired": return "Expired";
+    case "held": return "Reserved";
+    case "committed": return "Fit in progress";
+    case "fulfilled": return "Payouts verified";
+    case "quoted": return quote.pricing === "fixed"
+      ? (quote.fixedAccepted ? "Fixed offer accepted" : "Awaiting provider")
+      : "Market quote";
+  }
+}
+
+function reviewGuidance(quote: ProviderQuote, state: ProviderQuote["state"], marketMissing: boolean, belowMinimum: boolean) {
+  switch (state) {
+    case "expired": return "These terms expired. The amounts above are from the saved request.";
+    case "cancelled": return "This request was released. The amounts above are from the saved request.";
+    case "fulfilled": return "Open the currency Fit to check the individual payment and fee receipts.";
+    case "committed": return "Continue in the currency Fit to check payment progress.";
+    case "held": {
+      const time = new Date(quote.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const next = quote.fitId ? "Open the currency Fit to review it." : quote.providerOwn
+        ? "The customer can now prepare the currency Fit." : "Prepare the Fit for both people to approve.";
+      return <>These amounts are held until <time dateTime={quote.expiresAt}>{time}</time>. {next}</>;
+    }
+  }
+  if (state === "quoted" && !quote.pricing) return "These are the original quote’s terms. Open a live quote for today’s price.";
+  if (marketMissing) return "Waiting for a fresh market price. The quote checks again automatically.";
+  if (belowMinimum) return "Waiting for the market to reach " + money(quote.minimum, quote.conversion.to) + " after fees.";
+  if (quote.pricing === "fixed" && !quote.fixedAccepted) {
+    if (quote.providerOwn && !quote.canAcceptFixed && quote.unavailableReason) return quote.unavailableReason;
+    return quote.providerOwn
+      ? "Accept the customer’s exact terms to let them reserve. Funds stay in your wallet."
+      : "Waiting for the provider to accept your exact amounts.";
+  }
+  if (quote.unavailableReason) return quote.unavailableReason;
+  if (quote.providerOwn) return "The customer can reserve these amounts when ready.";
+  if (quote.pricing === "fixed") return "The provider accepted your offer. Reserving holds these amounts for 30 minutes. Payment comes later.";
+  return "This price follows the market. Reserving holds these amounts for 30 minutes. Payment comes later.";
+}
+
+function QuoteBreakdown({ quote, hideMarket }: { quote: ProviderQuote; hideMarket: boolean }) {
+  const c = quote.conversion;
+  const fixed = quote.pricing === "fixed";
+  return (
+    <details className="quote-breakdown">
+      <summary>Fee breakdown and pricing</summary>
+      <dl className="provider-quote-amounts">
+        <div><dt>Amount to exchange</dt><dd>{money(c.input, c.from)}</dd></div>
+        {!hideMarket && <>
+          <div><dt>Output before fees</dt><dd>{money(c.grossOutput, c.to)}</dd></div>
+          <div><dt>Provider fee · {c.feeBps / 100}%</dt><dd>{money(c.providerFee, c.to)}</dd></div>
+        </>}
+        <div><dt>Success fee</dt><dd>{c.from === "CKB" || c.to === "CKB" ? "10 CKB" : "None"}</dd></div>
+      </dl>
+      <p>{c.from === "CKB" ? "The 10 CKB is included in the customer’s total and comes from the provider’s gross CKB payout." :
+        c.to === "CKB" ? "The customer receives the CKB payout after the 10 CKB deduction." : "There is no CKB payout on this route."}
+        {" "}The success fee is collected only after a completed Fit.</p>
+      {!fixed && !hideMarket && c.prices.length > 0 && (
+        <details className="quote-evidence">
+          <summary>Price sources</summary>
+          {c.prices.map((point) => (
+            <div key={point.asset}>
+              <h3>{point.asset}</h3>
+              {point.sources.map((s) => (
+                <p key={s.provider}>{s.provider} · USD {(Number(s.usdE12) / 1e12).toFixed(8)} ·{" "}
+                  <time dateTime={s.updatedAt}>{new Date(s.updatedAt).toLocaleString()}</time></p>
+              ))}
+            </div>
+          ))}
+        </details>
+      )}
+    </details>
+  );
+}
+
 export function ProviderQuoteReview({ id }: { id: string }) {
-  const remote = useRemote<ProviderQuote>(
-      "providers/quote?id=" + encodeURIComponent(id),
-      2000,
-    ),
-    quote = remote.data;
-  const action = useProviderAction(`im-in-if.provider-quote-action.${id}`),
-    [confirm, setConfirm] = useState(false),
-    [now, setNow] = useState(Date.now());
+  const remote = useRemote<ProviderQuote>("providers/quote/live?id=" + encodeURIComponent(id), 15_000);
+  const quote = remote.data;
+  const action = useProviderAction("im-in-if.provider-quote-action." + id);
+  const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    if (
-      action.error &&
-      ((action.failedAction === "reserve" && quote?.state === "held") ||
-        (action.failedAction === "cancel" && quote?.state === "cancelled"))
-    )
-      action.clearError();
-  }, [quote?.state, action.error, action.failedAction]);
-  const expired =
-      !!quote &&
-      Date.parse(quote.expiresAt) <= now &&
-      (quote.state === "quoted" || quote.state === "held"),
-    state = expired ? "expired" : quote?.state;
+    const onReturn = () => { if (!document.hidden) remote.refresh(); };
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, [remote.refresh]);
+  const timedOut = (quote?.state === "held" || quote?.state === "quoted") &&
+    !!quote.expiresAt && Date.parse(quote.expiresAt) <= now;
+  const state = timedOut ? "expired" : quote?.state;
+  const closed = state === "expired" || state === "cancelled";
+  const legacy = state === "quoted" && !quote?.pricing;
+  const renewable = closed || legacy;
+  const provider = useRemote<Provider>(renewable && quote?.own
+    ? "provider?id=" + encodeURIComponent(quote.provider) : null);
+  const fixed = quote?.pricing === "fixed";
+  const liveMarket = state === "quoted" && quote?.pricing === "market";
+  const marketMissing = !!quote && liveMarket && (!!remote.error || !!quote.marketError ||
+    Date.parse(quote.conversion.expiresAt) <= now);
+  const missingSavedPrice = closed && quote?.pricing === "market" && quote.conversion.grossOutput === "0";
+  const amounts = quote ? customerAmounts(quote) : null;
+  const belowMinimum = !!quote && !!amounts && liveMarket && !marketMissing &&
+    BigInt(amounts.receive) < BigInt(quote.minimum);
+  const waitingApproval = fixed && state === "quoted" && !quote?.fixedAccepted;
+  const needsApproval = waitingApproval && quote?.providerOwn;
+  const canHold = !!quote?.canReserve && state === "quoted" && !legacy && !waitingApproval &&
+    !marketMissing && !belowMinimum;
+  const canRenew = !!provider.data && provider.data.state === "open" && !!quote &&
+    provider.data.inputs.includes(quote.conversion.from) &&
+    provider.data.outputs.some((o) => o.asset === quote.conversion.to);
+  const title = closed ? "No exchange made" : state === "held" ? "Exchange terms reserved" :
+    state === "fulfilled" ? "Exchange payouts verified" : state === "committed" ? "Exchange in progress" :
+    fixed ? "Fixed exchange offer" : legacy ? "Saved quote" : "Market quote";
+  async function confirm(actionName: "reserve" | "accept-fixed") {
+    if (!quote?.termsKey) return;
+    await action.send(actionName, { id, termsKey: quote.termsKey, confirm: true });
+    remote.refresh();
+  }
+  async function seePrice() {
+    if (!quote || !canRenew || !provider.data) return;
+    const next = await action.send<ProviderQuote>("estimate", {
+      id: quote.provider, version: provider.data.version, from: quote.conversion.from,
+      to: quote.conversion.to, amount: quote.conversion.input, pricing: "market",
+      minimum: fixed ? (quote.fixedOutput ?? quote.minimum) : quote.minimum,
+    });
+    if (next) location.hash = quoteUrl(next.id);
+  }
   return (
     <AppShell market>
       <main className="app-page provider-quote-page">
-        <a
-          className="app-back"
-          href={quote ? providerUrl(quote.provider) : "#providers"}
-        >
-          Back to provider
-        </a>
-        <div className="app-heading">
-          <div>
-            <h1>
-              {state === "held"
-                ? "Capacity reserved."
-                : quote?.providerOwn
-                  ? "Review this request."
-                  : "Review the currency terms."}
-            </h1>
-            <p>
-              {state === "held"
-                ? "This holds declared capacity until expiry. It does not lock or move funds."
-                : quote?.providerOwn
-                  ? "These are the requester’s proposed input, fee and output amounts."
-                  : "Check the exact input, provider fee and output before reserving."}
-            </p>
-          </div>
-          {state && (
-            <span className="assist-label">
-              {state === "held"
-                ? "Reserved for planning"
-                : state === "quoted"
-                  ? "Not reserved"
-                  : state === "cancelled"
-                    ? "Released"
-                    : state === "committed"
-                      ? "Committed to a Fit"
-                      : state === "fulfilled"
-                        ? "Payouts verified"
-                        : "Expired"}
-            </span>
-          )}
-        </div>
-        {remote.error && (
-          <ErrorNotice message={remote.error} retry={remote.refresh} />
-        )}{" "}
+        <a className="app-back" href="#providers/requests">Back to currency requests</a>
+        {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}
         {!quote && !remote.error && <p role="status">Loading your quote…</p>}
-        {quote && (
-          <div className="provider-quote-layout">
-            <GlassPanel label="Exact reference quote">
-              <section className="provider-inspector">
-                <span className="assist-label">
-                  {quote.providerName} · revision {quote.providerVersion}
-                </span>
-                <TestAssetNotice symbols={[quote.conversion.from,quote.conversion.to]} />
-                <dl className="provider-quote-amounts">
-                  <div>
-                    <dt>
-                      {quote.providerOwn
-                        ? "Requester would pay"
-                        : "You would pay"}
-                    </dt>
-                    <dd>
-                      {money(
-                        String(
-                          BigInt(quote.conversion.input) +
-                            (quote.conversion.from === "CKB"
-                              ? 1000000000n
-                              : 0n),
-                        ),
-                        quote.conversion.from,
-                      )}
-                    </dd>
-                  </div>
-                  {quote.conversion.from === "CKB" && (
-                    <>
-                      <div>
-                        <dt>Net CKB to provider</dt>
-                        <dd>{money(quote.conversion.input, "CKB")}</dd>
-                      </div>
-                      <div>
-                        <dt>Protocol fee from provider’s gross payout</dt>
-                        <dd>10 CKB</dd>
-                      </div>
-                    </>
-                  )}
-                  <div>
-                    <dt>Reference output</dt>
-                    <dd>
-                      {money(quote.conversion.grossOutput, quote.conversion.to)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Provider fee · {quote.conversion.feeBps / 100}%</dt>
-                    <dd>
-                      −
-                      {money(quote.conversion.providerFee, quote.conversion.to)}
-                    </dd>
-                  </div>
-                  <div className="provider-net">
-                    <dt>After provider fee</dt>
-                    <dd>
-                      {money(quote.conversion.netOutput, quote.conversion.to)}
-                    </dd>
-                  </div>
-                  {quote.conversion.to === "CKB" && (
-                    <>
-                      <div>
-                        <dt>Protocol fee on success</dt>
-                        <dd>10 CKB</dd>
-                      </div>
-                      <div className="provider-net">
-                        <dt>Final recipient net</dt>
-                        <dd>
-                          {BigInt(quote.conversion.netOutput) > 1000000000n
-                            ? money(
-                                quote.recipientNet ??
-                                  String(
-                                    BigInt(quote.conversion.netOutput) -
-                                      1000000000n,
-                                  ),
-                                "CKB",
-                              )
-                            : "Below the success fee · request a new quote"}
-                        </dd>
-                      </div>
-                    </>
-                  )}
-                  <div>
-                    <dt>Recipient minimum</dt>
-                    <dd>
-                      {quote.minimum === "0"
-                        ? "Not specified"
-                        : money(quote.minimum, quote.conversion.to)}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="provider-expiry">
-                  {state === "expired" ? "Expired at" : "Expires at"}{" "}
-                  <time dateTime={quote.expiresAt}>
-                    {new Date(quote.expiresAt).toLocaleTimeString()}
-                  </time>
-                </p>
-                {quote.unavailableReason && (
-                  <p className="provider-boundary">{quote.unavailableReason}</p>
-                )}
-                {action.error && <ErrorNotice message={action.error} />}{" "}
-                {quote.canReserve && !expired && !remote.error && (
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (await action.send("reserve", { id, confirm }))
-                        remote.refresh();
-                    }}
-                  >
-                    <label className="provider-confirm">
-                      <input
-                        type="checkbox"
-                        required
-                        checked={confirm}
-                        onChange={(e) => setConfirm(e.target.checked)}
-                      />
-                      <span>
-                        I understand this reserves declared capacity only. It
-                        does not reserve funds or authorize a payment.
-                      </span>
-                    </label>
-                    <Action
-                      primary
-                      type="submit"
-                      disabled={!confirm || action.pending}
-                    >
-                      {action.pending ? "Reserving…" : "Reserve this capacity"}
-                    </Action>
-                  </form>
-                )}
-                {quote.own && state === "held" && (
-                  <a
-                    className="ui-action ui-primary"
-                    href={
-                      "#currency-fits/new?quote=" + encodeURIComponent(quote.id)
-                    }
-                  >
-                    Prepare a currency Fit
-                  </a>
-                )}
-                {(state === "committed" || state === "fulfilled") && (
-                  <a className="ui-action ui-primary" href="#currency-fits">
-                    Open your currency Fits
-                  </a>
-                )}
-                {quote.canCancel && !expired && (
-                  <Action
-                    disabled={action.pending || !!remote.error}
-                    onClick={async () => {
-                      if (await action.send("cancel", { id })) remote.refresh();
-                    }}
-                  >
-                    {state === "held" ? "Release reservation" : "Discard quote"}
-                  </Action>
-                )}
-                {quote.own &&
-                  (expired ||
-                    state === "cancelled" ||
-                    (state === "quoted" && !quote.canReserve)) && (
-                    <a
-                      className="ui-action ui-primary"
-                      href={providerUrl(quote.provider)}
-                    >
-                      Request a fresh quote
-                    </a>
-                  )}
-                <a className="app-back" href="#providers/requests">
-                  Your requests
-                </a>
-              </section>
-            </GlassPanel>
-            <section className="provider-quote-context">
-              <h2>What this quote means.</h2>
-              <p>
-                Market rates came from two fresh, agreeing sources. The
-                provider’s fee is capped at 5%; the net output has passed the
-                recipient’s stated minimum.
-              </p>
-              <p>
-                A reservation reduces the provider’s shared output capacity.
-                Either side can release a planning hold; expiry restores it
-                automatically. After everyone approves a Fit, capacity stays
-                committed until verified payouts.
-              </p>
-              <div className="market-boundary">
-                <h2>Payments remain separate.</h2>
-                <p>
-                  Preparing a Fit requires configured exact assets. Approval
-                  checks each payment route; paying each leg still requires its
-                  own authorization.
-                </p>
-                <p>
-                  The separate 10 CKB success fee is shown above when CKB is
-                  involved. It is collected only after verified payouts and
-                  participant completion. No fee is taken for reserving.
-                </p>
+        {quote && state && amounts && <>
+          <div className="app-heading"><div>
+            <h1>{title}</h1>
+            <p>{quote.providerOwn ? "Request to " : "With "}<a href={providerUrl(quote.provider)}>{quote.providerName}</a></p>
+          </div></div>
+          <div className="quote-review-surface">
+            <div className="quote-review-main">
+              <div className="quote-line-label">
+                <span>{renewable ? "Saved estimate" : state === "quoted"
+                  ? fixed ? "Proposed terms" : "Market estimate" : "Agreed terms"}</span>
+                <span>{closed ? quoteStateLabel(quote, state) : state === "held" ? "Reserved" :
+                  state === "quoted" && fixed && quote.fixedAccepted ? "Provider accepted" : null}</span>
               </div>
-              <details className="provider-price-evidence">
-                <summary>Price evidence</summary>
-                {quote.conversion.prices.map((point) => (
-                  <div key={point.asset}>
-                    <h3>{point.asset}</h3>
-                    {point.sources.map((source) => (
-                      <p key={source.provider}>
-                        {source.provider} · $
-                        {(Number(source.usdE12) / 1e12).toFixed(8)}
-                        <br />
-                        <time dateTime={source.updatedAt}>
-                          {new Date(source.updatedAt).toLocaleString()}
-                        </time>
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </details>
-            </section>
+              <dl className="quote-exchange-totals">
+                <div><dt>{closed ? "Proposed payment" : quote.providerOwn ? "Customer pays" : "You pay"}</dt>
+                  <dd>{money(amounts.give, quote.conversion.from)}</dd></div>
+                <div><dt>{closed ? "Proposed payout" : quote.providerOwn ? "Customer receives" : "You receive"} after fees</dt>
+                  <dd>{missingSavedPrice ? "No price recorded" : marketMissing ? "Price unavailable" : money(amounts.receive, quote.conversion.to)}</dd></div>
+              </dl>
+              <p className="quote-fees">{quote.conversion.feeBps / 100}% provider fee
+                {(quote.conversion.from === "CKB" || quote.conversion.to === "CKB") && " · 10 CKB success fee"}</p>
+              <div className="quote-next">
+                <div className="quote-message" role="status">
+                  <p>{reviewGuidance(quote, state, marketMissing, belowMinimum)}</p>
+                </div>
+                {action.error && <ErrorNotice message={action.error} />}
+                {canHold && <Action primary disabled={action.pending || remote.loading || !!remote.error || !quote.termsKey}
+                  onClick={() => void confirm("reserve")}>{action.pending ? "Saving…" : "Reserve for 30 minutes"}</Action>}
+                {needsApproval && <Action primary
+                  disabled={action.pending || remote.loading || !!remote.error || !quote.termsKey || !quote.canAcceptFixed}
+                  onClick={() => void confirm("accept-fixed")}>{action.pending ? "Saving…" : "Accept fixed offer"}</Action>}
+                {quote.own && renewable && <>
+                  {provider.error && <ErrorNotice message={provider.error} retry={provider.refresh} />}
+                  <Action primary disabled={action.pending || provider.loading || !!provider.error || !canRenew}
+                    onClick={() => void seePrice()}>{action.pending ? "Checking price…" : "See live price again"}</Action>
+                  {provider.data && !canRenew && <p>This provider is no longer offering this route. <a href="#providers">Browse providers</a></p>}
+                </>}
+                {state === "held" && quote.own && !quote.fitId && <a className="ui-action ui-primary"
+                  href={"#currency-fits/new?quote=" + encodeURIComponent(id)}>Prepare a currency Fit</a>}
+                {((state === "held" && quote.fitId) || state === "committed" || state === "fulfilled") &&
+                  <a className="ui-action ui-primary" href={quote.fitId ? currencyFitUrl(quote.fitId) : "#currency-fits"}>
+                    {quote.fitId ? "Open currency Fit" : "Open your currency Fits"}
+                  </a>}
+              </div>
+            </div>
+            <div className="quote-review-details">
+              {BigInt(quote.minimum) > 0n && !fixed && <p className="quote-target">
+                Minimum after fees <strong>{money(quote.minimum, quote.conversion.to)}</strong></p>}
+              <QuoteBreakdown quote={quote} hideMarket={marketMissing || missingSavedPrice} />
+              <TestAssetNotice symbols={[quote.conversion.from, quote.conversion.to]} marketReference={!fixed} />
+              {quote.canCancel && !closed && <Action className="quote-release" disabled={action.pending || !!remote.error}
+                onClick={async () => { if (await action.send("cancel", { id })) remote.refresh(); }}>
+                {state === "held" ? "Release reservation" : fixed ? quote.providerOwn && !quote.fixedAccepted ? "Decline offer" : "Cancel offer" : "Close quote"}
+              </Action>}
+            </div>
           </div>
-        )}
+        </>}
         <PageFooter />
       </main>
     </AppShell>
   );
 }
+function QuoteHistoryRow({ quote }: { quote: ProviderQuote }) {
+  const amounts = customerAmounts(quote);
+  const { from, to } = quote.conversion;
+  const closed = quote.state === "cancelled" || quote.state === "expired";
+  const liveMarket = quote.state === "quoted" && quote.pricing === "market";
+  const unknownOutput = quote.pricing === "market" && quote.conversion.grossOutput === "0";
+  const symbol = to === "CWBTC" ? "cWBTC" : to;
+  const receive = liveMarket || unknownOutput ? symbol : money(amounts.receive, to);
+  const status = closed ? "No exchange made" : quoteStateLabel(quote);
+  const date = new Date(quote.created).toLocaleString([], {
+    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+  return (
+    <li>
+      <a href={quoteUrl(quote.id)}>
+        <div>
+          <span className="assist-label">{quote.providerOwn ? "Request to your IF" : "Your request"} · {status}</span>
+          <h2>{quote.providerName}</h2>
+          <p>{liveMarket ? "Requested " : (closed || quote.state === "quoted") && "Saved terms · "}
+            {money(amounts.give, from)} → {receive}
+          </p>
+          <time dateTime={quote.created}>{date}</time>
+        </div>
+        <span>{liveMarket ? "Open for current price" : "Review"} →</span>
+      </a>
+    </li>
+  );
+}
+
 export function ProviderRequests({ params }: { params: URLSearchParams }) {
   const query = new URLSearchParams({ offset: params.get("offset") ?? "0" });
   if (params.get("provider")) query.set("provider", params.get("provider")!);
@@ -1099,15 +1067,11 @@ export function ProviderRequests({ params }: { params: URLSearchParams }) {
       <main className="app-page">
         <div className="app-heading">
           <div>
-            <h1>Your currency requests.</h1>
-            <p>
-              Quotes and shared-capacity reservations, including requests made
-              to your provider IF.
-            </p>
+            <h1>Currency requests</h1>
+            <p>Open a request to review its terms or continue an exchange.</p>
           </div>
         </div>
         <CurrencyNavigation section="requests" />
-        <PlanningNote />
         {remote.error && (
           <ErrorNotice message={remote.error} retry={remote.refresh} />
         )}{" "}
@@ -1118,33 +1082,7 @@ export function ProviderRequests({ params }: { params: URLSearchParams }) {
           <>
             {remote.data.items.length ? (
               <ul className="provider-request-list">
-                {remote.data.items.map((quote) => (
-                  <li key={quote.id}>
-                    <a href={quoteUrl(quote.id)}>
-                      <div>
-                        <span className="assist-label">
-                          {quote.providerOwn
-                            ? "Request to your IF"
-                            : "Your request"}{" "}
-                          ·{" "}
-                          {quote.state === "held"
-                            ? "Reserved for planning"
-                            : quote.state}
-                        </span>
-                        <h2>{quote.providerName}</h2>
-                        <p>
-                          {money(quote.conversion.input, quote.conversion.from)}{" "}
-                          →{" "}
-                          {money(
-                            quote.conversion.netOutput,
-                            quote.conversion.to,
-                          )}
-                        </p>
-                      </div>
-                      <span>Review →</span>
-                    </a>
-                  </li>
-                ))}
+                {remote.data.items.map((quote) => <QuoteHistoryRow key={quote.id} quote={quote} />)}
               </ul>
             ) : (
               <div className="app-empty">

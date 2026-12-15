@@ -1,5 +1,11 @@
 # Current handoff — December 15, 2026
 
+## Exchange quotes and fixed offers
+
+The requester enters the total to pay and sees what they would receive after fees. A market request follows fresh prices under the same ID, including while it waits for the requester’s minimum. A customer can also propose two fixed amounts. The provider must accept that offer before the customer can take a 30-minute reservation. A reserved or approved exchange keeps its exact terms. A closed quote shows **No exchange made**. The currency Fit carries the individual payment receipts.
+
+Eight [pricing regression tests](../tests/live-quotes.test.ts) exercise changing market prices and provider fees, outages, exact customer offers, concurrent reservations and buyer/provider permissions. Thirty rendered cases at 1366px and 390px used simulated prices and request states to check the controls, deadlines and recovery. In a separate test with real local APIs and independent Edge profiles, a 390px requester offered 60 CKB total for 146 base units of test cWBTC. The desktop provider found it in their inbox and accepted. The requester reserved and released it. SQLite inventory went from 0 to 146 units reserved and back to 0. An HTTP check verified that retrying a reservation returned the same deadline and an unrelated session could not read it. These tests issued no wallet payments. [Try the currency exchange](E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc)
+
 ## Receiving while away and invoice routing
 
 On an unresolved payout, either participant can choose **Check payout route** before sending or after a route failure. It reports the registered invoice's expiry, its signed routing capability and the hosted peer's observed connection and available receiving channel. A peer-side check cannot confirm the buyer's route or the receipt. An independent browser review at 1366, 390 and 320 px recorded 26 read-only requests with simulated peer and invoice responses. The checks sent the selected agreement, leg and hash. None released an invoice, changed a fee hold or issued a payment.
@@ -134,7 +140,7 @@ December 10 evidence: live synthetic AI draft, three-person stored-offer Fit, co
 
 ## Multi-branch provider IFs
 
-Provider discovery, dedicated creation/review, branch quoting, exact reservation review and private request history are implemented. Each browser identity has one provider IF with up to four accepted and four output currencies. Branches releasing the same asset share one declared capacity pool. Market reference rates and a transparent 0–5% provider fee determine net output; a stated recipient minimum is checked after that fee. A quote is immutable and expires with its source snapshot. Reserving is explicit, atomic at the local database level and retry-safe. Either side may release; restart preserves holds and expiry restores capacity. Pause stops new reservations; edits cannot remove reserved inventory. None of these actions sends money or collects the 10 CKB Fit fee.
+The original December 10 release introduced provider discovery, branch quoting, reservation review and private request history. Each browser identity had one provider IF with up to four accepted and four output currencies. Branches releasing the same asset shared one capacity pool. The original quotes expired with their market snapshot. The December 15 update above supersedes that expiry for new requests and preserves earlier records.
 
 December 10 evidence: six provider regressions and the full 70-test suite pass, with typecheck/build/docs checks. The three-browser journey used live prices with synthetic counterparties and exercised publication, search, currency changes, exact review, competing branches, lost/late responses, cancellation failure/retry, reload, provider release, pause and capacity-edit rejection. Twenty-two responsive views at 1366 and 390/320×844 pass accessibility/overflow checks; native keyboard controls reach and activate the explicit reserve action. Independent read-only verdict: Ship for this provider-planning scope, no material defects remaining. [Provider contract](PROVIDER_IFS.md) and [study/evidence](design/studies/provider-ifs.md).
 

@@ -28,6 +28,8 @@ Fund the seller’s **JoyID Testnet** address before the take. On the actual pho
 
 Call this transfer a CKB testnet deposit. At **Open a payment channel**, explain how Fiber works with the peer to commit funds on CKB. Continue into the same paid Fit once both participants have the necessary channel liquidity. Keep the currency exchange in portrait through its treasury receipt.
 
+For the ticket payout, keep the phone’s in-app wallet in front until the receipt appears. Over the real transfer say, “The seller is receiving in their phone wallet, so they keep it open until the payment lands.” Show the buyer’s verified receipt for the same payout. If using an earlier take, identify its agreement and amounts.
+
 ## Name Fiber’s role as it appears
 
 Add a one-line voiceover or caption when each Fiber feature appears. Label **Add funds** as a **CKB testnet deposit**. At channel opening, explain that Fiber negotiates with a peer and locks the funding on CKB. On the payment screens, say what Fiber does at that moment, such as checking a route, carrying an exact-asset payment, reserving the fee with a hold invoice, or checking the original payment hash. Introduce the currency quote as the app’s pricing step and name Fiber when the two payments travel. Use the [shot-by-shot narration](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening).

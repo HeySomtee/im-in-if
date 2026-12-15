@@ -14,6 +14,8 @@ Jules approves that split before a wallet is asked to pay. If several people fun
 
 ## From approval to receipt
 
+Before the payout invoice is disclosed, its recipient chooses the issuing wallet. A signed invoice from a separately running Fiber node allows the participant to leave the app until handover. A browser-issued invoice needs its original browser node reachable during delivery. The recipient can return later to confirm physical handover. A disclosed invoice stays bound to the original payee, amount, asset and hash. Recovery after expiry still requires both participants’ checks.
+
 1. Everyone approves the exact transfers. Each contributor uses their own funded testnet wallet. A conversion provider pays the outgoing asset from their own channels.
 2. The treasury creates a Fiber hold invoice for each fee share. Each contributing payer explicitly authorizes its reserve. The service waits for the treasury node to report **Received** on every hold before presenting a payout invoice to a payer. A reserved fee is still pending.
 3. Each unlocked receiving wallet creates a signed invoice with the correct network, asset, amount, payee and agreement-specific reference. Each payer authorizes a matching invoice in their wallet. The built-in wallet runs a zero-routing-fee dry run before sending. If Fiber cannot find a path, the wallet can ask the app peer for a verified final-hop channel to the invoice recipient and preview the same invoice with that hint. The hint requires a ready channel for the exact asset, enough outbound balance and a zero forwarding fee. If the result is uncertain, the wallet checks the original hash before any further action.

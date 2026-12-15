@@ -37,6 +37,11 @@ export interface Payment {
   status: string;
   fee: string;
 }
+export function invoiceAllowsRouteHints(invoice: Invoice["invoice"]) {
+  // Fiber v0.11 exposes the signed feature vector as a list of flag names.
+  return invoice.data.attrs.some(({ feature }) => Array.isArray(feature) &&
+    (feature.includes("TRAMPOLINE_ROUTING_OPTIONAL") || feature.includes("TRAMPOLINE_ROUTING_REQUIRED")));
+}
 export interface FiberAdapter {
   check(wallet: Wallet): Promise<void>;
   invoice(wallet: Wallet, hash: string): Promise<Invoice | null>;

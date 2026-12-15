@@ -11,6 +11,7 @@ import { TradeDialog } from "./TradeDialog";
 import { notify } from "./Feedback";
 import { FiberPayments } from "./FiberPayments";
 import { ExchangeCanvas } from "./ExchangeCanvas";
+import { OfferTranslation } from "./OfferTranslation";
 import { OfferCkbTerms } from "./OfferCkbTerms";
 import "./trade-surfaces.css";
 import { FitJourney, PostedNotice, RoomStart, ShareRoom } from "./Journey";
@@ -555,6 +556,7 @@ export function Workspace({
                     <GlassPanel label="Fit approval">
                       <section className="live-inspector-content">
                         <FeeQuote fit={reviewedFit!} orders={members} />
+                        {(!agreement || isParticipant) && <OfferTranslation offers={members} agreement={agreement?.fit.id} />}
                         {(reviewedFit?.from || reviewedFit?.until) && (
                           <p className="live-note">
                             {reviewedFit.from && (
@@ -877,6 +879,7 @@ export function Workspace({
                             </dd>
                           </div>
                         </dl>
+                        <OfferTranslation key={current.id} offers={[current]} />
                         {(current.from || current.until) && (
                           <p className="live-note">
                             Available{" "}

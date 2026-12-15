@@ -39,6 +39,8 @@ Follow [account access](ACCOUNTS.md) to save a recovery method and return from a
 
 ## AI and market path
 
+Open a published offer from a second account and choose **Translate offer**. **Show original offer** keeps the source available for comparison. The [AI access guide](AI_MARKET.md#viewer-translations) explains the included pilot, Premium entitlement and usage caps.
+
 Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orchestration](../src/ai/service.ts), [two-source price policy](../src/market/prices.ts) and their failure/precision tests. AI operates through real database search and deterministic matching, with explicit review before mutation. Inspect [provider IFs](PROVIDER_IFS.md) and [capacity/restart tests](../tests/providers.test.ts) for multi-branch reservation accounting. Live market prices and declared capacity do not prove funded Fiber token routes.
 
 ## Challenge the important claims

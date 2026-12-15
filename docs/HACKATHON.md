@@ -33,6 +33,8 @@ Persist invoice/attempt identity before sending; recover before retries. Prove d
 
 ## Final review
 
+In the business-model answer, include [viewer translation](../PRODUCT.md#premium-ai-translation). The demo grants testnet access to read IFs in another language. Premium access can be restricted per account. Merchants paying for that access is the revenue hypothesis.
+
 - Fresh checkout reproduces a user-created Fit and payment without fabricated evidence.
 - Hosted UI and private source access tested with intended audience.
 - Video shows actual Fiber functionality and labels local/testnet/sample/incomplete behavior.

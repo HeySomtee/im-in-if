@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AiRun, CounterSuggestion } from "../ai/service";
 import type { Negotiation } from "../server/negotiation";
 import type { Terms } from "../matching/model";
+import { roomSpellingInTitle } from "../matching/item-names";
 import { Action, GlassPanel, Lots, amount } from "../design/system";
 import { Composer, draftFromTerms } from "./Composer";
 import {
@@ -16,6 +17,7 @@ import {
   writeDraft,
 } from "./navigation";
 import "./assistance.css";
+import "./offer-language.css";
 
 type OpeningPage = ReturnType<Negotiation["get"]>;
 export const assistantUrl = (id: string) =>
@@ -171,6 +173,15 @@ export function AssistedComposer({ assistantOpen, closeAssistant, ...props }: As
   const status = useRemote<{ configured: boolean }>("ai/status");
   const result =
     assistant.run?.result?.kind === "draft" ? assistant.run.result : null;
+  const [kept, setKept] = useState<{run: string; originals: string[]}>({run: "", originals: []});
+  const corrections = result?.corrections ?? [];
+  const originalNames = kept.run === assistant.run?.id ? kept.originals : [];
+  const active = corrections.filter(c => !originalNames.includes(c.original));
+  const preview = result?.draft ? { ...result.draft, give: result.draft.give.map(l => ({...l})), need: result.draft.need.map(l => ({...l})) } : null;
+  if (preview) for (const correction of active) {
+    preview[correction.side][correction.index].resource = correction.suggested;
+    preview.name = roomSpellingInTitle(preview.name,correction.original,correction.suggested);
+  }
   useEffect(() => writeDraft(`${key}.text`, prompt), [key, prompt]);
   useEffect(() => {
     if (assistantOpen) promptField.current?.focus({ preventScroll: true });
@@ -189,7 +200,7 @@ export function AssistedComposer({ assistantOpen, closeAssistant, ...props }: As
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void assistant.start("draft", { prompt });
+              void assistant.start("draft", { prompt, ...(props.room ? {room:props.room} : {}) });
             }}
           >
             <label htmlFor="draft-request">
@@ -230,19 +241,31 @@ export function AssistedComposer({ assistantOpen, closeAssistant, ...props }: As
               className="assist-draft-result"
               aria-label="AI draft result"
             >
-              {result.draft ? (
+              {preview ? (
                 <>
-                  <h2>{result.draft.name}</h2>
-                  <TermsPreview terms={result.draft} />
+                  <h2>{preview.name}</h2>
+                  <TermsPreview terms={preview} />
+                  {corrections.map(c => {
+                    const original = originalNames.includes(c.original);
+                    return <div className="draft-room-correction" key={c.side + c.index}>
+                      <span>{original ? "Using your spelling" : "Using this room’s item"} · <strong>{original ? c.original : c.suggested}</strong></span>
+                      <button type="button" onClick={() => setKept({run: assistant.run!.id, originals:original ? originalNames.filter(n => n !== c.original) : [...originalNames,c.original]})}>
+                        Use “{original ? c.suggested : c.original}” instead
+                      </button>
+                    </div>;
+                  })}
                   <p className="assist-disclosure">
                     Review these extracted conditions. Using them replaces the
                     current form; nothing is published.
                   </p>
                   <Action
                     onClick={() => {
+                      const editable = draftFromTerms(preview);
+                      for (const c of active)
+                        Object.assign(editable[c.side][c.index], {resource:c.original, matchedName:c.suggested});
                       writeDraft(
                         props.draftKey ?? `im-in-if.if-draft.${props.room}`,
-                        draftFromTerms(result.draft!),
+                        {...editable, catalogueRoom:props.room, followRoomSpelling:preview.name!==result.draft?.name},
                       );
                       setRevision((n) => n + 1);
                       setNotice(

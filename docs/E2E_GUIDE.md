@@ -49,36 +49,36 @@
 
 ## 4. Complete a paid ticket trade
 
-- [ ] **Desktop** — Check **Can send** covers **20 CKB**.
+- [ ] **Desktop** — Check **Can send** covers **11 CKB**.
 - [ ] **Phone** — Check **Can receive** covers **10 CKB**.
 - [ ] **Both** — Open the same room. Select **Make an offer**.
-- [ ] **Desktop** — Give **20 CKB** for **1 test ticket**.
+- [ ] **Desktop** — Give **11 CKB** for **1 test ticket**.
 - [ ] **Phone** — Give **1 test ticket** for **10 CKB**.
 - [ ] **Both** — Choose **Review offer → Publish offer**, then **My trades → Review Fit**.
-- [ ] Verify **10 CKB payout + 10 CKB fee = 20 CKB total**.
+- [ ] Verify **10 CKB payout + 1 CKB fee = 11 CKB total**.
 - [ ] Select **Approve exact transfers** on each device.
 - [ ] **Phone** — Select **Continue to payment → Use my in-app wallet → Receive in this browser**.
 - [ ] Keep the phone wallet in front until the payment arrives.
 - [ ] **Desktop** — Select **Continue to payment → Open my payment wallet**.
-- [ ] Select **Review reservation → Reserve 10 CKB**. Skip if already **Reserved on Fiber**.
+- [ ] Select **Review reservation → Reserve 1 CKB**. Skip if already **Reserved on Fiber**.
 - [ ] Under **You pay**, select **Review payment → Pay 10 CKB**.
 - [ ] **Both** — After delivery, select **Review completion → Confirm my exchange is complete**.
 
-**Done** — **Payment proof verified** for **10 CKB** and **Collected by treasury** for **10 CKB**.
+**Done** — **Payment proof verified** for **10 CKB** and **Collected by treasury** for **1 CKB**.
 
 - **Resuming the earlier 11 CKB ticket?** Open **My trades → History → Open trade**.
 - After its **10 CKB** reservation, the remaining payout is **1 CKB**.
 
 ## 5. Exchange CKB for test cWBTC
 
-- **Desktop** spends **11 CKB total** for **0.000001 test cWBTC**.
-- **Phone** gets **1 CKB**. The success fee is **10 CKB**.
+- **Desktop** spends **2 CKB total** for **0.000001 test cWBTC**.
+- **Phone** gets **1 CKB**. The success fee is **1 CKB**.
 
 ### Check the four channel balances
 
 - [ ] **Both** — Open the [in-app wallet](https://im-in-if-8lka.onrender.com/wallet) in your usual browser.
 - [ ] Under **On-chain balances**, select **Refresh balances**.
-- [ ] **Desktop · CKB** — Under **Fiber channels**, check **Can send** is at least **11**.
+- [ ] **Desktop · CKB** — Under **Fiber channels**, check **Can send** is at least **2**.
 - [ ] **Desktop · cWBTC** — **Can receive** at least **0.000001**.
 - [ ] **Phone · CKB** — **Can receive** at least **1**.
 - [ ] **Phone · cWBTC** — **Can send** at least **0.000001**.
@@ -89,7 +89,7 @@
 
 - [ ] **Phone** — Find your CKB → cWBTC listing in **Menu → Currencies → Provider IFs**.
 - [ ] **Desktop** — Open the same listing under **More → Currencies → Provider IFs**.
-- [ ] **Desktop** — **Pay with** CKB. Enter **11** in **Total you pay**.
+- [ ] **Desktop** — **Pay with** CKB. Enter **2** in **Total you pay**.
 - [ ] **Desktop** — **Receive** CWBTC. Choose **Fixed amount**.
 - [ ] **Desktop** — Enter **0.000001** in **Receive exactly**. Select **Send fixed offer**.
 - [ ] **Phone** — Open the offer under **Currencies → Your requests**. Select **Accept fixed offer**.
@@ -107,13 +107,13 @@
 - [ ] Under **You receive**, select **Use my in-app wallet → Receive in this browser**.
 - [ ] Keep the phone wallet in front during payment.
 - [ ] **Desktop** — Under **Success fee**, select **Prepare fee reservation** if shown.
-- [ ] Select **Review reservation → Reserve 10 CKB**. Wait for **Reserved on Fiber**.
+- [ ] Select **Review reservation → Reserve 1 CKB**. Wait for **Reserved on Fiber**.
 - [ ] **Desktop** — Under **You pay**, select **Review payment → Pay 1 CKB**.
 - [ ] **Phone** — Under **You pay**, select **Review payment**. Approve **0.000001 test cWBTC**.
 - [ ] **Both** — Wait for **Payment proof verified** on **both** payouts.
 - [ ] Select **Review completion → Confirm my exchange is complete** on both devices.
 
-**Done** — **Your exchange is complete** and **Collected by treasury** for **10 CKB**.
+**Done** — **Your exchange is complete** and **Collected by treasury** for **1 CKB**.
 
 ### Awaiting peer acceptance
 
@@ -138,8 +138,8 @@
 - **Phone** — Select **Review channel funding → Commit 0.000001 cWBTC**.
 - **Operator** — Accept both requests. Supply **0.000001 cWBTC incoming** on the desktop channel.
 - **Phone needs CKB incoming?** Select **CKB → Set up receiving capacity → Copy receiving details**. Request **1 CKB**.
-- **Desktop needs CKB outgoing?** Fund a CKB channel with **11 CKB** usable after reserves.
-- **Multiple channels?** Under **Manage channels**, each payment must fit one channel, including the **10 CKB** reservation.
+- **Desktop needs CKB outgoing?** Fund a CKB channel with **2 CKB** usable after reserves.
+- **Multiple channels?** Under **Manage channels**, each payment must fit one channel, including the **1 CKB** reservation.
 
 ### If you get stuck
 

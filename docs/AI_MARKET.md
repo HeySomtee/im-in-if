@@ -32,7 +32,7 @@ The service fetches CKB, USDT, USDC and BTC USD prices in parallel, validates so
 
 Reference conversions use integer base units and USD prices scaled to 10¹². Stablecoins use actual observed prices, not an assumed dollar peg. Output is rounded down. Provider fee = floor(gross output × fee basis points / 10,000); net = gross − fee. Rounding therefore cannot exceed the declared rate, including tiny amounts. Rates from 0 to 500 basis points are accepted; 501 is rejected. The app supports up to 10¹² base units per estimate, eight decimals for CKB/test cWBTC and six display/estimate decimals for the two reference stablecoins. These reference decimals do not verify a particular on-chain issuance.
 
-Changing an input hides the old estimate. Expiry blocks reuse; refresh obtains a current reference. No estimate is a liquidity reservation, deposit, executable exchange or guaranteed payout. The independent **10 CKB Fit success fee** is disclosed and applied by the real matcher when an actual Fit has a CKB payout; it is excluded from this reference calculator. See [asset support](ASSET_SUPPORT.md) before enabling token payments.
+Changing an input hides the old estimate. Expiry blocks reuse; refresh obtains a current reference. No estimate is a liquidity reservation, deposit, executable exchange or guaranteed payout. The independent **1 CKB Fit success fee** is disclosed and applied by the real matcher when an actual Fit has a CKB payout; it is excluded from this reference calculator. See [asset support](ASSET_SUPPORT.md) before enabling token payments.
 
 ## Review and sources
 

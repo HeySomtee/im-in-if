@@ -1,7 +1,7 @@
 import { checkoutTransfers, TREASURY } from "../matching/checkout";
 import { TestAssetNotice } from "./TestAssetNotice";
 import { humanUnits } from "../market/units";
-import { FIT_FEE } from "../matching/fee";
+import { SHANNONS_PER_CKB } from "../matching/fee";
 import { PRICE_ASSETS } from "../market/prices";
 import { AssetIdentity } from "./AssetIdentity";
 import type { Lot } from "../matching/model";
@@ -133,7 +133,7 @@ export function PrepareCurrencyFit({
                       String(
                         BigInt(remote.data.conversion.input) +
                           (remote.data.conversion.from === "CKB"
-                            ? BigInt(FIT_FEE)
+                            ? BigInt(remote.data.feeAmount)
                             : 0n),
                       ),
                       PRICE_ASSETS[remote.data.conversion.from].decimals,
@@ -145,14 +145,14 @@ export function PrepareCurrencyFit({
                   <dt>You receive after fees</dt>
                   <dd>
                     {remote.data.conversion.to === "CKB" &&
-                    BigInt(remote.data.conversion.netOutput) <= BigInt(FIT_FEE)
+                    BigInt(remote.data.conversion.netOutput) <= BigInt(remote.data.feeAmount)
                       ? "Below the success fee"
                       : humanUnits(
                           remote.data.recipientNet ??
                             String(
                               BigInt(remote.data.conversion.netOutput) -
                                 (remote.data.conversion.to === "CKB"
-                                  ? BigInt(FIT_FEE)
+                                  ? BigInt(remote.data.feeAmount)
                                   : 0n),
                             ),
                           PRICE_ASSETS[remote.data.conversion.to].decimals,
@@ -173,7 +173,7 @@ export function PrepareCurrencyFit({
                   remote.data.conversion.from,
                   remote.data.conversion.to,
                 ].includes("CKB")
-                  ? "Includes the 10 CKB success fee, paid from the primary CKB recipient’s gross payout."
+                  ? `Includes the ${remote.data.feeAmount / SHANNONS_PER_CKB} CKB success fee from the primary recipient’s gross payout.`
                   : "No CKB payout in this branch; no protocol fee."}{" "}
                 An Opening’s full transfers are checked in the next review.
               </p>
@@ -584,7 +584,7 @@ export function CurrencyFitReview({ id }: { id: string }) {
                       </div>
                       <div>
                         <dt>Protocol success fee</dt>
-                        <dd>10 CKB</dd>
+                        <dd>{amount({ resource: p.fit.fee.resource, quantity: p.fit.fee.amount })}</dd>
                       </div>
                       <div className="provider-net">
                         <dt>Final recipient net</dt>

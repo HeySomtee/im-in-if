@@ -21,7 +21,7 @@ The unfunded native check used a new v0.11.0-rc1 node and its own keys and datab
 
 1. Open **Currencies → Provider IFs → Your provider IF**. Give the desk a name, choose one to four accepted currencies and one to four output capacities, and set a visible fee from 0% to 5%.
 2. Review and publish. All input branches draw from the same per-currency output pool. This browser has one provider IF; edit that pool rather than publishing duplicate liquidity. Share the provider's URL.
-3. In a second account, open the provider, choose what to pay and receive, and enter your **total** payment. A total of 60 CKB includes 50 CKB for the provider and 10 CKB for the success fee if the exchange completes.
+3. In a second account, open the provider, choose what to pay and receive, and enter your **total** payment. A total of 60 CKB includes 59 CKB for the provider and 1 CKB for the success fee if the exchange completes.
 4. Choose **Market price** to follow the current price. Optionally enter the least you will accept after fees. The same request waits when the price is below your minimum. Reopen it under **Your requests** to see the current amount. Choose **Fixed amount** to propose an exact amount to receive after fees. The provider opens that request and chooses **Accept fixed offer**.
 5. Check the two amounts and choose **Reserve for 30 minutes** when you are ready. The amounts stay fixed while you prepare the Fit and both participants approve. Reservation uses the provider’s declared inventory. Wallet payments come later.
 6. Either party can release an unapproved reservation. The inventory also returns when its reservation ends. The closed request remains in history. Choose **See live price again** to start a new request using the same currencies and payment amount.
@@ -36,7 +36,7 @@ A customer can instead offer two fixed amounts. The displayed receive amount alr
 
 The output pool is the amount the provider declares available to **release**. Reserve the net output; the fee retained by the provider is not also deducted from release capacity. The service conserves gross = fee + net in each quote. Different output assets have independent pools; all input branches for an output share its one pool. SQLite `BEGIN IMMEDIATE` serializes capacity checks and state changes. Two concurrent requests cannot oversubscribe it.
 
-The primary CKB recipient bears the flat 10 CKB success fee. For CKB input, the requester commits the quoted CKB plus 10, pays the provider its requested net CKB and reserves the 10 for the treasury. For CKB output, the provider splits its gross release between the recipient and the fee reservation. For example, 1,000 CKB of reference output with a 1% provider fee leaves 990 CKB to fund, with 980 going to the recipient and 10 reserved for the treasury. The provider’s own 10 CKB fee stays with the provider. Each recipient minimum must hold after both applicable fees.
+The primary CKB recipient bears the flat 1 CKB success fee. For CKB input, the requester commits the quoted CKB plus 1, pays the provider its requested net CKB and reserves the 1 for the treasury. For CKB output, the provider splits its gross release between the recipient and the fee reservation. For example, 1,000 CKB of reference output with a 1% provider fee leaves 990 CKB to fund, with 989 going to the recipient and 1 reserved for the treasury. The provider’s own 10 CKB fee stays with the provider. Each recipient minimum must hold after both applicable fees.
 
 ## Turn a reservation into an exact Fit
 

@@ -378,7 +378,9 @@ export class Store {
   agreementForMembers(ids: readonly string[]): Agreement | null {
     if (!ids.length || ids.length > 24) return null;
     const members = [...ids].sort().join("~");
-    const record = this.db.prepare("SELECT record FROM deals WHERE id IN (?, ?, ?, ?)").get(members, "ckb10:" + members, "wallet:" + members, "wallet:ckb10:" + members);
+    const record = this.db.prepare("SELECT record FROM deals WHERE id IN (?, ?, ?, ?, ?, ?)").get(
+      members, "wallet:" + members, "ckb1:" + members, "wallet:ckb1:" + members, "ckb10:" + members, "wallet:ckb10:" + members,
+    );
     return record ? JSON.parse(String(record.record)) as Agreement : null;
   }
 

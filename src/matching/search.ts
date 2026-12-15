@@ -1,6 +1,6 @@
 import { PERSONAL_CHECKOUT, PERSONAL_PREFIX } from "./checkout.ts";
 import { isPaymentResource } from "./model.ts";
-import { feeAdjusted, FEE_POLICY } from "./fee.ts";
+import { feeAdjusted, FEE_POLICY, type FeePolicy } from "./fee.ts";
 import type { Fit, Order, Transfer } from "./model.ts";
 
 function windowFor(group: Order[]) {
@@ -8,9 +8,9 @@ function windowFor(group: Order[]) {
   const ends = group.flatMap((o) => (o.until ? [o.until] : [])).sort();
   return { from: starts.at(-1) ?? null, until: ends[0] ?? null };
 }
-function deficit(group: Order[]) {
+function deficit(group: Order[], policy: FeePolicy = FEE_POLICY) {
   const balance = new Map<string, number>();
-  for (const o of feeAdjusted(group).orders) {
+  for (const o of feeAdjusted(group, policy).orders) {
     for (const lot of o.give)
       balance.set(
         lot.resource,
@@ -53,6 +53,7 @@ export function verifyFit(
   orders: Order[],
   now = new Date().toISOString(),
   personalPayments = true,
+  policy: FeePolicy = FEE_POLICY,
 ): Fit | null {
   const group = [...orders].sort((a, b) => a.id.localeCompare(b.id));
   const { from, until } = windowFor(group);
@@ -61,10 +62,10 @@ export function verifyFit(
     group.length > 24 ||
     new Set(group.map((o) => o.actor)).size !== group.length ||
     (until && (until <= now || (from && from >= until))) ||
-    deficit(group)
+    deficit(group, policy)
   )
     return null;
-  const { orders: adjusted, fee } = feeAdjusted(group);
+  const { orders: adjusted, fee } = feeAdjusted(group, policy);
   const transfers = allocate(adjusted);
   if (group.some((o) => !transfers.some((t) => t.from === o.id))) return null;
   // All parties must take part in one connected exchange.
@@ -79,7 +80,7 @@ export function verifyFit(
   if (connected.size !== group.length) return null;
   const ids = group.map((o) => o.id);
   const personal = personalPayments && (fee !== null || transfers.some(t => isPaymentResource(t.resource)));
-  const id = (personal ? PERSONAL_PREFIX : "") + (fee ? `${FEE_POLICY}:` : "") + ids.join("~");
+  const id = (personal ? PERSONAL_PREFIX : "") + (fee ? `${fee.policy}:` : "") + ids.join("~");
   return { id, orders: ids, transfers, from, until, ...(fee ? { fee } : {}), ...(personal ? {checkout: PERSONAL_CHECKOUT} : {}) };
 }
 export function findFits(

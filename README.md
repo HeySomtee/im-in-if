@@ -31,7 +31,7 @@ The local `.env` is ignored by Git. Keep secrets server-side and never give them
 4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
 5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every five seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
 
-Every app startup ensures two default rooms: Laptop exchange and Saturday at the hall. Their stable links survive restarts without creating duplicates. Create additional rooms and post your own IFs in any room. Each default room includes labeled example participants, prepared one connection short. Link the repair shop for 1,210 CKB gross / 10 fee / 1,200 net, or the final eight admissions at the hall. Examples cannot approve or pay and cannot match real IFs. Existing user content and older hidden samples stay intact. Clear preserves your choice; Reset example restores the starting proposal.
+Every app startup ensures two default rooms: Laptop exchange and Saturday at the hall. Their stable links survive restarts without creating duplicates. Create additional rooms and post your own IFs in any room. Each default room includes labeled example participants, prepared one connection short. Link the repair shop for 1,201 CKB gross / 1 fee / 1,200 net, or the final eight admissions at the hall. Examples cannot approve or pay and cannot match real IFs. Existing user content and older hidden samples stay intact. Clear preserves your choice; Reset example restores the starting proposal.
 
 ## Supported terms
 
@@ -84,7 +84,7 @@ No Docker, wallet, remote service or test framework is required to exercise the 
 
 ## Fiber and wallets
 
-For a new Fit, participants fund their own Fiber wallets. A buyer who commits 1,210 CKB sends 1,200 CKB to the seller and reserves 10 CKB for the treasury. The seller approves that net payout up front. Fiber holds the fee until the payouts have proofs and everyone confirms completion. Posting and goods-only trades are free. [Fee contract](docs/FIBER_PRODUCT_CONTRACT.md)
+For a new Fit, participants fund their own Fiber wallets. A buyer who commits 1,201 CKB sends 1,200 CKB to the seller and reserves 1 CKB for the treasury. The seller approves that net payout up front. Fiber holds the fee until the payouts have proofs and everyone confirms completion. Posting and goods-only trades are free. [Fee contract](docs/FIBER_PRODUCT_CONTRACT.md)
 
 New admitted users get an unfunded browser-local wallet automatically. Open the header wallet menu → **In-app wallet**, then **Add funds** to review a deposit from JoyID, UTXO Global or another supported signer. Existing passphrase-protected wallets still use their original unlock. Keep both participants’ wallet tabs open during checkout. [Wallet setup](docs/WALLETS.md#fund-a-personal-payment-wallet) · [Owner E2E](docs/E2E_GUIDE.md)
 
@@ -114,7 +114,7 @@ In **Write an IF**, open **Describe your IF**, state quantities and units on bot
 
 On a real shared Opening, choose **Find a way · AI**. The model plans resource searches, the app searches stored offers and verifies candidate Fits, then validates proposed give-limit changes against unchanged minimums and availability. Review a Fit or review/send a counteroffer through the existing flow. The IF owner still decides whether to accept. Results, actual search counts and model provenance survive reload; changed Opening revisions disable old result actions. No model can publish, approve or pay.
 
-Open **Currencies** to compare CoinGecko and CoinPaprika and calculate a reference estimate. Both assets need two fresh sources within 2%; stale or disputed prices block an estimate. Provider fees are 0–5%, rounded down to the output base unit. The separate 10 CKB Fit fee is not part of this reference calculator. USDT/USDC price support does not enable a Fiber token route. [Failure recovery, limits and sources](docs/AI_MARKET.md).
+Open **Currencies** to compare CoinGecko and CoinPaprika and calculate a reference estimate. Both assets need two fresh sources within 2%; stale or disputed prices block an estimate. Provider fees are 0–5%, rounded down to the output base unit. The separate 1 CKB Fit fee is not part of this reference calculator. USDT/USDC price support does not enable a Fiber token route. [Failure recovery, limits and sources](docs/AI_MARKET.md).
 
 ## Offer several currency branches
 

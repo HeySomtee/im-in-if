@@ -329,7 +329,7 @@ export function Composer({
               <summary>Fees and testnet payments</summary>
               <p>
                 Posting is free. A completed trade with a CKB payout carries a
-                10 CKB fee from the main CKB recipient’s gross payout. Their
+                1 CKB fee from the main CKB recipient’s gross payout. Their
                 minimum applies after the fee. Other trades and unsettled trades
                 are free. Each testnet payment needs its own authorization.
               </p>

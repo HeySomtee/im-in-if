@@ -71,7 +71,7 @@ test('each prepared proposal has a real gap; its last contribution completes a v
   assert.throws(()=>store.approve(`sample-${config.contribution}`,complete.id),Denied);
   assert.equal(store.snapshot('visitor',undefined,complete.orders).proposal,null);
   assert.equal(store.snapshot('visitor',undefined,undefined,{personal:true}).fits.length,0);
-  if(room==='exchange') {assert.equal(complete.fee!.gross,1210e8);assert.equal(complete.fee!.net,1200e8);assert.equal(complete.fee!.amount,10e8);}
+  if(room==='exchange') {assert.equal(complete.fee!.gross,1201e8);assert.equal(complete.fee!.net,1200e8);assert.equal(complete.fee!.amount,1e8);}
   else assert.equal(complete.fee,undefined);
  }
  const real=store.publish('real',{room:'exchange',name:'Real dock offer',give:[{resource:'CKB',quantity:60}],need:[{resource:'usb-c dock',quantity:1}]});

@@ -14,6 +14,7 @@ import type { PersonalCheckoutView, PersonalPayments } from "../payments/persona
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
+import { assertWalletAsset, checkChannelFunding, ckbScript, readOnchainBalance } from "./wallet-asset-balance";
 import { prepareInvoiceRouter } from "./invoice-router";
 import { isOpeningChannel, isUnsignedCkbRequest } from "./channel-request";
 import { saveWalletRecord, walletKeys, walletRecord } from "./wallet-vault";
@@ -109,10 +110,8 @@ export async function openWallet(
       throw Error("This wallet could not verify the pinned CKB testnet node.");
     const client = testnetClient(),
       raw = info.default_funding_lock_script;
-    const address = ccc.Address.fromScript(
-      { codeHash: raw.code_hash, hashType: raw.hash_type, args: raw.args },
-      client,
-    ).toString();
+    const fundingLock = ckbScript(raw);
+    const address = ccc.Address.fromScript(fundingLock, client).toString();
     await saveWalletRecord("address/" + actor, address);
     const running = node;
     let closed = false;
@@ -311,45 +310,15 @@ export async function openWallet(
       asset: FiberAsset,
       quantity: bigint,
       returnAddress: string,
+      receiveOnly = false,
     ) {
       await checkActor();
       if (!returnAddress.trim().startsWith("ckt1"))
         throw Error("Enter your own CKB testnet return address.");
       const lock = (await ccc.Address.fromString(returnAddress.trim(), client))
         .script;
-      const fundingLock = ccc.Script.from({
-        codeHash: raw.code_hash,
-        hashType: raw.hash_type,
-        args: raw.args,
-      });
-      const available = await client.getBalance([fundingLock]);
-      if (available <= (asset.typeScript ? 0n : quantity))
-        throw Error(
-          "Fund your personal wallet with enough test CKB for the channel and its on-chain fee.",
-        );
-      if (asset.typeScript) {
-        const type = ccc.Script.from({
-          codeHash: asset.typeScript.code_hash,
-          hashType: asset.typeScript.hash_type,
-          args: asset.typeScript.args,
-        });
-        let availableTokens = 0n;
-        for await (const cell of client.findCells({
-          script: fundingLock,
-          scriptType: "lock",
-          scriptSearchMode: "exact",
-          filter: { script: type },
-          withData: true,
-        })) {
-          if (cell.cellOutput.type?.eq(type) && cell.outputData.length >= 34)
-            availableTokens += ccc.numLeFromBytes(cell.outputData.slice(0, 34));
-          if (availableTokens >= quantity) break;
-        }
-        if (availableTokens < quantity)
-          throw Error(
-            "Fund your wallet with the exact testnet token before opening this channel.",
-          );
-      }
+      assertWalletAsset(asset, assets);
+      await checkChannelFunding(client, fundingLock, lock, asset, quantity, receiveOnly);
       await connect(peer);
       const original = (await balances()).channels.find(
         (c) =>
@@ -441,13 +410,9 @@ export async function openWallet(
       );
       return { channels: [...distinct.values()] };
     }
-    async function onchainBalance() {
-      const lock = ccc.Script.from({
-        codeHash: raw.code_hash,
-        hashType: raw.hash_type,
-        args: raw.args,
-      });
-      return ccc.fixedPointToString(await client.getBalance([lock]));
+    async function onchainBalance(asset?: FiberAsset) {
+      if (asset) assertWalletAsset(asset, assets);
+      return readOnchainBalance(client, fundingLock, asset);
     }
     return {
       address,

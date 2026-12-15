@@ -1,15 +1,49 @@
 import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
 
-export function channelUsesAsset(channel: Channel, asset: FiberAsset) {
-  const script = channel.funding_udt_type_script;
-  const type = asset.typeScript;
+export function matchesAssetScript(script: Channel["funding_udt_type_script"] | null, type: FiberAsset["typeScript"]) {
   return type
     ? !!script &&
-        script.code_hash === type.code_hash &&
+        script.code_hash.toLowerCase() === type.code_hash.toLowerCase() &&
         script.hash_type === type.hash_type &&
-        script.args === type.args
+        script.args.toLowerCase() === type.args.toLowerCase()
     : !script;
+}
+export function channelUsesAsset(channel: Channel, asset: FiberAsset) {
+  return matchesAssetScript(channel.funding_udt_type_script, asset.typeScript);
+}
+
+export function channelStage(channel: Channel) {
+  const { state_name: name, state_flags: flags } = channel.state;
+  switch (name) {
+    case "ChannelReady": return channel.enabled ? "ready" : "disabled";
+    case "Closed": return "closed";
+    case "ShuttingDown": return "closing";
+    case "NegotiatingFunding":
+      if ((flags === "OUR_INIT_SENT" || flags === "OUR_INIT_SENT|INIT_SENT") &&
+        !channel.channel_outpoint && !channel.latest_commitment_transaction_hash)
+        return "awaiting-peer";
+      return "opening";
+    case "CollaboratingFundingTx":
+    case "SigningCommitment":
+    case "AwaitingTxSignatures":
+    case "AwaitingChannelReady":
+      return "opening";
+    default: return "unknown";
+  }
+}
+
+export function assetChannels(channels: readonly Channel[], asset: FiberAsset) {
+  const rows = channels.filter((channel) => channelUsesAsset(channel, asset));
+  const openings = rows.filter((channel) => {
+    const stage = channelStage(channel);
+    return stage === "awaiting-peer" || stage === "opening";
+  });
+  return {
+    rows, openings,
+    unresolved: rows.some((channel) => ["unknown", "closing"].includes(channelStage(channel))),
+    capacity: walletCapacity(rows, asset),
+  };
 }
 
 export function walletCapacity(

@@ -39,13 +39,30 @@ If your existing notebook offer says **2**, the notebook owner can open **My tra
 
 ## 5. Exchange CKB for test cWBTC
 
-Use the phone for the exchange view. The requester needs outgoing CKB and incoming cWBTC. The provider needs outgoing cWBTC and incoming CKB. The cWBTC channel requires the exact configured test token and CKB for its cell reserves. [Fiber’s cWBTC tutorial](https://www.fiber.world/docs/build/cwbtc-payment)
+Use the **desktop to spend CKB** and the **phone to supply test cWBTC**. Use your existing wallets. In this test, the desktop spends **11 CKB total** and receives **0.000001 test cWBTC**. The phone gets **1 CKB**. The other **10 CKB** is the success fee.
 
-1. **Provider:** open **More → Currencies → Provider IFs → Your provider IF** (use **Menu** on a phone). Give the IF a name. Accept **CKB**, choose **CWBTC** as the output, enter available capacity and a fee (e.g. 1%), then **Review provider IF → Publish provider IF**.
-2. **Requester:** open that provider in **Provider IFs**. Choose CKB to pay and cWBTC to receive. Enter **110** under **Total you pay · CKB** and choose **Market price → Review market quote**. The 110 CKB includes 100 for the provider and the 10 CKB success fee. Check the cWBTC you would receive. When ready, choose **Reserve for 30 minutes → Prepare a currency Fit → Direct currency exchange → Prepare exact Fit**.
-3. **Both:** open the trade in **Currencies → Currency Fits**. Check the transfers and choose **Review my decision** if you need to jump to your controls. Tick the exact-terms acknowledgement and select **Approve my exact terms → Go to payments**. Under **You receive**, choose your receiving wallet for that currency as in step 4.2.
-4. **Requester:** choose **Open my payment wallet** and reserve the fee. **Both:** pay your own outgoing invoice, check your incoming payment, then confirm completion as in step 4. The finished receipt has **two distinct payouts and one collected CKB fee**. Each currency settles separately.
+### Get the channels ready once
 
-**To try a fixed price**, choose **Fixed amount**, enter the exact cWBTC to receive after fees, and choose **Send fixed offer**. The provider opens **Your requests** and chooses **Accept fixed offer**. The requester can now reserve. On a market quote, a **Minimum to receive** above the current price lets you test waiting without holding inventory. A closed quote means that exchange did not complete. Reopen the currency Fit for its individual payment receipts.
+1. **Open both wallets.** On desktop, select your shortened address (or **Connect wallet**) → **In-app wallet**. On the phone, choose **Wallets → In-app wallet**. Choose **Refresh balances** under **On-chain balances**. If the phone needs cWBTC, use **Receive on-chain → Copy my address → Get test cWBTC**. Paste the phone’s address into the faucet, claim, then refresh after confirmation. The desktop can start with zero cWBTC. Keep test CKB on-chain for each new channel’s reserve and fee. [Fiber’s funding guide](https://www.fiber.world/docs/build/cwbtc-payment)
+2. **Check four numbers.** Under **Fiber channels**, select each currency. If all four are ready, go straight to **Make the exchange**.
+
+| Device | Select CKB | Select cWBTC |
+| --- | --- | --- |
+| Desktop | **Can send ≥ 11** | **Can receive ≥ 0.000001** |
+| Phone | **Can receive ≥ 1** | **Can send ≥ 0.000001** |
+
+If a balance spans several channels, open **Manage channels**. Each individual payment needs to fit one ready channel, including the desktop’s 10 CKB fee reservation.
+
+3. **Set up only the missing direction.** For a new token channel select **cWBTC → Open a payment channel**. On **desktop**, choose **Receive only → Review channel funding → Confirm receive-only channel**. On **phone**, choose **Fund my side to send**, enter **0.000001**, then **Review channel funding → Commit 0.000001 cWBTC**. If another channel is already ready, the button is **Open another channel**. If one is pending, go to step 4.
+4. **Get peer acceptance.** Select **Review channel request** (or **Manage channels**), expand the pending cWBTC row, and choose **Copy channel request**. Give the pilot operator each public request labeled **desktop** or **phone**. The operator accepts the phone’s channel and supplies **0.000001 cWBTC incoming** on the desktop’s channel. If the phone also needs CKB incoming, choose **CKB → Set up receiving capacity → Copy receiving details** and ask for **1 CKB incoming**. If the desktop needs CKB outgoing, fund its CKB channel. Keep the wallets running until the four checks pass.
+
+### Make the exchange
+
+1. **Phone** — Open **Menu → Currencies → Provider IFs**. Use your listing that accepts CKB and releases cWBTC. To create one, choose **Your provider IF**, enter those currencies and your available cWBTC, then **Review provider IF → Publish provider IF**.
+2. **Desktop** — Open **More → Currencies → Provider IFs** and select the phone’s listing. Choose **CKB** to pay and **CWBTC** to receive. Set **Total you pay** to **11**, choose **Fixed amount**, enter **0.000001** in **Receive exactly**, then **Send fixed offer**.
+3. **Phone** — In **Currencies → Your requests**, open the offer and choose **Accept fixed offer**. **Desktop** — In the same request choose **Reserve for 30 minutes → Prepare a currency Fit → Direct currency exchange → Prepare exact Fit**.
+4. **Both** — Open the agreement in **Currencies → Currency Fits**. Tick the acknowledgement and select **Approve my exact terms → Go to payments** once both have approved. Under **You receive**, choose **Use my in-app wallet → Receive in this browser** on each device. If a separate wallet tab is already running, close that tab before opening the wallet from the agreement. Keep the phone’s wallet in front during payment.
+5. **Desktop** — Under **Success fee**, use **Prepare fee reservation** if shown, then **Review reservation → Reserve 10 CKB**. At **Reserved on Fiber**, under **You pay** choose **Review payment → Pay 1 CKB**. **Phone** — Under **You pay**, choose **Review payment** and approve **0.000001 test cWBTC**. If a receipt is slow, use **Check my payment receipt** on the original payment.
+6. **Finish** — After both payouts show **Payment proof verified**, each person chooses **Review completion → Confirm my exchange is complete**. Look for **Your exchange is complete**, the two payout receipts and **Collected by treasury** for 10 CKB. **Released** on a quote means that quote closed without completing the exchange.
 
 **If you get stuck**, send the step number, which person you were using, and the status under the relevant payment. Keep invitations and recovery keys private. [Optional checks and archived receipt](E2E_DETAILS.md)

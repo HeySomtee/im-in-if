@@ -41,6 +41,7 @@ export type ProviderQuote = {
     "quoted" | "held" | "cancelled" | "expired" | "committed" | "fulfilled";
   conversion: ReturnType<typeof referenceConversion>;
   pricing?: "market" | "fixed";
+  execution?: "fiber-held-v1";
   fixedOutput?: string;
   fixedAccepted?: boolean;
   canAcceptFixed?: boolean;
@@ -534,6 +535,10 @@ export class Providers {
           ? "0"
           : units(input.minimum, true);
     const pricing = input.pricing;
+    const execution = input.execution;
+    if (execution !== undefined && (execution !== "fiber-held-v1" ||
+        (pricing !== "fixed" && (pricing !== "market" || minimum === "0"))))
+      throw new InputError("Choose an exact receive amount or a positive minimum for a funded market order.");
     if (pricing !== undefined && pricing !== "market" && pricing !== "fixed")
       throw new InputError("Choose a market or fixed price.");
     if (from === to) throw new InputError("Choose two different currencies.");
@@ -609,6 +614,7 @@ export class Providers {
         state: "quoted",
         conversion,
         pricing,
+        ...(execution === "fiber-held-v1" ? { execution } : {}),
         fixedOutput,
         fixedAccepted: pricing === "fixed" ? false : undefined,
         marketError,
@@ -643,6 +649,7 @@ export class Providers {
   acceptFixed(actor: string, input: Input) {
     const saved = this.once(actor, "accept-fixed", input, () => {
       const quote = this.quote(actor, field(input.id, "quote"));
+      if (quote.execution) throw new Conflict("Open the funded order to approve the exact exchange.");
       if (!quote.providerOwn) throw new Denied("Only this provider can accept a fixed price.");
       if (quote.state !== "quoted" || quote.pricing !== "fixed")
         throw new Conflict("This fixed price is no longer open.");
@@ -674,6 +681,7 @@ export class Providers {
       const row = this.quoteRow(field(input.id, "quote")),
         stored = this.quote(actor, row.id),
         provider = this.row(row.provider);
+      if (stored.execution) throw new Conflict("A funded order uses its own payment approvals.");
       if (row.actor !== actor)
         throw new Denied("Only the requester can reserve this capacity.");
       if (stored.state === "held") return { id: row.id };
@@ -739,7 +747,8 @@ export class Providers {
   cancel(actor: string, input: Input) {
     const saved = this.once(actor, "cancel", input, () => {
       const row = this.quoteRow(field(input.id, "quote"));
-      this.quote(actor, row.id);
+      if (this.quote(actor, row.id).execution)
+        throw new Conflict("Cancel this funded order from the order so its payments can be reconciled.");
       if (row.state === "committed")
         throw new Conflict(
           "This quote is an approved Fit. Resolve its payment state before releasing capacity.",

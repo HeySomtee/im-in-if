@@ -13,6 +13,7 @@ import type { FiberAsset } from "../payments/assets";
 import type { PersonalCheckoutView, PersonalPayments } from "../payments/personal";
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
+import { currencyOrderWallet } from "./wallet-currency-order";
 import { coalesceWalletRequests } from "./wallet-requests";
 import { channelStage } from "./wallet-capacity";
 import { assertWalletAsset, checkChannelFunding, ckbScript, readOnchainBalance } from "./wallet-asset-balance";
@@ -413,6 +414,7 @@ export async function openWallet(
     return {
       address,
       nodeId: info.pubkey,
+      ...currencyOrderWallet(running, info.pubkey, actor, assets, checkActor),
       checkout,
       peerConnected,
       connect,

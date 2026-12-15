@@ -53,6 +53,16 @@ Under **You receive** in the agreed trade, choose **Use an always-on Fiber walle
 
 For a shop or currency provider that wants to receive while the phone is away, set up one independently operated testnet Fiber wallet on an always-on computer or server. Keep its keys private and its channel database on persistent storage. Connect it to a reachable peer and arrange enough incoming capacity for each asset you accept. Reuse ready channels across sales while capacity lasts, and issue a new invoice for each agreed payout. Ordinary sellers can use the built-in wallet without setting up a server. [Fiber node setup](https://www.fiber.world/docs/quick-start/run-a-node)
 
+## Set capacity for an order
+
+Open the order in your payment wallet. **Channel capacity** shows what you must send and receive in each currency, how much is already usable and how much is missing. For a CKB → cWBTC exchange, the customer needs to send CKB and receive cWBTC. The provider needs the opposite directions. Each side approves its own requirements.
+
+When capacity is missing, read **Your funds**, **Peer provides**, **Your CKB reserve** and **Network fee** before approving. Your order approval covers only the amounts shown. A standalone target uses **Wallets → Set capacity target → Currency → Direction → Desired capacity → Check required capacity → Approve channel setup**. For a paid ticket, open the original payout or fee in your payment wallet. Select **Set up outgoing capacity** as payer or **Arrange incoming capacity** as recipient, then **Approve channel setup**.
+
+Keep the original wallet open while Fiber negotiates and signs the funding transaction. The app checks existing ready channels and requests only the missing balance. A pending request gives the operator a public channel reference. The peer must contribute the incoming asset. If the operator has no budget or token inventory, the request stays pending. Open **Channel request details** for the request ID. **Your channels cover these amounts** means both ends report usable amounts. Separate channel balances can still require operator rebalancing to carry a whole payment.
+
+To return, unlock the same browser wallet and reopen the original order or wallet capacity target. A saved request uses the same limits. If networking stopped during negotiation and the original unsigned transaction cannot be recovered, keep the channel record and give the operator the request ID before initiating another. Deposit-key recovery and ordinary channel closing continue to use the wallet instructions above. The isolated test suite covers amounts, version changes, duplicate approvals, operator limits and uncertain outcomes. [Capacity checks](../tests/capacity-provisioning.test.ts)
+
 ## Dependencies
 
 The initial connector package brought an unused P2P stack; the app instead uses the smaller adapter/controller package. `ws` is pinned through an override to 8.23.0 to remove its reported high-severity advisory. Remaining low-severity `elliptic` advisories are transitive through JoyID/CKB utilities; no patched upstream replacement is currently selected. Do not run a forced major-version downgrade to silence the audit. Review upstream releases before public/mainnet deployment.

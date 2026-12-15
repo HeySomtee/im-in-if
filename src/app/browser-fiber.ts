@@ -15,6 +15,7 @@ import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
 import { channelStage } from "./wallet-capacity";
+import { makeBrowserCapacity } from "./browser-capacity";
 import { assertWalletAsset, checkChannelFunding, ckbScript, readOnchainBalance } from "./wallet-asset-balance";
 import { prepareInvoiceRouter } from "./invoice-router";
 import { isOpeningChannel, isUnsignedChannelRequest, matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
@@ -414,6 +415,8 @@ export async function openWallet(
       address,
       nodeId: info.pubkey,
       checkout,
+      capacity: makeBrowserCapacity({actor,node:info.pubkey,fiber:running,assets,client,owner:fundingLock,
+        raw,passphrase,check:checkActor,connect,channels:balances}),
       peerConnected,
       connect,
       openChannel: coalesceWalletRequests(

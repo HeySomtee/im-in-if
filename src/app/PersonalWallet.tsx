@@ -1,4 +1,7 @@
 import { WalletDialog } from "./WalletDialog";
+import { CapacitySetup, type CapacityApproval } from "./CapacitySetup";
+import type { CapacityNeed, CapacityScope } from "../payments/capacity-plan";
+import type { ComponentType } from "react";
 import { notify } from "./Feedback";
 import { assetChannels, channelStage, walletCapacity } from "./wallet-capacity";
 import { cwbtcTypeScript } from "../../scripts/personal-peer-config";
@@ -27,9 +30,11 @@ const channelLabels: Record<ReturnType<typeof channelStage>, string> = {
   "awaiting-peer": "Awaiting peer acceptance", opening: "Opening", ready: "Ready",
   disabled: "Disabled", closing: "Closing", closed: "Closed", unknown: "Checking state",
 };
-export default function PersonalWallet() {
+export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentType<{
+  id:string; wallet:BrowserWallet; prepareCapacity?:()=>Promise<void>;
+}>} = {}) {
   const params = new URLSearchParams(location.search),
-    fit = params.get("fit"),
+    fit = params.get("fit"), currencyOrder = params.get("order"),
     back = safeReturnHash(params.get("back")) || "#me";
   const [balances, setBalances] = useState<Record<string, string | null>>({}),
     [balanceRead, setBalanceRead] = useState(0);
@@ -48,7 +53,9 @@ export default function PersonalWallet() {
     [quantity, setQuantity] = useState(""),
     [destination, setDestination] = useState(""),
     [review, setReview] = useState(false);
-  const [panel, setPanel] = useState<"channels" | "fund" | "address" | "recovery" | null>(null);
+  const [panel, setPanel] = useState<"channels" | "fund" | "address" | "recovery" | "capacity" | null>(null);
+  const [capacityScope,setCapacityScope]=useState<CapacityScope|null>(null),[capacityTarget,setCapacityTarget]=useState("");
+  const [wanted,setWanted]=useState<CapacityNeed|undefined>(), [orderApproval,setOrderApproval]=useState<CapacityApproval|null>(null);
   const [direction, setDirection] = useState<"send" | "receive">("send");
   const [closeId, setCloseId] = useState(""),
     [online, setOnline] = useState<boolean | null>(null);
@@ -248,9 +255,12 @@ export default function PersonalWallet() {
     setNotice(message);
     notify(message, "success");
   }
-  function setupChannel(selected: FiberAsset, needed: "send" | "receive") {
+  function setupChannel(selected: FiberAsset, needed: "send" | "receive", leg?:string, amount?:string) {
     selectAsset(selected.resource);
     setDirection(needed);
+    if (leg && fit && amount) {
+      setWanted(undefined);setCapacityTarget(humanUnits(amount,selected.decimals));setCapacityScope({kind:"fit",id:fit,leg});setPanel("capacity");return;
+    }
     const state = assetChannels(channels, selected);
     const hasRequest = state.openings.length > 0 || submitted.some(request => request.resource === selected.resource);
     setPanel(needed === "receive" || checking || hasRequest || state.unresolved ? "channels" : "fund");
@@ -412,6 +422,13 @@ export default function PersonalWallet() {
           channels={checking ? undefined : channels} onSetupChannel={setupChannel}/>
       )}
       {network && wallet && <>
+        {currencyOrder && <section className="wallet-order-capacity">
+          <CapacitySetup wallet={wallet} peer={network.peer} assets={network.assets} scope={{kind:"order",id:currencyOrder}} onApproval={setOrderApproval}/>
+          {OrderWallet && <OrderWallet id={currencyOrder} wallet={wallet} prepareCapacity={async()=>{
+            if(!orderApproval)throw Error("Wait for the wallet capacity check.");
+            await orderApproval.confirm();
+          }}/>}
+        </section>}
         <section className="wallet-ledger" aria-labelledby="wallet-balance">
           <div className="wallet-ledger-head"><h2 id="wallet-balance">On-chain balances</h2>
             <Action className="wallet-refresh" onClick={() => { setBalances({}); setBalanceRead(n => n + 1); }}>Refresh balances</Action></div>
@@ -441,6 +458,7 @@ export default function PersonalWallet() {
           <p role="status">{channelGuidance()}</p>
           <span className="wallet-peer-status" data-online={online === true}>{online === null && network.peer ? "Checking peer…" : online ? "Peer connected" : "Peer offline"}</span>
           <div className="wallet-ledger-tools">
+            {asset && <Action disabled={!!busy} onClick={()=>{setDirection("receive");setCapacityTarget("");setCapacityScope(null);setWanted(undefined);setPanel("capacity");}}>Set capacity target</Action>}
             {online === false && network.peer && <Action primary disabled={!!busy} onClick={() => void reconnect()}>Connect testnet peer</Action>}
             <Action primary={online === true} disabled={!asset || checking || (!network.peer && !selected?.rows.length) || !!busy}
               onClick={() => { setDirection("send"); setPanel(blockFunding || capacity?.ready || selected?.rows.some(c => channelStage(c) === "disabled") ? "channels" : "fund"); }}>
@@ -454,8 +472,25 @@ export default function PersonalWallet() {
           </div>
         </section>
         <div className="wallet-session-actions"><Action disabled={!!busy} onClick={() => void run("lock", lock)}>{device ? "Close wallet" : "Lock wallet"}</Action></div>
-        {panel && <WalletDialog pending={busy === "channel" && review} title={panel === "fund" ? review ? "Review channel funding" : "Open a payment channel" : panel === "address" ? "Receive on-chain" : panel === "recovery" ? "Wallet recovery" : "Channel details"} onClose={closePanel}>
+        {panel && <WalletDialog pending={busy === "channel" && review} title={panel === "capacity" ? "Plan channel capacity" : panel === "fund" ? review ? "Review channel funding" : "Open a payment channel" : panel === "address" ? "Receive on-chain" : panel === "recovery" ? "Wallet recovery" : "Channel details"} onClose={closePanel}>
           {error && <p className="personal-error" role="alert">{error}</p>}
+          {panel==="capacity" && asset && <>
+            {capacityScope?.kind!=="fit" && <form onSubmit={e=>{
+              e.preventDefault();try {
+                const amount=units(capacityTarget,asset.decimals).toString(), target={resource:asset.resource,direction,amount};
+                setError("");setWanted(target);setCapacityScope({kind:"wallet",id:[asset.resource,direction,amount].join("/")});
+              }catch(err){setError((err as Error).message);}
+            }}>
+              <label>Currency<select value={asset.resource} onChange={e=>{selectAsset(e.target.value);setCapacityTarget("");setCapacityScope(null);}}>
+                {network.assets.map(a=><option key={a.resource} value={a.resource}>{symbolOf(a)}</option>)}</select></label>
+              <label>Direction<select value={direction} onChange={e=>{setDirection(e.target.value as "send"|"receive");setCapacityScope(null);}}>
+                <option value="receive">Receive</option><option value="send">Send</option></select></label>
+              <label>Desired capacity · {selectedSymbol}<input required inputMode="decimal" value={capacityTarget}
+                onChange={e=>{setCapacityTarget(e.target.value);setCapacityScope(null);}}/></label>
+              <Action type="submit">Check required capacity</Action>
+            </form>}
+            {capacityScope && <CapacitySetup wallet={wallet} peer={network.peer} assets={network.assets} scope={capacityScope} wanted={wanted}/>}
+          </>}
           {panel === "fund" && <>
               <form
                 onSubmit={(e) => {

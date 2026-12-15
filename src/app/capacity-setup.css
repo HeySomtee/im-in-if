@@ -1,0 +1,42 @@
+.capacity-review {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin-block: 1rem;
+}
+.capacity-review > :is(p, h3, dl, details) {
+  margin: 0;
+}
+.capacity-review > button {
+  justify-self: start;
+}
+.capacity-review code {
+  overflow-wrap: anywhere;
+}
+.capacity-lines {
+  display: grid;
+  gap: 0.8rem;
+}
+.capacity-lines > div {
+  display: grid;
+  gap: 0.3rem;
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 0.75rem;
+}
+.capacity-lines dt {
+  font: inherit;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.capacity-lines dd {
+  margin: 0;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.capacity-review .capacity-total {
+  font-variant-numeric: tabular-nums;
+}
+.wallet-order-capacity {
+  min-width: 0;
+}

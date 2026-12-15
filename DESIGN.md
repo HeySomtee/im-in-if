@@ -52,6 +52,8 @@ Previews visibly identify sample data; simulated approval cannot imply settlemen
 
 ## Selected references
 
+Viewer translations sit in the offer being inspected. Room spelling suggestions carry visible controls to restore the author’s text. [Offer language study](docs/design/studies/offer-language.md)
+
 Chessdict: src/components/ui/specular-edge.module.css and docs/design/agent-library/components.md — geometry and shared semantic controls. FMBN: docs/delivery/repository-workflow.md — branch/PR ancestry; docs/design/registration-review-and-hud.md — selective technical details.
 
 Keep this kit’s app/design/matching/server/payments boundaries. Do not import Next.js, enterprise abstractions, reference deployment rules or lengthy historical instructions.

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { InputError, field, parseTerms, resourceKey } from "../matching/model.ts";
 import { maxItemNames, reservedItemName } from "../matching/item-names.ts";
-import type { ItemName } from "../matching/item-names.ts";
+import type { ItemName, RoomCorrection } from "../matching/item-names.ts";
 import type { Order, Terms, Fit } from "../matching/model.ts";
 import { findFits } from "../matching/search.ts";
 import { inspectProposal } from "../matching/proposal.ts";
@@ -75,6 +75,7 @@ export type DraftResult = {
   kind: "draft";
   draft: ({ name: string } & Terms) | null;
   questions: string[];
+  corrections?: RoomCorrection[];
 };
 export type AiRun = {
   id: string;
@@ -189,6 +190,8 @@ export class Assistance {
       return this.get(actor, String(prior.id));
     }
     const prompt = field(input.prompt, "what you would like help with", 1500);
+    const contextRoom = (kind === "draft" || kind === "item-names") && input.room
+      ? this.store.room(field(input.room, "room")).id : "";
     const opening =
       kind === "research"
         ? this.negotiation.get(actor, field(input.opening, "Opening")).opening
@@ -263,7 +266,7 @@ export class Assistance {
       return { id: run.id, fresh: true };
     });
     if (result.fresh) {
-      const work = this.execute(actor, result.id, prompt, opening?.id, kind === "item-names" ? String(input.room ?? "") : "")
+      const work = this.execute(actor, result.id, prompt, opening?.id, contextRoom)
         .catch((error) => {
           const run = this.get(actor, result.id);
           run.state = "error";
@@ -316,7 +319,7 @@ export class Assistance {
       const response = await this.model.complete(
         safePrompt +
           " The IF schema represents conditional offers: give quantities are MAXIMUM caps (up to), need quantities are MINIMUM requirements (at least). These are directly supported, never demand exact-only amounts. Extract ONLY explicit amounts, resource units and conditions. CKB quantities are human CKB, not shannons. Other quantities must be whole named units. If an amount, unit, side or important constraint is ambiguous, return draft:null and up to three specific questions. Do not silently drop constraints that the give/need/time-window schema cannot express. Leave dates null unless the text specifies them with enough timezone context. Bare USDT/USDC/CWBTC symbols are not valid generic items. Ask a question directing the user to the exact configured-asset composer rather than drafting these tokens as barter. Understand the user's input language and use it for the draft title, resource names and clarification questions. Preserve explicit quantities, units and constraints across languages. Never infer currency, location or timezone from language; ask when needed. Do not silently translate resource names to match other offers: the user reviews that vocabulary in the form.",
-        { text: prompt, now: new Date().toISOString(), timezone: "UTC" },
+        { text: prompt, now: new Date().toISOString(), timezone: "UTC", spelling: "Keep the supplied item spellings and proper names. The person can review room spelling matches afterwards." },
         draftSchema,
       );
       run.models.push(response.receipt);
@@ -356,7 +359,18 @@ export class Assistance {
           ? "Checked quantities, distinct resources and availability. Review every field before publishing."
           : "More information is needed; no conditions were invented.",
       );
-      run.result = { kind: "draft", draft, questions };
+      const corrections: RoomCorrection[] = [];
+      if (draft && itemRoom) {
+        const used = new Set([...draft.give,...draft.need].map(lot => lot.resource));
+        for (const side of ["give","need"] as const)
+          for (const [index, lot] of draft[side].entries()) {
+            const suggested = this.store.suggestRoomSpelling(itemRoom,lot.resource);
+            if (!suggested || used.has(suggested)) continue;
+            corrections.push({side,index,original:lot.resource,suggested});
+            used.add(suggested);
+          }
+      }
+      run.result = { kind: "draft", draft, questions, ...(corrections.length ? {corrections} : {}) };
     } else if (run.kind === "item-names") {
       const response = await this.model.complete(
         safePrompt + " Translate or expand the item name into up to five short equivalent catalogue labels. Include the everyday English term when one exists. Preserve model, material, dimensions, units and other qualifiers. Do not suggest more general goods or change quantities. Return an empty list for money, payment assets or items without a plausible equivalent. Return only the labels in queries.",

@@ -72,6 +72,26 @@ test("manual item lookup grounds translations in shared names and reuses one pri
   }
 });
 
+test("a draft keeps its original words and offers a reversible match from its room", async (t) => {
+  const result = {draft:{name:"Koran ticket for CKB",give:[{resource:"Koran ticket",quantity:1}],need:[{resource:"CKB",quantity:1}],from:null,until:null},questions:[]};
+  const f = fixture([result,result]);
+  t.after(()=>f.store.db.close());
+  f.store.publish("other",{room:f.room,name:"Kora gig",give:[{resource:"kora ticket",quantity:1}],need:[{resource:"pen",quantity:1}]});
+  const draft = async(room:string) => {
+    const run=f.service.start("guest","draft",{room,prompt:"1 Koran ticket for 1 ckb",requestId:randomUUID()});
+    await f.service.wait(run.id);
+    const data=f.service.get("guest",run.id).result;
+    assert.equal(data?.kind,"draft");
+    return data?.kind==="draft" ? data : null;
+  };
+  const current = await draft(f.room);
+  assert.deepEqual(current?.corrections,[{side:"give",index:0,original:"koran ticket",suggested:"kora ticket"}]);
+  assert.equal(current?.draft?.give[0].resource,"koran ticket");
+  assert.equal(current?.draft?.need[0].quantity,100000000);
+  const other=f.store.createRoom("A different vocabulary").id;
+  assert.equal((await draft(other))?.corrections,undefined);
+});
+
 test("AI drafts are validated and editable, never published; ambiguity does not invent terms", async (t) => {
   const f = fixture([
     {

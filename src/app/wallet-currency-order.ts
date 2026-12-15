@@ -11,9 +11,11 @@ import { api } from "./navigation";
 import { assertWalletAsset, ckbScript } from "./wallet-asset-balance";
 import { coalesceWalletRequests } from "./wallet-requests";
 import { saveWalletRecord, walletRecord } from "./wallet-vault";
+import { prepareDepositPayment } from "./order-deposit-route";
+import type { DepositHop } from "../payments/order-rail";
 
 type CurrencyWalletNode = Pick<Fiber, "newInvoice" | "parseInvoice" | "getPayment" | "sendPayment">;
-type HoldInvoice = Quantity & { hash: HexString; invoice: string; reference: string; node: string };
+type HoldInvoice = Quantity & { hash: HexString; invoice: string; reference: string; node: string; routeHint?: DepositHop | null };
 const hex = (n: bigint): HexString => `0x${n.toString(16)}`;
 const norm = (key: string) => key.toLowerCase().replace(/^0x/, "");
 const amountKey = (q: Quantity) => [q.asset.resource, q.amount].join("/");
@@ -105,6 +107,8 @@ export function currencyOrderWallet(
     const network = await api<{ peer: { pubkey: string } | null }>("checkout/network");
     if (!network.peer || norm(network.peer.pubkey) !== norm(hold.node))
       throw Error("The invoice belongs to a different payment peer.");
+    const feature = attr("feature");
+    return Array.isArray(feature) && (feature.includes("TRAMPOLINE_ROUTING_OPTIONAL") || feature.includes("TRAMPOLINE_ROUTING_REQUIRED"));
   }
   const run = coalesceWalletRequests<
     [HeldOrderView, (() => Promise<void>) | undefined, boolean],
@@ -176,7 +180,7 @@ export function currencyOrderWallet(
         await checkActor();
         const hold = await call<HoldInvoice>("deposit", { id: v.id, version: v.version });
         if (hold.hash !== deposit.hash) throw Error("Open the original escrow invoice for this order.");
-        await verifyHold(current, hold);
+        const supportsHints = await verifyHold(current, hold);
         const seenKey = entry(v) + "/sent/" + hold.hash;
         const previous = await running.getPayment({ payment_hash: hold.hash }).catch((e: unknown) => {
           if (/not found|not exist/i.test(String(e))) return null;
@@ -185,15 +189,11 @@ export function currencyOrderWallet(
         if (!previous && (await walletRecord(seenKey)))
           throw Error("The original submission has no receipt yet. Check its status before sending again.");
         if (!previous || previous.status === "Failed") {
-          const params = {
-            invoice: hold.invoice,
-            max_fee_amount: "0x0" as HexString,
-            max_parts: "0x1" as HexString,
-            timeout: "0x3c" as HexString,
-          };
-          const plan = await running.sendPayment({ ...params, dry_run: true });
-          if (plan.payment_hash !== hold.hash || plan.status === "Failed" || BigInt(plan.fee) !== 0n)
-            throw Error("The approved escrow hold needs a zero-fee route in this asset.");
+          const params = await prepareDepositPayment(running, hold, supportsHints, async () => {
+            const checked = await call<HoldInvoice>("deposit", { id:v.id, version:v.version, hash:hold.hash, routeHint:true });
+            if (checked.hash !== hold.hash || checked.invoice !== hold.invoice) throw Error("The escrow invoice changed during route discovery.");
+            return checked.routeHint ?? null;
+          });
           await checkActor();
           await saveWalletRecord(seenKey, true);
           const result = await running.sendPayment(params);

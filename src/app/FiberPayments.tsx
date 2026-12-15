@@ -329,17 +329,15 @@ function PairedPayments({
     <section className="fiber-payments" aria-label="Fiber settlement">
       <div className="fiber-heading">
         <div>
-          <h2 tabIndex={-1}>Complete the exchange.</h2>
-          <p className="live-note">
-            {agreement?.legs.length ? "Archived checkout · operator-funded testnet wallets" : "Participant completion"}
-          </p>
+          <h2 tabIndex={-1}>{agreement && !agreement.legs.length ? "Item handover" : "Complete the exchange"}</h2>
+          {!!agreement?.legs.length && <p className="live-note">Archived checkout · operator-funded testnet wallets</p>}
         </div>
         <span className="fiber-progress">
           {agreement?.completed
             ? "Exchange complete"
             : payouts
               ? `${paid}/${payouts} payouts verified`
-              : "Participant completion"}
+              : agreement ? `${agreement.handovers} of ${agreement.parties} confirmed` : "Checking…"}
         </span>
       </div>
       {(error || actionError) && (
@@ -361,12 +359,6 @@ function PairedPayments({
               <a href="#network">Check network readiness</a>.
             </p>
           )}
-          {!agreement.legs.length && !agreement.unsupportedAssets.length && (
-            <p className="live-note">
-              No monetary payout is required. Each participant confirms their
-              own exchange obligations; no protocol fee applies.
-            </p>
-          )}
           {!!agreement.legs.length && !state.configured && (
             <p className="fiber-callout">
               Fiber configuration is unavailable. Saved receipts remain visible;
@@ -379,7 +371,7 @@ function PairedPayments({
               authorize your payments.
             </p>
           )}
-          <div className="fiber-leg-list">
+          {!!agreement.legs.length && <div className="fiber-leg-list">
             {agreement.legs.map((leg) => (
               <article
                 className={`fiber-leg${leg.state === "paid" ? " is-paid" : ""}`}
@@ -528,23 +520,30 @@ function PairedPayments({
                 )}
               </article>
             ))}
-          </div>
+          </div>}
           <div className="fiber-completion">
             <div>
               <h3>
                 {agreement.completed
                   ? "Exchange complete."
+                  : agreement.handoverConfirmed
+                    ? "Your handover is confirmed."
                   : agreement.paymentsComplete
-                    ? payouts ? "Payouts verified. Confirm completion." : "Confirm your handover."
+                    ? payouts ? "Payouts verified. Confirm completion." : "Have you exchanged the items?"
                     : "Payments come before completion."}
               </h3>
               <p className="live-note">
-                {agreement.handovers}/{agreement.parties} participants confirmed
-                their exchange is complete. Confirm only after the agreed
-                handovers and any other obligations are complete.
+                {agreement.completed
+                  ? "Everyone confirmed the exchange."
+                  : agreement.handoverConfirmed
+                    ? "Waiting for the remaining participants to confirm."
+                    : payouts
+                      ? "Confirm after the agreed payments and handovers are complete."
+                      : "Confirm after you’ve given and received the agreed items. This barter is free."}
               </p>
             </div>
             <Action
+              primary
               disabled={
                 !!pending ||
                 !agreement.paymentsComplete ||
@@ -559,7 +558,7 @@ function PairedPayments({
           </div>
           {payouts > 0 && <p className="live-note">
             {fee
-              ? "The 10 CKB success fee is paid by the primary recipient from the gross payout, after every payout and completion confirmation. "
+              ? "The " + legAmount(fee) + " success fee is paid by the primary recipient from the gross payout, after every payout and completion confirmation. "
               : ""}
             Each payment is independent. No atomic swap or physical-delivery
             guarantee is implied.

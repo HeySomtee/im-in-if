@@ -470,6 +470,7 @@ test("two configured tokens close with zero CKB liability and no fee-credit row"
 
 test("signed purpose, quantities, participant and current inventory are verified before capturing funds", async () => {
   const f = await setup();
+  assert.equal(f.orders.requirements(buyer, f.q.id).walletNode, undefined);
   assert.throws(() => f.orders.requirements(seller, f.q.id));
   const absent = new HeldCurrencyOrders(f.store, f.providers, [nativeCkb, token], null);
   assert.equal(absent.view(buyer, f.q.id).canApprove, false);
@@ -482,6 +483,9 @@ test("signed purpose, quantities, participant and current inventory are verified
   assert.equal(f.rail.holds.size, 0);
   await f.enter(buyer);
   await f.orders.tick();
+  assert.equal(f.orders.requirements(buyer, f.q.id).walletNode, node(buyer));
+  assert.equal(f.orders.requirements(seller, f.q.id).walletNode, undefined);
+  assert.throws(() => f.orders.requirements("stranger", f.q.id));
   const approval = await f.approval(seller);
   f.providers.save(seller, {
     requestId: randomUUID(),

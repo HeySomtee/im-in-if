@@ -311,9 +311,13 @@ export class HeldCurrencyOrders {
     const funded = rows.some((r) => r.kind === "deposit" && r.status === "paid");
     const submitted = funded || rows.some((r) => r.kind === "deposit" && r.status === "held");
     const paid = rows.some((r) => r.kind === (refund ? "refund" : "payout") && r.status === "paid");
+    const approval = this.store.db
+      .prepare("SELECT node FROM currency_order_approvals WHERE id=? AND role=?")
+      .get(id, role);
     return {
       id,
       version,
+      ...(approval ? { walletNode: String(approval.node) } : {}),
       requirements: [
         ...(!protectedSettlement && !submitted
           ? [

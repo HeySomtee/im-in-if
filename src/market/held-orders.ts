@@ -610,15 +610,28 @@ export class HeldCurrencyOrders {
     const row = this.receipts(id).find((r) => r.role === role && r.kind === "deposit");
     if (!row || !["ready", "pending"].includes(row.status))
       throw new Conflict("Check the original hold receipt before funding again.");
+    if (input.routeHint === true && (input.hash !== row.hash || !row.binding))
+      throw new Conflict("Check the original hold receipt before requesting a route.");
     const bound = await this.holdInvoice(order, row);
     allowed();
     if (bound.expires <= this.clock() + 60_000)
       throw new Conflict("This escrow invoice is too close to expiry.");
+    const asset = JSON.parse(row.asset) as FiberAsset;
+    const payer = this.view(actor, id).walletNode;
+    const hop = input.routeHint === true && payer && this.rail?.depositHop
+      ? await this.rail.depositHop(bound, payer, row.amount, asset) : null;
+    if (input.routeHint === true) {
+      allowed();
+      const latest = this.receipts(id).find(r => r.role === role && r.kind === "deposit");
+      if (bound.expires <= this.clock() + 60_000 || latest?.hash !== bound.hash || !["ready","pending"].includes(latest.status))
+        throw new Conflict("Check the original hold receipt before funding again.");
+    }
     return {
       hash: bound.hash,
       invoice: bound.invoice,
       amount: row.amount,
-      asset: JSON.parse(row.asset) as FiberAsset,
+      asset,
+      ...(input.routeHint === true ? { routeHint: hop } : {}),
       reference: bound.reference,
       node: bound.node,
     };

@@ -248,6 +248,27 @@ async function setup(
     },
   };
 }
+test("deposit hints bind to the authenticated payer and the original disclosed invoice", async () => {
+  const f=await setup();
+  await f.orders.approve(buyer,await f.approval(buyer));
+  const request={id:f.q.id,version:f.initial.version};
+  const original=await f.orders.deposit(buyer,request);
+  await assert.rejects(f.orders.deposit("outside",{...request,hash:original.hash,routeHint:true}));
+  await assert.rejects(f.orders.deposit(seller,{...request,hash:original.hash,routeHint:true}));
+  await assert.rejects(f.orders.deposit(buyer,{...request,hash:digest("stale"),routeHint:true}));
+  let calls=0;
+  (f.rail as OrderRail).depositHop=async (bound,payer,amount,asset) => {
+    assert.equal(bound.hash,original.hash);assert.equal(payer,node("customer"));
+    assert.equal(amount,original.amount);assert.equal(asset.resource,original.asset.resource);calls++;
+    return null;
+  };
+  const same=await f.orders.deposit(buyer,{...request,hash:original.hash,routeHint:true});
+  assert.equal(same.invoice,original.invoice);assert.equal(same.routeHint,null);assert.equal(calls,1);
+  f.orders.cancel(buyer,request);
+  await assert.rejects(f.orders.deposit(buyer,{...request,hash:original.hash,routeHint:true}));
+  assert.equal(calls,1);assert.equal(f.rail.captures.length,0);assert.equal(f.rail.sends.size,0);
+  f.store.db.close();
+});
 test("exact gross holds, two irreversible payouts, one internal fee and inventory credit survive lost RPC responses and replay", async () => {
   const f = await setup();
   assert.equal(f.initial.terms.customerSends.amount, "5100000000");
@@ -579,4 +600,42 @@ test("hosted adapter pins the exact node, script, signed purpose, zero-fee dry r
   await assert.rejects(rail.sendState(hash));
   tag = "other-version";
   await assert.rejects(rail.bind("fibt-fixture", pubkey, amount, token, reference));
+});
+
+test("a deposit hop uses the configured forwarding wallet's actual outgoing policy and both directions", async (t) => {
+  const payer=node("customer"), receiver=node("provider"), relayKey="02"+"3c".repeat(32);
+  const hash=digest("approved hold"), encoded="fibt-disposable-hint-fixture", reference="order-bound deposit";
+  let feature=true, status="Open", online=true, version=FIBER_VERSION;
+  const edge=(pubkey:string)=>({pubkey,channel_outpoint:"0x"+"ab".repeat(36),funding_udt_type_script:token.typeScript,state:{state_name:"ChannelReady"},enabled:true,
+    local_balance:"0x14",remote_balance:"0x14",offered_tlc_balance:"0x1",received_tlc_balance:"0x1",tlc_fee_proportional_millionths:"0x0",tlc_expiry_delta:"0x927c00"});
+  const first=edge(payer),last=edge(receiver);
+  const server=createServer(async(req,res)=>{
+    const chunks=[];for await(const c of req)chunks.push(c);
+    const {method}=JSON.parse(Buffer.concat(chunks).toString());const isRelay=req.url==="/relay";
+    const inv={signature:"fixture",currency:"Fibt",amount:"0x11",data:{payment_hash:hash,timestamp:"0x"+Date.now().toString(16),attrs:[
+      {payee_public_key:receiver},{hash_algorithm:"sha256"},{description:reference},{expiry_time:"0x1c20"},{udt_script:scriptBytes(token.typeScript!)},
+      {feature:feature?["TRAMPOLINE_ROUTING_OPTIONAL"]:[]}
+    ]}};
+    const result=method==="node_info"?{pubkey:isRelay?relayKey:receiver,chain_hash:TESTNET_CHAIN,version:isRelay?version:FIBER_VERSION}:
+      method==="get_invoice"?{invoice:inv,invoice_address:encoded,status}:method==="list_peers"?{peers:(online?[payer,receiver]:[receiver]).map(pubkey=>({pubkey}))}:
+      method==="list_channels"&&isRelay?{channels:[first,last]}:null;
+    res.end(JSON.stringify({jsonrpc:"2.0",id:1,result}));
+  });
+  await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));t.after(()=>new Promise<void>(done=>server.close(()=>done())));
+  const address=server.address();assert(address&&typeof address==="object");const host="http://127.0.0.1:"+address.port;
+  const peer={id:"escrow",label:"escrow",pubkey:receiver,endpoint:host+"/escrow"};
+  const relay={id:"relay",label:"relay",pubkey:relayKey,endpoint:host+"/relay"};
+  const bound={invoice:encoded,hash,reference,node:receiver,expires:Date.now()+3600000};
+  const rail=hostedOrderRail(peer,[relay]), read=()=>rail.depositHop!(bound,payer,"17",token);
+  assert.equal((await read())?.pubkey,relayKey);
+  assert.equal(await hostedOrderRail(peer).depositHop!(bound,payer,"17",token),null);
+  first.received_tlc_balance="0x4";assert.equal(await read(),null);first.received_tlc_balance="0x1";
+  last.offered_tlc_balance="0x4";assert.equal(await read(),null);last.offered_tlc_balance="0x1";
+  last.tlc_fee_proportional_millionths="0x1";assert.equal(await read(),null);last.tlc_fee_proportional_millionths="0x0";
+  last.funding_udt_type_script=fixtureDollar.typeScript;assert.equal(await read(),null);last.funding_udt_type_script=token.typeScript;
+  last.state.state_name="Closed";assert.equal(await read(),null);last.state.state_name="ChannelReady";
+  version="unknown";assert.equal(await read(),null);version=FIBER_VERSION;
+  online=false;assert.equal(await read(),null);online=true;
+  feature=false;assert.equal(await read(),null);feature=true;
+  status="Received";assert.equal(await read(),null);
 });

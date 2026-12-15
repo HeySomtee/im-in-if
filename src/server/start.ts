@@ -239,6 +239,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return json(res, 405, { error: "Unsupported method." });
     if (url.pathname !== "/api/participants/claim" && !url.pathname.startsWith("/api/account/") && !url.pathname.startsWith("/api/wallet/")) participants.require(actor);
     const input = await body(req);
+    if (url.pathname === "/api/checkout/payout-route")
+      return json(res,200,await fiber.personal.inspectPayoutRoute(actor,field(input.agreement,"agreement",2048),field(input.leg,"payment",128),field(input.hash,"invoice hash",66)));
     if (transport.hosted && ["/api/account/signout", "/api/account/restore", "/api/account/wallet/verify"].includes(url.pathname)) budget.take("session");
     afterWrite.set(res, result => {
       if (publicTradeWrite.test(url.pathname)) {

@@ -59,6 +59,7 @@ export interface FiberAdapter {
     asset: FiberAsset,
   ): Promise<{ fee: string }>;
   channels?(wallet: Wallet): Promise<Channel[]>;
+  isPeerConnected?(wallet: Wallet, pubkey: string): Promise<boolean>;
   parse(
     wallet: Wallet,
     invoice: string,
@@ -148,6 +149,10 @@ export const liveFiber: FiberAdapter = {
   async channels(wallet) {
     return (await rpc<{ channels: Channel[] }>(wallet, "list_channels", [{}]))
       .channels;
+  },
+  async isPeerConnected(wallet, pubkey) {
+    const { peers } = await rpc<{ peers: { pubkey: string }[] }>(wallet, "list_peers");
+    return peers.some(peer => normalizePubkey(peer.pubkey) === normalizePubkey(pubkey));
   },
   async check(wallet) {
     const node = await rpc<{

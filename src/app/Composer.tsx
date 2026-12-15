@@ -7,6 +7,8 @@ import { roomSpellingInTitle, starterItems } from '../matching/item-names';
 import type { RoomItemPage } from '../matching/item-names';
 import type { Terms } from '../matching/model';
 import { knownAsset } from './asset-display';
+import { CKB_RESOURCE, FIT_FEE, SHANNONS_PER_CKB } from '../matching/fee';
+import { OfferCkbTerms } from './OfferCkbTerms';
 import { ItemNamePicker } from './ItemNamePicker';
 import type { ItemName } from './ItemNamePicker';
 import { ErrorNotice, readDraft, removeDraft, useRemote, writeDraft } from './navigation';
@@ -16,6 +18,10 @@ type DraftLot = ItemName & { quantity: string; rowId?: string };
 const blank = (): DraftLot => ({ resource: '', quantity: '1', rowId: crypto.randomUUID() });
 
 const effectiveName = (row: ItemName) => row.matchedName || row.resource;
+function ckbQuantity(row: DraftLot) {
+  if (knownAsset(effectiveName(row))?.resource !== CKB_RESOURCE) return null;
+  try { return Number(baseUnits(row.quantity, 8)); } catch { return null; }
+}
 const freshDraft = () => ({
   requestId: crypto.randomUUID(),
   name: '',
@@ -97,6 +103,7 @@ function reviewedOffer(draft: ReturnType<typeof freshDraft>) {
 
 function Rows({
   label,
+  side,
   example,
   items,
   set,
@@ -105,6 +112,7 @@ function Rows({
   languageHelp,
 }: {
   label: string;
+  side: 'give' | 'need';
   example: string;
   items: DraftLot[];
   set: (rows: DraftLot[]) => void;
@@ -121,6 +129,7 @@ function Rows({
         const decimals =
           knownAsset(effectiveName(lot))?.decimals ??
           (effectiveName(lot).trim().toLowerCase() === 'ckb' ? 8 : 0);
+        const cash = ckbQuantity(lot);
         return (
           <div className="offer-lot-row" key={lot.rowId ?? index}>
             <ItemNamePicker key={room} room={room} item={lot} placeholder={example} label={`${label}, item or service ${index + 1}`}
@@ -149,6 +158,7 @@ function Rows({
                 Remove
               </button>
             )}
+            {cash !== null && <OfferCkbTerms side={side} lots={[{resource: CKB_RESOURCE, quantity: cash}]} />}
           </div>
         );
       })}
@@ -314,12 +324,14 @@ export function Composer({
                 <dt>{counter ? 'Gives up to' : 'I give up to'}</dt>
                 <dd>
                   <Lots items={review.terms.give} />
+                  <OfferCkbTerms lots={review.terms.give} side="give" />
                 </dd>
               </div>
               <div>
                 <dt>{counter ? 'Needs at least' : 'I want at least'}</dt>
                 <dd>
                   <Lots items={review.terms.need} />
+                  <OfferCkbTerms lots={review.terms.need} side="need" />
                 </dd>
               </div>
             </dl>
@@ -346,7 +358,7 @@ export function Composer({
               <summary>Fees and testnet payments</summary>
               <p>
                 Posting is free. A completed trade with a CKB payout carries a
-                10 CKB fee from the main CKB recipient’s gross payout. Their
+                {FIT_FEE / SHANNONS_PER_CKB} CKB fee from the main CKB recipient’s gross payout. Their
                 minimum applies after the fee. Other trades and unsettled trades
                 are free. Each testnet payment needs its own authorization.
               </p>
@@ -379,6 +391,7 @@ export function Composer({
       <fieldset disabled={pending}>
         {counter && <p className="counter-target-name">{draft.name}</p>}
         <Rows
+          side="give"
           label={counter ? 'Gives up to' : 'I can give'}
           example="e.g. notebook"
           items={draft.give}
@@ -386,6 +399,7 @@ export function Composer({
           set={(give) => setRows("give",give)}
         />
         <Rows
+          side="need"
           label={counter ? 'Needs at least' : 'I want in return'}
           example="e.g. pen"
           items={draft.need}

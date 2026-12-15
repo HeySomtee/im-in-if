@@ -1,6 +1,6 @@
 # Fiber checkout and success fee
 
-Joining, signing in, posting an IF and finding a Fit are free. The treasury earns **10 CKB once** when a Fit with a native CKB payout completes. Barter and token-only Fits carry zero protocol fee. A currency provider may separately charge up to 5% for exchanging currencies. Any CKB on-chain funding or channel fee belongs to that network operation.
+Joining, signing in, posting an IF and finding a Fit are free. The treasury earns **1 CKB once** when a Fit with a native CKB payout completes. Barter and token-only Fits carry zero protocol fee. A currency provider may separately charge up to 5% for exchanging currencies. Any CKB on-chain funding or channel fee belongs to that network operation.
 
 ## What everyone approves
 
@@ -8,9 +8,9 @@ The primary CKB recipient is the participant with the largest requested CKB mini
 
 | Jules asks to keep | Buyer must supply | Direct Fiber payout to Jules | Buyer reserves for the treasury |
 | --- | --- | --- | --- |
-| 1,200 CKB | 1,210 CKB | 1,200 CKB | 10 CKB |
+| 1,200 CKB | 1,201 CKB | 1,200 CKB | 1 CKB |
 
-Jules approves that split before a wallet is asked to pay. If several people fund Jules, the checkout takes fee shares from the largest contributions first. Those shares sum to 10 CKB. A new monetary agreement carries the `wallet:` version in its identity. Historical agreements and receipts retain their original terms.
+Jules approves that split before a wallet is asked to pay. If several people fund Jules, the checkout takes fee shares from the largest contributions first. Those shares sum to 1 CKB. A new monetary agreement carries the `wallet:` version in its identity. Existing 10 CKB agreements, signed quotes and receipts retain the fee they disclosed. A new proposal requires fresh approvals under the 1 CKB policy.
 
 ## From approval to receipt
 

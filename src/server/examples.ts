@@ -16,7 +16,7 @@ export const preparedOffers = [
   example('friends', 'concert', 'Friends · final 8 admissions', {'sat hall admission credit':8}, {'sat hall seat':8}),
 ];
 export const preparedRooms: Record<string, {initialProposal: string[]; contribution: string; explanation: string}> = {
-  exchange: {initialProposal:['sam','maya','ari','jules'].map(id => `example-${id}`), contribution:'example-shop', explanation:'Link the repair shop to close the 60 CKB gap.'},
+  exchange: {initialProposal:['sam','maya','ari','jules'].map(id => `example-${id}`), contribution:'example-shop', explanation:'Link the repair shop to close the 51 CKB gap.'},
   concert: {initialProposal:['venue','club'].map(id => `example-${id}`), contribution:'example-friends', explanation:'Link the final group to reach 40 admissions.'},
 };
 export const isExample = (order: Order) => order.actor.startsWith('sample-');

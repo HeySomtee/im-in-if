@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { PersonalCheckoutView } from "../payments/personal";
 import { Action } from "../design/system";
-import { assetAmount } from "./asset-display";
+import { shortAssetAmount as assetAmount } from "./asset-display";
+import { PaymentPanel } from "./PaymentPanel";
+import { TestAssetNotice } from "./TestAssetNotice";
 import { api, ErrorNotice, useRemote } from "./navigation";
 import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
@@ -77,7 +79,6 @@ export function PersonalCheckout({
   const [release, setRelease] = useState(false);
   const [handover, setHandover] = useState(false);
   const actionLock = useRef(false);
-  const heading = useId();
   const work = useRef(new Set<string>()),
     attempted = useRef(new Set<string>());
   useEffect(() => {
@@ -176,6 +177,8 @@ export function PersonalCheckout({
       });
     }
   const feeShare = view?.legs.find((l) => l.kind === "protocol-fee" && l.payer);
+  const receiveChoice = view?.legs.some(l => l.kind === "payout" && l.recipient && !l.disclosed &&
+    (l.state === "waiting" || l.state === "expired" || (l.state === "open" && !!l.expiresAt && Date.parse(l.expiresAt) <= Date.now())));
   const awaiting = view?.legs.find(
     (l) => l.kind === "payout" && l.state === "waiting",
   );
@@ -192,21 +195,16 @@ export function PersonalCheckout({
               assetAmount(feeShare.amount, feeShare.asset) +
               " from your Fiber wallet before sending the payout."
             : awaiting?.recipient
-              ? "Choose where to receive your payout below."
+              ? "Choose where to receive your payout."
               : awaiting
                 ? "Waiting for " + awaiting.to + " to supply a receiving invoice."
-                : "Check your transfer below. Each payment uses the payer’s own testnet funds.";
+                : "Review the payment status and your next step.";
   return (
-    <section
-      className={"fiber-payments personal-checkout " + (inWallet ? "wallet-checkout" : "embedded-checkout")}
-      aria-labelledby={heading}
-    >
-      <header>
-        <h2 id={heading} tabIndex={-1}>
-          {view?.completed ? "Exchange receipt" : "Settle from your wallet"}
-        </h2>
-        <p>{instruction}</p>
-      </header>
+    <PaymentPanel title={view?.completed ? "Exchange receipt" : "Settle from your wallet"}
+      instruction={remote.error || (!view ? "Checking the agreement…" : instruction)}
+      complete={!!view?.completed} inWallet={inWallet}
+      amounts={outgoing.size ? "Your total · " + Array.from(outgoing.values()).map(v => assetAmount(v.amount, v.asset)).join(" + ") :
+        (view?.legs ?? []).filter(l => l.recipient && l.kind === "payout").map(l => "You receive " + assetAmount(l.amount, l.asset)).join(" · ")}>
       {remote.error && (
         <ErrorNotice message={remote.error} retry={remote.refresh} />
       )}
@@ -258,7 +256,7 @@ export function PersonalCheckout({
               trying again.
             </p>
           ) : null}
-          {!inWallet && outgoing.size > 0 && (active || view.state === "collecting") && (
+          {!inWallet && !receiveChoice && outgoing.size > 0 && (active || view.state === "collecting") && (
             <a className="ui-action ui-primary" href={walletLink(agreementId)}>
               Open my payment wallet
             </a>
@@ -287,6 +285,7 @@ export function PersonalCheckout({
                 </li>
               ))}
           </ol>
+          <TestAssetNotice symbols={view.legs.map(leg => leg.asset.symbol)} marketReference={false} />
           {active && (
             <footer>
               {(view.confirmed || view.payoutsComplete) && (
@@ -360,7 +359,7 @@ export function PersonalCheckout({
           )}
         </>
       )}
-    </section>
+    </PaymentPanel>
   );
 }
 type LegProps = {

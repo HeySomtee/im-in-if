@@ -46,7 +46,7 @@ Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orche
 ## Challenge the important claims
 
 - **A complete Fit:** inspect the [matching verifier](../src/matching/search.ts) and [tests](../tests/matching.test.ts). Discovery is bounded; a selected proposal is checked independently. A visual connection alone proves nothing.
-- **1,210 gross / 10 fee / 1,200 net:** inspect the [fee policy](../src/matching/fee.ts) and [boundary tests](../tests/fees.test.ts). In new checkout the buyer reserves the fee, pays the net and the treasury collects after completion. The archived rehearsal used a later seller-sent payment. [Personal checkout regressions](../tests/personal-checkout.test.ts).
+- **1,201 gross / 1 fee / 1,200 net:** inspect the [fee policy](../src/matching/fee.ts) and [boundary tests](../tests/fees.test.ts). In new checkout the buyer reserves the fee, pays the net and the treasury collects after completion. The archived rehearsal used a later seller-sent payment. [Personal checkout regressions](../tests/personal-checkout.test.ts).
 - **Recoverable payments:** inspect [service tests](../tests/fiber-service.test.ts) for lost responses, restarts and duplicate attempts. These use fake adapters. Real testnet receipts must identify their exact leg and both sides' evidence.
 - **Wallet compatibility:** inspect [wallet support](WALLETS.md) and [ownership proof tests](../tests/wallet-proofs.test.ts). A simulated provider does not verify an installed extension or a JoyID passkey session.
 - **AI and conversion:** inspect [the preview study](design/studies/negotiation-preview.md) and [asset support](ASSET_SUPPORT.md). Provider branches, live pricing, LLM tools and cross-asset settlement are not established by the preview.

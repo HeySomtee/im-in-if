@@ -2,6 +2,7 @@ import { startPilotPeerAcceptance } from "../../scripts/peer-auto-accept.ts";
 import { walletPeerUpgrade } from "./wallet-peer.ts";
 import { liveUpdates } from "./live.ts";
 import { tradeAudience, tradeInbox } from "./trade-inbox.ts";
+import { walletHistory } from "../payments/wallet-history.ts";
 import { fitMembers } from "../matching/fee.ts";
 import { hosting, RequestBudget, TooManyRequests } from "./hosting.ts";
 import { Participants } from "./participants.ts";
@@ -231,6 +232,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
           url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined, {q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),mine:url.searchParams.get('mine')==='1',agreementOffset:Number(url.searchParams.get('agreementOffset')??0),matches:url.searchParams.get('matches')!=='0'}),
       );
     if (req.method === "GET" && url.pathname === "/api/wallet") return json(res,200,walletProofs.snapshot(actor));
+    if (req.method === "GET" && url.pathname === "/api/checkout/history") {
+      participants.require(actor);
+      return json(res,200,walletHistory(store, actor, fiber.assets, Number(url.searchParams.get("offset") ?? 0)));
+    }
     if (req.method === "GET" && url.pathname === "/api/checkout") {
       participants.require(actor);
       return json(res,200,await fiber.personal.snapshot(actor,field(url.searchParams.get("agreement"),"agreement",2048)));

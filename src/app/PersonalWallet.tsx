@@ -1,4 +1,5 @@
 import { WalletDialog } from "./WalletDialog";
+import { WalletHistory } from "./WalletHistory";
 import { notify } from "./Feedback";
 import { assetChannels, channelStage, walletCapacity } from "./wallet-capacity";
 import { cwbtcTypeScript } from "../../scripts/personal-peer-config";
@@ -453,6 +454,7 @@ export default function PersonalWallet() {
               <Action disabled={!network.peer || !!busy} onClick={() => { setDirection("send"); setPanel("fund"); }}>Open another channel</Action>}
           </div>
         </section>
+        <WalletHistory address={wallet.address} />
         <div className="wallet-session-actions"><Action disabled={!!busy} onClick={() => void run("lock", lock)}>{device ? "Close wallet" : "Lock wallet"}</Action></div>
         {panel && <WalletDialog pending={busy === "channel" && review} title={panel === "fund" ? review ? "Review channel funding" : "Open a payment channel" : panel === "address" ? "Receive on-chain" : panel === "recovery" ? "Wallet recovery" : "Channel details"} onClose={closePanel}>
           {error && <p className="personal-error" role="alert">{error}</p>}

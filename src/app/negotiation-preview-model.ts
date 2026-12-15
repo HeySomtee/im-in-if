@@ -4,7 +4,7 @@ import { verifyFit } from '../matching/search.ts';
 
 export type PreviewTerms = { shop: number; minimum: number; samLimit: number; flexible: boolean };
 export const initialTerms: PreviewTerms = { shop: 50, minimum: 1200, samLimit: 470, flexible: false };
-export const previewFee = 10;
+export const previewFee = 1;
 export function previewOrders(terms: PreviewTerms, change: { shop?: number; sam?: number; minimum?: number; replacement?: boolean } = {}): Order[] {
   const order = (id: string, name: string, give: Record<string, number>, need: Record<string, number>): Order => ({ id, actor: `sample-preview-${id}`, room: 'preview', name, ...parseTerms({ give: Object.entries(give).filter(([,n])=>n>0).map(([resource,quantity])=>({resource,quantity})), need: Object.entries(need).map(([resource,quantity])=>({resource,quantity})) }) });
   return [

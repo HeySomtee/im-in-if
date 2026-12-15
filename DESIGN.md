@@ -63,6 +63,8 @@ The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_F
 
 ## Connected journey
 
+Fit review puts the exact transfers under the board and shows the saved fee and recipient payout together. Payment details use a desktop side sheet and a phone bottom sheet. The in-app wallet lists verified Fit and currency-order receipts with local times. [Trade and wallet design study](docs/design/studies/trade-wallet-corrections.md)
+
 The approved material now extends to `/#me`, exact IF review before publishing, first-IF guidance, room-link sharing and post-publication continuation. Typography and spacing remain compact; phone resource fields stack so names/units and amounts both stay legible. Personal Fits pagination names the searched IF scope. Next-step guidance follows actual approvals/agreements rather than always asking for another offer. Default rooms carry explicitly labeled, isolated examples one contribution short; their status copy follows the verified proposal. See [personal exchange study](docs/design/studies/personal-exchange.md).
 
 ## Clear glass checkboxes

@@ -79,6 +79,8 @@ export class PersonalPayments {
       CREATE TABLE IF NOT EXISTS checkout_retired(hash TEXT PRIMARY KEY, agreement TEXT NOT NULL, leg TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS checkout_replacements(agreement TEXT NOT NULL, leg TEXT NOT NULL, hash TEXT NOT NULL, actor TEXT NOT NULL, PRIMARY KEY(agreement,leg,hash,actor));
       CREATE TABLE IF NOT EXISTS checkout_confirmations(agreement TEXT NOT NULL, actor TEXT NOT NULL, PRIMARY KEY(agreement,actor));
+      CREATE INDEX IF NOT EXISTS verified_checkout_receipts ON checkout_invoices(verified DESC, hash)
+        WHERE verified IS NOT NULL AND state IN ('paid','proven');
     `);
   }
   private agreement(id: string, actor?: string): Agreement {

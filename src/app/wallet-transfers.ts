@@ -4,6 +4,7 @@ import {
   cwbtcTypeScript,
 } from "../../scripts/personal-peer-config.ts";
 import type { FiberAsset } from "../payments/assets.ts";
+import { ckbScript } from "./wallet-asset-balance.ts";
 export type Plan = {
   signer: ccc.Signer;
   tx: ccc.Transaction;
@@ -56,11 +57,7 @@ export async function prepare(
   const tx = ccc.Transaction.default(),
     amount = all ? 0n : makeAmount(quantity, asset.decimals);
   if (asset.typeScript) {
-    const type = ccc.Script.from({
-      codeHash: asset.typeScript.code_hash,
-      hashType: asset.typeScript.hash_type,
-      args: asset.typeScript.args,
-    });
+    const type = ckbScript(asset.typeScript);
     tx.addOutput({ lock, type }, ccc.numLeToBytes(amount, 16));
     tx.addCellDeps({
       outPoint: {

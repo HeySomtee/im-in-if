@@ -1,5 +1,11 @@
 # Current handoff — December 15, 2026
 
+## Wallet balances and the two-device exchange
+
+The in-app wallet shows on-chain CKB and each configured token independently. The selected asset also determines its pending requests, ready capacity and channel history. A receive-only token request contributes zero local tokens, locks the required CKB reserve and requires a peer with the incoming tokens. The [exchange walkthrough](E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc) follows a desktop customer and a phone provider through both receipts.
+
+The shipped balance function matched an independent sum of live CKB testnet cells for a positive cWBTC holding from the [published rehearsal funding transaction](evidence/cwbtc-receipts.json). Tests covered multiple cell pages, wrong owner or token, bad data and insufficient reserve. Ten desktop and phone UI scenarios used simulated channels to check asset switching, delayed reads, faucet visibility and receive-only confirmation. The full suite passed 150 tests. The owner’s current balances, peer acceptance and a completed exchange between their two devices still require live confirmation.
+
 ## Exchange quotes and fixed offers
 
 The requester enters the total to pay and sees what they would receive after fees. A market request follows fresh prices under the same ID, including while it waits for the requester’s minimum. A customer can also propose two fixed amounts. The provider must accept that offer before the customer can take a 30-minute reservation. A reserved or approved exchange keeps its exact terms. A closed quote shows **No exchange made**. The currency Fit carries the individual payment receipts.

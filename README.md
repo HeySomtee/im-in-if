@@ -118,7 +118,7 @@ Open **Currencies** to compare CoinGecko and CoinPaprika and calculate a referen
 
 ## Offer several currency branches
 
-Open **Currencies → Provider IFs → Your provider IF** to choose accepted currencies, shared output capacities and a market-rate fee of 0–5%. Review before publishing. In a separate browser profile, search that desk, review an exact quote and explicitly reserve declared capacity. Every branch releasing the same currency uses one pool; either side can release a planning reservation and expiry returns its capacity. Approved Fits keep capacity committed until receipts reconcile it. **Your requests** keeps the history. [Full walkthrough and recovery contract](docs/PROVIDER_IFS.md).
+Open **Currencies → Provider IFs → Your provider IF** to publish currencies, available amounts and a fee of 0–5%. A customer can follow the market with an optional after-fee minimum, or propose an exact amount for the provider to accept. **Your requests** keeps the quote when you leave. Reserving fixes the displayed amounts for 30 minutes. Both sides must then approve the Fit. [Full walkthrough and recovery](docs/PROVIDER_IFS.md).
 
 Capacity is declared, not verified funds. From a held quote, choose **Prepare a currency Fit** to exchange directly or search your shared Openings. Review exact transfers, asset identities and the separate success fee, then collect each participant’s approval. Payments have their own authorizations and receipts; no atomic swap is implied. Missing assets block settlement, and the verified local configuration supports native CKB and official testnet cWBTC. The latter has no monetary value; BTC market prices are a demonstration reference only.
 

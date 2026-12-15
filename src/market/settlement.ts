@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { field, InputError } from "../matching/model.ts";
 import type { Fit, Order } from "../matching/model.ts";
 import { verifyFit } from "../matching/search.ts";
-import { CKB_RESOURCE, FIT_FEE } from "../matching/fee.ts";
+import { CKB_RESOURCE } from "../matching/fee.ts";
 import { Store, Conflict, Denied, NotFound } from "../server/store.ts";
 import type { Negotiation } from "../server/negotiation.ts";
 import type { FiberService } from "../payments/service.ts";
@@ -118,7 +118,7 @@ export class ProviderSettlements {
       )
         throw new Conflict("An IF no longer matches these terms.");
     }
-    const fit = verifyFit(plan.members, undefined, this.store.personalPayments);
+    const fit = verifyFit(plan.members, undefined, this.store.personalPayments, plan.fit.fee?.policy);
     if (fit?.checkout && !plan.fit.checkout)
       throw new Conflict("Payment terms changed. Release this reservation and request a fresh quote.");
     if (!fit || JSON.stringify(fit) !== JSON.stringify(plan.fit))
@@ -152,7 +152,7 @@ export class ProviderSettlements {
         ? this.negotiation.get(actor, openingId).opening.room
         : "currency-exchanges";
     const grossOutput = Number(quote.conversion.netOutput),
-      output = grossOutput - (to.resource === CKB_RESOURCE ? FIT_FEE : 0),
+      output = grossOutput - (to.resource === CKB_RESOURCE ? quote.feeAmount : 0),
       inputAmount = Number(quote.conversion.input);
     if (output <= 0 || BigInt(output) < BigInt(quote.minimum))
       throw new Conflict(
@@ -160,7 +160,7 @@ export class ProviderSettlements {
       );
     if (
       grossOutput > 1e12 ||
-      inputAmount + (from.resource === CKB_RESOURCE ? FIT_FEE : 0) > 1e12
+      inputAmount + (from.resource === CKB_RESOURCE ? quote.feeAmount : 0) > 1e12
     )
       throw new InputError(
         "This quote exceeds the amount limit after the CKB fee.",
@@ -215,7 +215,7 @@ export class ProviderSettlements {
             {
               resource: from.resource,
               quantity:
-                inputAmount + (from.resource === CKB_RESOURCE ? FIT_FEE : 0),
+                inputAmount + (from.resource === CKB_RESOURCE ? quote.feeAmount : 0),
             },
           ],
           need: [{ resource: to.resource, quantity: output }],
@@ -224,10 +224,10 @@ export class ProviderSettlements {
         },
         providerOrder,
       ];
-    const fit = verifyFit(members, undefined, this.store.personalPayments);
+    const fit = verifyFit(members, undefined, this.store.personalPayments, quote.feePolicy);
     if (!fit)
       throw new Conflict(
-        "This provider branch does not complete the selected conditions, including the 10 CKB success fee. Adjust the Opening or request another quote.",
+        "This provider branch does not cover all conditions and the approved success fee. Adjust the Opening or request another quote.",
       );
     const providerOut = fit.transfers
       .filter((t) => t.from === providerOrder.id && t.resource === to.resource)

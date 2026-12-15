@@ -559,7 +559,7 @@ function PairedPayments({
           </div>
           {payouts > 0 && <p className="live-note">
             {fee
-              ? "The 10 CKB success fee is paid by the primary recipient from the gross payout, after every payout and completion confirmation. "
+              ? "The displayed success fee is paid by the primary recipient from the gross payout, after every payout and completion confirmation. "
               : ""}
             Each payment is independent. No atomic swap or physical-delivery
             guarantee is implied.

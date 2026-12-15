@@ -1,4 +1,4 @@
-import { FIT_FEE } from "../matching/fee.ts";
+import { FIT_FEE, FEE_POLICY, LEGACY_FEE_POLICY, feeForPolicy, type FeePolicy } from "../matching/fee.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { field, InputError } from "../matching/model.ts";
 import { Store, Conflict, Denied, NotFound } from "../server/store.ts";
@@ -37,6 +37,8 @@ export type ProviderQuote = {
   provider: string;
   providerName: string;
   providerVersion: number;
+  feePolicy: FeePolicy;
+  feeAmount: number;
   state:
     "quoted" | "held" | "cancelled" | "expired" | "committed" | "fulfilled";
   conversion: ReturnType<typeof referenceConversion>;
@@ -88,8 +90,8 @@ function proposedConversion(branch: Branch, fixedOutput?: string): Conversion {
   };
 }
 
-function recipientAmount(conversion: Conversion) {
-  const net = BigInt(conversion.netOutput) - (conversion.to === "CKB" ? BigInt(FIT_FEE) : 0n);
+function recipientAmount(conversion: Conversion, feeAmount: number) {
+  const net = BigInt(conversion.netOutput) - (conversion.to === "CKB" ? BigInt(feeAmount) : 0n);
   return String(net > 0n ? net : 0n);
 }
 
@@ -99,6 +101,7 @@ function termsKey(quote: ProviderQuote) {
   return createHash("sha256").update(JSON.stringify([
     quote.id, quote.pricing, quote.providerVersion, c.from, c.to, c.input, c.feeBps,
     c.grossOutput, c.providerFee, c.netOutput, quote.recipientNet, quote.minimum,
+    ...(quote.feePolicy === FEE_POLICY ? [quote.feePolicy, quote.feeAmount] : []),
   ])).digest("hex");
 }
 function units(value: unknown, zero = false): string {
@@ -418,7 +421,7 @@ export class Providers {
     if (provider.version !== quote.providerVersion) return "Provider terms changed. Review a new quote.";
     if (quote.marketError) return quote.marketError;
     if (quote.recipientNet === "0") return "The exchange amount does not cover the fees.";
-    if (BigInt(quote.recipientNet ?? recipientAmount(quote.conversion)) < BigInt(quote.minimum))
+    if (BigInt(quote.recipientNet ?? recipientAmount(quote.conversion, quote.feeAmount)) < BigInt(quote.minimum))
       return "Waiting for the amount after fees to reach your minimum.";
     const available = provider.outputs.find(o => o.asset === quote.conversion.to)?.available ?? "0";
     if (BigInt(available) < BigInt(quote.conversion.netOutput))
@@ -444,6 +447,9 @@ export class Providers {
     if (row.actor !== actor && provider.actor !== actor)
       throw new NotFound("This quote belongs to another exchange.");
     const saved = JSON.parse(row.record) as ProviderQuote;
+    // Records written before fee versioning used the original ten-CKB policy.
+    saved.feePolicy ??= LEGACY_FEE_POLICY;
+    saved.feeAmount ??= saved.conversion.from === "CKB" || saved.conversion.to === "CKB" ? feeForPolicy(saved.feePolicy) : 0;
     const unavailableReason =
       row.state === "quoted"
         ? this.availability(saved, this.view(actor, provider))
@@ -476,7 +482,7 @@ export class Providers {
       try {
         if (!snapshot) throw new PriceUnavailable("Waiting for fresh market prices. Your quote will update automatically.");
         const conversion = referenceConversion(snapshot, { from: c.from, to: c.to, amount: c.input, feeBps: provider.feeBps }, this.clock());
-        quote = { ...quote, conversion, recipientNet: recipientAmount(conversion), marketError: undefined };
+        quote = { ...quote, conversion, recipientNet: recipientAmount(conversion, quote.feeAmount), marketError: undefined };
       } catch (error) {
         if (!(error instanceof PriceUnavailable || error instanceof InputError)) throw error;
         quote = { ...quote, marketError: error.message };
@@ -589,10 +595,11 @@ export class Providers {
           marketError = error.message;
         }
       }
-      const recipientNet = recipientAmount(conversion);
+      const feeAmount = from === "CKB" || to === "CKB" ? FIT_FEE : 0;
+      const recipientNet = recipientAmount(conversion, feeAmount);
       if (!pricing && (recipientNet === "0" || BigInt(recipientNet) < BigInt(minimum)))
         throw new Conflict(
-          "The amount after the provider fee and any 10 CKB success fee is below the recipient minimum.",
+          "The amount after fees is below the recipient minimum.",
         );
       if (
         !pricing && BigInt(conversion.netOutput) >
@@ -606,6 +613,8 @@ export class Providers {
         provider: id,
         providerName: provider.name,
         providerVersion: version,
+        feePolicy: FEE_POLICY,
+        feeAmount,
         state: "quoted",
         conversion,
         pricing,

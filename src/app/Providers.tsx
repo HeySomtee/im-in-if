@@ -35,9 +35,9 @@ const money = (value: string, asset: PriceAsset) =>
 type Pricing = NonNullable<ProviderQuote["pricing"]>;
 function customerAmounts(quote: ProviderQuote) {
   const { from, to, input, netOutput } = quote.conversion;
-  const give = BigInt(input) + (from === "CKB" ? BigInt(FIT_FEE) : 0n);
+  const give = BigInt(input) + (from === "CKB" ? BigInt(quote.feeAmount) : 0n);
   const receive = BigInt(quote.recipientNet ?? (
-    BigInt(netOutput) - (to === "CKB" ? BigInt(FIT_FEE) : 0n)
+    BigInt(netOutput) - (to === "CKB" ? BigInt(quote.feeAmount) : 0n)
   ));
   return { give: String(give), receive: String(receive > 0n ? receive : 0n) };
 }
@@ -594,7 +594,7 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
         try {
           const total = BigInt(baseUnits(draft.amount, PRICE_ASSETS[draft.from].decimals));
           const amount = total - (draft.from === "CKB" ? BigInt(FIT_FEE) : 0n);
-          if (amount <= 0n) throw new Error("Enter more than 10 CKB so there is an amount to exchange after the success fee.");
+          if (amount <= 0n) throw new Error("Enter more than 1 CKB so there is an amount to exchange after the success fee.");
           const quote = await action.send<ProviderQuote>("estimate", {
             id: provider.id,
             version: provider.version,
@@ -677,8 +677,8 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
         <p className="provider-boundary" id="quote-pricing-note">{fixed
           ? "Ask the provider to accept this exact amount after fees."
           : "Follow the market price after fees. Set a minimum to wait for a better price."}
-          {" "}{draft.from === "CKB" ? "Your total already includes the 10 CKB success fee." :
-            draft.to === "CKB" ? "Your payout includes a deduction of 10 CKB on success." : ""}
+          {" "}{draft.from === "CKB" ? "Your total already includes the 1 CKB success fee." :
+            draft.to === "CKB" ? "Your payout includes a deduction of 1 CKB on success." : ""}
         </p>
         {(error || action.error) && (
           <ErrorNotice message={error || action.error} />
@@ -881,10 +881,10 @@ function QuoteBreakdown({ quote, hideMarket }: { quote: ProviderQuote; hideMarke
           <div><dt>Output before fees</dt><dd>{money(c.grossOutput, c.to)}</dd></div>
           <div><dt>Provider fee · {c.feeBps / 100}%</dt><dd>{money(c.providerFee, c.to)}</dd></div>
         </>}
-        <div><dt>Success fee</dt><dd>{c.from === "CKB" || c.to === "CKB" ? "10 CKB" : "None"}</dd></div>
+        <div><dt>Success fee</dt><dd>{quote.feeAmount ? money(String(quote.feeAmount), "CKB") : "None"}</dd></div>
       </dl>
-      <p>{c.from === "CKB" ? "The 10 CKB is included in the customer’s total and comes from the provider’s gross CKB payout." :
-        c.to === "CKB" ? "The customer receives the CKB payout after the 10 CKB deduction." : "There is no CKB payout on this route."}
+      <p>{c.from === "CKB" ? "The success fee is included in the customer’s total and comes from the provider’s gross CKB payout." :
+        c.to === "CKB" ? "The customer receives the CKB payout after the fee deduction." : "There is no CKB payout on this route."}
         {" "}The success fee is collected only after a completed Fit.</p>
       {!fixed && !hideMarket && c.prices.length > 0 && (
         <details className="quote-evidence">
@@ -984,7 +984,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                   <dd>{missingSavedPrice ? "No price recorded" : marketMissing ? "Price unavailable" : money(amounts.receive, quote.conversion.to)}</dd></div>
               </dl>
               <p className="quote-fees">{quote.conversion.feeBps / 100}% provider fee
-                {(quote.conversion.from === "CKB" || quote.conversion.to === "CKB") && " · 10 CKB success fee"}</p>
+                {quote.feeAmount > 0 && " · " + money(String(quote.feeAmount), "CKB") + " success fee"}</p>
               <div className="quote-next">
                 <div className="quote-message" role="status">
                   <p>{reviewGuidance(quote, state, marketMissing, belowMinimum)}</p>

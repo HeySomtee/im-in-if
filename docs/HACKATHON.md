@@ -13,7 +13,7 @@ Verified December 8, 2026 against the [official announcement](https://talk.nervo
 | Source access | Public code OR private access for judges | Private repo created; judge access pending organizer identities |
 | Summary, team, technical explanation | Truthful submission answers | Prepare against actual implementation |
 | Audience, research, validation, acquisition, viability | Real observations with hypotheses identified | Repair-shop pilot proposed/unvalidated |
-| Roadmap/go-to-market | Focused next steps/adoption | Include the [Premium after-hours receiving pilot](../PRODUCT.md#proposed-premium-service-for-merchants) for repair shops and currency providers in the final quest. Label the subscription as proposed and the 10 CKB Fit fee as the existing model. |
+| Roadmap/go-to-market | Focused next steps/adoption | Include the [Premium after-hours receiving pilot](../PRODUCT.md#proposed-premium-service-for-merchants) for repair shops and currency providers in the final quest. Label the subscription as proposed and the 1 CKB Fit fee as the existing model. |
 | Disclose mocks/incomplete work | Visible sample/testnet labels | Required in previews and payment states |
 | AI assistance permitted; allowance up to $20 optional | Honest attribution/expense evidence if claimed | AI-assisted work reviewed/tested |
 

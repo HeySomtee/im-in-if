@@ -1,34 +1,71 @@
 # Test a currency payment
 
-Already tested barter? Start here with the same two accounts. On the **desktop**, open **More → Currencies → Provider IFs**. On the **phone**, open **Menu → Currencies → Provider IFs**. Use CKB testnet on both. [Open the app](https://im-in-if-8lka.onrender.com/#providers)
+Use the same two accounts as the barter test on CKB testnet. [Open the app](https://im-in-if-8lka.onrender.com/#providers)
 
 ### 1. Phone · offer the test currency
 
-Use your existing listing if it accepts CKB and offers cWBTC. Otherwise choose **Your provider IF** and name it so the desktop user can find it. Under **I would accept**, select **CKB**. Under **I could release**, select **cWBTC** and enter the available amount. Use a **0%** provider fee for this example. Select **Review provider IF → Publish provider IF**.
+- Open **Menu → Currencies → Provider IFs**.
+- If your listing already accepts CKB and offers cWBTC, go to step 2.
+- Otherwise, choose **Your provider IF** and name the listing.
+- Under **I would accept**, select **CKB**.
+- Under **I could release**, select **cWBTC** and enter how much you can offer.
+- Set the provider fee to **0%** for this example.
+- Choose **Review provider IF → Publish provider IF**.
 
 ### 2. Desktop · place the order
 
-Open the phone’s listing. Keep **Currency exchange** selected. Set **Pay with** to **CKB**, **Total you pay** to **2**, and **Receive** to **cWBTC**. Choose **Fixed amount** and enter **0.000001** in **Receive exactly**. Select **Review order**.
-
-The desktop pays **2 CKB total** and gets **0.000001 test cWBTC**. The phone gets **1 CKB**. The other **1 CKB** is the success fee. Check these numbers in the payment wallet and select **Approve and hold 2 CKB**. Fiber checks the exact invoice on existing routes. When **Waiting for the provider** appears, the desktop’s payment is reserved.
+- Open the phone’s listing under **More → Currencies → Provider IFs**.
+- Keep **Currency exchange** selected.
+- Set **Pay with** to **CKB** and **Total you pay** to **2**.
+- Set **Receive** to **cWBTC**.
+- Choose one price.
+  - **Fixed amount** — enter **0.000001** in **Receive exactly**.
+  - **Market price** — enter the least cWBTC you’ll accept **after fees** in **Minimum you receive**.
+- Choose **Review order**.
+- Check that the CKB split reads **1 CKB to the provider + 1 CKB success fee = 2 CKB total**.
+- Choose **Approve and hold 2 CKB**.
+- Look for **Waiting for the provider** to confirm Fiber reserved your payment.
 
 ### 3. Phone · accept the order
 
-Choose **Menu → Currencies → Your requests → Open order**. Check what you give and receive, then select **Accept and hold 0.000001 cWBTC**. Both holds must arrive within 30 minutes of opening the order. Each person approves once and can come back separately.
+- Open **Menu → Currencies → Your requests → Open order**.
+- For the fixed example, choose **Accept and hold 0.000001 cWBTC**.
+- For a market order, choose **Accept and hold** when it shows an amount that meets the customer’s minimum.
+- Finish before **Funding ends**, 30 minutes after the customer opened the order.
 
 ### 4. Both · check what arrived
 
-In **Exchange complete → Order details and receipts**, find each wallet’s payout marked **Paid**. The desktop received cWBTC and the phone received CKB. **Earned escrow fee** records the 1 CKB accounting credit after both payouts. You can save the order reference and payout hashes as evidence.
+- At **Exchange complete**, open **Order details and receipts**.
+- On desktop, find the cWBTC payout marked **Paid**.
+- On the phone, find the **1 CKB** payout marked **Paid**.
+- Check **Earned escrow fee** for the **1 CKB** accounting credit after both payouts.
+- Save the order reference and payout hashes for your E2E record.
 
-**Checking a failed route?** Open **Existing channel balances** on that order. These are the amounts each person needs. A funded route through another peer can work. If Fiber cannot find one, retry the same order or review **Direct channel setup**. Opening a new channel requires a separate **Approve channel setup**. If the peer needs to supply funds or accept a pending channel, give the pilot operator the public ID under **Channel request details**. [Funding and operator instructions](E2E_GUIDE.md#if-a-channel-needs-funding)
+### If Fiber cannot find a route
+
+- Open **Existing channel balances** on the order.
+- Compare the fixed example with the usable balance in each direction.
 
 | Wallet | Can send | Can receive |
 | --- | --- | --- |
 | Desktop customer | 2 CKB | 0.000001 cWBTC |
 | Phone provider | 0.000001 cWBTC | 1 CKB |
 
-**Stepped away or timed out?** Open **Currencies → Your requests → Open order** with the same account and original browser wallet. Use **Check exchange status** to read the existing order. If prompted, choose **Receive my payout** or **Receive my refund** and keep that wallet online while it receives. An uncollected hold releases. A collected deposit due back returns in its original currency with a return receipt. Resume the original order to check it.
+- Retry the original order if an existing route is available through another peer.
+- If you need a new channel, review its limits under **Direct channel setup** before choosing **Approve channel setup**.
+- If the peer needs to accept or supply funds, give the operator the public ID under **Channel request details**. [Funding instructions](E2E_GUIDE.md#if-a-channel-needs-funding)
 
-**Want to try a live price?** On desktop choose **Market price** and enter your after-fee floor in **Minimum you receive**. You can approve the CKB hold while the rate is below your floor. The phone provider opens the order and waits. **Accept and hold** becomes available when a fresh rate meets the floor. If time runs out first, the customer checks the release or return in the original order. To follow the rate without funding, choose **Watch price → Watch this price**. A pair with only that option supports estimates.
+### If you leave or the order expires
 
-Trading a physical item for CKB instead? Use the [paid ticket walkthrough](E2E_GUIDE.md#4-complete-a-paid-ticket-trade).
+- Reopen **Currencies → Your requests → Open order** using the same account and original browser wallet.
+- Choose **Check exchange status**.
+- If prompted, choose **Receive my payout** or **Receive my refund**.
+- Keep the receiving wallet online while its payment arrives.
+- On expiry, check for a released hold or a return receipt in the original currency.
+
+### Market orders and price watches
+
+- If the rate falls below the minimum, the customer’s hold waits for a qualifying price until **Funding ends**.
+- Choose **Watch price → Watch this price** to follow the rate without funding an order.
+
+Trading an item for CKB? Follow the [paid ticket walkthrough](E2E_GUIDE.md#4-complete-a-paid-ticket-trade).

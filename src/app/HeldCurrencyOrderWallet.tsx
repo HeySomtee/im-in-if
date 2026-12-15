@@ -3,23 +3,21 @@ import { Action } from "../design/system";
 import type { HeldOrderView } from "../market/held-order-types";
 import type { FiberAsset } from "../payments/assets";
 import type { BrowserWallet, Peer } from "./browser-fiber";
-import { CapacitySetup, type CapacityApproval } from "./CapacitySetup";
+import type { Channel } from "@nervosnetwork/fiber-js";
+import { CapacitySetup } from "./CapacitySetup";
 import { api, useRemote } from "./navigation";
-import { displayOrder, formatOrderAmount, receiptTitle, resumeKey } from "./held-order-display";
+import { displayOrder, formatOrderAmount, orderChannels, receiptTitle, resumeKey } from "./held-order-display";
 import "./held-currency-order.css";
 
 const norm = (s: string) => s.toLowerCase().replace(/^0x/, "");
-type Props = { id: string; wallet: BrowserWallet; assets: FiberAsset[]; peer: Peer | null };
-const capacityWaiting = (msg: string) =>
-  msg.startsWith("Channel setup approved.") || msg.startsWith("Channel setup is pending.");
-export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Props) {
+type Props = { id: string; wallet: BrowserWallet; assets: FiberAsset[]; peer: Peer | null; channels?: Channel[] };
+export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, channels }: Props) {
   const remote = useRemote<HeldOrderView>("currency-orders/order?id=" + encodeURIComponent(id), 5_000);
   const order = remote.data;
-  const [capacity, setCapacity] = useState<CapacityApproval | null>(null);
+  const [failedRoute, setFailedRoute] = useState(false);
   const [busy, setBusy] = useState<"approve" | "resume" | "check" | "cancel" | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
-  const [cancel, setCancel] = useState(false),
-    [expanded, setExpanded] = useState(false);
+  const [cancel, setCancel] = useState(false);
   const alive = useRef(false),
     running = useRef(false),
     pausedOnError = useRef(false),
@@ -32,9 +30,10 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Pr
     !!order?.configured &&
     !model.finished &&
     (order.canApprove || (model.needsWallet && order.requirements.length > 0));
-  const currentCapacity = !!model && capacity?.version === model.expectedCapacityVersion;
-  const covered = !showCapacity || (currentCapacity && !!capacity?.ready);
-  const canReview = covered || (currentCapacity && !!capacity?.canOpen);
+  const local = order && channels && orderChannels(order, channels);
+  const delivering = order?.status === "settling" || order?.status === "refunding";
+  const needsIncoming = delivering && local?.some((r) => r.direction === "receive" && !r.covered);
+  const setupLeg = failedRoute && !delivering ? "send" : needsIncoming ? "receive" : undefined;
 
   useEffect(() => {
     alive.current = true;
@@ -56,26 +55,20 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Pr
         await api("currency-orders/sync", { id });
       } else {
         if (!matching) throw Error("Open the wallet that approved this order.");
-        const prepare = showCapacity
-          ? async () => {
-              if (!currentCapacity || !capacity) throw Error("Wait for the current channel check.");
-              if (capacity.ready) return;
-              if (!explicit || !capacity.canOpen)
-                throw Error("Channel setup is pending. Return here when the channel is ready.");
-              await capacity.confirm();
-            }
-          : undefined;
         const latest =
           action === "approve" || explicit
-            ? await wallet.currencyOrder(order, prepare)
-            : await wallet.resumeCurrencyOrder(order, prepare);
+            ? await wallet.currencyOrder(order)
+            : await wallet.resumeCurrencyOrder(order);
         if (latest.id !== id) throw Error("Reopen the original order to check its status.");
+        if (alive.current) setFailedRoute(false);
       }
     } catch (err) {
       const text = (err as Error).message || "Could not check this order. Try again.";
-      if ((action === "approve" || action === "resume") && !capacityWaiting(text))
+      if (action === "approve" || action === "resume") {
         pausedOnError.current = true;
-      if (alive.current) setFeedback({ text, error: !capacityWaiting(text) });
+        if (alive.current) setFailedRoute((err as Error).name === "OrderDepositRouteUnavailable");
+      }
+      if (alive.current) setFeedback({ text, error: true });
     } finally {
       running.current = false;
       if (alive.current) {
@@ -90,7 +83,6 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Pr
       !order ||
       !model?.needsWallet ||
       !matching ||
-      !covered ||
       busy ||
       remote.error ||
       !order.configured ||
@@ -102,7 +94,7 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Pr
     if (autoSeen.current.has(key)) return;
     autoSeen.current.add(key);
     void act("resume", false);
-  }, [order, matching, covered, busy, remote.error, wallet]);
+  }, [order, matching, busy, remote.error, wallet]);
   if (!order || !model)
     return (
       <section className="held-order">
@@ -176,45 +168,25 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Pr
       </div>
       {initial && (
         <p className="held-order-disclosure">
-          The 30-minute funding window starts when the order opens. Escrow earns the fee after both
-          payouts succeed.
+          Your wallet tries the signed invoice on existing channels. Opening a new channel needs
+          separate approval. Both holds are due within 30 minutes. Escrow earns the fee after both payouts.
         </p>
-      )}
-      {showCapacity && (
-        <div className="held-order-capacity">
-          {currentCapacity && capacity?.ready && (
-            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-              Channels ready <span>{expanded ? "Hide balances" : "View balances"}</span>
-            </button>
-          )}
-          <div hidden={currentCapacity && !!capacity?.ready && !expanded}>
-            <CapacitySetup
-              scope={{ kind: "order", id }}
-              wallet={wallet}
-              peer={peer}
-              assets={assets}
-              onApproval={setCapacity}
-            />
-          </div>
-        </div>
       )}
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
       <div className="held-order-actions">
         {initial ? (
-          <Action primary disabled={blocked || !canReview} onClick={() => void act("approve")}>
+          <Action primary disabled={blocked} onClick={() => void act("approve")}>
             {busy === "approve" ? "Approving…" : model.approve}
           </Action>
         ) : retry && matching ? (
-          <Action primary disabled={blocked || !canReview} onClick={() => void act("resume")}>
+          <Action primary disabled={blocked} onClick={() => void act("resume")}>
             {busy === "resume"
               ? "Checking wallet…"
-              : canReview && !covered
-                ? "Approve channel setup and continue"
-                : order.refundNeeded
-                  ? "Receive my refund"
-                  : order.payoutNeeded
-                    ? "Receive my payout"
-                    : "Continue approved order"}
+              : order.refundNeeded
+                ? "Receive my refund"
+                : order.payoutNeeded
+                  ? "Receive my payout"
+                  : "Continue approved order"}
           </Action>
         ) : null}
         {!model.finished && (
@@ -223,6 +195,23 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer }: Pr
           </Action>
         )}
       </div>
+      {showCapacity && (
+        <div className="held-order-capacity">
+          {local && local.length > 0 && (
+            <details>
+              <summary>Existing channel balances</summary>
+              {local.map((line) => (
+                <p key={line.direction + line.asset.resource}>
+                  To {line.direction} {formatOrderAmount(line)} · {formatOrderAmount(line, line.available)} usable on your largest matching channel.
+                </p>
+              ))}
+              <p>Fiber checks the route for the exact invoice. A receipt confirms the transfer.</p>
+            </details>
+          )}
+          <CapacitySetup scope={{ kind: "order", id, leg: setupLeg }} wallet={wallet} peer={peer}
+            assets={assets} monitorOnly={!setupLeg} />
+        </div>
+      )}
       <details className="held-order-record">
         <summary>Order details and receipts</summary>
         <dl>

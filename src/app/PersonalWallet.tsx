@@ -32,7 +32,7 @@ const channelLabels: Record<ReturnType<typeof channelStage>, string> = {
   disabled: "Disabled", closing: "Closing", closed: "Closed", unknown: "Checking state",
 };
 export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentType<{
-  id:string; wallet:BrowserWallet; assets:FiberAsset[]; peer:Peer|null;
+  id:string; wallet:BrowserWallet; assets:FiberAsset[]; peer:Peer|null; channels?:Channel[];
 }>} = {}) {
   const params = new URLSearchParams(location.search),
     fit = params.get("fit"), currencyOrder = params.get("order"),
@@ -424,7 +424,7 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
       )}
       {network && wallet && <>
           {currencyOrder && OrderWallet && <OrderWallet key={currencyOrder} id={currencyOrder} wallet={wallet}
-            assets={network.assets} peer={network.peer}/>}
+            assets={network.assets} peer={network.peer} channels={checking ? undefined : channels}/>}
         <section className="wallet-ledger" aria-labelledby="wallet-balance">
           <div className="wallet-ledger-head"><h2 id="wallet-balance">On-chain balances</h2>
             <Action className="wallet-refresh" onClick={() => { setBalances({}); setBalanceRead(n => n + 1); }}>Refresh balances</Action></div>

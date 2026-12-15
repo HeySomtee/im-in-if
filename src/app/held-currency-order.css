@@ -60,7 +60,6 @@
 .held-order-capacity .capacity-review {
   margin: 0.2rem 0;
 }
-.held-order-capacity > button,
 .held-order-cancel > button {
   padding: 0.55rem 0;
   min-height: 44px;
@@ -70,12 +69,11 @@
   color: inherit;
   cursor: pointer;
 }
-.held-order-capacity > button {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
+.held-order-capacity summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.65rem;
 }
-.held-order-capacity > button span,
 .held-order-cancel > button {
   text-decoration: underline;
   text-underline-offset: 0.25em;

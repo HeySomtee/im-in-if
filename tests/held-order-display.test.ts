@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { displayOrder, receiptTitle, resumeKey } from "../src/app/held-order-display.ts";
+import { displayOrder, orderChannels, receiptTitle, resumeKey } from "../src/app/held-order-display.ts";
+import type { Channel } from "@nervosnetwork/fiber-js";
 import type { HeldOrderView } from "../src/market/held-order-types.ts";
 import { nativeCkb, tokenAsset } from "../src/payments/assets.ts";
 import { cwbtcTypeScript } from "../scripts/personal-peer-config.ts";
@@ -46,6 +47,23 @@ function view(): HeldOrderView {
     },
   };
 }
+test("an order can use local first and final hops to other peers, with no direct escrow channel", () => {
+  const v = view();
+  v.requirements = [
+    { resource: nativeCkb.resource, amount: "200000000", direction: "send" },
+    { resource: token.resource, amount: "100", direction: "receive" },
+  ];
+  const otherPeer: Channel = {
+    channel_id: "0x01", channel_outpoint: "0x02", is_public: true, created_at: "0x0",
+    tlc_expiry_delta: "0x10", tlc_fee_proportional_millionths: "0x0",
+    pubkey: "02" + "ab".repeat(32), state: { state_name: "ChannelReady", state_flags: "" }, enabled: true,
+    local_balance: "0xbebc200", remote_balance: "0x0", offered_tlc_balance: "0x0", received_tlc_balance: "0x0",
+  };
+  const tokenHop = { ...otherPeer, local_balance: "0x0", remote_balance: "0x64", funding_udt_type_script: token.typeScript } as Channel;
+  assert.deepEqual(orderChannels(v, [otherPeer, tokenHop]).map(l => [l.direction, l.available, l.covered]),
+    [["send", "200000000", true], ["receive", "100", true]]);
+  assert.deepEqual(orderChannels(v, [otherPeer, { ...tokenHop, enabled: false }]).map(l => l.covered), [true, false]);
+});
 test("the customer's market authorization is for a fixed spend and a floor, with a separate current estimate", () => {
   const v = view();
   const model = displayOrder(v);

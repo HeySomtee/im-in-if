@@ -130,6 +130,15 @@ test("capacity groups simultaneous obligations without double counting or mixing
   assert.equal(groupedCapacity(payment, () => [6n], true)[0].split, false);
 });
 
+test("direct-route repair can request only the failed side of an approved order", async t => {
+  const f = await fixture(t);
+  const scope: CapacityScope = { ...f.auth.scope, leg: "send" };
+  const sending = await f.service.inspect(f.actor, { ...f.auth, scope });
+  assert.deepEqual(sending.lines, []);
+  const receiving = await f.service.inspect(f.actor, { ...f.auth, scope: { ...scope, leg: "receive" } });
+  assert.deepEqual(receiving.lines.map(l => [l.resource, l.direction, l.shortfall]), [[token.resource, "receive", "10"]]);
+  await assert.rejects(f.service.inspect(f.actor, { ...f.auth, scope: { ...scope, leg: "other" } }), /direction/);
+});
 test("capacity uses the authenticated exact actor, node, testnet asset, direction and live unlocked balance", async (t) => {
   const f = await fixture(t);
   f.remote.channels = [

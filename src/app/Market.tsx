@@ -331,7 +331,7 @@ export function Market() {
                 </section>
               )}
               <p className="assist-disclosure">
-                The separate 10 CKB Fit success fee is shown when reviewing an
+                The separate 1 CKB Fit success fee is shown when reviewing an
                 actual Fit with a CKB payout. It is not included in this
                 currency estimate.
               </p>

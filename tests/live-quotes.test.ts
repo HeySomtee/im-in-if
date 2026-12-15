@@ -57,6 +57,21 @@ function reservation(id: string, termsKey: string | null | undefined) {
   return { id, termsKey, confirm: true, requestId: randomUUID() };
 }
 
+test("an unversioned saved quote retains the original 10 CKB fee after a new release", async t => {
+  const f = setup(t);
+  const terms = f.request({from:"USDT", to:"CKB", amount:"20000000"});
+  const initial = await f.service.estimate("buyer", terms);
+  f.store.db.prepare("UPDATE provider_quotes SET record=json_remove(record,'$.feePolicy','$.feeAmount','$.recipientNet') WHERE id=?").run(initial.id);
+  const old = await f.service.liveQuote("buyer", initial.id);
+  assert.equal(old.feePolicy, "ckb10");
+  assert.equal(old.feeAmount, 1_000_000_000);
+  assert.equal(old.recipientNet, "980000000");
+  assert.equal((await f.service.reserveLive("buyer", reservation(old.id, old.termsKey))).feeAmount, old.feeAmount);
+  const fresh = await f.service.estimate("buyer", {...terms, requestId:randomUUID()});
+  assert.equal(fresh.feePolicy, "ckb1");
+  assert.equal(fresh.recipientNet, "1880000000");
+});
+
 test("a net minimum watches the same market exchange across price updates without reserving inventory", async t => {
   const f = setup(t);
   const input = f.request({ minimum: "30000000" });
@@ -253,9 +268,9 @@ test("both CKB directions lock the disclosed net, require two private approvals 
     const reverse = direction !== "CKB to token";
     const actor = direction;
     const input = reverse ? { from: "USDT", to: "CKB", amount: "20000000" } : {};
-    const terms = direction === "fixed token to CKB" ? { pricing: "fixed", fixedOutput: "980000000" } : {};
+    const terms = direction === "fixed token to CKB" ? { pricing: "fixed", fixedOutput: "1880000000" } : {};
     let watch = await f.service.estimate(actor, f.request({ ...input, ...terms }));
-    assert.equal(watch.recipientNet, reverse ? "980000000" : "19800000");
+    assert.equal(watch.recipientNet, reverse ? "1880000000" : "19800000");
     if (direction === "fixed token to CKB") {
       assert.equal(watch.conversion.grossOutput, "2000000000");
       assert.equal(watch.conversion.providerFee, "20000000");
@@ -267,9 +282,9 @@ test("both CKB directions lock the disclosed net, require two private approvals 
     const proposal = fits.create(actor, { quote: held.id });
     const recipient = proposal.members.find(m => m.id === proposal.fit.fee?.recipient);
     assert.equal(recipient?.actor, reverse ? actor : "desk");
-    assert.equal(proposal.fit.fee?.gross, reverse ? 1_980_000_000 : 3_000_000_000);
-    assert.equal(proposal.fit.fee?.net, reverse ? 980_000_000 : 2_000_000_000);
-    assert.equal(proposal.fit.fee?.amount, 1_000_000_000);
+    assert.equal(proposal.fit.fee?.gross, reverse ? 1_980_000_000 : 2_100_000_000);
+    assert.equal(proposal.fit.fee?.net, reverse ? 1_880_000_000 : 2_000_000_000);
+    assert.equal(proposal.fit.fee?.amount, 100_000_000);
     assert.deepEqual(proposal.voters, []);
     const approval = { id: proposal.id, digest: proposal.digest, confirm: true };
     await assert.rejects(() => fits.approve("unrelated", approval), NotFound);

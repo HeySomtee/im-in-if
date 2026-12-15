@@ -146,8 +146,8 @@ test("real authorization boundaries, concurrent invoice/send retries and post-co
   const initial = (await service.snapshot("buyer", id)).agreement!,
     payout = initial.legs.find((l) => l.kind === "payout")!,
     fee = initial.legs.find((l) => l.kind === "protocol-fee")!;
-  assert.equal(payout.amount, 121_000_000_000);
-  assert.equal(fee.amount, 1_000_000_000);
+  assert.equal(payout.amount, 120_100_000_000);
+  assert.equal(fee.amount, 100_000_000);
   assert.equal(fee.ready, false);
   await assert.rejects(() => service.prepare("buyer", id, payout.id), Denied);
   await assert.rejects(() => service.prepare("jules", id, fee.id), Conflict);

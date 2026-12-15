@@ -24,6 +24,14 @@ CCC connects available testnet signers, including JoyID and UTXO Global, for acc
 
 The currency desk cross-checks CoinGecko and CoinPaprika and computes base-unit reference conversions with a provider fee capped at 5%. These prices do not identify executable Fiber token assets or reserve liquidity. Native CKB and official testnet cWBTC are verified testnet payment paths; provider IFs now publish multiple currency branches with one shared output pool per asset per person, immutable quotes and expiring reservations. Held quotes can become direct or multi-person exact-asset Fits with new individual approvals and separately authorized payments. Each payer checks their route in their own wallet. Inventory remains committed during uncertain outcomes and reconciles on completion. Genuine USDT/USDC channels and transfers remain an external verification gate; synthetic fixtures prove the code path only.
 
+## Proposed Premium service for merchants
+
+A repair shop closes at six. At eight, a customer pays for a refurbished laptop they agreed to buy. With the proposed subscription, the shop could put its phone away, receive the payment through a hosted Fiber wallet and see the receipt the next morning. Currency providers who accept several assets could opt in too. The receiving node would stay online and would need inbound channel capacity in the exact asset owed.
+
+The subscription would pay for operating the wallet, monitoring capacity and recovery support. Posting an IF stays free. The existing 10 CKB success fee applies under the usual Fit rules. Subscription pricing and customer demand are open questions. Ask pilot merchants when they last missed a payment while away, then invite them to try an after-hours payout and measure whether they would pay to keep the service.
+
+Today a seller can attach an invoice from a Fiber wallet they already operate independently. App-managed receiving and subscription billing are roadmap items. Before a paid pilot, decide who controls the receiving keys, who funds incoming capacity, and how a merchant withdraws or exits. If the operator can spend a merchant’s funds, the service takes custody. The acceptance test is a verified payment to the merchant while their phone is off, followed by access to the funds when they return. That flow could later serve other merchant apps as a separate receiving product.
+
 ## Vocabulary and workflow
 
 Room → publish IF → inspect Fit/transfers → each participant approves → authorize individual payment → verify receipt → confirm physical handoff separately. An Opening is an explicitly shared proposal whose unmet conditions are computed from its selected IFs. Aggregate balance alone does not certify a Fit. Counteroffers preserve the original IF until its owner accepts a replacement; changed terms require new approvals.

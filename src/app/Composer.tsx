@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Action, Lots } from '../design/system';
 import { baseUnits, humanUnits } from '../market/units';
 import { field, parseTerms, resourceKey } from '../matching/model';
-import { starterItems } from '../matching/item-names';
+import { roomSpellingInTitle, starterItems } from '../matching/item-names';
 import type { RoomItemPage } from '../matching/item-names';
 import type { Terms } from '../matching/model';
 import { knownAsset } from './asset-display';
@@ -19,6 +19,7 @@ const effectiveName = (row: ItemName) => row.matchedName || row.resource;
 const freshDraft = () => ({
   requestId: crypto.randomUUID(),
   name: '',
+  followRoomSpelling: false,
   give: [blank()],
   need: [blank()],
   from: '',
@@ -50,6 +51,7 @@ export function draftFromTerms(initial?: { name: string } & Terms) {
   return {
     requestId: crypto.randomUUID(),
     name: initial.name,
+    followRoomSpelling: false,
     give: rows(initial.give),
     need: rows(initial.need),
     from: local(initial.from),
@@ -198,15 +200,18 @@ export function Composer({
   const [draft, setDraft] = useState(() => {
     const saved = readDraft<ReturnType<typeof freshDraft> & { catalogueRoom?: string }>(key, fresh);
     if (saved.catalogueRoom === room) return saved;
+    let title = saved.name;
     const restore = (lot: DraftLot): DraftLot => {
       if (!lot.matchedName) return lot;
       const name = resourceKey(lot.matchedName);
       if (name === 'ckb' || knownAsset(name) || starterItems(name, true).some(item => item.name === name)) return lot;
       // Old drafts have no room marker. Keep their agreed wording editable.
       const resource = saved.catalogueRoom === undefined ? lot.matchedName : lot.resource || lot.matchedName;
+      if (saved.followRoomSpelling) title = roomSpellingInTitle(title,lot.matchedName,resource);
       return { ...lot, resource, matchedName: undefined };
     };
-    return { ...saved, catalogueRoom: room, give: saved.give.map(restore), need: saved.need.map(restore) };
+    const give = saved.give.map(restore), need = saved.need.map(restore);
+    return { ...saved, catalogueRoom: room, give, need, name:title };
   });
   const [review, setReview] = useState<ReturnType<typeof reviewedOffer> | null>(
     () => {
@@ -229,6 +234,18 @@ export function Composer({
     if (review) reviewHeading.current?.focus({ preventScroll: true });
   }, [review, onReviewChange]);
   useEffect(() => writeDraft(key, draft), [key, draft]);
+
+  function setRows(side: "give" | "need", rows: DraftLot[]) {
+    setDraft(previous=>{
+      let name = previous.name;
+      if (previous.followRoomSpelling) for (const row of rows) {
+        const old = previous[side].find(r=>r.rowId===row.rowId);
+        if (old && old.resource===row.resource && effectiveName(old)!==effectiveName(row))
+          name = roomSpellingInTitle(name,effectiveName(old),effectiveName(row));
+      }
+      return {...previous,[side]:rows,name};
+    });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -366,14 +383,14 @@ export function Composer({
           example="e.g. notebook"
           items={draft.give}
           room={room} recent={roomItems.data} languageHelp={languageHelp}
-          set={(give) => setDraft({ ...draft, give })}
+          set={(give) => setRows("give",give)}
         />
         <Rows
           label={counter ? 'Needs at least' : 'I want in return'}
           example="e.g. pen"
           items={draft.need}
           room={room} recent={roomItems.data} languageHelp={languageHelp}
-          set={(need) => setDraft({ ...draft, need })}
+          set={(need) => setRows("need",need)}
         />
         <details className="offer-options">
           <summary>
@@ -386,7 +403,7 @@ export function Composer({
               <input
                 maxLength={80}
                 value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value, followRoomSpelling:false })}
                 placeholder="Leave blank to use your item names"
               />
             </label>

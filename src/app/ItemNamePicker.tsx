@@ -20,7 +20,7 @@ export function ItemNamePicker({ item, label, placeholder, room, recent, languag
   change: (item: ItemName) => void;
 }) {
   const id = useId(), input = useRef<HTMLInputElement>(null);
-  const text = item.resource || item.matchedName || '';
+  const text = item.matchedName || item.resource || '';
   const toggle = useRef<HTMLButtonElement>(null);
   const [browse, setBrowse] = useState(false);
   const [pages, setPages] = useState<number[]>([0]);
@@ -208,7 +208,7 @@ export function ItemNamePicker({ item, label, placeholder, room, recent, languag
     </div>}
     <div className="item-picker-status" id={id + '-status'} aria-live="polite">
       {item.matchedName ? <>
-        <span><b aria-hidden="true">✓</b> {exactCurrency ? 'Currency' : 'Matched to'} {item.matchedName}</span>
+        <span><b aria-hidden="true">✓</b> {exactCurrency ? 'Currency · ' + item.matchedName : 'Item matched'}{!exactCurrency && <span className="sr-only"> to {item.matchedName}</span>}</span>
         <button type="button" onClick={() => choose(undefined, !item.resource)} aria-label={'Undo match to ' + item.matchedName}>Undo</button>
       </> : exactCurrency ? <span><b aria-hidden="true">◆</b> Currency · {knownAsset(text)?.symbol ?? 'CKB'}</span> : null}
     </div>

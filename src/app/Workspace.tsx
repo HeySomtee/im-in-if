@@ -11,6 +11,7 @@ import { TradeDialog } from "./TradeDialog";
 import { notify } from "./Feedback";
 import { FiberPayments } from "./FiberPayments";
 import { ExchangeCanvas } from "./ExchangeCanvas";
+import { OfferTranslation } from "./OfferTranslation";
 import { FitJourney, PostedNotice, RoomStart, ShareRoom } from "./Journey";
 import {
   AppShell,
@@ -633,6 +634,7 @@ export function Workspace({
                         </div>
                         <Transfers fit={reviewedFit!} orders={members} />
                         <FeeQuote fit={reviewedFit!} orders={members} />
+                        {(!agreement || isParticipant) && <OfferTranslation offers={members} agreement={agreement?.fit.id} />}
                         {(reviewedFit?.from || reviewedFit?.until) && (
                           <p className="live-note">
                             {reviewedFit.from && (
@@ -961,6 +963,7 @@ export function Workspace({
                             </dd>
                           </div>
                         </dl>
+                        <OfferTranslation key={current.id} offers={[current]} />
                         {(current.from || current.until) && (
                           <p className="live-note">
                             Available{" "}

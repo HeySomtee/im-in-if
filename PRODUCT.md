@@ -32,6 +32,12 @@ The subscription would pay for operating the wallet, monitoring capacity and rec
 
 Today a seller can attach an invoice from a Fiber wallet they already operate independently. App-managed receiving and subscription billing are roadmap items. Before a paid pilot, decide who controls the receiving keys, who funds incoming capacity, and how a merchant withdraws or exits. If the operator can spend a merchant’s funds, the service takes custody. The acceptance test is a verified payment to the merchant while their phone is off, followed by access to the funds when they return. That flow could later serve other merchant apps as a separate receiving product.
 
+## Premium AI translation
+
+A buyer can read a published IF in their language before approving it. The product offers this as a Premium entitlement alongside the proposed merchant receiving service. The hackathon pilot includes translations for admitted testers at no charge. Existing subscriptions and model calls are separate from the success fee on a settled Fit.
+
+Pricing and willingness to pay still need validation. Ask pilot shops how often language differences slow a trade, then measure repeat translations and model cost per translated offer before pricing a monthly allowance. The app enforces operator-granted access in Premium mode. Subscription billing is a future integration. [Access, data and limits](docs/AI_MARKET.md#viewer-translations)
+
 ## Vocabulary and workflow
 
 Room → publish IF → inspect Fit/transfers → each participant approves → authorize individual payment → verify receipt → confirm physical handoff separately. An Opening is an explicitly shared proposal whose unmet conditions are computed from its selected IFs. Aggregate balance alone does not certify a Fit. Counteroffers preserve the original IF until its owner accepts a replacement; changed terms require new approvals.

@@ -40,6 +40,8 @@ FiberWallet owns the compact Wallets popover; CkbWallet is loaded on demand and 
 
 SearchBox keeps local typing separate from its last submitted URL value, debounces discovery, restores focus after Clear and follows browser back. Its wrapper owns one inset focus boundary; never restore a separate input outline. Search submit/Clear are visible 44px phone targets. Ordinary fields share the same 1px boundary, with 2px forced-colors fallback.
 
+Selecting a room item fills the visible combobox with its full name. Preserve the person’s typed text for **Undo**, including an empty field after a quick pick. Room spelling suggestions in the AI preview identify the proposed term and offer the original wording as a one-tap alternative. Translation belongs beside the offer a viewer is reading. Show **Read in**, the source quantities and **Show original offer** in that context.
+
 The public landing uses real room search/results and honest empty/error states. Its etched-glass identity is conceptual geometry, not a matcher result. Library and sample routes remain directly available, outside product navigation.
 
 

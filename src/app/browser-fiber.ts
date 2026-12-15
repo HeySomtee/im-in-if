@@ -3,6 +3,7 @@ import type {
   Fiber,
   Script,
   HexString,
+  NewInvoiceParams,
   SendPaymentCommandParams,
 } from "@nervosnetwork/fiber-js";
 import { parseDocument } from "yaml";
@@ -13,6 +14,7 @@ import type { PersonalCheckoutView, PersonalPayments } from "../payments/persona
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
+import { prepareInvoiceRouter } from "./invoice-router";
 import { isOpeningChannel, isUnsignedCkbRequest } from "./channel-request";
 import { saveWalletRecord, walletKeys, walletRecord } from "./wallet-vault";
 
@@ -206,37 +208,47 @@ export async function openWallet(
         max_fee_amount: "0x0",
         max_parts: "0x1",
       };
-      const checkRoute = async () => {
-        const route = await running.sendPayment({ ...params, dry_run: true });
-        if (route.status === "Failed") throw Error(route.failed_error || "Fiber could not build the payment route.");
-      };
       const previousMissedRoute = old?.status === "Failed" && /no path found/i.test(old.failed_error ?? "");
-      let needsHint = leg.kind === "payout" && previousMissedRoute;
-      if (!needsHint) {
-        try { await checkRoute(); }
+      let usePeerRoute = leg.kind === "payout" && previousMissedRoute;
+      if (!usePeerRoute) {
+        try {
+          const route = await running.sendPayment({ ...params, dry_run: true });
+          if (route.status === "Failed") throw Error(route.failed_error || "Fiber could not build the payment route.");
+        }
         catch (error) {
           if (leg.kind !== "payout" || !/no path found/i.test(String(error))) throw error;
-          needsHint = true;
+          usePeerRoute = true;
         }
       }
-      if (needsHint) {
-        // The original asynchronous send can fail even after a successful route estimate.
+      let send = () => running.sendPayment(params);
+      if (usePeerRoute) {
         const payment = await api<Awaited<ReturnType<PersonalPayments["releaseInvoice"]>>>(
           "checkout/pay-invoice", { agreement: id, leg: leg.key, hash, routeHint: true },
         );
         if (!payment.routeHint || payment.hash !== hash || payment.invoice !== encoded)
           throw Error("The original payout invoice changed. Review the payment before continuing.");
         const hint = payment.routeHint;
-        params.hop_hints = [{
-          pubkey: hint.pubkey,
-          channel_outpoint: rpcHex(hint.channel_outpoint),
-          fee_rate: "0x0",
-          tlc_expiry_delta: rpcHex(hint.tlc_expiry_delta),
-        }];
-        await checkRoute();
+        if (hint.acceptsHints) {
+          const hinted = { ...params, hop_hints: [{
+            pubkey: hint.pubkey, channel_outpoint: rpcHex(hint.channel_outpoint),
+            fee_rate: rpcHex(hint.fee_rate), tlc_expiry_delta: rpcHex(hint.tlc_expiry_delta),
+          }] };
+          const estimate = await running.sendPayment({ ...hinted, dry_run: true });
+          if (estimate.status === "Failed" || estimate.payment_hash !== hash || BigInt(estimate.fee) !== 0n)
+            throw Error("Fiber could not verify the same payout through the payment peer at zero routing fee.");
+          send = () => running.sendPayment(hinted);
+        } else {
+          const explicit = await prepareInvoiceRouter(running, {
+            invoice: encoded, hash, amount: actual.amount, asset: actual.asset, script: assetScript(actual.asset),
+          }, {
+            peer: hint.pubkey, recipient: hint.recipient, channel: rpcHex(hint.channel_outpoint),
+            finalExpiryDelta: rpcHex(hint.finalExpiryDelta),
+          });
+          send = () => running.sendPaymentWithRouter(explicit);
+        }
       }
       await saveWalletRecord(key, true);
-      const result = await running.sendPayment(params);
+      const result = await send();
       if (result.payment_hash !== hash)
         throw Error(
           "The wallet returned an unexpected payment hash. Check the original invoice.",
@@ -260,6 +272,7 @@ export async function openWallet(
     );
     function checkout(id: string): CheckoutWallet {
       return {
+        nodeId: info.pubkey,
         receipt,
         async received(leg) {
           await checkActor();
@@ -273,15 +286,18 @@ export async function openWallet(
           await checkActor();
           const random = crypto.getRandomValues(new Uint8Array(32));
           try {
-            const result = await running.newInvoice({
+            // Supported by the pinned native RPC; the SDK declaration omits this flag.
+            const request: NewInvoiceParams & { allow_trampoline_routing: true } = {
               amount: rpcHex("0x" + leg.amount.toString(16)),
               description: leg.reference,
               currency: "Fibt",
               payment_preimage: hex(random),
               expiry: "0xe10",
               hash_algorithm: "sha256",
+              allow_trampoline_routing: true,
               udt_type_script: assetScript(leg.asset),
-            });
+            };
+            const result = await running.newInvoice(request);
             return result.invoice_address;
           } finally {
             random.fill(0);

@@ -101,6 +101,17 @@
   white-space: nowrap;
   font-weight: 500;
 }
+.receiving-actions, .receiving-instructions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.receiving-instructions p { width: 100%; }
+.receiving-instructions a { color: var(--cp-ice); text-decoration: underline; text-underline-offset: 3px; }
+.receiving-options { display: grid; align-content: start; gap: 10px; }
+.personal-checkout .receiving-options form { gap: 10px; padding-top: 4px; max-width: 56ch; }
+.personal-checkout .receiving-options label { gap: 5px; }
 .personal-state {
   display: flex;
   align-items: center;
@@ -179,7 +190,7 @@
 .personal-review p {
   width: 100%;
 }
-.personal-error {
+.personal-error, .personal-checkout .personal-leg p.personal-error {
   color: #ffd0ba;
 }
 .personal-notice {

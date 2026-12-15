@@ -8,7 +8,7 @@ import { InputError } from "../matching/model.ts";
 import { Conflict, Denied, Store } from "../server/store.ts";
 import type { Agreement } from "../server/store.ts";
 import { scriptBytes, type FiberAsset } from "./assets.ts";
-import { invoiceExpiry, normalizePubkey, verifyInvoice } from "./rpc.ts";
+import { invoiceAllowsRouteHints, invoiceExpiry, normalizePubkey, verifyInvoice } from "./rpc.ts";
 import type { FiberAdapter, Invoice, Wallet } from "./rpc.ts";
 import { paymentHash } from "./observe.ts";
 
@@ -249,6 +249,7 @@ export class PersonalPayments {
         to: leg.receiverName,
         payer: leg.payer === actor,
         recipient: leg.receiver === actor,
+        receivingNode: !feeLeg && leg.receiver === actor && row?.pubkey ? normalizePubkey(row.pubkey) : null,
         reference: leg.reference,
         state: row?.state ?? "waiting",
         hash: row?.hash ?? null,
@@ -363,8 +364,9 @@ export class PersonalPayments {
       this.setObserved(row, { ...created, status: created.status ?? "Open" });
     });
   }
-  private async payoutRouteHint(pubkey: string, asset: FiberAsset, quantity: number) {
+  private async payoutRouteHint(row: Row, asset: FiberAsset, quantity: number) {
     const peer = this.node();
+    const pubkey = normalizePubkey(row.pubkey);
     const channels = await this.fiber.channels?.(peer);
     const script = asset.typeScript ? scriptBytes(asset.typeScript) : null;
     for (const channel of channels ?? []) {
@@ -381,8 +383,16 @@ export class PersonalPayments {
         BigInt(channel.local_balance) - BigInt(channel.offered_tlc_balance) < BigInt(quantity)
       ) continue;
 
+      const parsed = await this.fiber.parse(peer, row.invoice!);
+      // In v0.11 the signed minimum defaults to 24 hours when the attribute is absent.
+      const expiry = parsed.invoice.data.attrs.find(attr => "final_htlc_minimum_expiry_delta" in attr)?.final_htlc_minimum_expiry_delta ?? "0x5265c00";
+      if (typeof expiry !== "string" || !/^0x[0-9a-f]+$/i.test(expiry))
+        throw new Conflict("Fiber could not read the signed invoice’s final expiry.");
       return {
         pubkey: peer.pubkey,
+        recipient: pubkey,
+        acceptsHints: invoiceAllowsRouteHints(parsed.invoice),
+        finalExpiryDelta: expiry,
         channel_outpoint: channel.channel_outpoint,
         fee_rate: "0x0",
         tlc_expiry_delta: channel.tlc_expiry_delta,
@@ -413,7 +423,7 @@ export class PersonalPayments {
       if (row.hash !== reviewedHash)
         throw new Conflict("The receiving invoice changed. Review the updated payment before continuing.");
       const routeHint = useRouteHint
-        ? await this.payoutRouteHint(normalizePubkey(row.pubkey), leg.asset, leg.quantity)
+        ? await this.payoutRouteHint(row, leg.asset, leg.quantity)
         : undefined;
       if (row.expires <= Date.now())
         throw new Conflict("The original payment invoice has expired.");

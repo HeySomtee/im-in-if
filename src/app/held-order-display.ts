@@ -5,6 +5,20 @@ import {
   type Quantity,
 } from "../market/held-order-types.ts";
 import { humanUnits } from "../market/units.ts";
+import type { Channel } from "@nervosnetwork/fiber-js";
+import { walletCapacity } from "./wallet-capacity.ts";
+
+/** Local first/last-hop capacity can belong to any peer. Only the signed-invoice dry run checks the full route. */
+export function orderChannels(order: HeldOrderView, channels: readonly Channel[]) {
+  const {send, receive} = roleAmounts(order.terms, order.role);
+  return order.requirements.map(need => {
+    const asset = need.resource === send.asset.resource ? send.asset : receive.asset;
+    if (asset.resource !== need.resource) throw Error("Unrecognized order currency.");
+    const balances = walletCapacity(channels, asset);
+    const available = need.direction === "send" ? balances.largestOutgoing : balances.largestIncoming;
+    return { ...need, asset, available: String(available), covered: available >= BigInt(need.amount) };
+  });
+}
 
 export function formatOrderAmount(q: Quantity, value = q.amount) {
   return (

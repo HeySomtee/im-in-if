@@ -129,7 +129,12 @@ export class CapacityRequests {
     return row ? decode(row) : null;
   }
   async terms(actor: string, scope: CapacityScope, wanted?: unknown): Promise<CapacityTerms> {
-    if (scope.kind !== "wallet") return this.resolve(actor, scope);
+    if (scope.kind !== "wallet") {
+      const terms = await this.resolve(actor, scope);
+      if (scope.kind !== "order" || !scope.leg) return terms;
+      if (scope.leg !== "send" && scope.leg !== "receive") throw new InputError("Select an order payment direction.");
+      return { ...terms, requirements: terms.requirements.filter(n => n.direction === scope.leg) };
+    }
     const [resource, direction, quantity] = scope.id.split("/");
     const need = (wanted ?? { resource, direction, amount: quantity }) as CapacityNeed;
     if (
@@ -191,6 +196,7 @@ export class CapacityRequests {
         row.state === "approved" &&
         row.scope.kind === scope.kind &&
         row.scope.id === scope.id &&
+        row.scope.leg === scope.leg &&
         (row.version !== terms.version || (remote.connected && !this.limitStillNeeded(lines, row.limit)))
       ) {
         this.store.db

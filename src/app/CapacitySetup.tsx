@@ -7,18 +7,12 @@ import type { BrowserWallet, Peer } from "./browser-fiber";
 import type { CapacityRequest } from "../server/capacity-requests";
 import "./capacity-setup.css";
 type View = Awaited<ReturnType<BrowserWallet["capacity"]["preview"]>>;
-export type CapacityApproval = {
-  version: string;
-  ready: boolean;
-  canOpen: boolean;
-  confirm: () => Promise<void>;
-};
 function sameScope(row: CapacityRequest, view: View) {
   return (
     row.version === view.version &&
     row.scope.kind === view.scope.kind &&
     row.scope.id === view.scope.id &&
-    row.scope.leg === view.scope.leg
+    (row.scope.leg === view.scope.leg || (view.scope.kind === "order" && (!view.scope.leg || !row.scope.leg)))
   );
 }
 const amount = (n: string, asset: FiberAsset) =>
@@ -40,20 +34,21 @@ export function CapacitySetup({
   assets,
   scope,
   wanted,
-  onApproval,
+  monitorOnly = false,
 }: {
   wallet: BrowserWallet;
   peer: Peer | null;
   assets: FiberAsset[];
   scope: CapacityScope;
   wanted?: CapacityNeed;
-  onApproval?: (a: CapacityApproval | null) => void;
+  monitorOnly?: boolean;
 }) {
-  const [view, setView] = useState<View | null>(null),
+  const [snapshot, setSnapshot] = useState<{ wallet: BrowserWallet; key: string; value: View } | null>(null),
     [error, setError] = useState(""),
     [working, setWorking] = useState(false);
   const [refresh, setRefresh] = useState(0),
     key = JSON.stringify([scope, wanted]);
+  const view = snapshot?.key === key && snapshot.wallet === wallet ? snapshot.value : null;
   const alive = useRef(false),
     busy = useRef(false);
   const authorize = useCallback(async () => {
@@ -81,26 +76,7 @@ export function CapacitySetup({
       busy.current = false;
       if (alive.current) setWorking(false);
     }
-    throw Error("Channel setup approved. Continue when the peer confirms usable capacity.");
   }, [view, peer, wallet, key, error]);
-  useEffect(() => {
-    onApproval?.(
-      view && !error
-        ? {
-            version: view.version,
-            ready: view.ready,
-            confirm: authorize,
-            canOpen:
-              view.connected &&
-              view.consistent &&
-              !view.requests.length &&
-              view.limits.length > 0 &&
-              !view.limits.some((l) => view.inFlight.includes(l.resource)),
-          }
-        : null,
-    );
-    return () => onApproval?.(null);
-  }, [view, error, authorize, onApproval]);
   useEffect(() => {
     alive.current = true;
     let current = true,
@@ -112,7 +88,7 @@ export function CapacitySetup({
         const result = await wallet.capacity.preview(scope, wanted);
         if (!current) return;
         setError("");
-        setView(result);
+        setSnapshot({ key, wallet, value: result });
         if (peer && result.connected)
           for (const request of result.requests.filter((r) => sameScope(r, result))) {
             await wallet.capacity.reconcile(request, peer);
@@ -127,7 +103,7 @@ export function CapacitySetup({
         reading = false;
       }
     };
-    setView(null);
+    setSnapshot(null);
     void read();
     const timer = setInterval(read, 5_000);
     document.addEventListener("visibilitychange", read);
@@ -140,9 +116,14 @@ export function CapacitySetup({
   }, [wallet, peer, key, refresh]);
   const pending = view?.requests.length;
   const existing = view?.limits.some((l) => view.inFlight.includes(l.resource));
+  if (monitorOnly && !pending) return null;
   return (
     <section className="capacity-review" aria-label="Channel capacity for this payment">
-      <h3>Channel capacity</h3>
+      <h3>{scope.kind === "order" ? "Direct channel setup" : "Channel capacity"}</h3>
+      {scope.kind === "order" && !monitorOnly && !pending && <p>
+        {scope.leg === "receive" ? "Your wallet needs more room to receive this amount." :
+        "You can retry the existing route or review a direct channel with the payment peer."}
+      </p>}
       {error && <p role="alert">{error}</p>}
       {!view && !error && <p role="status">Checking your wallet and the peer…</p>}
       {view && (
@@ -228,14 +209,12 @@ export function CapacitySetup({
               ))}
             </details>
           )}
-          {!onApproval && !view.ready && !pending && !existing && view.limits.length > 0 && (
+          {!monitorOnly && !view.ready && !pending && !existing && view.limits.length > 0 && (
             <Action
               primary
               disabled={working || !view.connected || !view.consistent || !!error}
               onClick={() =>
-                void authorize().catch((e) => {
-                  if (!e.message.startsWith("Channel setup approved.")) setError(e.message);
-                })
+                void authorize().catch((e) => setError(e.message))
               }
             >
               Approve channel setup

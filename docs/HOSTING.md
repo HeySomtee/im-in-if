@@ -61,6 +61,8 @@ node scripts/peer-liquidity.ts list
 node scripts/peer-liquidity.ts review TEMPORARY_ID CUSTOMER_NODE_PUBKEY ASSET_SYMBOL PEER_CONTRIBUTION
 ```
 
+An empty list means there is currently no inbound request eligible for manual acceptance. A participant returning after a disconnect can check the original request in [their wallet](WALLETS.md#fund-a-personal-payment-wallet). A connected peer checks both pending and active channels for the original ID or a possible final ID for the same exact asset before the wallet offers recovery.
+
 Only after budget and participant approval, run the following command with the exact digest from that review. It authorizes that single channel contribution. A mismatch requires a fresh review. Fiber’s global auto-accept stays disabled for CKB and UDT channels.
 
 ```sh

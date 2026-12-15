@@ -16,6 +16,26 @@ Use [the README walkthrough](../README.md#ask-the-assistant-review-the-result) t
 
 The server, not model prose, supplies result counts and verification claims. The activity list contains executed tool events and outcomes, not private model reasoning. Search is bounded and can miss solutions. The saved result is revalidated when read; withdrawal or expiry of a discovered member and changed Opening revisions disable previous result actions. Normal Fit review checks current state again.
 
+## Viewer translations
+
+In a room, select a published offer and choose **Translate offer** in its inspector. On a shared Fit, choose **Translate offer**, then the offer to read. Select **Read in** and choose **Translate**. **Show original offer** reopens the source wording. Quantities, dates, payment assets and approvals come from the saved terms.
+
+The model receives the title, non-currency item labels and target language. The server checks the slot count and order, currency symbols, numbers and text before caching. Every request checks the current viewer’s access. The key identifies the offer version and language. An identical cached result uses no model call.
+
+| Server setting | Behavior |
+| --- | --- |
+| `IF_TRANSLATION_MODE=pilot` or empty | Admitted testnet participants can translate at no charge. |
+| `IF_TRANSLATION_MODE=premium` | Only application accounts listed in `IF_TRANSLATION_PREMIUM_ACCOUNTS` can translate. Enter the operator-granted IDs separated by commas. A grant does not charge a card or wallet. |
+| `IF_TRANSLATION_MODE=off` | Everyone can read original offers. Translation is unavailable. |
+
+A new translation can use the configured OpenAI or Anthropic adapter. The pilot allows ten uncached attempts per account and one hundred across the app per UTC day. Retries after a rejected model response can use another attempt. Concurrent requests for the same version and language share one result. [Premium revenue hypothesis](../PRODUCT.md#premium-ai-translation)
+
+For each accepted model response, the server records the provider, model, reported input/output tokens and whether fallback was used. Operators can use those counts and their provider bills to evaluate the cost of the pilot. A cache hit adds no new model-usage row.
+
+### Room spelling in drafts
+
+An AI draft retains the original item spelling. If exactly one known item in its room differs by one letter, the draft shows the room term and **Use “…” instead**. The manual picker fills its field when you select a suggestion. **Undo** restores the text you typed. Identifiers containing model numbers require an exact match. Custom names join the room catalogue when the offer is published. Other rooms cannot suggest them.
+
 ## Providers, privacy and recovery
 
 Server-only `OPENAI_API_KEY` selects `gpt-6.2-sol` through Responses structured output. `ANTHROPIC_API_KEY` enables `claude-haiku-5-5` through Messages structured output. HTTP, timeout, incomplete or malformed JSON failures can fall back to the second configured provider. A refusal does not trigger a bypass attempt. Business validation runs after the response and can reject it. Two valid credentials are helpful but not required for manual flows.

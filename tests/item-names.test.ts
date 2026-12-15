@@ -6,6 +6,24 @@ import { test } from "node:test";
 import { Store } from "../src/server/store.ts";
 import { InputError } from "../src/matching/model.ts";
 
+test("room spelling matches require an unambiguous nearby item and preserve model numbers", t => {
+  const store=new Store(":memory:");t.after(()=>store.db.close());
+  const room=store.createRoom("Kora show").id,other=store.createRoom("Elsewhere").id;
+  const publish=(name:string)=>store.publish("maker",{room,name,give:[{resource:name,quantity:1}],need:[{resource:"pencil",quantity:1}]});
+  publish("kora ticket");publish("thinkpad x1");publish("notebook");
+  assert.equal(store.suggestRoomSpelling(room,"KORAN ticket"),"kora ticket");
+  assert.equal(store.suggestRoomSpelling(room,"notebok"),"notebook");
+  assert.equal(store.suggestRoomSpelling(room,"thinkpad x2"),null);
+  assert.equal(store.suggestRoomSpelling(other,"Koran ticket"),null);
+  assert.equal(store.suggestRoomSpelling(room,"Kora ticket"),null);
+  assert.equal(store.suggestRoomSpelling(room,"CKB"),null);
+  assert.ok(store.itemNames("Koran ticket",room).items.some(item=>item.name==="kora ticket"));
+  publish("koram ticket");
+  assert.equal(store.suggestRoomSpelling(room,"Koran ticket"),null);
+  publish("koran ticket");
+  assert.equal(store.suggestRoomSpelling(room,"Koran ticket"),null);
+});
+
 test("aliases suggest choices without changing the words submitted by either participant", (t) => {
   const store = new Store(":memory:", true);
   t.after(() => store.db.close());

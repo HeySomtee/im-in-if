@@ -2,7 +2,7 @@
 
 ## Wallet balances and the two-device exchange
 
-The in-app wallet shows on-chain CKB and each configured token independently. The selected asset also determines its pending requests, ready capacity and channel history. A receive-only token request contributes zero local tokens, locks the required CKB reserve and requires a peer with the incoming tokens. The [exchange walkthrough](E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc) follows a desktop customer and a phone provider through both receipts.
+The in-app wallet shows on-chain CKB and each configured token independently. The selected asset also determines its pending requests, ready capacity and channel history. A receive-only token request contributes zero local tokens, locks the required CKB reserve and requires a peer with the incoming tokens. The [two-device checklist](E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc) covers the four channel balances, the handoff at peer acceptance and both payout receipts.
 
 The shipped balance function matched an independent sum of live CKB testnet cells for a positive cWBTC holding from the [published rehearsal funding transaction](evidence/cwbtc-receipts.json). Tests covered multiple cell pages, wrong owner or token, bad data and insufficient reserve. Ten desktop and phone UI scenarios used simulated channels to check asset switching, delayed reads, faucet visibility and receive-only confirmation. The full suite passed 150 tests. The owner’s current balances, peer acceptance and a completed exchange between their two devices still require live confirmation.
 

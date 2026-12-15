@@ -12,8 +12,8 @@ The final export must be **9:00 or less**, including the opening, end card and c
 | 0:22–1:45 | Enter from the landing page, create and find a room, and publish the barter offers. Show both people approve and complete the trade with no fee. In the prepared laptop room, show the remaining gap and the last offer turning it into a valid Fit. |
 | 1:45–2:50 | Turn a description into an editable IF. Share an Opening, show an AI suggestion grounded in stored offers, then show a counteroffer reach its owner and require their approval. Hold on the changed terms and the resulting Fit. |
 | 2:50–4:10 | Start with the desktop buyer using UTXO Global. Cut to the phone seller connecting JoyID and signing a CKB testnet deposit into their in-app wallet. Show the confirmed deposit, the Fiber channel opening and its ready balance. Include a quick refresh to show the account and wallet connection return. |
-| 4:10–5:30 | Show both people approve a paid Fit. Read the gross, fee and net amounts. Name Fiber during the route check, fee hold and net payout. Finish on the payout and treasury receipts. If using the operator-funded rehearsal, use its original payment and fee sequence. |
-| 5:30–7:15 | Stay in portrait for Currencies. Show the provider’s input/output choices, shared capacity and capped fee, the two-source quote and reservation, both approvals, the two exact-asset payments and the treasury receipt. If needed, cut from a fresh quote to the clearly labeled archived exchange. |
+| 4:10–5:30 | Start the real ticket trade. The buyer offers CKB and the seller wants cWBTC. Hold on the missing currency in their shared Opening. In portrait, show the provider’s offer and add it to that Opening. |
+| 5:30–7:15 | Stay in portrait as a provider completes the main ticket Fit. The buyer pays CKB, the seller receives test cWBTC and the provider earns CKB. Show the agreed price, all three approvals, the two Fiber payment receipts, the seller’s channel balance rising and the success fee. |
 | 7:15–7:40 | Reopen the Fit and its saved receipts. Show where to check an existing payment hash and where account and wallet recovery live. Close with the first target users, the success-fee model and the judge’s starting link. |
 
 Use the [capture instructions](../recordings/README.md#record-the-desktop-buyer-and-phone-seller) to keep the wallet shots tied to their participants. If extra context needs time, use the remaining 1:20 before the hard cap. Verify the actual exported file duration and watch it once at normal speed.
@@ -50,6 +50,8 @@ For the full-video review, play the opening muted once. Ask a new viewer which t
 Name Fiber’s job as each integrated feature appears. Use a short voice line or caption over the visible action. For wallet setup, offers, matching, AI, quotes and approvals, describe what the app itself does. Introduce Fiber at channel opening, invoice and route checks, payments, fee reservation and receipt recovery, wherever the footage shows those actions.
 
 Use portrait for the phone seller’s JoyID shot. Keep the full **Currencies** sequence in portrait, from the first provider screen through the treasury receipt. Use the [currency exchange recording direction](../recordings/README.md#film-the-currency-exchange-in-portrait) for framing, exact taps and the return to the wider shot after the treasury receipt.
+
+The main paid Fit must include a currency provider in the same agreement as the item. Carry the ticket buyer, seller and provider from their shared Opening to the verified receipts. Use **0.01 test cWBTC** as the capture target and film the before/after **Can send** balance on the receiving wallet. [Main Fit shot list and capacity check](../recordings/README.md#put-the-currency-exchange-inside-the-main-fit)
 
 | Shot | Visible action and proof | Narration / Fiber callout |
 | --- | --- | --- |

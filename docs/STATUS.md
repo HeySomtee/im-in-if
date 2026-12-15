@@ -2,6 +2,8 @@
 
 ## Wallet balances and the two-device exchange
 
+A reload during a token-channel request can leave the browser with an empty funding flag. In Edge with the pinned Fiber WASM and a fresh native peer, both the send and receive-only cases reproduced the stuck **Opening** state. The browser and peer reconnected with no matching request at the peer. After the fix each wallet identified its unsigned request, cleared it and submitted a replacement that reached the peer. These were unfunded test identities. **Check with peer** also works during later funding stages, where clearing stays unavailable. [Wallet recovery](E2E_GUIDE.md#awaiting-peer-acceptance)
+
 The operator found both participant nodes offline and no matching cWBTC channel on the hosted peer. The last on-chain check showed 100 test cWBTC in each wallet. The wallet now checks connectivity while visible and checks the hosted peer twice before clearing an unsigned request for the selected asset. [Recover a channel request](E2E_GUIDE.md#awaiting-peer-acceptance)
 
 Fresh, unfunded Fiber v0.11.0-rc1 nodes reproduced the lost request with both a one-token send request and a zero-token receive-only request. After reconnecting, each client cleared its unsigned request and its replacement reached the peer. Desktop and 390px phone checks used simulated connections to verify rejoining, keyboard focus and protection for existing channels. All 152 automated tests passed. The participant wallets still need peer funding and verified exchange receipts.

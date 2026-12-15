@@ -1,22 +1,19 @@
 import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
-import { matchesAssetScript } from "../payments/channel-state.ts";
+import { isUnsignedChannelRequest, matchesAssetScript } from "../payments/channel-state.ts";
 
 export function channelUsesAsset(channel: Channel, asset: FiberAsset) {
   return matchesAssetScript(channel.funding_udt_type_script, asset.typeScript);
 }
 
 export function channelStage(channel: Channel) {
-  const { state_name: name, state_flags: flags } = channel.state;
+  const name = channel.state.state_name;
   switch (name) {
     case "ChannelReady": return channel.enabled ? "ready" : "disabled";
     case "Closed": return "closed";
     case "ShuttingDown": return "closing";
     case "NegotiatingFunding":
-      if ((flags === "OUR_INIT_SENT" || flags === "OUR_INIT_SENT|INIT_SENT") &&
-        !channel.channel_outpoint && !channel.latest_commitment_transaction_hash)
-        return "awaiting-peer";
-      return "opening";
+      return isUnsignedChannelRequest(channel, channel.funding_udt_type_script ?? null) ? "awaiting-peer" : "opening";
     case "CollaboratingFundingTx":
     case "SigningCommitment":
     case "AwaitingTxSignatures":

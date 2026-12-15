@@ -33,7 +33,7 @@ test("selected asset owns its pending requests, ready capacity and closed histor
     state: { state_name: "ChannelReady", state_flags: "" },
   };
   const opening = { ...base, channel_id: "0x03", state: { state_name: "AwaitingChannelReady", state_flags: "" } };
-  const unsigned = { ...opening, channel_id: "0x04", channel_outpoint: undefined,
+  const unsigned = { ...opening, channel_id: "0x04", channel_outpoint: undefined, is_acceptor:false, remote_balance:"0x0",
     state: { state_name: "NegotiatingFunding", state_flags: "OUR_INIT_SENT|INIT_SENT" } } as unknown as Channel;
   const tokenRequest = { ...unsigned, channel_id: "0x05", funding_udt_type_script: script } as Channel;
   const other = { ...tokenRequest, channel_id: "0x06", funding_udt_type_script: { ...script, args: "0xbee" } } as Channel;
@@ -45,6 +45,10 @@ test("selected asset owns its pending requests, ready capacity and closed histor
   assert.equal(assetChannels(rows, token).capacity.ready, 0);
   assert.equal(channelStage(unsigned), "awaiting-peer");
   assert.equal(channelStage(tokenRequest), "awaiting-peer");
+  const beforeInit = { ...tokenRequest, state: {state_name: "NegotiatingFunding", state_flags: ""} };
+  assert.equal(channelStage(beforeInit), "awaiting-peer");
+  assert.equal(channelStage({...beforeInit, channel_outpoint:"0x01"}), "opening");
+  assert.equal(channelStage({...beforeInit, remote_balance:"0x1"}), "opening");
   assert.equal(channelStage(opening as Channel), "opening");
   assert.equal(channelStage({ ...unsigned, state: { ...unsigned.state, state_flags: "THEIR_INIT_SENT" } }), "opening");
   assert.equal(channelStage({ ...base, state: { state_name: "ShuttingDown", state_flags: "" } }), "closing");

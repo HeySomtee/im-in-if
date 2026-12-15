@@ -2,6 +2,8 @@
 
 ## Receiving while away and invoice routing
 
+On an unresolved payout, either participant can choose **Check payout route** before sending or after a route failure. It reports the registered invoice's expiry, its signed routing capability and the hosted peer's observed connection and available receiving channel. A peer-side check cannot confirm the buyer's route or the receipt. An independent browser review at 1366, 390 and 320 px recorded 26 read-only requests with simulated peer and invoice responses. The checks sent the selected agreement, leg and hash. None released an invoice, changed a fee hold or issued a payment.
+
 The recipient can attach a signed invoice from an independently running Fiber wallet in the agreement and leave the app. Choosing the in-app wallet keeps the receiving node in the original browser. The payer still approves each send. Mobile and desktop UI checks used simulated payments to verify leaving, returning, safe invoice replacement and completion with a different receiving wallet.
 
 Three isolated Fiber v0.11.0-rc1 nodes on public testnet reproduced the reported hop-hint error for a previously issued invoice. A new invoice signed with routing support yielded a zero-fee, two-hop CKB estimate on the same channels. In Edge, the shipped Fiber WASM also signed and decoded a fresh invoice with the optional routing feature. A legacy signed invoice could use an explicit route on a visible direct channel, but the legacy two-hop estimate failed when the payer lacked the last edge. The rehearsal moved no funds and checked that the invoices remained open. [Native route evidence](evidence/invoice-routing-20261215.json)

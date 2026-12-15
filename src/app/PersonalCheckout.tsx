@@ -7,6 +7,7 @@ import type { Channel } from "@nervosnetwork/fiber-js";
 import type { FiberAsset } from "../payments/assets";
 import { WalletDialog } from "./WalletDialog";
 import { walletCapacity } from "./wallet-capacity";
+import { PayoutRouteDetails } from "./PayoutRouteDetails";
 import "./personal-checkout.css";
 
 export type PersonalLeg = PersonalCheckoutView["legs"][number];
@@ -28,9 +29,9 @@ function checkoutError(error: unknown) {
   if (/invoice does not support hop hints/i.test(detail))
     return "Fiber rejected the routing request for this invoice. Keep the original payment record and check its receipt.";
   if (/payment failed/i.test(detail) && /no path found|failed to build route/i.test(detail))
-    return "The original payment failed. Fiber found no zero-fee route to the receiving wallet. Once that wallet is reachable, review this same invoice to retry.";
+    return "The original payment failed. Fiber found no zero-fee route to the receiving wallet.";
   if (/no path found|could not (?:build|route)|failed to build route/i.test(detail))
-    return "Fiber couldn’t find a zero-fee route to this invoice. Check the original payment receipt before retrying. The receiving wallet must be reachable even when both channel balances are sufficient.";
+    return "Fiber couldn’t find a zero-fee route to this invoice. Check the original payment receipt before retrying.";
   if (/ErrorObject|ServerError\(-?\d+\)|\[object Object\]/.test(detail))
     return "Fiber couldn’t complete the wallet request. Check the original payment record before trying again.";
   return detail || "Unable to complete this wallet action.";
@@ -624,6 +625,8 @@ function CheckoutLeg({ leg, error, wallet, channels, onSetupChannel, busy, activ
           )}
         </details>
       )}
+      {active && !fee && leg.state === "open" && leg.hash && (leg.payer || leg.recipient) &&
+        <PayoutRouteDetails key={leg.hash} agreement={view.id} leg={leg.key} hash={leg.hash} amount={formatted} disclosed={leg.disclosed} />}
       {active &&
         expired &&
         leg.disclosed &&

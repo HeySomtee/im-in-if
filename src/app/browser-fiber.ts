@@ -14,6 +14,7 @@ import type { PersonalCheckoutView, PersonalPayments } from "../payments/persona
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
+import { channelStage } from "./wallet-capacity";
 import { assertWalletAsset, checkChannelFunding, ckbScript, readOnchainBalance } from "./wallet-asset-balance";
 import { prepareInvoiceRouter } from "./invoice-router";
 import { isOpeningChannel, isUnsignedChannelRequest, matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
@@ -351,7 +352,9 @@ export async function openWallet(
     }
     async function checkChannelRequest(peer: Peer, reference: string, asset: FiberAsset): Promise<PeerRequestStatus> {
       assertWalletAsset(asset, assets);
-      if (!isUnsignedChannelRequest(await findRequest(peer, reference), asset.typeScript))
+      const channel = await findRequest(peer, reference);
+      if (!channel || !matchesAssetScript(channel.funding_udt_type_script, asset.typeScript) ||
+          !["awaiting-peer", "opening"].includes(channelStage(channel)))
         throw Error("This request has changed. Review its current status.");
       if (!await peerConnected(peer)) return "offline";
       const result = await api<{ status?: PeerRequestStatus; resource?: string; clear: boolean }>("checkout/channel-recovery", {
@@ -365,6 +368,8 @@ export async function openWallet(
       return result.status;
     }
     async function clearChannelRequest(peer: Peer, reference: string, asset: FiberAsset) {
+      if (!isUnsignedChannelRequest(await findRequest(peer, reference), asset.typeScript))
+        throw Error("This request is past the point where it can be cleared. Check its funding status.");
       const status = await checkChannelRequest(peer, reference, asset);
       if (status === "offline") throw Error("Reconnect this wallet to the testnet peer and check again.");
       if (status === "present") throw Error("The peer has a channel for this asset. Keep this request and review its status.");

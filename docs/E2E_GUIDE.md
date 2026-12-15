@@ -117,9 +117,12 @@
 
 ### Awaiting peer acceptance
 
-- [ ] Expand the pending **cWBTC channel**. Select **Copy channel request**.
-- [ ] Send the public request to the operator, labeled **Desktop buyer** or **Phone provider**.
-- [ ] **Already sent it?** Keep that wallet tab running while the operator accepts the original request.
+- [ ] **Both** — Open the [payment wallet](https://im-in-if-8lka.onrender.com/wallet) in your original browser. Select **cWBTC**.
+- [ ] **Peer offline?** Choose **Connect testnet peer**. Keep the phone wallet visible during setup.
+- [ ] Open **Review channel request**. Expand the pending row and select **Check with peer**.
+- [ ] **Stalled request?** Choose **Clear stalled request**. [Open one replacement](#if-a-channel-needs-funding).
+- [ ] **Peer has a channel?** Choose **Copy channel request**. Send it to the operator, labeled **Desktop** or **Phone**.
+- [ ] **Opening?** Keep the wallet running while funding confirms.
 - [ ] **Desktop** — Continue when **Can receive** shows at least **0.000001 cWBTC**.
 - [ ] **Phone** — Continue when **Can send** shows at least **0.000001 cWBTC**.
 

@@ -16,7 +16,7 @@ import { api } from "./navigation";
 import { coalesceWalletRequests } from "./wallet-requests";
 import { assertWalletAsset, checkChannelFunding, ckbScript, readOnchainBalance } from "./wallet-asset-balance";
 import { prepareInvoiceRouter } from "./invoice-router";
-import { isOpeningChannel, isUnsignedCkbRequest } from "./channel-request";
+import { isOpeningChannel, isUnsignedChannelRequest, matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
 import { saveWalletRecord, walletKeys, walletRecord } from "./wallet-vault";
 
 const chain =
@@ -119,24 +119,25 @@ export async function openWallet(
       if (closed || (await api<{ actor: string }>("session")).actor !== actor)
         throw Error("Unlock the correct account before continuing.");
     }
-    async function connect(peer: Peer) {
+    async function peerConnected(peer: Peer) {
+      return !closed && (await running.listPeers()).peers.some(p => normalized(p.pubkey) === normalized(peer.pubkey));
+    }
+    const connect = coalesceWalletRequests((peer: Peer) => normalized(peer.pubkey), async (peer: Peer) => {
       await checkActor();
-      const isPeer = (p: { pubkey: string }) =>
-        normalized(p.pubkey) === normalized(peer.pubkey);
-      if ((await running.listPeers()).peers.some(isPeer)) return;
+      if (await peerConnected(peer)) return;
       await running.connectPeer({
         address: peer.address,
         pubkey: peer.pubkey,
         save: true,
       });
       for (let n = 0; n < 16; n++) {
-        if ((await running.listPeers()).peers.some(isPeer)) return;
+        if (await peerConnected(peer)) return;
         await new Promise((done) => setTimeout(done, 500));
       }
       throw Error(
         "The Fiber peer has not connected yet. Check its availability.",
       );
-    }
+    });
     async function receipt(leg: PersonalLeg) {
       await checkActor();
       if (!leg.hash) throw Error("This leg needs its original invoice first.");
@@ -323,13 +324,7 @@ export async function openWallet(
       const original = (await balances()).channels.find(
         (c) =>
           normalized(c.pubkey) === normalized(peer.pubkey) &&
-          (asset.typeScript
-            ? c.funding_udt_type_script?.code_hash ===
-                asset.typeScript.code_hash &&
-              c.funding_udt_type_script?.hash_type ===
-                asset.typeScript.hash_type &&
-              c.funding_udt_type_script?.args === asset.typeScript.args
-            : !c.funding_udt_type_script) &&
+          matchesAssetScript(c.funding_udt_type_script, asset.typeScript) &&
           isOpeningChannel(c.state.state_name),
       );
       if (original)
@@ -341,7 +336,7 @@ export async function openWallet(
         hash_type: lock.hashType,
         args: lock.args,
       };
-      const opened = await running.openChannel({
+      return running.openChannel({
         pubkey: peer.pubkey,
         funding_amount: rpcHex("0x" + quantity.toString(16)),
         public: true,
@@ -349,47 +344,43 @@ export async function openWallet(
         tlc_fee_proportional_millionths: "0x0",
         funding_udt_type_script: assetScript(asset),
       });
-      await saveWalletRecord(
-        "latest-channel/" + actor,
-        opened.temporary_channel_id,
-      );
-      return opened;
     }
-    async function clearChannelRequest(peer: Peer, reference: string) {
-      await connect(peer);
-      const key = "latest-channel/" + actor;
-      if ((await walletRecord<string>(key)) !== reference)
-        throw Error("Check the latest channel request before continuing.");
-
-      async function findRequest() {
-        return (await balances()).channels.find((channel) =>
-          channel.channel_id === reference &&
-          normalized(channel.pubkey) === normalized(peer.pubkey),
-        );
-      }
-      const request = await findRequest();
-      if (!request || !isUnsignedCkbRequest(request))
-        throw Error("This request has changed. Review the current channel status.");
-      const { clear } = await api<{ clear: boolean }>("checkout/channel-recovery", {
+    async function findRequest(peer: Peer, reference: string) {
+      return (await balances()).channels.find(channel => channel.channel_id === reference &&
+        normalized(channel.pubkey) === normalized(peer.pubkey));
+    }
+    async function checkChannelRequest(peer: Peer, reference: string, asset: FiberAsset): Promise<PeerRequestStatus> {
+      assertWalletAsset(asset, assets);
+      if (!isUnsignedChannelRequest(await findRequest(peer, reference), asset.typeScript))
+        throw Error("This request has changed. Review its current status.");
+      if (!await peerConnected(peer)) return "offline";
+      const result = await api<{ status?: PeerRequestStatus; resource?: string; clear: boolean }>("checkout/channel-recovery", {
         reference,
         node: info.pubkey,
+        resource: asset.resource,
       });
-      if (!clear)
-        throw Error("The peer still has a CKB channel for this wallet. Check its status before opening another.");
-      if (!isUnsignedCkbRequest(await findRequest()))
+      if (result.resource !== asset.resource || !result.status ||
+          !["missing", "present", "offline"].includes(result.status) || result.clear !== (result.status === "missing"))
+        throw Error("The peer could not verify this asset. Refresh the wallet and check again.");
+      return result.status;
+    }
+    async function clearChannelRequest(peer: Peer, reference: string, asset: FiberAsset) {
+      const status = await checkChannelRequest(peer, reference, asset);
+      if (status === "offline") throw Error("Reconnect this wallet to the testnet peer and check again.");
+      if (status === "present") throw Error("The peer has a channel for this asset. Keep this request and review its status.");
+      if (!isUnsignedChannelRequest(await findRequest(peer, reference), asset.typeScript))
         throw Error("This request changed during the check. Review its current status.");
       // The Fiber RPC queues the stop. Verify its effect even if the reply was lost.
       await running.abandonChannel({ channel_id: rpcHex(reference) }).catch(() => {});
       for (let attempt = 0; attempt < 8; attempt++) {
-        const channel = await findRequest();
+        const channel = await findRequest(peer, reference);
         if (!channel || channel.state.state_name === "Closed") break;
-        if (!isUnsignedCkbRequest(channel))
+        if (!isUnsignedChannelRequest(channel, asset.typeScript))
           throw Error("This request has advanced. Review the current channel status.");
         if (attempt === 7)
           throw Error("The request is still negotiating. Keep this wallet open and check with the pilot operator.");
         await new Promise((done) => setTimeout(done, 250));
       }
-      await saveWalletRecord(key, "");
       return balances();
     }
     async function closeChannel(id: string) {
@@ -418,13 +409,18 @@ export async function openWallet(
       address,
       nodeId: info.pubkey,
       checkout,
+      peerConnected,
       connect,
       openChannel: coalesceWalletRequests(
         (peer, asset) =>
           JSON.stringify([normalized(peer.pubkey), asset.resource]),
         openChannel,
       ),
-      clearChannelRequest,
+      checkChannelRequest,
+      clearChannelRequest: coalesceWalletRequests(
+        (peer: Peer, reference: string, asset: FiberAsset) => JSON.stringify([normalized(peer.pubkey), reference, asset.resource]),
+        clearChannelRequest,
+      ),
       closeChannel,
       balances,
       onchainBalance,

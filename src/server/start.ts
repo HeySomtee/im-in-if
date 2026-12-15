@@ -14,7 +14,8 @@ import { MarketPrices, PriceUnavailable, priceAsset, referenceConversion } from 
 import { Negotiation } from './negotiation.ts';
 import { WalletProofs } from '../payments/wallet-proofs.ts';
 import { FiberService, readFiberConfig } from "../payments/service.ts";
-import { liveFiber, normalizePubkey, rpc, type Channel } from "../payments/rpc.ts";
+import { normalizePubkey, readPeerRequest } from "../payments/rpc.ts";
+import { nativeCkb } from "../payments/assets.ts";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { mkdirSync, existsSync } from "node:fs";
@@ -179,22 +180,15 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (req.method === "POST" && url.pathname === "/api/checkout/channel-recovery") {
       participants.require(actor);
       if (!publicPeer || !peerWallet) return json(res, 503, { error: "The payment peer is unavailable." });
-      const { reference, node } = await body(req);
+      const { reference, node, resource } = await body(req);
       if (typeof reference !== "string" || !/^0x[a-f0-9]{64}$/i.test(reference) ||
           typeof node !== "string" || !/^(?:0x)?0[23][a-f0-9]{64}$/i.test(node))
         throw new InputError("Enter a valid testnet channel reference.");
-      const pubkey = normalizePubkey(node);
+      const asset = resource === undefined ? nativeCkb : fiber.assets.find(a => a.resource === resource);
+      if (!asset) throw new InputError("Choose a configured testnet channel asset.");
       try {
-        await liveFiber.check(peerWallet);
-        // Read pending first. An acceptance can replace the temporary ID with a
-        // different final ID before the second read.
-        const pending = await rpc<{ channels: Channel[] }>(peerWallet, "list_channels", [{ pubkey, only_pending: true }]);
-        const active = await rpc<{ channels: Channel[] }>(peerWallet, "list_channels", [{ pubkey }]);
-        const peerHasChannel = [...pending.channels, ...active.channels].some((channel) =>
-          normalizePubkey(channel.pubkey) === pubkey &&
-          channel.state.state_name !== "Closed" &&
-          (channel.channel_id === reference || !channel.funding_udt_type_script));
-        return json(res, 200, { clear: !peerHasChannel });
+        const status = await readPeerRequest(peerWallet, normalizePubkey(node), reference, asset.typeScript);
+        return json(res, 200, { status, resource: asset.resource, clear: status === "missing" });
       } catch {
         return json(res, 503, { error: "Could not check the testnet peer. Try again when it is available." });
       }

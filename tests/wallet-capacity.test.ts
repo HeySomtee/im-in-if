@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Channel } from "@nervosnetwork/fiber-js";
 import { nativeCkb, type FiberAsset } from "../src/payments/assets.ts";
-import { assetChannels, channelStage, matchesAssetScript, walletCapacity } from "../src/app/wallet-capacity.ts";
+import { assetChannels, channelStage, walletCapacity } from "../src/app/wallet-capacity.ts";
+import { matchesAssetScript } from "../src/payments/channel-state.ts";
 
 test("single-part payment guidance excludes pending amounts, other assets and unready channels", () => {
   const channel: Channel = {

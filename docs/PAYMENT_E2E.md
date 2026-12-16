@@ -1,12 +1,17 @@
 # Test a currency payment
 
-Use the same two accounts as the barter test on CKB testnet. [Open the app](https://im-in-if-8lka.onrender.com/#providers)
+Use the same two accounts as the barter test on CKB testnet. Open the in-app wallet on both devices. [Open Currencies](https://im-in-if-8lka.onrender.com/#providers)
+
+- **Provider** — use the wallet that can already **send 0.000001 cWBTC** and **receive 1 CKB**.
+- **Customer** — use the wallet that can already **send 2 CKB** and **receive 0.000001 cWBTC**.
+- Check these amounts in **Fiber channels**. After a completed swap, the devices can switch roles to use the balance that just arrived.
+- Open **Currencies** from **More** on desktop or **Menu** on the phone.
 
 First time in the payment wallet? Follow [Prepare wallets once](E2E_GUIDE.md#3-prepare-wallets-once-for-the-paid-checks) to connect UTXO Global on desktop or JoyID on the phone.
 
-### 1. Phone · offer the test currency
+### 1. Provider · offer the test currency
 
-- Open **Menu → Currencies → Provider IFs**.
+- Open **Currencies → Provider IFs**.
 - If your listing already accepts CKB and offers cWBTC, go to step 2.
 - Otherwise, choose **Your provider IF** and name the listing.
 - Under **I would accept**, select **CKB**.
@@ -14,9 +19,9 @@ First time in the payment wallet? Follow [Prepare wallets once](E2E_GUIDE.md#3-p
 - Set the provider fee to **0%** for this example.
 - Choose **Review provider IF → Publish provider IF**.
 
-### 2. Desktop · place the order
+### 2. Customer · place the order
 
-- Open the phone’s listing under **More → Currencies → Provider IFs**.
+- Open the provider’s listing under **Currencies → Provider IFs**.
 - Keep **Currency exchange** selected.
 - Set **Pay with** to **CKB** and **Total you pay** to **2**.
 - Set **Receive** to **cWBTC**.
@@ -28,9 +33,9 @@ First time in the payment wallet? Follow [Prepare wallets once](E2E_GUIDE.md#3-p
 - Choose **Approve and hold 2 CKB**.
 - Look for **Waiting for the provider** to confirm Fiber reserved your payment.
 
-### 3. Phone · accept the order
+### 3. Provider · accept the order
 
-- Open **Menu → Currencies → Your requests → Open order**.
+- Open **Currencies → Your requests → Open order**.
 - For the fixed example, choose **Accept and hold 0.000001 cWBTC**.
 - For a market order, choose **Accept and hold** when it shows an amount that meets the customer’s minimum.
 - Finish before **Funding ends**, 30 minutes after the customer opened the order.
@@ -38,8 +43,8 @@ First time in the payment wallet? Follow [Prepare wallets once](E2E_GUIDE.md#3-p
 ### 4. Both · check what arrived
 
 - At **Exchange complete**, open **Order details and receipts**.
-- On desktop, find the cWBTC payout marked **Paid**.
-- On the phone, find the **1 CKB** payout marked **Paid**.
+- In the customer’s wallet, find the cWBTC payout marked **Paid**.
+- In the provider’s wallet, find the **1 CKB** payout marked **Paid**.
 - Check **Earned escrow fee** for the **1 CKB** accounting credit after both payouts.
 - Save the order reference and payout hashes for your E2E record.
 
@@ -50,8 +55,8 @@ First time in the payment wallet? Follow [Prepare wallets once](E2E_GUIDE.md#3-p
 
 | Wallet | Can send | Can receive |
 | --- | --- | --- |
-| Desktop customer | 2 CKB | 0.000001 cWBTC |
-| Phone provider | 0.000001 cWBTC | 1 CKB |
+| Customer | 2 CKB | 0.000001 cWBTC |
+| Provider | 0.000001 cWBTC | 1 CKB |
 
 - Retry the original order if an existing route is available through another peer.
 - If you need a new channel, review its limits under **Direct channel setup** before choosing **Approve channel setup**.

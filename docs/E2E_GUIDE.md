@@ -1,6 +1,6 @@
 # Manual E2E checklist
 
-**Finished the free trade? Start the [currency payment walkthrough](PAYMENT_E2E.md).** On desktop choose **More → Currencies → Provider IFs**. On the provider’s phone choose **Menu → Currencies → Provider IFs**. You can use the same two accounts.
+**Finished the free trade? Start the [currency payment walkthrough](PAYMENT_E2E.md).** On desktop choose **More → Currencies → Provider IFs**. On the phone choose **Menu → Currencies → Provider IFs**. The wallet with spendable cWBTC can act as the provider.
 
 For a ticket sold for CKB, [start at the paid ticket](#4-complete-a-paid-ticket-trade). For your first visit, [open the app](https://im-in-if-8lka.onrender.com) on both devices and follow steps 1 and 2.
 
@@ -88,7 +88,7 @@ If the wallet instead lists an older request under **Review channel request**, e
 
 ### If you get stuck
 
-- **No provider listing?** Publish it from the phone as described in the [first payment step](PAYMENT_E2E.md#1-phone--offer-the-test-currency).
+- **No provider listing?** The person sending cWBTC publishes it in the [first payment step](PAYMENT_E2E.md#1-provider--offer-the-test-currency).
 - **Opening, pending or split across routes?** Give the operator your public channel or request reference. The operator needs an authorized budget and inventory for the exact currency and direction. A displayed request does not guarantee that the money can travel yet. [Wallet guide](WALLETS.md)
 - **Wallet already open elsewhere?** Return to the original wallet tab or close the duplicate. Use the same account and original browser profile. Account sign-in on a different phone restores the trade list, but its browser wallet has different channel state.
 - **Order status unknown?** Reopen **Currencies → Your requests → Open order → Check exchange status**. For a room trade, open the original payment wallet and select **Check my payment receipt** on the payout.

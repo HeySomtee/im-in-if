@@ -6,10 +6,9 @@ import type {
   Providers as ProviderService,
 } from "../market/providers";
 import { PRICE_ASSETS } from "../market/prices";
-import type { PriceAsset } from "../market/prices";
+import type { PriceAsset, PriceSnapshot } from "../market/prices";
 import { baseUnits, humanUnits, feeBasisPoints } from "../market/units";
-import { FIT_FEE } from "../matching/fee";
-import { Action, GlassPanel } from "../design/system";
+import { Action } from "../design/system";
 import {
   AppShell,
   ErrorNotice,
@@ -23,11 +22,12 @@ import {
   useRemote,
   writeDraft,
 } from "./navigation";
-import { CurrencyChoice } from "./Market";
+import { exchangeInput, exchangePreview } from "./exchange-preview";
 import { CurrencyNavigation } from "./CurrencyNavigation";
 import { currencyFitUrl } from "./CurrencyFits";
 import type { OrderStatus } from "../market/held-order-types";
 import "./providers.css";
+import "./exchange-ticket.css";
 const assets = Object.keys(PRICE_ASSETS) as PriceAsset[];
 const providerUrl = (id: string) => `#providers/${encodeURIComponent(id)}`;
 const quoteUrl = (id: string) => `#providers/quote/${encodeURIComponent(id)}`;
@@ -578,6 +578,33 @@ export function MyProvider() {
     </AppShell>
   );
 }
+const symbol = (asset: PriceAsset) => asset === "CWBTC" ? "cWBTC" : asset;
+function AmountField({ id, title, currencyLabel, asset, options, value, required, onChange, onAsset, estimate }: {
+  estimate?: string;
+  id: string; title: string; currencyLabel: string; asset: PriceAsset; options: PriceAsset[];
+  value: string; required: boolean; onChange: (text: string) => void; onAsset: (asset: PriceAsset) => void;
+}) {
+  return (
+    <div className="exchange-amount">
+      <label htmlFor={id}>{title}</label>
+      {estimate && <button type="button" className="exchange-use-estimate"
+        onClick={() => onChange(estimate)}>Use estimate</button>}
+      <div>
+        <input id={id} type="text" inputMode="decimal" placeholder="0.00" required={required} maxLength={24}
+          aria-label={title + " · " + symbol(asset)} value={value} onChange={e => onChange(e.target.value)}
+          aria-describedby={id === "exchange-receive" ? "quote-pricing-note" : undefined} />
+        <div className="exchange-unit">
+          <i aria-hidden="true" data-asset={asset} />
+          {options.length === 1 ? <span>{symbol(asset)}</span> :
+            <select aria-label={currencyLabel} value={asset} onChange={e => onAsset(e.target.value as PriceAsset)}>
+              {options.map(a => <option key={a} value={a}>{symbol(a)}</option>)}
+            </select>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProviderRequestForm({ provider, settlementAssets }: { provider: Provider; settlementAssets: string[] }) {
   const viable = provider.inputs.filter((asset) =>
     provider.outputs.some((o) => o.asset !== asset),
@@ -602,6 +629,10 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
   const direct = supported && purpose === "order";
   const watch = purpose === "watch";
   const exact = fixed && !watch;
+  const prices = useRemote<PriceSnapshot>(exact ? null : "market", 15000);
+  const output = provider.outputs.find(item => item.asset === draft.to)!;
+  const estimate = exchangePreview(draft, provider.feeBps, exact, prices.error ? undefined : prices.data ?? undefined);
+  const overCapacity = estimate.required !== undefined && estimate.required > BigInt(output.available);
   useEffect(() => writeDraft(key, draft), [key, draft]);
   return (
     <form
@@ -610,9 +641,7 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
         e.preventDefault();
         setError("");
         try {
-          const total = BigInt(baseUnits(draft.amount, PRICE_ASSETS[draft.from].decimals));
-          const amount = total - (draft.from === "CKB" ? BigInt(FIT_FEE) : 0n);
-          if (amount <= 0n) throw new Error("Enter more than 1 CKB so there is an amount to exchange after the success fee.");
+          const amount = exchangeInput(draft.amount, draft.from);
           const quote = await action.send<ProviderQuote>("estimate", {
             id: provider.id,
             version: provider.version,
@@ -638,100 +667,86 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
       }}
     >
       <fieldset disabled={action.pending || provider.state !== "open"}>
-        <fieldset className="market-choice exchange-purpose">
-          <legend>What would you like to do?</legend>
-          <div>
-            {([["order","Currency exchange"],["fit","Complete a room Fit"],["watch","Watch price"]] as const).map(([value,label]) =>
-              <label key={value}>
-                <input type="radio" name="exchange-purpose" checked={purpose === value} disabled={!supported && value !== "watch"}
-                  onChange={() => setDraft({ ...draft, purpose: value })}/>
-                <span>
-                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d={value === "order" ? "M3 6h14l-3-3M17 14H3l3 3" :
-                      value === "fit" ? "M8 6l2-2a4.24 4.24 0 0 1 6 6l-2 2M12 14l-2 2a4.24 4.24 0 0 1-6-6l2-2M7 13l6-6" :
-                      "M2 15l5-6 4 3 6-8M12 4h5v5"}/>
-                  </svg>
-                  {label}
-                </span>
-              </label>)}
+        <div className="exchange-ticket">
+          <div className="exchange-entry">
+            <fieldset className="exchange-purpose">
+              <legend className="sr-only">What would you like to do?</legend>
+              <div>
+                {([["order","Currency exchange","Exchange"],["fit","Complete a room Fit","Room Fit"],["watch","Watch price","Watch price"]] as const).map(([value,label,short]) =>
+                  <label key={value}>
+                    <input type="radio" aria-label={label} name="exchange-purpose" checked={purpose === value} disabled={!supported && value !== "watch"}
+                      onChange={() => setDraft({ ...draft, purpose: value })}/>
+                    <span>{short}</span>
+                  </label>)}
+              </div>
+            </fieldset>
+            {!watch && <fieldset className="exchange-pricing">
+              <legend>Pricing</legend>
+              <div>
+                {(["market", "fixed"] as const).map((pricing) => (
+                  <label key={pricing}>
+                    <input type="radio" name="pricing" checked={(draft.pricing ?? "market") === pricing}
+                      onChange={() => setDraft({ ...draft, pricing })} />
+                    <span>{pricing === "market" ? "Market price" : "Fixed amount"}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>}
+            <div className="exchange-amounts">
+              <AmountField id="exchange-pay" title="Total you pay" currencyLabel="Pay with" asset={draft.from} options={viable}
+                value={draft.amount} required onChange={amount => setDraft({...draft, amount})}
+                onAsset={from => setDraft({...draft, from, amount: "", minimum: "", fixedOutput: "",
+                  to: draft.to === from ? provider.outputs.find(o => o.asset !== from)!.asset : draft.to})} />
+              <AmountField id="exchange-receive" title={exact ? "Receive exactly" : direct ? "Minimum you receive" : "Minimum to receive (optional)"}
+                currencyLabel="Receive" asset={draft.to} options={provider.outputs.map(o => o.asset).filter(a => a !== draft.from)}
+                value={exact ? draft.fixedOutput : draft.minimum} required={exact || direct}
+                estimate={direct && !exact && !overCapacity ? estimate.net : undefined}
+                onChange={value => setDraft({...draft, [exact ? "fixedOutput" : "minimum"]: value})}
+                onAsset={to => setDraft({...draft, to, minimum: "", fixedOutput: ""})} />
+            </div>
+            <p id="quote-pricing-note">{watch ? supported ? "Track the price without holding funds." : "Only price watches are available for this pair."
+              : purpose === "fit" ? "Use this exchange to complete a shared room proposal."
+              : exact ? "The provider can accept or decline your exact payout."
+              : "The order waits if the payout drops below your minimum."}</p>
           </div>
-        </fieldset>
-        <CurrencyChoice
-          label="Pay with"
-          options={viable}
-          value={draft.from}
-          change={(from) =>
-            setDraft({
-              ...draft,
-              from,
-              minimum: draft.to === from ? "" : draft.minimum,
-              fixedOutput: draft.to === from ? "" : draft.fixedOutput,
-              to:
-                draft.to === from
-                  ? provider.outputs.find((o) => o.asset !== from)!.asset
-                  : draft.to,
-            })
-          }
-        />
-        <label>
-          Total you pay · {draft.from}
-          <input
-            type="text"
-            inputMode="decimal"
-            required
-            maxLength={24}
-            value={draft.amount}
-            onChange={(e) => setDraft({ ...draft, amount: e.target.value })}
-          />
-        </label>
-        <CurrencyChoice
-          label="Receive"
-          options={provider.outputs.map((o) => o.asset)}
-          value={draft.to}
-          exclude={draft.from}
-          change={(to) => setDraft({ ...draft, to, minimum: "", fixedOutput: "" })}
-        />
-        {!watch && <fieldset className="market-choice quote-pricing-choice">
-          <legend>Pricing</legend>
-          <div>
-            {(["market", "fixed"] as const).map((pricing) => (
-              <label key={pricing}>
-                <input type="radio" name="pricing" checked={(draft.pricing ?? "market") === pricing}
-                  onChange={() => setDraft({ ...draft, pricing })} />
-                <span>{pricing === "market" ? "Market price" : "Fixed amount"}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>}
-        <label>
-          {exact ? "Receive exactly" : direct ? "Minimum you receive" : "Minimum to receive (optional)"} · {draft.to === "CWBTC" ? "cWBTC" : draft.to}
-          <input
-            type="text"
-            inputMode="decimal"
-            maxLength={24}
-            required={exact || direct}
-            value={exact ? (draft.fixedOutput ?? "") : draft.minimum}
-            onChange={(e) => setDraft({ ...draft, [exact ? "fixedOutput" : "minimum"]: e.target.value })}
-            aria-describedby="quote-pricing-note"
-          />
-        </label>
-        <p className="provider-boundary" id="quote-pricing-note">{exact
-          ? "The provider can accept this exact amount after fees."
-          : direct ? "The market sets the payout. The order can fill only at or above your minimum after fees."
-          : watch ? supported ? "Track the current price. A watch holds no funds." : "This pair is available for a price watch. No funds will be held."
-          : "Follow the market price for the currency part of your room Fit."}
-          {" "}{draft.from === "CKB" ? "Your total already includes the 1 CKB success fee." :
-            draft.to === "CKB" ? "Your payout includes a deduction of 1 CKB on success." : ""}
-        </p>
-        {(error || action.error) && (
-          <ErrorNotice message={error || action.error} />
-        )}
-        <Action primary type="submit">
-          {action.pending ? "Opening…" : direct ? "Review order" : watch ? "Watch this price" :
-            exact ? "Send fixed offer" : "Review market quote"}
-        </Action>
+          <section className="exchange-summary" aria-label="Exchange summary">
+            <div className="exchange-route" aria-hidden="true">
+              <span>{symbol(draft.from)}</span>
+              <svg viewBox="0 0 160 28" preserveAspectRatio="none" fill="none" stroke="currentColor">
+                <path opacity=".45" d="M0 8h48l12 12h40l12-12h48M0 20h48L60 8h40l12 12h48"/>
+                <path d="M0 14h160m-6-5 5 5-5 5"/>
+                <path fill="currentColor" d="m80 10 4 4-4 4-4-4z"/>
+              </svg>
+              <span>{symbol(draft.to)}</span>
+            </div>
+            <div className="exchange-estimate" aria-live="polite" aria-atomic="true">
+              <h2>{exact ? "Requested payout" : "Estimated payout"}</h2>
+              <strong>{estimate.net ?? "—"} <small>{symbol(draft.to)}</small></strong>
+              <p data-warning={!!estimate.below || overCapacity}>{estimate.note ?? (estimate.below ? "Below your minimum at this price." :
+                overCapacity ? "Above the provider’s available amount." :
+                exact ? "After fees, subject to approval." : "After fees at the current market price.")}</p>
+            </div>
+            <dl>
+              <div><dt>Provider fee</dt><dd>{provider.feeBps / 100}%</dd></div>
+              <div><dt>Success fee</dt><dd>{draft.from === "CKB" ? "1 CKB included" : draft.to === "CKB" ? "1 CKB from payout" : "None"}</dd></div>
+              <div><dt>Listed availability</dt><dd>{money(output.available, draft.to)}</dd></div>
+            </dl>
+            {(error || action.error) && <ErrorNotice message={error || action.error} />}
+            <Action primary type="submit">
+              {provider.state !== "open" ? "New requests paused" : action.pending ? "Opening…" : direct ? "Review order" : watch ? "Watch this price" :
+                exact ? "Send fixed offer" : "Review market quote"}
+            </Action>
+          </section>
+        </div>
       </fieldset>
-      <TestAssetNotice symbols={[draft.from, draft.to]} marketReference={!exact} />
+      <div className="exchange-foot">
+        <details>
+          <summary>Capacity and settlement</summary>
+          <p>The provider declares availability. Each payment needs approval and a working Fiber route.</p>
+          <Inventory provider={provider} />
+        </details>
+        <TestAssetNotice symbols={[draft.from, draft.to]} marketReference={!exact} />
+      </div>
     </form>
   );
 }
@@ -756,116 +771,62 @@ export function ProviderDetail({ id }: { id: string }) {
         )}
         {provider && (
           <>
-            <div className="app-heading">
-              <div>
-                <h1>{provider.name}</h1>
-                <p>
-                  {provider.note || "Choose which currencies to exchange with this provider."}
-                </p>
-              </div>
-              <span className="assist-label">
-                {provider.state === "open"
-                  ? "Open for planning"
-                  : "New requests paused"}{" "}
-                · revision {provider.version}
+            <div className="exchange-heading">
+              <h1>{provider.name}</h1>
+              <span data-open={provider.state === "open"}>
+                {provider.state === "open" ? "Open for requests" : "New requests paused"}
               </span>
+              {provider.note && <p>{provider.note}</p>}
             </div>
-            <div className="provider-detail-layout">
+            {provider.own ? (
               <section className="provider-detail-main">
                 <div className="provider-flow">
-                  <div>
-                    <span>If I receive</span>
-                    <strong>{provider.inputs.join(" / ")}</strong>
-                  </div>
+                  <div><span>I receive</span><strong>{provider.inputs.map(symbol).join(" / ")}</strong></div>
                   <span aria-hidden="true">→</span>
-                  <div>
-                    <span>I can release</span>
-                    <strong>
-                      {provider.outputs.map((o) => o.asset).join(" / ")}
-                    </strong>
-                  </div>
+                  <div><span>I send</span><strong>{provider.outputs.map(o => symbol(o.asset)).join(" / ")}</strong></div>
                 </div>
                 <Inventory provider={provider} />
-                {provider.own && (
-                  <div className="provider-owner-actions">
-                    <a className="ui-action ui-primary" href="#providers/mine">
-                      Edit your terms
-                    </a>
-                    <Action
-                      danger={provider.state === "open"}
-                      disabled={action.pending || !!remote.error}
-                      onClick={async () => {
-                        if (
-                          await action.send("pause", {
-                            id,
-                            version: provider.version,
-                            paused: provider.state === "open",
-                          })
-                        )
-                          remote.refresh();
-                      }}
-                    >
-                      {provider.state === "open"
-                        ? "Pause new requests"
-                        : "Reopen requests"}
-                    </Action>
-                    <a
-                      className="app-back"
-                      href={`#providers/requests?provider=${encodeURIComponent(id)}`}
-                    >
-                      Review requests
-                    </a>
-                    {action.error && <ErrorNotice message={action.error} />}
-                    <p className="provider-boundary">
-                      Pausing stops new reservations. Existing reservations keep
-                      their exact terms until released or expired.
-                    </p>
-                  </div>
-                )}
-              </section>
-              <GlassPanel
-                label={
-                  provider.own
-                    ? "Provider next step"
-                    : "Request an exchange"
-                }
-              >
-                <div className="provider-inspector">
-                  <h2>
-                    {provider.own
-                      ? "Your terms are ready to share."
-                      : "Request an exchange"}
-                  </h2>
-                  {provider.own ? (
-                    <>
-                      <p>
-                        Participants can follow the market price or send you a fixed offer to review.
-                      </p>
-                      <a
-                        className="ui-action"
-                        href={`#providers/requests?provider=${encodeURIComponent(id)}`}
-                      >
-                        Your requests
-                      </a>
-                    </>
-                  ) : remote.error ? (
-                    <p>
-                      Refresh to verify these terms before requesting a quote.
-                    </p>
-                  ) : (
-                    <ProviderRequestForm
-                      key={provider.version}
-                      provider={provider}
-                      settlementAssets={provider.settlementAssets ?? []}
-                    />
-                  )}
-                  {provider.own && <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} marketReference={false} />}
+                <div className="provider-owner-actions">
+                  <a className="ui-action ui-primary" href="#providers/mine">
+                    Edit your terms
+                  </a>
+                  <Action
+                    danger={provider.state === "open"}
+                    disabled={action.pending || !!remote.error}
+                    onClick={async () => {
+                      if (
+                        await action.send("pause", {
+                          id,
+                          version: provider.version,
+                          paused: provider.state === "open",
+                        })
+                      )
+                        remote.refresh();
+                    }}
+                  >
+                    {provider.state === "open"
+                      ? "Pause new requests"
+                      : "Reopen requests"}
+                  </Action>
+                  <a
+                    className="app-back"
+                    href={`#providers/requests?provider=${encodeURIComponent(id)}`}
+                  >
+                    Review requests
+                  </a>
+                  {action.error && <ErrorNotice message={action.error} />}
                   <p className="provider-boundary">
-                    Each person approves the exchange before paying through Fiber.
+                    Pausing stops new reservations. Existing reservations keep
+                    their exact terms until released or expired.
                   </p>
                 </div>
-              </GlassPanel>
-            </div>
+                <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} marketReference={false} />
+              </section>
+            ) : remote.error ? (
+              <p>Refresh to verify these terms before requesting a quote.</p>
+            ) : (
+              <ProviderRequestForm key={provider.version} provider={provider} settlementAssets={provider.settlementAssets ?? []} />
+            )}
           </>
         )}
         <PageFooter />

@@ -28,9 +28,9 @@ If both rows match, use the channels you have. [First-time wallet setup](E2E_GUI
 
 - [ ] **Phone** — Open **Menu → Currencies → Provider IFs**.
 - [ ] **Phone** — Find the name from step 1. Tap **View exchange terms**.
-- [ ] **Phone** — Keep **Currency exchange** selected.
-- [ ] **Phone** — Choose **CKB** under **Pay with**. Enter **2** in **Total you pay**.
-- [ ] **Phone** — Choose **cWBTC** under **Receive**.
+- [ ] **Phone** — Keep **Exchange** selected.
+- [ ] **Phone** — Check the currencies beside the amounts. **CKB** goes first, **cWBTC** second.
+- [ ] **Phone** — Enter **2** in **Total you pay**.
 - [ ] **Phone** — Select **Fixed amount**. Enter **0.000001** in **Receive exactly**.
 - [ ] **Phone** — Tap **Review order**. Check the **2 CKB** total includes the **1 CKB** fee.
 - [ ] **Phone** — Tap **Approve and hold 2 CKB** once.

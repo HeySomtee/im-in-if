@@ -38,6 +38,8 @@ If both rows match, use the channels you have. [First-time wallet setup](E2E_GUI
 
 ## 3. Desktop · accept the order
 
+- [ ] **Both** — Keep both wallets online until the deposits are confirmed.
+
 - [ ] **Desktop** — Open **More → Currencies → Your requests**. [Open requests](https://im-in-if-8lka.onrender.com/#providers/requests)
 - [ ] **Desktop** — Choose **Open order** for the order from step 2.
 - [ ] **Desktop** — Check you’ll send **0.000001 cWBTC** and receive **1 CKB**.

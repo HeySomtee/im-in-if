@@ -1,5 +1,9 @@
 # Current handoff — December 16, 2026
 
+## December 16 · Interrupted market exchange
+
+A testnet market order expired after one confirmed deposit. Fiber still reported the other invoice as received while its channel awaited on-chain settlement. No success fee was earned. The [recovery rules](PROVIDER_IFS.md) track each return separately. Local tests reproduce a late confirmation, restart, repeated checks and an unreachable channel. Verify live returns from the original payment receipts before describing the incident as resolved.
+
 ## December 16 · Exchange screen
 
 The [exchange form](PROVIDER_IFS.md) pairs amounts with a live after-fee estimate, fees and review. Local Edge checks covered 320, 390, 768, 820, 1024, 1280 and 1366 CSS pixels with controlled prices. At 1280 × 665 and 390 × 844 the filled order and review button fit in the initial viewport. Tests cover stale prices, exact payouts, fee direction and minimum comparisons. The estimate creates no reservation. Funding and approval still happen separately.

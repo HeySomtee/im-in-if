@@ -32,6 +32,8 @@ export function displayOrder(v: HeldOrderView) {
   const stale = floating && v.rateStatus === "unavailable";
   const floor = formatOrderAmount(v.terms.customerReceives, v.minimumReceived);
   const finished = ["complete", "cancelled", "expired"].includes(v.status);
+  const returning = ["releasing", "refunding", "expired", "cancelled"].includes(v.status);
+  const returned = v.receipts.find(r => r.role === v.role && r.kind === "refund" && r.status === "paid");
   const outgoing = v.receipts.find((r) => r.role === v.role && r.kind === "deposit");
   const outgoingPending = !!outgoing && ["ready", "pending"].includes(outgoing.status);
   const deliveryPending = ["settling", "refunding"].includes(v.status) && v.requirements.length > 0;
@@ -51,7 +53,7 @@ export function displayOrder(v: HeldOrderView) {
       heading = v.approved ? "Funding the exchange" : "Waiting for the other wallet";
       next =
         outgoing?.status === "held"
-          ? "Fiber has confirmed your hold. The other participant can continue separately."
+          ? "Your hold is in place. Keep both wallets connected while Fiber confirms the transfers."
           : "Your wallet can send only the approved amounts to this order’s escrow.";
       break;
     case "awaiting-provider":
@@ -62,24 +64,40 @@ export function displayOrder(v: HeldOrderView) {
           : stale
             ? "The price feed is unavailable. The order stays open until its deadline."
             : customer
-              ? "Your funds are held. The provider can accept this order from their own wallet."
-              : "Accepting fixes these amounts and authorizes the hold from your wallet.";
+              ? "Your funds are held. Keep your wallet connected when the provider accepts."
+              : "Accepting locks the amounts. Keep both wallets connected until Fiber confirms both deposits.";
       break;
     case "settling":
+      if (v.receipts.some(r => r.kind === "deposit" && r.status !== "paid")) {
+        heading = "Confirming deposits";
+        next = "Keep both wallets connected. Fiber is checking the original transfers. Do not pay again.";
+        break;
+      }
       heading = "Delivering the payouts";
       next = v.payoutNeeded
         ? "Your wallet needs to issue a receiving invoice for the final amount."
         : "Each wallet can receive at a different time. Keep this wallet online while it receives.";
       break;
     case "releasing":
-      heading = "Releasing the holds";
-      next = "Fiber is checking each original hold. You can return here to see the result.";
-      break;
     case "refunding":
-      heading = "Returning collected funds";
-      next = v.refundNeeded
-        ? "This wallet needs to issue a return invoice for its full collected amount."
-        : "Escrow is returning each collected deposit in its original currency. Keep the receiving wallet online.";
+      if (returned) {
+        heading = formatOrderAmount(returned) + " returned";
+        next = "Your refund is confirmed. Fiber is still checking the other wallet. You can leave this page.";
+      } else if (outgoing?.status === "paid") {
+        heading = "Returning " + amount;
+        next = v.refundNeeded
+          ? "Use the original wallet to issue a new return invoice."
+          : "Keep your original wallet online to receive the full refund. Do not pay again.";
+      } else if (outgoing?.status === "confirming") {
+        heading = "Waiting for Fiber confirmation";
+        next = "The exchange stopped. Fiber is still checking your " + amount + " deposit. If collected, it will be returned in full. Do not pay again.";
+      } else if (v.refundNeeded) {
+        heading = "Returning collected funds";
+        next = "Use the original wallet to issue a new return invoice.";
+      } else {
+        heading = "Releasing the holds";
+        next = "The exchange stopped. Fiber is checking the original holds. Do not pay again.";
+      }
       break;
     case "complete":
       heading = "Exchange complete";
@@ -88,7 +106,8 @@ export function displayOrder(v: HeldOrderView) {
     case "expired":
     case "cancelled":
       heading = v.status === "expired" ? "Order expired" : "Order cancelled";
-      next = v.receipts.some((r) => r.kind === "refund" && r.status === "paid")
+      next = returned ? formatOrderAmount(returned) + " was returned to your wallet." :
+        v.receipts.some((r) => r.kind === "refund" && r.status === "paid")
         ? "Any collected funds were returned. See the return receipts below."
         : "No exchange was made. Any outstanding holds have been released.";
       break;
@@ -103,21 +122,20 @@ export function displayOrder(v: HeldOrderView) {
     stale,
     floor,
     finished,
+    returning,
     needsWallet,
     heading,
     next,
     outgoing,
-    giveLabel: finished ? (v.status === "complete" ? "You paid" : "Proposed payment") : "You pay",
+    giveLabel: returning ? "Proposed payment" : finished ? "You paid" : "You pay",
     give: stale && !customer ? null : amount,
-    receiveLabel: finished
-      ? v.status === "complete"
-        ? "You received"
-        : "Proposed receipt"
+    receiveLabel: returning ? "Proposed receipt" : finished
+      ? "You received"
       : floating && customer
         ? "Minimum you receive"
         : "You receive",
     receive: floating && customer ? floor : formatOrderAmount(receive),
-    estimate: floating && customer && !stale ? formatOrderAmount(receive) : null,
+    estimate: floating && customer && !stale && !returning ? formatOrderAmount(receive) : null,
     approve: (customer ? "Approve and hold " : "Accept and hold ") + amount,
     expectedCapacityVersion: customer
       ? v.version

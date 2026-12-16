@@ -91,6 +91,22 @@ test("a provider reviews the actual signed token amounts and cannot see a stale 
   assert.equal(displayOrder(v).give, "0.00000146 cWBTC");
   assert.equal(displayOrder(v).expectedCapacityVersion, v.version);
 });
+test("each wallet sees its own recovery status while the other transfer is unresolved", () => {
+  const v = view();
+  v.status = "refunding";
+  v.receipts = [
+    { ...v.terms.customerSends, role: "customer", kind: "deposit", hash: "a", status: "paid" },
+    { ...v.terms.providerSends, role: "provider", kind: "deposit", hash: "b", status: "confirming" },
+  ];
+  assert.equal(displayOrder(v).heading, "Returning 51 CKB");
+  assert.equal(displayOrder(v).estimate, null);
+  v.receipts.push({ ...v.terms.customerSends, role: "customer", kind: "refund", hash: "c", status: "paid" });
+  assert.equal(displayOrder(v).heading, "51 CKB returned");
+  v.role = "provider";
+  assert.match(displayOrder(v).next, /0.00000146 cWBTC deposit/);
+  assert.equal(displayOrder(v).needsWallet, false);
+});
+
 test("terminal records distinguish proposed terms, confirmed payout and recovery for the original wallet", () => {
   const v = view();
   v.status = "expired";

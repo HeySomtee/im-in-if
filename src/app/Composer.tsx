@@ -3,10 +3,12 @@ import type { FormEvent } from 'react';
 import { Action, Lots } from '../design/system';
 import { baseUnits, humanUnits } from '../market/units';
 import { field, parseTerms, resourceKey } from '../matching/model';
-import { starterItems } from '../matching/item-names';
+import { roomSpellingInTitle, starterItems } from '../matching/item-names';
 import type { RoomItemPage } from '../matching/item-names';
 import type { Terms } from '../matching/model';
 import { knownAsset } from './asset-display';
+import { CKB_RESOURCE, FIT_FEE, SHANNONS_PER_CKB } from '../matching/fee';
+import { OfferCkbTerms } from './OfferCkbTerms';
 import { ItemNamePicker } from './ItemNamePicker';
 import type { ItemName } from './ItemNamePicker';
 import { ErrorNotice, readDraft, removeDraft, useRemote, writeDraft } from './navigation';
@@ -16,9 +18,14 @@ type DraftLot = ItemName & { quantity: string; rowId?: string };
 const blank = (): DraftLot => ({ resource: '', quantity: '1', rowId: crypto.randomUUID() });
 
 const effectiveName = (row: ItemName) => row.matchedName || row.resource;
+function ckbQuantity(row: DraftLot) {
+  if (knownAsset(effectiveName(row))?.resource !== CKB_RESOURCE) return null;
+  try { return Number(baseUnits(row.quantity, 8)); } catch { return null; }
+}
 const freshDraft = () => ({
   requestId: crypto.randomUUID(),
   name: '',
+  followRoomSpelling: false,
   give: [blank()],
   need: [blank()],
   from: '',
@@ -50,6 +57,7 @@ export function draftFromTerms(initial?: { name: string } & Terms) {
   return {
     requestId: crypto.randomUUID(),
     name: initial.name,
+    followRoomSpelling: false,
     give: rows(initial.give),
     need: rows(initial.need),
     from: local(initial.from),
@@ -95,6 +103,7 @@ function reviewedOffer(draft: ReturnType<typeof freshDraft>) {
 
 function Rows({
   label,
+  side,
   example,
   items,
   set,
@@ -103,6 +112,7 @@ function Rows({
   languageHelp,
 }: {
   label: string;
+  side: 'give' | 'need';
   example: string;
   items: DraftLot[];
   set: (rows: DraftLot[]) => void;
@@ -119,6 +129,7 @@ function Rows({
         const decimals =
           knownAsset(effectiveName(lot))?.decimals ??
           (effectiveName(lot).trim().toLowerCase() === 'ckb' ? 8 : 0);
+        const cash = ckbQuantity(lot);
         return (
           <div className="offer-lot-row" key={lot.rowId ?? index}>
             <ItemNamePicker key={room} room={room} item={lot} placeholder={example} label={`${label}, item or service ${index + 1}`}
@@ -147,6 +158,7 @@ function Rows({
                 Remove
               </button>
             )}
+            {cash !== null && <OfferCkbTerms side={side} lots={[{resource: CKB_RESOURCE, quantity: cash}]} />}
           </div>
         );
       })}
@@ -198,15 +210,18 @@ export function Composer({
   const [draft, setDraft] = useState(() => {
     const saved = readDraft<ReturnType<typeof freshDraft> & { catalogueRoom?: string }>(key, fresh);
     if (saved.catalogueRoom === room) return saved;
+    let title = saved.name;
     const restore = (lot: DraftLot): DraftLot => {
       if (!lot.matchedName) return lot;
       const name = resourceKey(lot.matchedName);
       if (name === 'ckb' || knownAsset(name) || starterItems(name, true).some(item => item.name === name)) return lot;
       // Old drafts have no room marker. Keep their agreed wording editable.
       const resource = saved.catalogueRoom === undefined ? lot.matchedName : lot.resource || lot.matchedName;
+      if (saved.followRoomSpelling) title = roomSpellingInTitle(title,lot.matchedName,resource);
       return { ...lot, resource, matchedName: undefined };
     };
-    return { ...saved, catalogueRoom: room, give: saved.give.map(restore), need: saved.need.map(restore) };
+    const give = saved.give.map(restore), need = saved.need.map(restore);
+    return { ...saved, catalogueRoom: room, give, need, name:title };
   });
   const [review, setReview] = useState<ReturnType<typeof reviewedOffer> | null>(
     () => {
@@ -229,6 +244,18 @@ export function Composer({
     if (review) reviewHeading.current?.focus({ preventScroll: true });
   }, [review, onReviewChange]);
   useEffect(() => writeDraft(key, draft), [key, draft]);
+
+  function setRows(side: "give" | "need", rows: DraftLot[]) {
+    setDraft(previous=>{
+      let name = previous.name;
+      if (previous.followRoomSpelling) for (const row of rows) {
+        const old = previous[side].find(r=>r.rowId===row.rowId);
+        if (old && old.resource===row.resource && effectiveName(old)!==effectiveName(row))
+          name = roomSpellingInTitle(name,effectiveName(old),effectiveName(row));
+      }
+      return {...previous,[side]:rows,name};
+    });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -297,12 +324,14 @@ export function Composer({
                 <dt>{counter ? 'Gives up to' : 'I give up to'}</dt>
                 <dd>
                   <Lots items={review.terms.give} />
+                  <OfferCkbTerms lots={review.terms.give} side="give" />
                 </dd>
               </div>
               <div>
                 <dt>{counter ? 'Needs at least' : 'I want at least'}</dt>
                 <dd>
                   <Lots items={review.terms.need} />
+                  <OfferCkbTerms lots={review.terms.need} side="need" />
                 </dd>
               </div>
             </dl>
@@ -329,7 +358,7 @@ export function Composer({
               <summary>Fees and testnet payments</summary>
               <p>
                 Posting is free. A completed trade with a CKB payout carries a
-                10 CKB fee from the main CKB recipient’s gross payout. Their
+                {FIT_FEE / SHANNONS_PER_CKB} CKB fee from the main CKB recipient’s gross payout. Their
                 minimum applies after the fee. Other trades and unsettled trades
                 are free. Each testnet payment needs its own authorization.
               </p>
@@ -362,18 +391,20 @@ export function Composer({
       <fieldset disabled={pending}>
         {counter && <p className="counter-target-name">{draft.name}</p>}
         <Rows
+          side="give"
           label={counter ? 'Gives up to' : 'I can give'}
           example="e.g. notebook"
           items={draft.give}
           room={room} recent={roomItems.data} languageHelp={languageHelp}
-          set={(give) => setDraft({ ...draft, give })}
+          set={(give) => setRows("give",give)}
         />
         <Rows
+          side="need"
           label={counter ? 'Needs at least' : 'I want in return'}
           example="e.g. pen"
           items={draft.need}
           room={room} recent={roomItems.data} languageHelp={languageHelp}
-          set={(need) => setDraft({ ...draft, need })}
+          set={(need) => setRows("need",need)}
         />
         <details className="offer-options">
           <summary>
@@ -386,7 +417,7 @@ export function Composer({
               <input
                 maxLength={80}
                 value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value, followRoomSpelling:false })}
                 placeholder="Leave blank to use your item names"
               />
             </label>

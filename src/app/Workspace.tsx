@@ -11,6 +11,9 @@ import { TradeDialog } from "./TradeDialog";
 import { notify } from "./Feedback";
 import { FiberPayments } from "./FiberPayments";
 import { ExchangeCanvas } from "./ExchangeCanvas";
+import { OfferTranslation } from "./OfferTranslation";
+import { OfferCkbTerms } from "./OfferCkbTerms";
+import "./trade-surfaces.css";
 import { FitJourney, PostedNotice, RoomStart, ShareRoom } from "./Journey";
 import {
   AppShell,
@@ -52,7 +55,7 @@ function Transfers({ fit, orders }: { fit: Fit; orders: Order[] }) {
                 ? "Treasury fee reservation"
                 : names.get(leg.to)}
             </span>
-            <strong>{<LotAmount lot={leg} />}</strong>
+            <strong><LotAmount lot={leg} /></strong>
           </div>
         </li>
       ))}
@@ -63,13 +66,11 @@ function FeeQuote({ fit, orders }: { fit: Fit; orders: Order[] }) {
   return (
     fit.fee && (
       <div className="room-fee-summary">
-        <p>
-          CKB recipient:{" "}
-          {orders.find((order) => order.id === fit.fee!.recipient)?.name}
-        </p>
+        <h3>CKB payout</h3>
+        <p>{orders.find((order) => order.id === fit.fee!.recipient)?.name}</p>
         <dl className="live-fee-quote">
           <div>
-            <dt>Gross payout</dt>
+            <dt>Total funded</dt>
             <dd>
               <LotAmount
                 lot={{ resource: fit.fee.resource, quantity: fit.fee.gross }}
@@ -85,7 +86,7 @@ function FeeQuote({ fit, orders }: { fit: Fit; orders: Order[] }) {
             </dd>
           </div>
           <div>
-            <dt>Net payout</dt>
+            <dt>Recipient gets</dt>
             <dd>
               <LotAmount
                 lot={{ resource: fit.fee.resource, quantity: fit.fee.net }}
@@ -123,7 +124,6 @@ export function Workspace({
   const [map, setMap] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState("");
   const [withdraw, setWithdraw] = useState<Order | null>(null);
-  const checkout = useRef<HTMLDivElement>(null);
   const decision = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState(false),
     [error, setError] = useState(""),
@@ -311,15 +311,6 @@ export function Workspace({
   );
 
   const complete = paymentStatus === "Exchange complete";
-  function continueTrade() {
-    checkout.current?.scrollIntoView({
-      block: "start",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-    checkout.current?.focus({ preventScroll: true });
-  }
   function reviewDecision() {
     decision.current?.scrollIntoView({
       block: "start",
@@ -357,17 +348,11 @@ export function Workspace({
                   "Offers become a Fit when everyone gets what they need."}
             </p>
           </div>
-          {fitId && agreement && isParticipant ? (
-            <Action primary onClick={continueTrade}>
-              {complete ? "View receipts" : "Continue trade"}
-            </Action>
-          ) : (
-            fitId &&
+          {!agreement && fitId &&
             fit && (
-              <Action primary onClick={reviewDecision}>
+              <Action className="fit-review-jump" onClick={reviewDecision}>
                 Review decision
               </Action>
-            )
           )}
           {!fitId && !emptyRoom && (
             <div className="journey-room-actions">
@@ -470,48 +455,52 @@ export function Workspace({
                   </div>
                 </div>
               )}
-            {!fitId && (
-              <>
-                <nav className="app-tabs" aria-label="Room sections">
-                  {(["offers", "fits", "history"] as const).map((value) => (
-                    <a
-                      key={value}
-                      href={`${roomUrl(room)}${value === "offers" ? "" : `?tab=${value}`}`}
-                      aria-current={tab === value ? "page" : undefined}
-                    >
-                      {value === "offers"
-                        ? "Offers"
-                        : value === "fits"
-                          ? "Suggested Fits"
-                          : "History"}
-                    </a>
-                  ))}
-                </nav>
-                {tab !== "history" && (
-                  <div className="app-offer-search">
-                    <SearchBox
-                      label="Search offers"
-                      placeholder="Find an offer or item…"
-                      value={q}
-                      onSearch={(q) => updateQuery({ q, offset: 0 })}
-                    />
-                    <label className="app-mine">
-                      <input
-                        type="checkbox"
-                        checked={mine}
-                        onChange={(e) =>
-                          updateQuery({
-                            mine: e.target.checked ? "1" : "",
-                            offset: 0,
-                          })
-                        }
-                      />{" "}
-                      My IFs
-                    </label>
-                  </div>
-                )}
-              </>
+          </>
+        )}
+        {remote.hasLoaded && !fitId && (
+          <>
+            <nav className="app-tabs" aria-label="Room sections">
+              {(["offers", "fits", "history"] as const).map((value) => (
+                <a
+                  key={value}
+                  href={`${roomUrl(room)}${value === "offers" ? "" : `?tab=${value}`}`}
+                  aria-current={tab === value ? "page" : undefined}
+                >
+                  {value === "offers"
+                    ? "Offers"
+                    : value === "fits"
+                      ? "Suggested Fits"
+                      : "History"}
+                </a>
+              ))}
+            </nav>
+            {tab !== "history" && !emptyRoom && (
+              <div className="app-offer-search">
+                <SearchBox
+                  label="Search offers"
+                  placeholder="Find an offer or item…"
+                  value={q}
+                  onSearch={(q) => updateQuery({ q, offset: 0 })}
+                />
+                <label className="app-mine">
+                  <input
+                    type="checkbox"
+                    checked={mine}
+                    onChange={(e) =>
+                      updateQuery({
+                        mine: e.target.checked ? "1" : "",
+                        offset: 0,
+                      })
+                    }
+                  />{" "}
+                  My IFs
+                </label>
+              </div>
             )}
+          </>
+        )}
+        {board && (
+          <>
             {fitId ? (
               !agreement && (!fit || fit.id !== fitId) ? (
                 <div className="app-empty">
@@ -535,6 +524,11 @@ export function Workspace({
                     completed={complete}
                     status={paymentStatus}
                   />
+                  {agreement && isParticipant && (
+                    <div className="room-settlement" aria-label="Payment and completion">
+                      <FiberPayments agreementId={agreement.fit.id} onStatus={setPaymentStatus} />
+                    </div>
+                  )}
                   <div className="cp-layout live-layout app-fit-review">
                     <section
                       className="cp-offer-area room-review-board"
@@ -558,81 +552,15 @@ export function Workspace({
                         selected={current?.id ?? ""}
                         onSelect={setSelected}
                       />
-                      {agreement && isParticipant ? (
-                        <div
-                          className="room-checkout"
-                          ref={checkout}
-                          tabIndex={-1}
-                          aria-label="Payment and completion"
-                        >
-                          <FiberPayments
-                            agreementId={agreement.fit.id}
-                            onStatus={setPaymentStatus}
-                          />
-                        </div>
-                      ) : (
-                        <div className="room-board-next">
-                          <strong>
-                            {agreement
-                              ? "Agreement saved"
-                              : votes.includes(board.actor)
-                                ? "Waiting for the other participants"
-                                : "Review the exact transfers"}
-                          </strong>
-                          <p>
-                            {agreement
-                              ? "Participants can open their payment and handover steps from this agreement."
-                              : votes.includes(board.actor)
-                                ? "Your approval is saved. You can leave and resume from My trades."
-                                : "Each line shows what moves between participants. Approval is separate from payment."}
-                          </p>
-                          <div className="room-participants">
-                            {members.map((order) => (
-                              <span
-                                key={order.id}
-                                data-approved={
-                                  !!agreement || votes.includes(order.actor)
-                                }
-                              >
-                                <svg
-                                  width="16"
-                                  height="16"
-                                  viewBox="0 0 20 20"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  aria-hidden="true"
-                                >
-                                  {agreement || votes.includes(order.actor) ? (
-                                    <path d="m4 10 4 4 8-8" />
-                                  ) : (
-                                    <circle cx="10" cy="10" r="5" />
-                                  )}
-                                </svg>
-                                {order.name}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      <section className="room-exact-terms" aria-label="Exact transfers">
+                        <h2>{agreement ? "Agreed transfers" : "Proposed transfers"}</h2>
+                        <Transfers fit={reviewedFit!} orders={members} />
+                      </section>
                     </section>
                     <GlassPanel label="Fit approval">
                       <section className="live-inspector-content">
-                        <div className="live-inspector-heading">
-                          <h2>
-                            {complete
-                              ? "Every step recorded."
-                              : agreement
-                                ? "Everyone agreed."
-                                : "Your terms, together."}
-                          </h2>
-                          <p>
-                            {agreement
-                              ? "These transfers are saved for every participant."
-                              : "Check each transfer. Your IF commits when everyone approves."}
-                          </p>
-                        </div>
-                        <Transfers fit={reviewedFit!} orders={members} />
                         <FeeQuote fit={reviewedFit!} orders={members} />
+                        {(!agreement || isParticipant) && <OfferTranslation offers={members} agreement={agreement?.fit.id} />}
                         {(reviewedFit?.from || reviewedFit?.until) && (
                           <p className="live-note">
                             {reviewedFit.from && (
@@ -656,11 +584,11 @@ export function Workspace({
                           tabIndex={-1}
                           aria-label="Your approval decision"
                         >
-                          <h3>
+                          <h2>
                             {agreement
                               ? "Participant approvals"
                               : "Your approval"}
-                          </h3>
+                          </h2>
                           <ul className="live-voters">
                             {members.map((order) => (
                               <li key={order.id}>
@@ -712,17 +640,7 @@ export function Workspace({
                                 </a>
                               )}
                             </>
-                          ) : (
-                            isParticipant && (
-                              <Action primary onClick={continueTrade}>
-                                {complete
-                                  ? "View receipts"
-                                  : hasPayment
-                                    ? "Continue to payment"
-                                    : "Confirm handover"}
-                              </Action>
-                            )
-                          )}
+                          ) : null}
                         </div>
                         <div className="live-inspector-bottom">
                           <div>
@@ -856,9 +774,11 @@ export function Workspace({
                           </div>
                           <div role="cell">
                             <Lots items={order.give} />
+                            <OfferCkbTerms lots={order.give} side="give" compact />
                           </div>
                           <div role="cell">
                             <Lots items={order.need} />
+                            <OfferCkbTerms lots={order.need} side="need" compact />
                           </div>
                           <div role="cell">
                             <button
@@ -952,15 +872,18 @@ export function Workspace({
                             <dt>Gives up to</dt>
                             <dd>
                               <Lots items={current.give} />
+                              <OfferCkbTerms lots={current.give} side="give" />
                             </dd>
                           </div>
                           <div>
                             <dt>Needs at least</dt>
                             <dd>
                               <Lots items={current.need} />
+                              <OfferCkbTerms lots={current.need} side="need" />
                             </dd>
                           </div>
                         </dl>
+                        <OfferTranslation key={current.id} offers={[current]} />
                         {(current.from || current.until) && (
                           <p className="live-note">
                             Available{" "}

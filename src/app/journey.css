@@ -60,11 +60,9 @@
 .live-workspace .journey-start-main h2 { font-size: 27px; line-height: 1.28; letter-spacing: -.03em; }
 .journey-start-main h2 span { color: var(--cp-sand); }
 .live-workspace .journey-start-main > p { max-width: 58ch; color: #bed0d7; font-size: 13px; line-height: 1.7; margin: 16px 0 22px; }
-.journey-instructions { list-style: decimal; padding: 24px 0 0 22px; margin: 26px 0 0; border-top: 1px solid #405a65; }
-.journey-instructions li { color: #aec6d0; padding-left: 10px; font-size: 12px; margin-bottom: 18px; }
-.journey-instructions li:last-child { margin-bottom: 0; }
-.journey-instructions strong { color: #e2e9e9; display: block; font-weight: 500; font-size: 13px; }
-.journey-instructions span { display: block; margin-top: 6px; line-height: 1.6; }
+.journey-room-help { margin-top: 20px; padding-top: 6px; border-top: 1px solid var(--cp-line); }
+.journey-room-help summary { min-height: 44px; padding-block: 12px; font-size: 13px; line-height: 20px; cursor: pointer; }
+.journey-room-help p { max-width: 58ch; margin: 0 0 8px; color: var(--cp-muted); font-size: 13px; line-height: 1.6; }
 .journey-posted { display: grid; grid-template-columns: 1fr 300px; gap: 32px; padding: 22px; margin-bottom: 18px; border: 1px solid #7d9c9a; border-radius: 10px; background: #1c3136; }
 .journey-notice-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .live-workspace .journey-notice-heading h2 { font-size: 19px; line-height: 1.4; }

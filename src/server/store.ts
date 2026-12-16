@@ -1,5 +1,5 @@
 import { directChange } from "../matching/direct-trade.ts";
-import { maxItemNames, reservedItemName, starterItems } from "../matching/item-names.ts";
+import { closeRoomSpelling, maxItemNames, reservedItemName, starterItems } from "../matching/item-names.ts";
 import type { ItemName, RoomItemPage } from "../matching/item-names.ts";
 import { fitMembers } from "../matching/fee.ts";
 import { DatabaseSync } from "node:sqlite";
@@ -172,10 +172,28 @@ export class Store {
           .iterate(room, query, query + "\u{10ffff}"));
         if (choices.size < maxItemNames && query.length >= 2)
           addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND instr(name,' ' || ?) > 0 ORDER BY name").iterate(room, query));
+        if (!choices.size && query.length >= 4) {
+          const close = this.suggestRoomSpelling(room, query);
+          if (close) add({name: close, detail: "Similar name in this room"});
+        }
       }
     }
     for (const starter of starters) add(starter);
     return { items: [...choices.values()] };
+  }
+  suggestRoomSpelling(room: string, name: string) {
+    const query = resourceKey(name);
+    if (!room || !this.isCatalogueItem(query) || query.length < 4) return null;
+    if (this.db.prepare("SELECT 1 FROM room_item_names WHERE room=? AND name=?").get(room,query)) return null;
+    const candidates = this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND abs(length(name)-length(?))<=1");
+    let best: string | null = null;
+    for (const row of candidates.iterate(room,query)) {
+      const term = String(row.name);
+      if (!this.isCatalogueItem(term) || !closeRoomSpelling(query,term)) continue;
+      if (best) return null;
+      best = term;
+    }
+    return best;
   }
   listRooms(query:BrowseQuery & {createdBy?: string}={}) {
     const {q,offset,limit}=pageQuery(query,20),now=new Date().toISOString();
@@ -378,7 +396,9 @@ export class Store {
   agreementForMembers(ids: readonly string[]): Agreement | null {
     if (!ids.length || ids.length > 24) return null;
     const members = [...ids].sort().join("~");
-    const record = this.db.prepare("SELECT record FROM deals WHERE id IN (?, ?, ?, ?)").get(members, "ckb10:" + members, "wallet:" + members, "wallet:ckb10:" + members);
+    const record = this.db.prepare("SELECT record FROM deals WHERE id IN (?, ?, ?, ?, ?, ?)").get(
+      members, "wallet:" + members, "ckb1:" + members, "wallet:ckb1:" + members, "ckb10:" + members, "wallet:ckb10:" + members,
+    );
     return record ? JSON.parse(String(record.record)) as Agreement : null;
   }
 

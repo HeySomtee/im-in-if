@@ -1,0 +1,122 @@
+.held-order {
+  display: grid;
+  gap: 0.95rem;
+  min-inline-size: 0;
+}
+.held-order > :is(p, dl, details),
+.held-order header :is(h2, p),
+.held-order-amounts dd {
+  margin: 0;
+}
+.held-order header {
+  display: grid;
+  gap: 0.375rem;
+}
+.held-order header > p,
+.held-order dt {
+  font-size: 0.83rem;
+  font-weight: 500;
+}
+.held-order-amounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--line, #415158);
+}
+.held-order-amounts > div {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.75rem 0.6rem 0.75rem 0;
+}
+.held-order-amounts > div + div {
+  padding-inline: 0.75rem 0;
+  border-inline-start: 1px solid var(--line, #415158);
+}
+.held-order-amounts dd {
+  font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+  font-weight: 600;
+}
+.held-order :is(strong, dd, time) {
+  font-variant-numeric: tabular-nums;
+}
+.held-order-terms,
+.held-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.held-order-terms {
+  font-size: 0.875rem;
+}
+.held-order-terms span {
+  display: inline-flex;
+  gap: 0.5ch;
+}
+.held-order .held-order-disclosure {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.held-order-capacity .capacity-review {
+  margin: 0.2rem 0;
+}
+.held-order-cancel > button {
+  padding: 0.55rem 0;
+  min-height: 44px;
+  font: inherit;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.held-order-capacity summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.65rem;
+}
+.held-order-cancel > button {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.held-order-record {
+  border-block-start: 1px solid var(--line, #415158);
+  padding-block-start: 0.5rem;
+}
+.held-order-record summary {
+  cursor: pointer;
+  padding-block: 0.65rem;
+  min-height: 44px;
+}
+.held-order-record dl {
+  display: grid;
+  gap: 0.6rem;
+}
+.held-order-record dd {
+  margin: 0.22rem 0 0;
+}
+.held-order-record ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.held-order-record li {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line, #415158);
+}
+.held-order code {
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.held-order-cancel p {
+  margin: 0 0 0.6rem;
+}
+@media (max-width: 550px) {
+  .held-order-actions button {
+    min-height: 44px;
+  }
+  .held-order-amounts dd {
+    overflow-wrap: anywhere;
+  }
+}

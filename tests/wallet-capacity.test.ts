@@ -2,8 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Channel } from "@nervosnetwork/fiber-js";
 import { nativeCkb, type FiberAsset } from "../src/payments/assets.ts";
-import { assetChannels, channelStage, walletCapacity } from "../src/app/wallet-capacity.ts";
+import { agreesWithChannelPlan, assetChannels, channelStage, walletCapacity } from "../src/app/wallet-capacity.ts";
+import { groupedCapacity } from "../src/payments/capacity-plan.ts";
 import { matchesAssetScript } from "../src/payments/channel-state.ts";
+
+test("the signer detects different allocations even when both sides report identical totals and largest channels", () => {
+  const amounts = [6n, 5n, 1n];
+  const terms = ["6","5"].map(amount => ({ amount, direction:"receive" as const, resource:nativeCkb.resource }));
+  const lines = groupedCapacity(terms, () => amounts);
+  const local = (values: bigint[]) => values.map((v,i) => ({
+    channel_id: `0x${i}`, pubkey: "peer", is_public: true, channel_outpoint: "0x02", created_at: "0x0",
+    tlc_expiry_delta: "0x10", tlc_fee_proportional_millionths: "0x0", enabled:true,
+    state:{state_name:"ChannelReady", state_flags:""}, local_balance:"0x0", remote_balance:`0x${v.toString(16)}`,
+    offered_tlc_balance:"0x0", received_tlc_balance:"0x0",
+  } satisfies Channel));
+  assert.equal(agreesWithChannelPlan(lines,local([1n,6n,5n]),[nativeCkb],false),true);
+  assert.equal(agreesWithChannelPlan(lines,local([6n,3n,3n]),[nativeCkb],false),false);
+});
 
 test("single-part payment guidance excludes pending amounts, other assets and unready channels", () => {
   const channel: Channel = {

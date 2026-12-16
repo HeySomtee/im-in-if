@@ -13,8 +13,10 @@ import type { FiberAsset } from "../payments/assets";
 import type { PersonalCheckoutView, PersonalPayments } from "../payments/personal";
 import type { CheckoutWallet, PersonalLeg } from "./PersonalCheckout";
 import { api } from "./navigation";
+import { currencyOrderWallet } from "./wallet-currency-order";
 import { coalesceWalletRequests } from "./wallet-requests";
 import { channelStage } from "./wallet-capacity";
+import { makeBrowserCapacity } from "./browser-capacity";
 import { assertWalletAsset, checkChannelFunding, ckbScript, readOnchainBalance } from "./wallet-asset-balance";
 import { prepareInvoiceRouter } from "./invoice-router";
 import { isOpeningChannel, isUnsignedChannelRequest, matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
@@ -413,7 +415,10 @@ export async function openWallet(
     return {
       address,
       nodeId: info.pubkey,
+      ...currencyOrderWallet(running, info.pubkey, actor, assets, checkActor),
       checkout,
+      capacity: makeBrowserCapacity({actor,node:info.pubkey,fiber:running,assets,client,owner:fundingLock,
+        raw,passphrase,check:checkActor,connect,channels:balances}),
       peerConnected,
       connect,
       openChannel: coalesceWalletRequests(

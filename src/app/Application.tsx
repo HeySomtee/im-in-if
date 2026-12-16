@@ -30,6 +30,12 @@ function Rooms({ params }: { params: URLSearchParams }) {
   const mine = params.get('mine') === '1';
   const newRoom = choosing ? `#rooms/new?intent=${intent}` : '#rooms/new';
   const remote = useRemote<RoomPage>(`rooms?${new URLSearchParams({ q, offset, ...(mine ? { mine: '1' } : {}) })}`);
+  const pastLastPage = !!remote.data && remote.data.total > 0 && remote.data.offset >= remote.data.total;
+  const searchInput = useRef<HTMLInputElement>(null);
+  function clearSearch() {
+    updateQuery({ q: '', offset: 0 });
+    searchInput.current?.focus();
+  }
   function view(owned: boolean) {
     const query = new URLSearchParams(params);
     query.delete('offset');
@@ -39,23 +45,23 @@ function Rooms({ params }: { params: URLSearchParams }) {
   return <AppShell><main className="app-page app-directory">
     {(intent === 'offer' || intent === 'items') && <a className="app-back" href="#new-if">Back to your offer</a>}
     <div className="app-heading"><div><h1>{choosing ? 'Choose a trade room' : 'Trade rooms'}</h1>
-      <p>{choosing ? 'Pick the room where people should see your offer. You can also create one to share with someone.' : 'Find a place to trade by name, item or service.'}</p></div>
+      <p>{choosing ? 'Pick the room where people should see your offer. You can also create one to share with someone.' : 'Find a room by its name or description.'}</p></div>
       <a className="ui-action" href={newRoom}>Create a room</a></div>
     <nav className="app-tabs room-scope" aria-label="Trade room filters">
       <a href={view(false)} aria-current={!mine ? 'page' : undefined}>All rooms</a><a href={view(true)} aria-current={mine ? 'page' : undefined}>My rooms</a>
     </nav>
     {mine && <p className="room-scope-note">Rooms you created with this account.</p>}
-    <SearchBox label="Search rooms" placeholder="Search rooms…" value={q} onSearch={value => updateQuery({ q: value, offset: 0 })}/>
+    <SearchBox label="Search rooms" placeholder="Search rooms…" inputRef={searchInput} value={q} onSearch={value => updateQuery({ q: value, offset: 0 })}/>
     {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh}/>}
     {!remote.data && !remote.error && <p className="app-loading" role="status">Searching rooms…</p>}
-    {remote.data && <><div className="app-list-label"><span>Room</span><span>{choosing ? 'Next step' : 'Open offers'}</span></div>
-      {remote.data.items.length ? <ul className="room-results">{remote.data.items.map(room => <li key={room.id}><a href={offerDestination(room.id, intent)}>
+    {remote.data && <>{remote.data.items.length ? <><div className="app-list-label"><span>Room</span><span>{choosing ? 'Next step' : 'Open offers'}</span></div>
+      <ul className="room-results">{remote.data.items.map(room => <li key={room.id}><a href={offerDestination(room.id, intent)}>
         <div><h2>{room.name}</h2><p>{room.description || 'Open this room to see its offers.'}{room.example && <span className="room-example-note"> Includes a guest example. Real offers trade separately.</span>}</p></div>
         <span className="room-count">{choosing ? 'Choose room' : room.offerCount.toLocaleString()}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></span>
-      </a></li>)}</ul> : <div className="app-empty"><h2>{q ? 'No rooms match that search.' : Number(offset) > 0 ? 'No more rooms on this page.' : mine ? 'You haven’t created a room yet.' : 'No trade rooms yet.'}</h2>
-        <p>{q ? 'Try a shorter name or another item.' : 'Create a room, then share its link with someone you want to trade with.'}</p>
-        {q ? <Action onClick={() => updateQuery({ q: '', offset: 0 })}>Clear search</Action> : <a className="ui-action ui-primary" href={newRoom}>Create a room</a>}</div>}
-      <Pagination {...remote.data} disabled={remote.loading} change={offset => updateQuery({ offset })}/></>}
+      </a></li>)}</ul></> : <div className="app-empty"><h2 aria-live="polite">{pastLastPage ? 'No more rooms on this page.' : q ? 'No rooms match that search.' : mine ? 'You haven’t created a room yet.' : 'No trade rooms yet.'}</h2>
+        <p>{pastLastPage ? 'Use Previous to return to the available rooms.' : q ? 'Try part of the room name or clear your search to browse.' : 'Create a room, then share its link with someone you want to trade with.'}</p>
+        {!pastLastPage && (q ? <Action onClick={clearSearch}>Clear search</Action> : <a className="ui-action ui-primary" href={newRoom}>Create a room</a>)}</div>}
+      {(remote.data.total > 0 || remote.data.offset > 0) && <Pagination {...remote.data} disabled={remote.loading} change={offset => updateQuery({ offset })}/>}</>}
     <PageFooter/>
   </main></AppShell>;
 }

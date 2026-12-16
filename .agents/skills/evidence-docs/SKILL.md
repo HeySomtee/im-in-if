@@ -13,7 +13,7 @@ Read the implementation and relevant tests before drafting. Select the reader an
 
 Build a compact evidence inventory before writing: claim, scope/state, source, observed check and limitation. Distinguish implementation from executed verification. Read STATUS for current deployment/payment evidence and preserve unverified gates. For a new provider, consult its current primary documentation and pin the integration assumptions.
 
-Document the consequential unhappy path: expired quote, rejected wallet prompt, missing configuration, retry after a lost reply, or no valid Fit. Include only the cases affected by the change. Preserve exact assets, integer units, net minima, the 10 CKB protocol fee and the independent capped provider fee where relevant.
+Document the consequential unhappy path: expired quote, rejected wallet prompt, missing configuration, retry after a lost reply, or no valid Fit. Include only the cases affected by the change. Preserve exact assets, integer units, net minima, the current 1 CKB success fee on new CKB payouts and the separate provider fee capped at 5%. Preserve the stored amounts on older receipts, including the legacy 10 CKB policy.
 
 Use this prompt as a working brief, adapting it to the actual task:
 

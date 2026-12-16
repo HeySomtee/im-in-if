@@ -1,5 +1,11 @@
 # Current handoff — December 16, 2026
 
+## December 16 · Submission rehearsal
+
+The [hosted release](https://github.com/HeySomtee/im-in-if/commit/211c5bec159fdf06bde8632cbb448dc67032e6e3) and development revision `9edc293` have the same source tree. All 219 tests passed along with the type check, build, documentation checks and startup smoke test. A fresh export on Windows with Node 24.14.0 passed `npm ci`, `npm run demo`, `npm run docs:smoke` and the [barter journey](../scripts/check-trade-journey.mjs) using disposable Edge profiles. It verified two approvals, two handovers, history after refresh and rejection of a third account. npm reported 20 low-severity advisories. Vite warned about a large bundle. No funds moved during this check.
+
+A separate signed-out check at 390 and 1366 pixels followed **Try the laptop trade → Connect final offer → Review example Fit** on Render. Both showed the practice payout of 1,201 CKB gross, 1 CKB fee and 1,200 CKB net. No wallet or invitation was required. The health endpoint and loaded application files returned HTTP 200. [Judge instructions](REVIEW_GUIDE.md) and [submission checklist](HACKATHON.md) distinguish this example from the funded order below.
+
 ## December 16 · Wallet payment activity
 
 [Payment activity](FIBER_PRODUCT_CONTRACT.md#following-a-payment-in-the-wallet) uses one centered dialog and a persistent status control. The [isolated browser check](../scripts/check-payment-dialogs.mjs) compares Fit and currency order states at 320, 390 and 1366 pixels. It substitutes the wallet and service responses and does not verify a new Fiber transfer.
@@ -46,7 +52,7 @@ The shipped balance function matched an independent sum of live CKB testnet cell
 
 ## Exchange quotes and fixed offers
 
-The requester enters the total to pay and sees what they would receive after fees. A market request follows fresh prices under the same ID, including while it waits for the requester’s minimum. A customer can also propose two fixed amounts. The provider must accept that offer before the customer can take a 30-minute reservation. A reserved or approved exchange keeps its exact terms. A closed quote shows **No exchange made**. The currency Fit carries the individual payment receipts.
+The requester enters the **Amount to exchange**. For CKB input the form adds the fee to show **Total you pay**. For CKB output the minimum is checked after the fee. A market request follows fresh prices under the same ID, including while it waits for the requester’s minimum. A customer can also propose two fixed amounts. The provider must accept that offer before the customer can take a 30-minute reservation. A reserved or approved exchange keeps its exact terms. A closed quote shows **No exchange made**. The currency Fit carries the individual payment receipts.
 
 Eight [pricing regression tests](../tests/live-quotes.test.ts) exercise changing market prices and provider fees, outages, exact customer offers, concurrent reservations and buyer/provider permissions. Thirty rendered cases at 1366px and 390px used simulated prices and request states to check the controls, deadlines and recovery. In a separate test with real local APIs and independent Edge profiles, a 390px requester offered 60 CKB total for 146 base units of test cWBTC. The desktop provider found it in their inbox and accepted. The requester reserved and released it. SQLite inventory went from 0 to 146 units reserved and back to 0. An HTTP check verified that retrying a reservation returned the same deadline and an unrelated session could not read it. These tests issued no wallet payments. [Try the currency exchange](E2E_GUIDE.md#5-exchange-ckb-for-test-cwbtc)
 
@@ -269,6 +275,6 @@ GitHub returned HTTP 403 when enabling dev branch protection: this private repos
 
 1. External integration: the authorized native and official testnet cWBTC rehearsals are complete; preserve their receipt hashes and do not replay them. Genuine USDT/USDC routes remain outside the verified asset set.
 2. Owner checks: exercise installed JoyID and UTXO Global prompts. Browser-provider simulations and ephemeral signature tests do not verify an installed wallet. Use the separate personal wallet funding transaction, then check fresh user-funded receipts under the approved split.
-3. Release/submission: the fresh-checkout/Linux rehearsal and public Render migration, access and redeploy checks are complete. The consolidated owner E2E should include the real installed-wallet prompts, followed by corrections and final demo recording. Registration/quest, actual user research, recording and private judge access still need owner/organizer inputs. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
+3. Registration was confirmed by the organizer and the solo entrant reports submitting Quest 2. No external feedback has been reported. Confirm private judge access, record and test an externally accessible full journey, then submit all four Quest 3 answers on CKBoost. [Demo runbook](DEMO_RUNBOOK.md) identifies each real Fiber integration and labels token simulations.
 
-Freeze Dec 11 23:59 Lagos; buffer Dec 12-14; official close Dec 19 00:59 Lagos.
+Official close is Dec 18 at 23:59 UTC, which is Dec 19 at 00:59 in Lagos.

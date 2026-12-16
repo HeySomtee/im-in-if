@@ -2,9 +2,11 @@
 
 Publish an offer for an exchange you would join if your terms can be met. The board finds combinations of offers and shows who would give what to whom. Create a room for any niche. A room organizes the board. A compatible offer from another room can complete a Fit.
 
-Want to pay CKB and receive a different currency? Choose a provider, enter an exact payout or a market-price minimum after fees, and approve the order. After the provider approves, escrow uses Fiber to pay both wallets. [Four-step testnet walkthrough](docs/PAYMENT_E2E.md) · [Verified payment receipts](docs/evidence/held-currency-order-testnet-20261216.json)
+**Try it without an account.** Open the [hosted laptop room](https://im-in-if-8lka.onrender.com/#rooms/exchange), choose **Connect final offer**, then **Review example Fit**. If you have visited before, use **Reset example** first. Look for the repair shop taking the spare dock and Jules receiving 1,200 CKB after the 1 CKB fee. This is a practice proposal. Nobody can approve it or spend funds. Real participation on the hosted pilot requires an individual invitation.
 
-For reviewers, start with the [evidence guide](docs/REVIEW_GUIDE.md). Contributors follow the [documentation standard](docs/DOCUMENTATION.md) and [project quality bar](docs/QUALITY_BAR.md).
+Want to pay CKB and receive a different currency? Choose a provider, enter an exact payout or a market-price minimum after fees, and approve the order. The project runs a testnet escrow service for standalone orders. Once both deposits are confirmed it pays each wallet over Fiber and checks both receipts. A currency provider can also join a room Fit, where participants authorize separate payments. [Four-step testnet walkthrough](docs/PAYMENT_E2E.md) · [Verified payment receipts](docs/evidence/held-currency-order-testnet-20261216.json)
+
+For reviewers, start with the [evidence guide](docs/REVIEW_GUIDE.md). It separates the guest example, local barter and funded Fiber tests. Contributors follow the [documentation standard](docs/DOCUMENTATION.md) and [project quality bar](docs/QUALITY_BAR.md).
 
 ## Run locally
 
@@ -15,7 +17,7 @@ npm ci
 npm run demo
 ```
 
-Open http://127.0.0.1:4173 for the landing page. Try the laptop trade as a guest or choose **Make an offer** to enter what you can give and want back. **My trades** at /#me gathers your offers, relevant Fits, agreements and local drafts. **My rooms** finds rooms you created, including empty rooms. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie holds a revocable account session. Save a recovery key or link a signing wallet at /#account before changing browsers; [account access](docs/ACCOUNTS.md) explains recovery and session management. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
+Open http://127.0.0.1:4173 for the landing page. No keys are needed for the practice room or the local barter below. Actual payments require the [Fiber setup](docs/FIBER_SETUP.md), funded testnet channels and reachable receiving wallets. Try the laptop trade as a guest or choose **Make an offer** to enter what you can give and want back. **My trades** at /#me gathers your offers, relevant Fits, agreements and local drafts. **My rooms** finds rooms you created, including empty rooms. /#rooms opens searchable rooms (/#board remains an alias). New rooms, new IFs and exact Fit reviews have dedicated, shareable routes. /#design is the interactive design library; /#preview preserves the approved sample reference. Stop with Ctrl+C. During development use `npm run dev` for hot reload. SQLite creates .data/board.db automatically. Offers and agreements persist across restarts. A local HttpOnly cookie holds a revocable account session. Save a recovery key or link a signing wallet at /#account before changing browsers; [account access](docs/ACCOUNTS.md) explains recovery and session management. Use separate profiles or different browsers for independent people. Two tabs in the same profile share one identity.
 
 ## Local API credentials
 
@@ -31,7 +33,7 @@ The local `.env` is ignored by Git. Keep secrets server-side and never give them
 2. In a second browser publish “Bea translates.” Give 20 translated lines and ask for 2 kiln passes.
 3. In a third browser publish “Chen fires ceramics.” Give 2 kiln passes and ask for 1 press hour. Use the same resource labels and units. You can put this IF in another room.
 4. Select the same suggested Fit in each browser; compare participant IF IDs and any cross-room labels. Each person sees the proposed transfers before approving. To see competing Fits first, use a fourth profile to post another offer with Chen’s terms. Completing either Fit closes the shared IFs.
-5. Approve in the three participating profiles. Refresh to see the recorded agreement. The browser checks for changes every five seconds. The agreement shows native CKB payment legs separately from approval and fulfillment.
+5. Approve the same transfers in the three participating profiles. After the agreed handovers, each person chooses **Confirm my exchange is complete**. Reopen **My trades → History** to verify completion. This exchange has no currency leg or success fee.
 
 Every app startup ensures two default rooms: Laptop exchange and Saturday at the hall. Their stable links survive restarts without creating duplicates. Create additional rooms and post your own IFs in any room. Each default room includes labeled example participants, prepared one connection short. Link the repair shop for 1,201 CKB gross / 1 fee / 1,200 net, or the final eight admissions at the hall. Examples cannot approve or pay and cannot match real IFs. Existing user content and older hidden samples stay intact. Clear preserves your choice; Reset example restores the starting proposal.
 
@@ -69,7 +71,7 @@ Open [the cinematic Fits pad](http://127.0.0.1:4173/#preview) after `npm run dem
 
 UI delivery follows the [field-guide workflow](docs/design/UI_WORKFLOW.md): brief one screen, critique its baseline, reuse shared material, compare desktop/390px behavior, and independently review before promotion. The [supplied Thinh Dinh research guide](docs/design/references/Thinh_Dinh_Design_Field_Guide.md) is preserved with source links; its older skill snapshot and reference dependency stacks are not installed wholesale.
 
-Feature freeze is December 11, 2026 at 23:59 Lagos; December 12–14 is the verification/demo buffer. The official event closes December 18 at 23:59 UTC (December 19 at 00:59 Lagos). [Requirements and open compliance gates](docs/HACKATHON.md).
+The hackathon closes December 18, 2026 at 23:59 UTC (December 19 at 00:59 Lagos). [Requirements and open compliance gates](docs/HACKATHON.md).
 
 ## Checks
 
@@ -82,7 +84,7 @@ Feature freeze is December 11, 2026 at 23:59 Lagos; December 12–14 is the veri
 | Setup or run-instruction changes, after build | npm run docs:smoke |
 | Before merge or recording | npm run check |
 
-No Docker, wallet, remote service or test framework is required to exercise the local exchange. npm ci requires access to the dependency registry. After installation the product runs locally, including fonts.
+The local barter walkthrough needs no Docker, wallet, external API or test framework. npm ci requires access to the dependency registry. After installation the product runs locally, including fonts.
 
 ## Fiber and wallets
 

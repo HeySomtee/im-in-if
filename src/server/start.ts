@@ -7,6 +7,13 @@ import { fitMembers } from "../matching/fee.ts";
 import { hosting, RequestBudget, TooManyRequests } from "./hosting.ts";
 import { Participants } from "./participants.ts";
 import { ProviderSettlements } from "../market/settlement.ts";
+import { HeldCurrencyOrders } from "../market/held-orders.ts";
+import { hostedOrderRail } from "../payments/order-rail.ts";
+import { currencyOrderApi } from "./currency-order-api.ts";
+import { makeCapacityService } from "./capacity-routes.ts";
+import { startCapacityOperator } from "./capacity-worker.ts";
+import type { ProviderQuote } from "../market/providers.ts";
+import type { OrderStatus } from "../market/held-order-types.ts";
 import { Accounts, SessionEnded, type Session } from "./accounts.ts";
 import { Providers } from '../market/providers.ts';
 import { Models, AiUnavailable } from '../ai/models.ts';
@@ -51,6 +58,20 @@ const publicPeer = peerWallet && (!transport.hosted || process.env.IF_MANAGED_FI
 if (transport.hosted && process.env.IF_MANAGED_FIBER === "1" && process.env.FIBER_CONFIG)
   startPilotPeerAcceptance(data, process.env.FIBER_CONFIG);
 const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
+const orderPeer = publicPeer ? peerWallet : undefined;
+const orderAssets = orderPeer ? fiber.assets.filter(asset => asset.network === "CKB testnet") : [];
+const heldOrders = new HeldCurrencyOrders(store, providers, orderAssets, orderPeer ? hostedOrderRail(orderPeer, fiberConfig?.wallets) : null);
+const capacity = makeCapacityService(store, fiber, orderPeer, (actor, id) => heldOrders.requirements(actor, id));
+const stopCapacity = startCapacityOperator(capacity, orderPeer);
+
+function orderLinks(actor: string, quotes: ProviderQuote[]) {
+  const ids = quotes.filter(q => q.execution === "fiber-held-v1").map(q => q.id);
+  if (!ids.length) return quotes;
+  const rows = store.db.prepare(`SELECT id,status FROM currency_held_orders
+    WHERE (customer=? OR provider=?) AND id IN (${ids.map(() => "?").join(",")})`).all(actor, actor, ...ids);
+  const byId = new Map(rows.map(row => [String(row.id), String(row.status) as OrderStatus]));
+  return quotes.map(q => byId.has(q.id) ? { ...q, orderStatus: byId.get(q.id) } : q);
+}
 store.backfillTradeReviews();
 // A restart resumes only fee collection that every participant already authorized.
 let resumingCheckouts = false;
@@ -104,6 +125,15 @@ const live = liveUpdates(http, socketIdentity, dev, publicPeer ? walletPeerUpgra
   if (!identity || !participants.status(identity.actor).admitted) return null;
   return { actor: identity.actor, active: () => identity.active() && participants.status(identity.actor).admitted };
 }) : undefined);
+let updatingOrders = false;
+const orderTimer = setInterval(async () => {
+  if (updatingOrders) return;
+  updatingOrders = true;
+  try {
+    await heldOrders.tick(actors => live.notify("personal", new Set(actors)));
+  } catch { console.error("Currency orders will resume from their payment records."); }
+  finally { updatingOrders = false; }
+}, 10_000).unref();
 const afterWrite = new WeakMap<ServerResponse, (result: unknown) => void>();
 const publicTradeWrite = /^\/api\/(?:orders|rooms|withdraw|approve|trades\/adjust|openings\/(?:share|counter|respond|connect|close)|providers\/(?:save|pause))$/;
 const vite = dev
@@ -206,13 +236,20 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
     if(req.method==='GET' && url.pathname==='/api/providers')return json(res,200,providers.list(actor,{q:url.searchParams.get('q')??'',from:url.searchParams.has('from')?priceAsset(url.searchParams.get('from')):undefined,to:url.searchParams.has('to')?priceAsset(url.searchParams.get('to')):undefined,offset:Number(url.searchParams.get('offset')??0)}));
     if(req.method==='GET' && url.pathname==='/api/providers/mine')return json(res,200,{provider:providers.mine(actor)});
-    if(req.method==='GET' && url.pathname==='/api/provider')return json(res,200,providers.get(actor,field(url.searchParams.get('id'),'provider IF')));
-    if(req.method==='GET' && url.pathname==='/api/providers/quotes')return json(res,200,providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0)));
+    if(req.method==='GET' && url.pathname==='/api/provider')return json(res,200,{...providers.get(actor,field(url.searchParams.get('id'),'provider IF')),settlementAssets:orderAssets.map(asset=>asset.symbol)});
+    if(req.method==='GET' && url.pathname==='/api/providers/quotes') {
+      const page = providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0));
+      return json(res,200,{...page, items:orderLinks(actor,page.items)});
+    }
     if(req.method==='GET' && url.pathname==='/api/providers/quote')return json(res,200,providers.quote(actor,field(url.searchParams.get('id'),'quote')));
     if (req.method === "GET" && url.pathname === "/api/providers/quote/live") {
       const quote = await providers.liveQuote(actor, field(url.searchParams.get("id"), "quote"));
       const fit = store.db.prepare("SELECT id FROM provider_fits WHERE quote=?").get(quote.id);
-      return json(res, 200, { ...quote, fitId: fit?.id });
+      return json(res, 200, { ...orderLinks(actor, [quote])[0], fitId: fit?.id });
+    }
+    if (req.method === "GET" && url.pathname.startsWith("/api/currency-orders/")) {
+      participants.require(actor);
+      return json(res,200,await currencyOrderApi(heldOrders,actor,req.method,url));
     }
     if(req.method==='GET' && url.pathname==='/api/market')return json(res,200,await prices.read());
     if(req.method==='GET' && url.pathname==='/api/trade-inbox')return json(res,200,tradeInbox(store,negotiation,actor,url.searchParams.get('room')??undefined,Number(url.searchParams.get('offset')??0), id => fiber.isArchived(actor,id)));
@@ -263,13 +300,17 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         const agreement = store.agreementForMembers(fitMembers(input.agreement));
         if (agreement?.members.some(member => member.actor === actor)) for (const member of agreement.members) audience.add(member.actor);
       }
-      if (url.pathname.startsWith("/api/providers/") && result && typeof result === "object" && "id" in result && typeof result.id === "string") {
+      if ((url.pathname.startsWith("/api/providers/") || url.pathname.startsWith("/api/currency-orders/")) && result && typeof result === "object" && "id" in result && typeof result.id === "string") {
         const quote = store.db.prepare("SELECT q.actor requester,p.actor provider FROM provider_quotes q JOIN provider_ifs p ON p.id=q.provider WHERE q.id=?").get(result.id);
         if (quote) { audience.add(String(quote.requester)); audience.add(String(quote.provider)); }
       }
       if (["/api/fiber/handover", "/api/checkout/confirm", "/api/checkout/cancel"].includes(url.pathname)) live.notify("inbox", audience);
       live.notify("personal", audience);
     });
+    if (url.pathname.startsWith("/api/currency-orders/"))
+      return json(res,200,await currencyOrderApi(heldOrders,actor,"POST",url,input));
+    if (url.pathname.startsWith("/api/capacity/"))
+      return json(res,200,await capacity.act(actor,url.pathname.slice("/api/capacity/".length),input));
     switch (url.pathname) {
       case "/api/trades/adjust": return json(res,200,negotiation.adjust(actor,input));
       case "/api/participants/claim": return json(res,200,participants.claim(actor,input.code));
@@ -288,7 +329,14 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
       case '/api/providers/save': return json(res,201,providers.save(actor,input));
       case '/api/providers/pause': return json(res,200,providers.pause(actor,input));
-      case '/api/providers/estimate': return json(res,201,await providers.estimate(actor,input));
+      case '/api/providers/estimate': {
+        const direct = input.execution === "fiber-held-v1";
+        if (direct && ![input.from,input.to].every(symbol=>orderAssets.some(asset=>asset.symbol===symbol)))
+          throw new Conflict("This currency pair is available for a price watch only.");
+        const quote = await providers.estimate(actor,input);
+        if (direct) heldOrders.start(actor,{id:quote.id});
+        return json(res,201,orderLinks(actor,[quote])[0]);
+      }
       case '/api/providers/accept-fixed': return json(res,200,providers.acceptFixed(actor,input));
       case '/api/providers/reserve': return json(res,200,await providers.reserveLive(actor,input));
       case '/api/providers/cancel': return json(res,200,providers.cancel(actor,input));
@@ -398,6 +446,8 @@ http.maxRequestsPerSocket = 200;
 http.listen(port, transport.bind, () => console.log("I’m In If → " + (transport.publicOrigin || "http://127.0.0.1:" + port)));
 function shutdown() {
   clearInterval(checkoutTimer);
+  clearInterval(orderTimer);
+  stopCapacity();
   live.close();
   http.close(() => { store.db.close(); process.exit(0); });
   setTimeout(() => process.exit(1), 10000).unref();

@@ -26,6 +26,7 @@ import {
 import { CurrencyChoice } from "./Market";
 import { CurrencyNavigation } from "./CurrencyNavigation";
 import { currencyFitUrl } from "./CurrencyFits";
+import type { OrderStatus } from "../market/held-order-types";
 import "./providers.css";
 const assets = Object.keys(PRICE_ASSETS) as PriceAsset[];
 const providerUrl = (id: string) => `#providers/${encodeURIComponent(id)}`;
@@ -33,6 +34,17 @@ const quoteUrl = (id: string) => `#providers/quote/${encodeURIComponent(id)}`;
 const money = (value: string, asset: PriceAsset) =>
   `${humanUnits(value, PRICE_ASSETS[asset].decimals)} ${asset === "CWBTC" ? "cWBTC" : asset}`;
 type Pricing = NonNullable<ProviderQuote["pricing"]>;
+type ExchangePurpose = "order" | "fit" | "watch";
+type ListedQuote = ProviderQuote & { orderStatus?: OrderStatus };
+const orderUrl = (id: string) => "/wallet?order=" + encodeURIComponent(id);
+function orderLabel(status?: OrderStatus) {
+  if (!status || status === "draft") return "Customer reviewing";
+  return {
+    funding:"Preparing the holds", "awaiting-provider":"Waiting for provider", settling:"Sending payouts",
+    releasing:"Releasing holds", refunding:"Returning funds", complete:"Exchange complete",
+    cancelled:"Cancelled", expired:"Expired", attention:"Needs review",
+  }[status];
+}
 function customerAmounts(quote: ProviderQuote) {
   const { from, to, input, netOutput } = quote.conversion;
   const give = BigInt(input) + (from === "CKB" ? BigInt(quote.feeAmount) : 0n);
@@ -566,7 +578,7 @@ export function MyProvider() {
     </AppShell>
   );
 }
-function ProviderRequestForm({ provider }: { provider: Provider }) {
+function ProviderRequestForm({ provider, settlementAssets }: { provider: Provider; settlementAssets: string[] }) {
   const viable = provider.inputs.filter((asset) =>
     provider.outputs.some((o) => o.asset !== asset),
   );
@@ -579,11 +591,17 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
       minimum: "",
       pricing: "market" as Pricing,
       fixedOutput: "",
+      purpose: "order" as ExchangePurpose,
     })),
   );
   const action = useProviderAction(key + ".retry"),
     [error, setError] = useState("");
   const fixed = draft.pricing === "fixed";
+  const supported = settlementAssets.includes(draft.from) && settlementAssets.includes(draft.to);
+  const purpose = supported ? (draft.purpose ?? "order") : "watch";
+  const direct = supported && purpose === "order";
+  const watch = purpose === "watch";
+  const exact = fixed && !watch;
   useEffect(() => writeDraft(key, draft), [key, draft]);
   return (
     <form
@@ -601,20 +619,33 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
             from: draft.from,
             to: draft.to,
             amount: String(amount),
-            pricing: fixed ? "fixed" : "market",
-            ...(fixed
+            pricing: exact ? "fixed" : "market",
+            ...(direct ? { execution: "fiber-held-v1" } : {}),
+            ...(watch ? {watchOnly:true} : {}),
+            ...(exact
               ? { fixedOutput: baseUnits(draft.fixedOutput, PRICE_ASSETS[draft.to].decimals) }
               : { minimum: draft.minimum.trim()
                   ? baseUnits(draft.minimum, PRICE_ASSETS[draft.to].decimals, true)
                   : "0" }),
           });
-          if (quote) location.hash = quoteUrl(quote.id);
+          if (quote) {
+            if (quote.execution === "fiber-held-v1") location.assign(orderUrl(quote.id));
+            else location.hash = quoteUrl(quote.id);
+          }
         } catch (err) {
           setError((err as Error).message);
         }
       }}
     >
       <fieldset disabled={action.pending || provider.state !== "open"}>
+        <fieldset className="market-choice exchange-purpose">
+          <legend>What would you like to do?</legend>
+          <div>
+            {([["order","Currency exchange"],["fit","Complete a room Fit"],["watch","Watch price"]] as const).map(([value,label]) =>
+              <label key={value}><input type="radio" name="exchange-purpose" checked={purpose === value} disabled={!supported && value !== "watch"}
+                onChange={() => setDraft({ ...draft, purpose: value })}/><span>{label}</span></label>)}
+          </div>
+        </fieldset>
         <CurrencyChoice
           label="Pay with"
           options={viable}
@@ -650,7 +681,7 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
           exclude={draft.from}
           change={(to) => setDraft({ ...draft, to, minimum: "", fixedOutput: "" })}
         />
-        <fieldset className="market-choice quote-pricing-choice">
+        {!watch && <fieldset className="market-choice quote-pricing-choice">
           <legend>Pricing</legend>
           <div>
             {(["market", "fixed"] as const).map((pricing) => (
@@ -661,22 +692,24 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
               </label>
             ))}
           </div>
-        </fieldset>
+        </fieldset>}
         <label>
-          {fixed ? "Receive exactly" : "Minimum to receive (optional)"} · {draft.to}
+          {exact ? "Receive exactly" : direct ? "Minimum you receive" : "Minimum to receive (optional)"} · {draft.to === "CWBTC" ? "cWBTC" : draft.to}
           <input
             type="text"
             inputMode="decimal"
             maxLength={24}
-            required={fixed}
-            value={fixed ? (draft.fixedOutput ?? "") : draft.minimum}
-            onChange={(e) => setDraft({ ...draft, [fixed ? "fixedOutput" : "minimum"]: e.target.value })}
+            required={exact || direct}
+            value={exact ? (draft.fixedOutput ?? "") : draft.minimum}
+            onChange={(e) => setDraft({ ...draft, [exact ? "fixedOutput" : "minimum"]: e.target.value })}
             aria-describedby="quote-pricing-note"
           />
         </label>
-        <p className="provider-boundary" id="quote-pricing-note">{fixed
-          ? "Ask the provider to accept this exact amount after fees."
-          : "Follow the market price after fees. Set a minimum to wait for a better price."}
+        <p className="provider-boundary" id="quote-pricing-note">{exact
+          ? "The provider can accept this exact amount after fees."
+          : direct ? "The market sets the payout. The order can fill only at or above your minimum after fees."
+          : watch ? supported ? "Track the current price. A watch holds no funds." : "This pair is available for a price watch. No funds will be held."
+          : "Follow the market price for the currency part of your room Fit."}
           {" "}{draft.from === "CKB" ? "Your total already includes the 1 CKB success fee." :
             draft.to === "CKB" ? "Your payout includes a deduction of 1 CKB on success." : ""}
         </p>
@@ -684,16 +717,16 @@ function ProviderRequestForm({ provider }: { provider: Provider }) {
           <ErrorNotice message={error || action.error} />
         )}
         <Action primary type="submit">
-          {action.pending ? (fixed ? "Sending offer…" : "Checking market price…") :
-            fixed ? "Send fixed offer" : "Review market quote"}
+          {action.pending ? "Opening…" : direct ? "Review order" : watch ? "Watch this price" :
+            exact ? "Send fixed offer" : "Review market quote"}
         </Action>
       </fieldset>
-      <TestAssetNotice symbols={[draft.from, draft.to]} marketReference={!fixed} />
+      <TestAssetNotice symbols={[draft.from, draft.to]} marketReference={!exact} />
     </form>
   );
 }
 export function ProviderDetail({ id }: { id: string }) {
-  const remote = useRemote<Provider>(
+  const remote = useRemote<Provider & { settlementAssets?: string[] }>(
       "provider?id=" + encodeURIComponent(id),
       3000,
     ),
@@ -812,6 +845,7 @@ export function ProviderDetail({ id }: { id: string }) {
                     <ProviderRequestForm
                       key={provider.version}
                       provider={provider}
+                      settlementAssets={provider.settlementAssets ?? []}
                     />
                   )}
                   {provider.own && <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} marketReference={false} />}
@@ -857,6 +891,7 @@ function reviewGuidance(quote: ProviderQuote, state: ProviderQuote["state"], mar
   if (state === "quoted" && !quote.pricing) return "These are the original quote’s terms. Open a live quote for today’s price.";
   if (marketMissing) return "Waiting for a fresh market price. The quote checks again automatically.";
   if (belowMinimum) return "Waiting for the market to reach " + money(quote.minimum, quote.conversion.to) + " after fees.";
+  if (quote.watchOnly) return "Your price watch updates automatically. You can place a separate exchange order from the provider.";
   if (quote.pricing === "fixed" && !quote.fixedAccepted) {
     if (quote.providerOwn && !quote.canAcceptFixed && quote.unavailableReason) return quote.unavailableReason;
     return quote.providerOwn
@@ -905,9 +940,11 @@ function QuoteBreakdown({ quote, hideMarket }: { quote: ProviderQuote; hideMarke
 }
 
 export function ProviderQuoteReview({ id }: { id: string }) {
-  const remote = useRemote<ProviderQuote>("providers/quote/live?id=" + encodeURIComponent(id), 15_000);
+  const remote = useRemote<ListedQuote>("providers/quote/live?id=" + encodeURIComponent(id), 15_000);
   const quote = remote.data;
   const action = useProviderAction("im-in-if.provider-quote-action." + id);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState("");
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -941,7 +978,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
   const canRenew = !!provider.data && provider.data.state === "open" && !!quote &&
     provider.data.inputs.includes(quote.conversion.from) &&
     provider.data.outputs.some((o) => o.asset === quote.conversion.to);
-  const title = closed ? "No exchange made" : state === "held" ? "Exchange terms reserved" :
+  const title = closed ? "No exchange made" : quote?.watchOnly ? "Your price watch" : state === "held" ? "Exchange terms reserved" :
     state === "fulfilled" ? "Exchange payouts verified" : state === "committed" ? "Exchange in progress" :
     fixed ? "Fixed exchange offer" : legacy ? "Saved quote" : "Market quote";
   async function confirm(actionName: "reserve" | "accept-fixed") {
@@ -955,6 +992,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
       id: quote.provider, version: provider.data.version, from: quote.conversion.from,
       to: quote.conversion.to, amount: quote.conversion.input, pricing: "market",
       minimum: fixed ? (quote.fixedOutput ?? quote.minimum) : quote.minimum,
+      ...(quote.watchOnly ? {watchOnly:true} : {}),
     });
     if (next) location.hash = quoteUrl(next.id);
   }
@@ -964,7 +1002,19 @@ export function ProviderQuoteReview({ id }: { id: string }) {
         <a className="app-back" href="#providers/requests">Back to currency requests</a>
         {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}
         {!quote && !remote.error && <p role="status">Loading your quote…</p>}
-        {quote && state && amounts && <>
+        {quote?.execution && <section className="app-empty order-entry" aria-label="Currency order">
+          <h1>{orderLabel(quote.orderStatus)}</h1>
+          <p>{quote.pricing === "fixed" ? "Fixed exchange" : "Market order"} with {quote.providerName}</p>
+          <p>{quote.pricing === "fixed" ? "Customer receives " : "Minimum after fees "}{money(quote.fixedOutput ?? quote.minimum, quote.conversion.to)}</p>
+          {quote.orderStatus ? <a className="ui-action ui-primary" href={orderUrl(id)}>Open order</a>
+            : quote.own ? <Action primary disabled={starting} onClick={async()=>{
+                setStarting(true); setStartError("");
+                try { await api("currency-orders/start",{id}); location.assign(orderUrl(id)); }
+                catch (err) { setStartError((err as Error).message); setStarting(false); }
+              }}>Continue order</Action> : <p>The customer is still preparing this order.</p>}
+          {startError && <ErrorNotice message={startError}/>}
+        </section>}
+        {quote && !quote.execution && state && amounts && <>
           <div className="app-heading"><div>
             <h1>{title}</h1>
             <p>{quote.providerOwn ? "Request to " : "With "}<a href={providerUrl(quote.provider)}>{quote.providerName}</a></p>
@@ -989,6 +1039,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                 <div className="quote-message" role="status">
                   <p>{reviewGuidance(quote, state, marketMissing, belowMinimum)}</p>
                 </div>
+                {quote.watchOnly && !closed && <a className="app-back" href={providerUrl(quote.provider)}>Back to provider</a>}
                 {action.error && <ErrorNotice message={action.error} />}
                 {canHold && <Action primary disabled={action.pending || remote.loading || !!remote.error || !quote.termsKey}
                   onClick={() => void confirm("reserve")}>{action.pending ? "Saving…" : "Reserve for 30 minutes"}</Action>}
@@ -1026,7 +1077,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
     </AppShell>
   );
 }
-function QuoteHistoryRow({ quote }: { quote: ProviderQuote }) {
+function QuoteHistoryRow({ quote }: { quote: ListedQuote }) {
   const amounts = customerAmounts(quote);
   const { from, to } = quote.conversion;
   const closed = quote.state === "cancelled" || quote.state === "expired";
@@ -1034,13 +1085,13 @@ function QuoteHistoryRow({ quote }: { quote: ProviderQuote }) {
   const unknownOutput = quote.pricing === "market" && quote.conversion.grossOutput === "0";
   const symbol = to === "CWBTC" ? "cWBTC" : to;
   const receive = liveMarket || unknownOutput ? symbol : money(amounts.receive, to);
-  const status = closed ? "No exchange made" : quoteStateLabel(quote);
+  const status = quote.execution ? orderLabel(quote.orderStatus) : closed ? "No exchange made" : quote.watchOnly ? "Price watch" : quoteStateLabel(quote);
   const date = new Date(quote.created).toLocaleString([], {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
   });
   return (
     <li>
-      <a href={quoteUrl(quote.id)}>
+      <a href={quote.execution && quote.orderStatus ? orderUrl(quote.id) : quoteUrl(quote.id)}>
         <div>
           <span className="assist-label">{quote.providerOwn ? "Request to your IF" : "Your request"} · {status}</span>
           <h2>{quote.providerName}</h2>
@@ -1049,7 +1100,7 @@ function QuoteHistoryRow({ quote }: { quote: ProviderQuote }) {
           </p>
           <time dateTime={quote.created}>{date}</time>
         </div>
-        <span>{liveMarket ? "Open for current price" : "Review"} →</span>
+        <span>{quote.execution && quote.orderStatus ? "Open order" : liveMarket ? "Open for current price" : "Review"} →</span>
       </a>
     </li>
   );

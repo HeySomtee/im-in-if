@@ -57,6 +57,18 @@ function reservation(id: string, termsKey: string | null | undefined) {
   return { id, termsKey, confirm: true, requestId: randomUUID() };
 }
 
+test("a price watch stays private and cannot reserve a provider's inventory", async t => {
+  const f = setup(t);
+  const watch = await f.service.estimate("buyer", f.request({watchOnly:true}));
+  const view = await f.service.liveQuote("buyer", watch.id);
+  assert.equal(view.watchOnly, true);
+  assert.equal(view.canReserve, false);
+  assert.equal(f.service.quotes("desk").total, 0);
+  assert.throws(() => f.service.quote("desk", watch.id), NotFound);
+  assert.throws(() => f.service.reserve("buyer", reservation(watch.id, view.termsKey)), /watch/i);
+  assert.equal(f.reserved(), "0");
+});
+
 test("an unversioned saved quote retains the original 10 CKB fee after a new release", async t => {
   const f = setup(t);
   const terms = f.request({from:"USDT", to:"CKB", amount:"20000000"});

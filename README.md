@@ -2,6 +2,8 @@
 
 Publish an offer for an exchange you would join if your terms can be met. The board finds combinations of offers and shows who would give what to whom. Create a room for any niche. A room organizes the board. A compatible offer from another room can complete a Fit.
 
+Want to pay CKB and receive a different currency? Choose a provider, enter an exact payout or a market-price minimum after fees, and approve the order. After the provider approves, escrow uses Fiber to pay both wallets. [Four-step testnet walkthrough](docs/PAYMENT_E2E.md) · [Verified payment receipts](docs/evidence/held-currency-order-testnet-20261216.json)
+
 For reviewers, start with the [evidence guide](docs/REVIEW_GUIDE.md). Contributors follow the [documentation standard](docs/DOCUMENTATION.md) and [project quality bar](docs/QUALITY_BAR.md).
 
 ## Run locally

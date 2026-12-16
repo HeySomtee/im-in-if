@@ -44,6 +44,7 @@ export type ProviderQuote = {
   conversion: ReturnType<typeof referenceConversion>;
   pricing?: "market" | "fixed";
   execution?: "fiber-held-v1";
+  watchOnly?: true;
   fixedOutput?: string;
   fixedAccepted?: boolean;
   canAcceptFixed?: boolean;
@@ -438,7 +439,7 @@ export class Providers {
       termsKey: quote.marketError ? undefined : termsKey(quote),
       canAcceptFixed: quote.providerOwn && quote.pricing === "fixed" && !quote.fixedAccepted
         && !this.availability({ ...quote, fixedAccepted: true }, provider),
-      canReserve: quote.own && !unavailableReason,
+      canReserve: quote.own && !quote.watchOnly && !quote.execution && !unavailableReason,
     };
   }
   quote(actor: string, id: string): ProviderQuote {
@@ -448,6 +449,7 @@ export class Providers {
     if (row.actor !== actor && provider.actor !== actor)
       throw new NotFound("This quote belongs to another exchange.");
     const saved = JSON.parse(row.record) as ProviderQuote;
+    if (saved.watchOnly && row.actor !== actor) throw new NotFound("This price watch is private.");
     // Records written before fee versioning used the original ten-CKB policy.
     saved.feePolicy ??= LEGACY_FEE_POLICY;
     saved.feeAmount ??= saved.conversion.from === "CKB" || saved.conversion.to === "CKB" ? feeForPolicy(saved.feePolicy) : 0;
@@ -503,7 +505,7 @@ export class Providers {
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000)
       throw new InputError("Invalid quote page.");
     const where =
-      "(q.actor=? OR p.actor=?)" + (provider ? " AND q.provider=?" : "");
+      "(q.actor=? OR (p.actor=? AND COALESCE(json_extract(q.record,'$.watchOnly'),0)=0))" + (provider ? " AND q.provider=?" : "");
     const args = [actor, actor, ...(provider ? [provider] : [])];
     const total = Number(
       this.store.db
@@ -542,6 +544,8 @@ export class Providers {
           : units(input.minimum, true);
     const pricing = input.pricing;
     const execution = input.execution;
+    const watch = input.watchOnly === true;
+    if (watch && (pricing !== "market" || execution)) throw new InputError("A price watch follows the market without reserving funds.");
     if (execution !== undefined && (execution !== "fiber-held-v1" ||
         (pricing !== "fixed" && (pricing !== "market" || minimum === "0"))))
       throw new InputError("Choose an exact receive amount or a positive minimum for a funded market order.");
@@ -624,6 +628,7 @@ export class Providers {
         conversion,
         pricing,
         ...(execution === "fiber-held-v1" ? { execution } : {}),
+        ...(watch ? {watchOnly:true as const} : {}),
         fixedOutput,
         fixedAccepted: pricing === "fixed" ? false : undefined,
         marketError,
@@ -691,6 +696,7 @@ export class Providers {
         stored = this.quote(actor, row.id),
         provider = this.row(row.provider);
       if (stored.execution) throw new Conflict("A funded order uses its own payment approvals.");
+      if (stored.watchOnly) throw new Conflict("Choose a currency exchange to place an order. This watch only follows the price.");
       if (row.actor !== actor)
         throw new Denied("Only the requester can reserve this capacity.");
       if (stored.state === "held") return { id: row.id };

@@ -120,7 +120,7 @@ export interface Channel {
   channel_id: string;
   pubkey: string;
   funding_udt_type_script: TypeScript | null;
-  state: { state_name: string };
+  state: { state_name: string; state_flags?: string };
   local_balance: string;
   remote_balance: string;
   offered_tlc_balance: string;

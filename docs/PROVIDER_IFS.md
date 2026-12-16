@@ -84,3 +84,7 @@ Committed inventory cannot be cancelled as a planning hold while money might be 
 ## Evidence and code
 
 [Provider service](../src/market/providers.ts), [regression tests](../tests/providers.test.ts), [planning study](design/studies/provider-ifs.md), [settlement study](design/studies/currency-settlement.md), [exact-asset and recovery checks](../tests/asset-settlement.test.ts). [STATUS](STATUS.md) records executed browser/provider checks and limitations. No token payment or atomicity claim follows from a capacity reservation. [The completed cWBTC rehearsal](evidence/CWBTC_REHEARSAL.md) separately demonstrates actual provider-driven multi-asset payments; test cWBTC has no monetary value.
+
+## Order limits before funding
+
+For a standalone exchange, the entered CKB amount can be at most 9,999 CKB before the 1 CKB fee. The requested fixed payout or market minimum must fit the available balance, including any CKB due to the treasury. The service checks the listing again before channel setup and approval. A market minimum can still wait for a better price. These checks leave existing payouts and refunds available.

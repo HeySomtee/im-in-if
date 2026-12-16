@@ -6,6 +6,7 @@ import type {
   Providers as ProviderService,
 } from "../market/providers";
 import { PRICE_ASSETS } from "../market/prices";
+import { orderLimitIssue } from "../market/order-limits";
 import type { PriceAsset, PriceSnapshot } from "../market/prices";
 import { baseUnits, humanUnits, feeBasisPoints } from "../market/units";
 import { Action } from "../design/system";
@@ -593,6 +594,23 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
   const estimate = exchangePreview(draft, provider.feeBps, exact, prices.error ? undefined : prices.data ?? undefined);
   let total: string | undefined;
   try { total = exchangeTotal(draft.amount, draft.from); } catch { /* Partial input is validated at submission. */ }
+  let limitIssue: string | undefined;
+  if (direct && draft.amount.trim()) {
+    try {
+      const amount = exchangeInput(draft.amount, draft.from);
+      const payout = (exact ? draft.fixedOutput : draft.minimum).trim();
+      // A blank field can be filled with the smallest transferable unit.
+      const target = payout ? baseUnits(payout, PRICE_ASSETS[draft.to].decimals, true) : "1";
+      if (target === "0") {
+        limitIssue = "Enter a payout greater than zero.";
+      } else {
+        limitIssue = orderLimitIssue({
+          from: draft.from, to: draft.to, amount, feeBps: provider.feeBps, available: output.available,
+          target,
+        });
+      }
+    } catch { /* Let the existing amount fields handle partial decimal input. */ }
+  }
   const overCapacity = estimate.required !== undefined && estimate.required > BigInt(output.available);
   useEffect(() => writeDraft(key, draft), [key, draft]);
   return (
@@ -602,6 +620,7 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
         e.preventDefault();
         setError("");
         try {
+          if (limitIssue) return;
           const amount = exchangeInput(draft.amount, draft.from);
           const quote = await action.send<ProviderQuote>("estimate", {
             id: provider.id,
@@ -683,7 +702,7 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
             <div className="exchange-estimate" aria-live="polite" aria-atomic="true">
               <h2>{exact ? "Requested payout" : "Estimated payout"}</h2>
               <strong>{estimate.net ?? "—"} <small>{symbol(draft.to)}</small></strong>
-              <p data-warning={!!estimate.below || overCapacity}>{estimate.note ?? (estimate.below ? "Below your minimum at this price." :
+              <p data-warning={!!limitIssue || !!estimate.below || overCapacity}>{limitIssue ?? estimate.note ?? (estimate.below ? "Below your minimum at this price." :
                 overCapacity ? "Above the provider’s available amount." :
                 exact ? "After fees, subject to approval." : "After fees at the current market price.")}</p>
             </div>
@@ -693,8 +712,8 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
               <div><dt>Available</dt><dd>{money(output.available, draft.to)}</dd></div>
               <div className="exchange-total" aria-live="polite"><dt>{watch ? "Estimated total" : "Total you pay"}</dt><dd>{total ?? "—"} {symbol(draft.from)}</dd></div>
             </dl>
-            {(error || action.error) && <ErrorNotice message={error || action.error} />}
-            <Action primary type="submit">
+            {!limitIssue && (error || action.error) && <ErrorNotice message={error || action.error} />}
+            <Action primary type="submit" disabled={!!limitIssue}>
               {provider.state !== "open" ? "New requests paused" : action.pending ? "Opening…" : direct ? "Review order" : watch ? "Watch this price" :
                 exact ? "Send fixed offer" : "Review market quote"}
             </Action>

@@ -355,3 +355,43 @@ test("request folders count both roles before pagination and never disclose watc
   assert.deepEqual(f.service.quotes("outsider").counts, { incoming: 0, outgoing: 0 });
   assert.throws(() => f.service.quotes("second", undefined, 0, "invalid"), InputError);
 });
+
+test("direct requests must fit the available provider balance and gross CKB limit before saving", async t => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const direct = { execution: "fiber-held-v1", pricing: "fixed", fixedOutput: "10000000" };
+  const attempt = (terms: Record<string, unknown>) => f.service.estimate("customer", {
+    ...f.request(), ...direct, ...terms,
+  });
+  await assert.rejects(attempt({amount:"999900000001"}), /9999 CKB/);
+  await assert.rejects(attempt({fixedOutput:"10000001"}), /cannot cover/);
+  await assert.rejects(attempt({pricing:"market", fixedOutput:undefined, minimum:"10000001"}), /cannot cover/);
+  assert.equal(f.service.quotes("customer").total, 0);
+  await attempt({amount:"999900000000"});
+  // A market price can move. Its floor is the customer's binding requirement.
+  await attempt({pricing:"market", amount:"1200000000", fixedOutput:undefined, minimum:"10000000"});
+  await f.service.estimate("customer", {...f.request(), pricing:"market", minimum:"10000001", watchOnly:true});
+  assert.equal(f.service.quotes("customer").total, 3);
+  const competing = await f.service.estimate("other", f.request());
+  f.service.reserve("other", {id:competing.id, confirm:true, requestId:randomUUID()});
+  await assert.rejects(attempt({}), /cannot cover/);
+  assert.equal(f.service.quotes("customer").total, 3);
+});
+
+test("a CKB payout requires provider capacity for both the recipient and the fee", async t => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const desk = f.service.save("second", {
+    requestId:randomUUID(), name:"Reverse pair", inputs:["CWBTC"],
+    outputs:[{asset:"CKB", capacity:"200000000"}], feeBps:0,
+  });
+  const base = () => ({
+    requestId:randomUUID(), id:desk.id, version:desk.version, execution:"fiber-held-v1",
+    from:"CWBTC", to:"CKB", amount:"100",
+  });
+  await assert.rejects(f.service.estimate("customer",{...base(), pricing:"market", minimum:"100000001"}), /cannot cover/);
+  await assert.rejects(f.service.estimate("customer",{...base(), pricing:"fixed", fixedOutput:"100000001"}), /cannot cover/);
+  const saved = await f.service.estimate("customer",{...base(), pricing:"fixed", fixedOutput:"100000000"});
+  assert.equal(saved.conversion.netOutput,"200000000");
+  assert.equal(f.service.quotes("customer").total,1);
+});

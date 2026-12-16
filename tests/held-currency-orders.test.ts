@@ -733,3 +733,21 @@ test("a deposit hop uses the configured forwarding wallet's actual outgoing poli
   feature=false;assert.equal(await read(),null);feature=true;
   status="Received";assert.equal(await read(),null);
 });
+
+test("changed listing blocks new capacity preparation and customer approval on an unfunded draft", async t => {
+  const f = await setup();
+  t.after(() => f.store.db.close());
+  const approval = await f.approval(buyer);
+  f.providers.save(seller, {
+    requestId: randomUUID(), id: f.provider.id, version: f.provider.version, name: "Changed desk",
+    inputs: ["CKB"], outputs: [{ asset: "CWBTC", capacity: "100" }], feeBps: 0,
+  });
+  assert.throws(() => f.orders.requirements(buyer, f.q.id), /capacity changed/);
+  await assert.rejects(f.orders.approve(buyer, approval), /capacity changed/);
+  const draft = f.orders.view(buyer, f.q.id);
+  assert.equal(draft.status, "draft");
+  assert.equal(draft.approved, false);
+  assert.deepEqual(draft.receipts, []);
+  assert.equal(f.rail.holds.size, 0);
+  assert.equal(draft.canCancel, true);
+});

@@ -1,4 +1,5 @@
 import { FIT_FEE, FEE_POLICY, LEGACY_FEE_POLICY, feeForPolicy, type FeePolicy } from "../matching/fee.ts";
+import { orderLimitIssue } from "./order-limits.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { field, InputError } from "../matching/model.ts";
 import { Store, Conflict, Denied, NotFound } from "../server/store.ts";
@@ -594,6 +595,12 @@ export class Providers {
           "Quote limit reached. Reuse your current quote or try again later.",
         );
       const branch = { from, to, amount, feeBps: provider.feeBps };
+      if (execution === "fiber-held-v1") {
+        // Market orders can wait for a better price, but the minimum must fit the advertised balance.
+        const issue = orderLimitIssue({ ...branch, target: fixedOutput ?? minimum,
+          available: provider.outputs.find(o => o.asset === to)!.available });
+        if (issue) throw new InputError(issue);
+      }
       let marketError: string | undefined;
       let conversion = proposedConversion(branch, fixedOutput);
       if (pricing !== "fixed") {

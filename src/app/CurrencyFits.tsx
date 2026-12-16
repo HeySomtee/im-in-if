@@ -206,7 +206,7 @@ export function PrepareCurrencyFit({
               <SearchBox
                 value={q}
                 label="Search your Openings"
-                placeholder="Search shared conditions…"
+                placeholder="Find conditions…"
                 onSearch={(q) => updateQuery({ q, offset: 0 })}
               />
               {openings.error && (

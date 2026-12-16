@@ -710,6 +710,7 @@ export function OpeningDetail({ id, counterId }: { id: string; counterId: string
                             </Action>
                           )}
                           <Action
+                            danger
                             disabled={locked}
                             onClick={() =>
                               void mutate("openings/respond", {
@@ -790,7 +791,7 @@ export function ConnectOpening({
           value={q}
           onSearch={(q) => updateQuery({ q, offset: 0 })}
           label="Search your IFs"
-          placeholder="Search your IF titles or resources…"
+          placeholder="Title or item…"
         />
         <div className="opening-join-layout">
           <section>

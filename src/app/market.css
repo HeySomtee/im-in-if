@@ -114,52 +114,93 @@
   font-size: 12px;
 }
 .market-choice {
+  container-type: inline-size;
   padding: 0;
   margin: 0 0 20px;
   border: 0;
   min-width: 0;
 }
 .market-choice legend {
+  padding: 0;
   font-size: 12px;
   margin-bottom: 9px;
 }
 .market-choice > div {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .market-choice label {
   position: relative;
   cursor: pointer;
-  flex: 1;
+  min-width: 0;
+  margin: 0;
 }
 .live-workspace .market-choice input {
   position: absolute;
+  inset: 50% auto auto 50%;
   width: 1px;
   min-height: 1px;
   height: 1px;
+  padding: 0;
+  margin: 0;
   opacity: 0;
 }
 .market-choice span {
   display: flex;
-  min-height: 34px;
+  min-height: 44px;
+  height: 100%;
+  padding: 8px 10px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--cp-line);
-  border-radius: 5px;
+  background: #12232ba8;
+  border: 1px solid #76909a;
+  border-radius: 7px;
+  color: #e0e9eb;
   font-size: 12px;
 }
+@media (hover: hover) {
+  .market-choice label:hover input:enabled:not(:checked) + span {
+    background: #263f4a;
+    border-color: #a4bfc9;
+  }
+}
 .market-choice input:checked + span {
-  color: var(--cp-ice);
+  color: #e5f8ff;
   border-color: var(--cp-ice);
-  background: #8bbfd315;
+  background: #305363;
+  font-weight: 600;
 }
 .market-choice input:focus-visible + span {
   outline: 2px solid var(--cp-ice);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .market-choice input:disabled + span {
-  opacity: 0.6;
-  cursor: wait;
+  color: #b8c6cb;
+  border-style: dashed;
+  background: #1a2a32;
+  cursor: not-allowed;
+}
+/* A narrow glass panel can sit on a wide desktop, too. */
+@container (max-width: 390px) {
+  .market-choice > div:has(> label:nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 315px) {
+  .market-choice:not(.exchange-purpose) > div:has(> label:nth-child(3):last-child) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .market-choice:not(.exchange-purpose) > div:has(> label:nth-child(3):last-child) > label:last-child {
+    grid-column: 1 / -1;
+  }
 }
 .market-fee-input {
   position: relative;

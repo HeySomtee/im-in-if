@@ -695,6 +695,7 @@ export class HeldCurrencyOrders {
     if (!row.attempted && !row.binding) return;
     const bound = await this.holdInvoice(order, row);
     const state = await this.rail!.holdState(bound, row.amount, JSON.parse(row.asset));
+    if (row.status === "confirming" && (state === "held" || state === "open")) return;
     this.receiptState(row, state === "open" ? "ready" : state);
   }
   private async disburse(row: RoleInvoice) {
@@ -731,37 +732,37 @@ export class HeldCurrencyOrders {
       )
       .run(reason, order.id);
   }
-  private async reverse(order: HeldOrderRecord, deposits: RoleInvoice[]) {
-    for (const row of deposits) {
-      if (["paid", "cancelled", "expired"].includes(row.status)) continue;
-      if (!row.attempted && !row.binding) {
-        this.receiptState(row, "cancelled");
-        continue;
-      }
-      const bound = await this.holdInvoice(order, row);
-      await this.rail!.release(bound.hash);
-      await this.updateHold(order, row);
-    }
-    const rows = this.receipts(order.id),
-      funded = rows.filter((r) => r.kind === "deposit" && r.status === "paid");
-    if (rows.some((r) => r.kind === "deposit" && !["paid", "cancelled", "expired"].includes(r.status)))
+  private async reverseDeposit(order: HeldOrderRecord, row: RoleInvoice) {
+    if (["cancelled", "expired"].includes(row.status)) return;
+    if (!row.attempted && !row.binding && row.status === "ready") {
+      this.receiptState(row, "cancelled");
       return;
-    if (funded.length) {
-      this.store.db.prepare("UPDATE currency_held_orders SET status='refunding' WHERE id=?").run(order.id);
-      for (const deposit of funded) {
-        const refund = rows.find((r) => r.kind === "refund" && r.role === deposit.role);
-        if (!refund) throw new Conflict("The original return invoice is missing.");
-        await this.disburse(refund);
-      }
-      if (
-        !funded.every((d) =>
-          this.receipts(order.id).some(
-            (r) => r.kind === "refund" && r.role === d.role && r.status === "paid",
-          ),
-        )
-      )
-        return;
     }
+    const current = () => this.receipts(order.id).find(r => r.hash === row.hash)!;
+    await this.updateHold(order, row);
+    const checked = current();
+    if (["held", "ready", "pending"].includes(checked.status)) {
+      if (await this.rail!.release(checked.hash) === "confirming")
+        this.receiptState(checked, "confirming");
+      await this.updateHold(order, current());
+    }
+    if (current().status !== "paid") return;
+    this.store.db.prepare("UPDATE currency_held_orders SET status='refunding' WHERE id=? AND status='releasing'").run(order.id);
+    const refund = this.receipts(order.id).find(r => r.kind === "refund" && r.role === row.role);
+    if (!refund || refund.amount !== row.amount || !sameAsset(JSON.parse(refund.asset), JSON.parse(row.asset)))
+      throw new Conflict("The original return invoice is missing or its terms changed.");
+    await this.disburse(refund);
+  }
+  private async reverse(order: HeldOrderRecord, deposits: RoleInvoice[]) {
+    // Reversal is irreversible. An unresolved channel must not block the
+    // other wallet's independently verified return, even across restarts.
+    const results = await Promise.allSettled(deposits.map(row => this.reverseDeposit(order, row)));
+    const fault = results.find(r => r.status === "rejected");
+    if (fault?.status === "rejected") throw fault.reason;
+    const rows = this.receipts(order.id);
+    if (rows.some(r => r.kind === "deposit" && !["cancelled", "expired"].includes(r.status) &&
+      !(r.status === "paid" && rows.some(other => other.role === r.role && other.kind === "refund" && other.status === "paid"))))
+      return;
     this.store.transaction(() => {
       const status = order.stopReason === "cancelled" ? "cancelled" : "expired";
       this.store.db.prepare("UPDATE currency_held_orders SET status=? WHERE id=?").run(status, order.id);
@@ -815,6 +816,10 @@ export class HeldCurrencyOrders {
       if (order.status === "releasing" && deposits().length === 0) await this.reverse(order, []);
       return;
     }
+    if (order.status === "releasing" || order.status === "refunding") {
+      await this.reverse(order, deposits());
+      return;
+    }
     for (const r of deposits()) await this.updateHold(order, r);
     order = this.record(id);
     if (order.status === "releasing" || order.status === "refunding") {
@@ -857,20 +862,28 @@ export class HeldCurrencyOrders {
     if (!locks.every((r) => r.status === "paid")) {
       if (
         order.deadline <= this.clock() + 60_000 ||
-        locks.some((r) => r.status !== "held" && r.status !== "paid")
+        locks.some((r) => !["held", "confirming", "paid"].includes(r.status))
       ) {
         this.stop(order, "expired");
         return;
       }
+      if (locks.some(r => r.status === "confirming")) return;
+      const uncollected = locks.filter(r => r.status === "held").map(r => r.hash);
+      if (this.rail.holdsReachable && !(await this.rail.holdsReachable(uncollected))) return;
       for (const row of locks) {
         if (row.status === "paid") continue;
+        if (order.deadline <= this.clock() + 60_000) {
+          this.stop(order, "expired");
+          return;
+        }
         const bound = JSON.parse(row.binding!) as BoundOrderInvoice;
         if (bound.expires <= this.clock() + 60_000) {
           this.stop(order, "expired");
           return;
         }
         await this.rail.capture(row.hash, row.secret!);
-        await this.updateHold(order, row);
+        this.receiptState(row, "confirming");
+        await this.updateHold(order, { ...row, status: "confirming" });
         if (!deposits().some((r) => r.hash === row.hash && r.status === "paid")) return;
       }
     }

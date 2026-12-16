@@ -25,7 +25,7 @@ export type OrderReceipt = Quantity & {
   kind: "deposit" | "payout" | "fee" | "refund";
   role: OrderRole;
   hash: string;
-  status: "ready" | "pending" | "held" | "paid" | "cancelled" | "expired" | "failed";
+  status: "ready" | "pending" | "held" | "confirming" | "paid" | "cancelled" | "expired" | "failed";
   verifiedAt?: string;
 };
 export type CapacityRequirement = { resource: string; direction: "send" | "receive"; amount: string };

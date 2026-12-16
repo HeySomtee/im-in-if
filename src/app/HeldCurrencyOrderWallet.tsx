@@ -63,7 +63,10 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
         if (alive.current) setFailedRoute(false);
       }
     } catch (err) {
-      const text = (err as Error).message || "Could not check this order. Try again.";
+      const message = (err as Error).message;
+      const text = message === "Server error. Please retry." || !message
+        ? "The latest receipt is unavailable. Check this order again later. Do not send another payment."
+        : message;
       if (action === "approve" || action === "resume") {
         pausedOnError.current = true;
         if (alive.current) setFailedRoute((err as Error).name === "OrderDepositRouteUnavailable");
@@ -112,7 +115,7 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
     hour: "2-digit",
     minute: "2-digit",
   });
-  const fee = formatOrderAmount(order.terms.fee);
+  const fee = model.returning ? "None charged" : formatOrderAmount(order.terms.fee);
   return (
     <section className="held-order" aria-label="Currency exchange checkout">
       <header>
@@ -149,7 +152,7 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
       {!order.configured && !model.finished && (
         <p role="alert">The testnet escrow is unavailable. You can check the status again later.</p>
       )}
-      {!matching && !model.finished && (
+      {!matching && !model.finished && (!model.returning || model.needsWallet) && (
         <p role="status">Open the original browser wallet that approved this order to continue.</p>
       )}
       {remote.error && <p role="alert">Latest status unavailable. Check again before continuing.</p>}
@@ -172,7 +175,8 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
           separate approval. Both holds are due within 30 minutes. Escrow earns the fee after both payouts.
         </p>
       )}
-      {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
+      {feedback && !model.finished &&
+        <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
       <div className="held-order-actions">
         {initial ? (
           <Action primary disabled={blocked} onClick={() => void act("approve")}>
@@ -256,7 +260,7 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
                       ? "Paid"
                       : r.status === "held"
                         ? "Reserved on Fiber"
-                        : r.status}
+                        : r.status === "confirming" ? "Awaiting final confirmation" : r.status}
                 </span>
                 <code>{r.hash}</code>
               </li>

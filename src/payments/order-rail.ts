@@ -6,6 +6,7 @@ import {
   invoiceAllowsRouteHints,
   liveFiber,
   normalizePubkey,
+  RpcError,
   rpc,
   verifyInvoice,
   type Wallet,
@@ -38,7 +39,8 @@ export interface OrderRail {
   holdState(invoice: BoundOrderInvoice, amount: string, asset: FiberAsset): Promise<RailHoldState>;
   depositHop?(invoice: BoundOrderInvoice, payer: string, amount: string, asset: FiberAsset): Promise<DepositHop | null>;
   capture(hash: string, preimage: string): Promise<void>;
-  release(hash: string): Promise<void>;
+  release(hash: string): Promise<void | "confirming">;
+  holdsReachable?(hashes: readonly string[]): Promise<boolean>;
   sendState(hash: string): Promise<RailSendState>;
   canSend(invoice: BoundOrderInvoice): Promise<boolean>;
   send(invoice: string): Promise<void>;
@@ -154,7 +156,29 @@ export function hostedOrderRail(peer: Wallet, forwardingWallets: readonly Wallet
     },
     async release(hash) {
       await liveFiber.check(peer);
-      await liveFiber.cancelHold!(peer, hash);
+      try {
+        await liveFiber.cancelHold!(peer, hash);
+      } catch (error) {
+        // FNN has accepted settlement, but the invoice can remain Received
+        // through a forced close. Only get_invoice can prove the final state.
+        if (error instanceof RpcError && /payment preimage already exists/i.test(error.message))
+          return "confirming" as const;
+        throw error;
+      }
+    },
+    async holdsReachable(hashes) {
+      await liveFiber.check(peer);
+      type Inbound = Channel & { pending_tlcs?: { payment_hash: string }[] };
+      const [{ channels }, { peers }] = await Promise.all([
+        rpc<{ channels: Inbound[] }>(peer, "list_channels", [{ include_closed: true }]),
+        rpc<{ peers: { pubkey: string }[] }>(peer, "list_peers"),
+      ]);
+      const online = new Set(peers.map(p => normalizePubkey(p.pubkey)));
+      // Follow the actual last hop, which can be a relay rather than the payer.
+      return hashes.every(hash => channels.some(channel =>
+        channel.enabled && channel.state.state_name === "ChannelReady" &&
+        online.has(normalizePubkey(channel.pubkey)) &&
+        channel.pending_tlcs?.some(t => t.payment_hash === hash)));
     },
     async canSend(bound) {
       await liveFiber.check(peer);
@@ -166,7 +190,12 @@ export function hostedOrderRail(peer: Wallet, forwardingWallets: readonly Wallet
           timeout: "0x3c",
           dry_run: true,
         },
-      ]);
+      ]).catch(error => {
+        if (error instanceof RpcError && /no path found|build payment route error|insufficient balance/i.test(error.message))
+          return null;
+        throw error;
+      });
+      if (!plan) return false;
       return (
         paymentHash(plan.payment_hash) === bound.hash && plan.status !== "Failed" && BigInt(plan.fee) === 0n
       );

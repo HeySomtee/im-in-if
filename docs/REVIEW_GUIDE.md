@@ -4,6 +4,8 @@ I’m In If connects conditional offers into compatible exchanges. This guide is
 
 Browse the [hosted testnet app](https://im-in-if-8lka.onrender.com); ask the operator for an individual invitation before posting or approving. [Deployment evidence](evidence/render-release-20261211.json) records existing receipt continuity and public checks without disclosing credentials.
 
+For the currency exchange, start with the [four-step desktop and phone walkthrough](PAYMENT_E2E.md). The [funded testnet record](evidence/held-currency-order-testnet-20261216.json) shows two customer/provider deposits, two verified payouts, and the one fee that escrow earned after settlement. The paid run used a fixed price. A separate browser run checked a market order waiting below its customer’s minimum. [Verification details](STATUS.md)
+
 ## Reproduce the local foundation
 
 Follow [README](../README.md) for Node, installation and the three-person print-studio exchange. Use separate browser profiles for separate people. The two prepared rooms contain isolated examples that cannot approve or pay. The negotiation preview is an explicitly simulated concept, with no LLM or live conversion service connected.

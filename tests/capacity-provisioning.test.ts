@@ -257,6 +257,63 @@ test("the peer recovers an abandoned order's exact channel independently and pre
   assert.equal(f.service.active(f.node, f.limit.resource), null);
 });
 
+test("an authenticated peer's pre-funding abort retires only its assigned channel and preserves its budget debit", async (t) => {
+  const f = await fixture(t);
+  const row = await f.pending();
+  // Sanitized escrow-side list_channels({only_pending:true}) response from the
+  // pinned 0.11.0-rc1 testnet run. Bind its peer key to this isolated signer.
+  const assigned = "0x786314ad1a0e0b7fa7633e5cb8323f83b9e9bc2fbb89799a661c654a88dd8ca1";
+  const abort = f.channel({
+    channel_id: assigned,
+    state: { state_name: "Closed", state_flags: "FUNDING_ABORTED" },
+    enabled: false, is_acceptor: true, funding_udt_type_script: null, channel_outpoint: null,
+  });
+  const calls: bigint[] = [];
+  const operator = new CapacityOperator(f.service, {
+    inspect: async () => ({
+      connected: true, channels: [f.channel()], reserve: 100n, hotWalletCkb: 110n, hotWalletToken: 10n,
+    }),
+    accept: async (_, amount) => { calls.push(amount); return assigned; },
+  });
+  const policy: CapacityPolicy = {
+    network: "CKB testnet", id: "abort-check", operatorNode: f.peerNode, participants: { nodes: [f.node] },
+    expiresAt: new Date(Date.now() + 60_000).toISOString(), maxChannels: 1, maxPerParticipant: 1,
+    maxHotWalletCkb: "110", totalCkbExposure: "110", totalPeerUnits: { [token.resource]: "10" },
+  };
+  await f.service.act(f.actor, "funded", { ...f.auth, id: row.id, channelId: assigned });
+  f.remote.channels = [abort, { ...abort, channel_id: original }];
+  assert.equal((await f.service.reconcileEvidence(row)).state, "peer-review");
+  assert.equal(await operator.apply(row, policy), "opening");
+  const ledger = () => f.store.db.prepare("SELECT * FROM capacity_acceptance WHERE request=?").get(row.id);
+  const debit = ledger();
+  assert.ok(debit);
+  const opening = f.service.get(row.id);
+  for (const invalid of [
+    { channel_id: original }, { pubkey: f.peerNode }, { enabled: true }, { is_acceptor: false },
+    { state: { state_name: "Closed", state_flags: "COOPERATIVE" } },
+    { state: { state_name: "NegotiatingFunding", state_flags: "FUNDING_ABORTED" } },
+    { channel_outpoint: assigned }, { channel_outpoint: undefined },
+    { funding_udt_type_script: { ...cwbtcTypeScript, args: "0xff" } },
+  ]) {
+    f.remote.channels = [{ ...abort, ...invalid }];
+    assert.equal((await f.service.reconcileEvidence(opening)).state, "opening");
+  }
+  // Only the authenticated operator has to be online to read its terminal record.
+  f.remote.connected = false;
+  f.remote.channels = [abort];
+  assert.equal((await f.service.reconcileEvidence(opening)).state, "cancelled");
+  assert.equal(f.service.active(f.node, token.resource), null);
+  assert.equal((await f.service.reconcileEvidence(opening)).state, "cancelled");
+  assert.deepEqual(ledger(), debit);
+  assert.equal(f.service.get(row.id).finalId, assigned);
+  assert.equal(f.service.get(row.id).reference, original);
+  assert.deepEqual(calls, [10n]);
+  f.remote.connected = true;
+  const [replacement] = await f.service.authorize(f.actor, await f.payload());
+  assert.notEqual(replacement.id, row.id);
+  assert.equal(replacement.state, "approved");
+});
+
 test("restart uses the original request; a pending or manually accepted row never counts as available", async (t) => {
   const f = await fixture(t);
   const row = await f.pending();

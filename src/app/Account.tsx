@@ -454,6 +454,7 @@ export function Account({ next = "" }: { next?: string }) {
                   {account.wallet ? (
                     <>
                       <Action
+                        danger
                         disabled={!!busy || !account.recoveryReady}
                         onClick={() => {
                           setError("");
@@ -522,6 +523,7 @@ export function Account({ next = "" }: { next?: string }) {
                       <h3>Other browsers</h3>
                       <p>Keep this session and revoke the others.</p>
                       <Action
+                        danger
                         disabled={!!busy || account.sessions < 2}
                         onClick={() => {
                           setError("");
@@ -544,6 +546,7 @@ export function Account({ next = "" }: { next?: string }) {
                         </Action>
                       )}
                       <Action
+                        danger={!canReturn}
                         disabled={!!busy}
                         onClick={() => {
                           setError("");
@@ -758,7 +761,7 @@ export function Account({ next = "" }: { next?: string }) {
               {error && <ErrorNotice message={error} />}
               <div className="account-dialog-actions">
                 <Action
-                  primary
+                  danger
                   disabled={!!busy || removeKey.trim().length !== 64}
                   onClick={() =>
                     void act("unlink", () =>
@@ -786,7 +789,7 @@ export function Account({ next = "" }: { next?: string }) {
               {error && <ErrorNotice message={error} />}
               <div className="account-dialog-actions">
                 <Action
-                  primary
+                  danger
                   disabled={!!busy}
                   onClick={() =>
                     void act("revoke", () => api("account/revoke", {}))
@@ -829,7 +832,8 @@ export function Account({ next = "" }: { next?: string }) {
               {error && <ErrorNotice message={error} />}
               <div className="account-dialog-actions">
                 <Action
-                  primary
+                  danger={!canReturn}
+                  primary={canReturn}
                   disabled={!!busy || !signout}
                   onClick={() =>
                     void act(

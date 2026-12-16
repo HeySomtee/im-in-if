@@ -119,7 +119,30 @@ body input[type="checkbox"]:disabled,
   body input[type="checkbox"]:focus-visible, .compact-preview.live-workspace input[type="checkbox"]:focus-visible { outline-color: Highlight; }
 }
 
-.ui-action { white-space: nowrap; }
+.ui-action { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+/* Interruption and cancellation share one tone across pages and native dialogs. */
+button.ui-action.ui-danger:not(:disabled) {
+  color: #ffb5b5;
+  border-color: #c97378;
+  background: #3b2229;
+}
+@media (hover: hover) {
+  button.ui-action.ui-danger:enabled:hover {
+    color: #ffe5e4;
+    background: #5a2630;
+    border-color: #f1979c;
+  }
+}
+button.ui-action.ui-danger:enabled:active { background: #692e37; }
+@media (forced-colors: active) {
+  button.ui-action.ui-danger:enabled { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
+}
+@media (max-width: 760px) {
+  .live-workspace .ui-action, .wallet-dialog .ui-action { min-height: 44px; }
+  .live-workspace :is(.account-redesign,.account-dialog,.app-room,.journey-page,.trade-dialog) .ui-action {
+    white-space: normal;
+  }
+}
 .ui-currency { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .28em .5em; font-variant-numeric: tabular-nums; }
 .ui-currency b { color: #a8d7e5; font-weight: 600; }
 .ui-currency small { font-size: max(.74em, 10px); font-weight: 500; color: #c7dce0; border: 1px solid #4e6369; border-radius: 4px; padding: .06em .4em; line-height: 1.35; }

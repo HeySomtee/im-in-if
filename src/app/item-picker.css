@@ -10,8 +10,8 @@
 }
 .item-picker-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .item-picker-toggle:focus-visible { outline-offset: -3px; }
-.item-picker-quick, .item-picker-pages { display: flex; flex-wrap: wrap; gap: 2px 6px; }
-.item-picker-quick { margin-top: 4px; }
+.item-picker-quick, .item-picker-pages { display: flex; flex-wrap: wrap; gap: 6px; }
+.item-picker-quick { margin-top: 8px; }
 .live-workspace .item-picker-quick button, .live-workspace .item-picker-pages button {
   min-height: 32px; max-width: 100%; padding-inline: 8px;
   color: var(--cp-ice); font-size: 12px; text-align: start;

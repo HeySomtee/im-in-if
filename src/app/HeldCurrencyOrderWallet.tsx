@@ -272,7 +272,7 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
             <>
               <p>Cancel this order and release its outstanding holds?</p>
               <div className="held-order-actions">
-                <Action disabled={!!busy} onClick={() => void act("cancel")}>
+                <Action danger disabled={!!busy} onClick={() => void act("cancel")}>
                   Confirm cancellation
                 </Action>
                 <Action disabled={!!busy} onClick={() => setCancel(false)}>
@@ -281,9 +281,9 @@ export default function HeldCurrencyOrderWallet({ id, wallet, assets, peer, chan
               </div>
             </>
           ) : (
-            <button type="button" disabled={!!busy} onClick={() => setCancel(true)}>
+            <Action danger disabled={!!busy} onClick={() => setCancel(true)}>
               Cancel order
-            </button>
+            </Action>
           )}
         </div>
       )}

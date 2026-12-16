@@ -168,7 +168,7 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
         <PlanningNote />
         <SearchBox
           label="Search providers"
-          placeholder="Search provider names or notes…"
+          placeholder="Name or notes…"
           value={q}
           onSearch={(q) => updateQuery({ q, offset: 0 })}
         />
@@ -642,8 +642,18 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
           <legend>What would you like to do?</legend>
           <div>
             {([["order","Currency exchange"],["fit","Complete a room Fit"],["watch","Watch price"]] as const).map(([value,label]) =>
-              <label key={value}><input type="radio" name="exchange-purpose" checked={purpose === value} disabled={!supported && value !== "watch"}
-                onChange={() => setDraft({ ...draft, purpose: value })}/><span>{label}</span></label>)}
+              <label key={value}>
+                <input type="radio" name="exchange-purpose" checked={purpose === value} disabled={!supported && value !== "watch"}
+                  onChange={() => setDraft({ ...draft, purpose: value })}/>
+                <span>
+                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={value === "order" ? "M3 6h14l-3-3M17 14H3l3 3" :
+                      value === "fit" ? "M8 6l2-2a4.24 4.24 0 0 1 6 6l-2 2M12 14l-2 2a4.24 4.24 0 0 1-6-6l2-2M7 13l6-6" :
+                      "M2 15l5-6 4 3 6-8M12 4h5v5"}/>
+                  </svg>
+                  {label}
+                </span>
+              </label>)}
           </div>
         </fieldset>
         <CurrencyChoice
@@ -782,6 +792,7 @@ export function ProviderDetail({ id }: { id: string }) {
                       Edit your terms
                     </a>
                     <Action
+                      danger={provider.state === "open"}
                       disabled={action.pending || !!remote.error}
                       onClick={async () => {
                         if (
@@ -1065,7 +1076,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
                 Minimum after fees <strong>{money(quote.minimum, quote.conversion.to)}</strong></p>}
               <QuoteBreakdown quote={quote} hideMarket={marketMissing || missingSavedPrice} />
               <TestAssetNotice symbols={[quote.conversion.from, quote.conversion.to]} marketReference={!fixed} />
-              {quote.canCancel && !closed && <Action className="quote-release" disabled={action.pending || !!remote.error}
+              {quote.canCancel && !closed && <Action danger={state === "held" || fixed} className="quote-release" disabled={action.pending || !!remote.error}
                 onClick={async () => { if (await action.send("cancel", { id })) remote.refresh(); }}>
                 {state === "held" ? "Release reservation" : fixed ? quote.providerOwn && !quote.fixedAccepted ? "Decline offer" : "Cancel offer" : "Close quote"}
               </Action>}

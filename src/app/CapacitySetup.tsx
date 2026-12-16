@@ -188,6 +188,7 @@ export function CapacitySetup({
                   Request <code>{r.id}</code>
                   {r.state === "approved" && !sameScope(r, view) && (
                     <Action
+                      danger
                       onClick={() =>
                         void wallet.capacity
                           .withdraw(r.id)

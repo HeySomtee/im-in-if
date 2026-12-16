@@ -631,13 +631,13 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
                   <code>{c.channel_id}</code>
                   <div className="wallet-row">
                     {canCheck && online === false && <Action disabled={!!busy} onClick={() => void reconnect()}>Connect testnet peer</Action>}
-                    {canCheck && online !== false && <Action aria-disabled={!!busy}
+                    {canCheck && online !== false && <Action danger={canClear} aria-disabled={!!busy}
                       onClick={() => { if (!busy) void reviewRequest(c.channel_id, canClear); }}>
                       {busy === "check-channel" ? "Checking with peer…" : busy === "clear-channel" ? "Clearing request…" :
                         canClear ? "Clear stalled request" : "Check with peer"}
                     </Action>}
                     {opening && <Action disabled={!!busy} onClick={() => void copyDetails(c.channel_id)}>Copy channel request</Action>}
-                    {c.state.state_name === "ChannelReady" && <Action disabled={!!busy} onClick={() => void run("close", async () => {
+                    {c.state.state_name === "ChannelReady" && <Action danger disabled={!!busy} onClick={() => void run("close", async () => {
                       if (closeId !== c.channel_id) { setCloseId(c.channel_id); return; }
                       await wallet.closeChannel(c.channel_id);
                       setCloseId("");

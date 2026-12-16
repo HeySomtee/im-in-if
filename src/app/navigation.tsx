@@ -3,7 +3,7 @@ import { liveConnected, liveTopic, onLive } from "./live";
 import { configureAssetDisplay } from "./asset-display";
 import type { FiberAsset } from "../payments/assets";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Action, WorkspaceShell } from '../design/system';
 import { FiberWallet } from './FiberPayments';
 import './product-shell.css';
@@ -75,7 +75,7 @@ export function useRemote<T>(path: string | null, poll = 0) {
     }, interval) : undefined;
     return () => { sequence.current++; controller.abort(); unsubscribe(); clearTimeout(burst); clearInterval(timer); };
   }, [path, revision, poll]);
-  return { data: result?.path === path ? result.value : null, error, loading, refresh };
+  return { data: result?.path === path ? result.value : null, hasLoaded: result !== null, error, loading, refresh };
 }
 export function roomUrl(id: string) { return `#rooms/${encodeURIComponent(id)}`; }
 export function fitUrl(room: string, id: string) { return `${roomUrl(room)}/fit/${encodeURIComponent(id)}`; }
@@ -150,9 +150,10 @@ export function AppShell({ children, home = false, personal = false, openings = 
     controls={ready ? <><a className="product-account-link" href={link(accountPage ? location.hash : accountAccessUrl())} aria-current={accountPage ? 'page' : undefined}>{needsInvitation() ? 'Join or sign in' : 'Account'}</a>{inWallet ? <a className="ui-action wallet-current-link" href="/wallet" aria-current={location.pathname === "/wallet" ? "page" : undefined}>Wallet</a> : <FiberWallet/>}</> : undefined}
   >{children}</WorkspaceShell>;
 }
-export function SearchBox({ value, onSearch, label, placeholder }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string }) {
+export function SearchBox({ value, onSearch, label, placeholder, inputRef }: { value: string; onSearch: (value: string) => void; label: string; placeholder: string; inputRef?: RefObject<HTMLInputElement | null> }) {
   const [text, setText] = useState(value);
-  const input = useRef<HTMLInputElement>(null);
+  const localInput = useRef<HTMLInputElement>(null);
+  const input = inputRef ?? localInput;
   const callback = useRef(onSearch); callback.current = onSearch;
   const submitted = useRef(value);
   const commit = (next: string) => { submitted.current = next; callback.current(next); };

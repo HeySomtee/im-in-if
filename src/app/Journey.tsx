@@ -18,7 +18,25 @@ export function ShareRoom({ room, name }: { room: string; name: string }) {
   return <div className="journey-share"><Action onClick={() => void copy()} aria-label={`Copy link to ${name}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m10 14 4-4m-5 7-1 1a4.2 4.2 0 0 1-6-6l4-4a4.2 4.2 0 0 1 6 0m0 8a4.2 4.2 0 0 0 6 0l4-4a4.2 4.2 0 0 0-6-6l-1 1" /></svg>{copied ? 'Link copied' : 'Copy room link'}</Action><span role="status">{copied ? 'Ready to share with people using this app.' : ''}</span>{fallback && <label>Room link<input readOnly value={link} onFocus={event => event.target.select()} /></label>}</div>;
 }
 export function RoomStart({ room, hasAgreements = false }: { room: Room; hasAgreements?: boolean }) {
-  return <section className="journey-start" aria-label="Start this exchange"><div className="journey-start-main"><h2>{hasAgreements ? 'No open offers in this room.' : 'What will you trade?'}</h2><p>{hasAgreements ? 'People have already agreed on trades here. Review those agreements or start a new trade.' : 'Offer something you have and say what you want in return.'}</p><a className="ui-action ui-primary" href={`${roomUrl(room.id)}/new-if`}>{hasAgreements ? 'Make another offer' : 'Make the first offer'} <Arrow /></a>{hasAgreements && <a className="journey-text-link" href={`${roomUrl(room.id)}?tab=history`}>View room agreements <Arrow/></a>}<ol className="journey-instructions"><li><strong>Set your conditions</strong><span>Goods, services or CKB. Your minimum stays yours.</span></li><li><strong>Bring people into the room</strong><span>They post their own offers and decide their own terms.</span></li><li><strong>Find a shared Fit</strong><span>Review the transfers together. Each person approves separately.</span></li></ol></div><GlassPanel label="Bring your people"><div className="journey-side-content"><h2>A room becomes useful<br/>when people join in.</h2><p>Share {room.name} with people who could bring another part of the exchange.</p><ShareRoom room={room.id} name={room.name}/><div className="journey-side-note"><h3>Name the item and the unit</h3><p>Use the same resource names and units. “Laptop repair · 1 hour” is clearer than “help”.</p></div><a className="journey-text-link" href="#me">Your exchange <Arrow/></a></div></GlassPanel></section>;
+  return <section className="journey-start" aria-label="Start this exchange">
+    <div className="journey-start-main">
+      <h2>{hasAgreements ? 'No open offers in this room.' : 'What will you trade?'}</h2>
+      <p>{hasAgreements ? 'Review an existing agreement or make another offer.' : 'Offer something you have and say what you want in return.'}</p>
+      <a className="ui-action ui-primary" href={`${roomUrl(room.id)}/new-if`}>{hasAgreements ? 'Make another offer' : 'Make the first offer'} <Arrow /></a>
+      {hasAgreements && <a className="journey-text-link" href={`${roomUrl(room.id)}?tab=history`}>View room agreements <Arrow/></a>}
+      <details className="journey-room-help">
+        <summary>How a room works</summary>
+        <p>Each person posts an offer. When everyone can get what they asked for, the room suggests a Fit. Each person reviews the transfers before approving.</p>
+      </details>
+    </div>
+    <GlassPanel label="Invite someone to this room">
+      <div className="journey-side-content">
+        <h2>Invite someone to trade</h2>
+        <p>Send them a link to {room.name} so they can post their offer.</p>
+        <ShareRoom room={room.id} name={room.name}/>
+      </div>
+    </GlassPanel>
+  </section>;
 }
 export function PostedNotice({ order, room }: { order: Order; room: Room }) {
   return <section className="journey-posted" aria-label="Published IF">

@@ -1,42 +1,51 @@
 # Fiber Product Hackathon compliance
 
-Nervos Community Catalyst organizes the event. The December 16 review confirmed the deadline, required hosted interface, demo video and private judge access in the [official announcement](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371). Registration and final submission are through the [CKBoost campaign](https://ckboost.netlify.app/campaign/0x279c0e333974713deec12ddb210bb787ae07ae54b884cbc141d26fe9f03ca450).
+**Submit all four answers on [CKBoost](https://ckboost.netlify.app/campaign/0x279c0e333974713deec12ddb210bb787ae07ae54b884cbc141d26fe9f03ca450) by Friday, 18 December 2026 at 23:59 UTC.** That is Saturday, 19 December at 00:59 in Lagos. Aim for Friday evening in Lagos. Use external links for media. Keep invitation codes, private keys and credentials out of submissions and recordings.
 
-**Official close: Dec 18, 2026 23:59 UTC / Dec 19 00:59 Lagos.** Internal freeze: Dec 11; see SPRINT.md.
+[Four draft answers](QUEST_3.md) · [Judge walkthrough](REVIEW_GUIDE.md) · [Recording plan](DEMO_RUNBOOK.md) · [Official rules and criteria](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371)
 
-| Requirement | Evidence needed | Status |
-| --- | --- | --- |
-| New user-facing product, no repurposed project | Truthful provenance | Owner confirmed kit started for event on/after Dec 4; references supply patterns only |
-| Individual/team CKBoost registration and submission | Registration and final quest | Not yet verified |
-| Functional demo and hosted UI | Reachable interface, reproducible run | The [public app](https://im-in-if-8lka.onrender.com) passed guest checks and two invited accounts exercised the order flow on December 16. Judges need individual invitations for participant actions. [Test record](STATUS.md) |
-| Fiber relevance and video demonstrating functionality | Approved real testnet leg and verifiable persisted receipt | [Native payout](evidence/FIBER_REHEARSAL.md), [provider cWBTC payout](evidence/CWBTC_REHEARSAL.md) and [two-approval escrow exchange](evidence/held-currency-order-testnet-20261216.json) verified. Final recording pending. |
-| Source access | Public code OR private access for judges | Private repo created; judge access pending organizer identities |
-| Summary, team, technical explanation | Truthful submission answers | Prepare against actual implementation |
-| Audience, research, validation, acquisition, viability | Real observations with hypotheses identified | Repair-shop pilot proposed/unvalidated |
-| Roadmap/go-to-market | Focused next steps/adoption | Include the [Premium after-hours receiving pilot](../PRODUCT.md#proposed-premium-service-for-merchants) for repair shops and currency providers in the final quest. Label the subscription as proposed and the 1 CKB Fit fee as the existing model. |
-| Disclose mocks/incomplete work | Visible sample/testnet labels | Required in previews and payment states |
-| AI assistance permitted; allowance up to $20 optional | Honest attribution/expense evidence if claimed | AI-assisted work reviewed/tested |
+## Position on December 16
 
-Judging includes completeness, UX, Fiber/CKB relevance, technical quality, usability, market viability, documentation, usefulness and future potential. No separate tracks or specified video duration found. The old brief’s 1m40s cut is editorial, not an organizer requirement.
+Checked the announcement, the December 5 registration email, the December 11 final-week update and the published Quest 3 prompts. The organizer accepts a public interface with a video that fully explains and demonstrates the Fiber functionality.
 
-Final deliverables quest opens in the last week. Campaign returned a loading shell during research: exact prompts, limits, upload formats and later changes remain unverified. Recheck before recording/submission and record changes here. Do not claim full compliance while gates remain open.
+| Requirement | Evidence and remaining work |
+| --- | --- |
+| Eligibility and team | The organizer confirmed registration on December 5. A solo entry is eligible. The entrant confirmed original work begun for this event on or after December 4. The submission identifies the sole builder. Credit sources and keep the project focused on the product. |
+| Earlier quest | The entrant reports submitting Quest 2. Its answers were unavailable for comparison. Check the final claims against them. |
+| 1 · Pitch | Three sentences describe the customer, the failed trade and what becomes possible. |
+| 2 · Video | **Pending.** The opening is an illustration. Record a complete journey, identify staged steps and show the effect of Fiber on the users’ screens. Test the final link signed out, including on mobile. |
+| 3 · Interface and instructions | [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange) worked without credentials at phone and desktop widths. The five sample offers can be matched and reviewed. Real participants use separate invitations. |
+| 4 · Working product and next steps | The draft covers implementation, testnet limits, founder testing, distribution, revenue and the next pilot. No external feedback was reported. Only add findings that actually occurred. |
+| Private source review | **Pending.** Only the owner had repository access at review. Ask Lotus for verified judge accounts or the approved private delivery method. Confirm a judge can open the source and guide. A private link alone grants no access. App invitations and source permissions are separate. |
+| AI review | The entrant must personally review the code, README, recording and answers and be able to explain them. Keep any eligible AI tooling claim separate, with expense evidence. The optional allowance is up to US$20. No claim is assumed. |
 
 ## Documentation evidence gate
 
-Use [REVIEW_GUIDE.md](REVIEW_GUIDE.md) to map judging areas to inspectable evidence. [DOCUMENTATION.md](DOCUMENTATION.md) requires documentation alongside code, reproducible instructions, honest capability labels and a final fresh-checkout rehearsal. The author and reviewer prompts live in the project [skill](../.agents/skills/evidence-docs/SKILL.md). This is part of delivery, not a final-day writing task.
+The [review guide](REVIEW_GUIDE.md) maps the nine judging criteria to evidence. [Status](STATUS.md) records the fresh-install rehearsal, browser checks and known limitations. Follow the [documentation workflow](DOCUMENTATION.md) and [evidence review instructions](../.agents/skills/evidence-docs/SKILL.md) for changes.
+
+### Customer and business assumptions
+
+- [IVOLTE](https://www.ivolte.com/swap) describes WhatsApp trade-in valuations for laptops and other devices. [iSwap](https://iswap.ng/) offers phone swaps and repair services. These establish familiar alternatives. They do not tell us how many trades fail, what those failures cost or whether people will adopt I’m In If.
+- Start with three repair shops in Lagos. Ask each to describe the last trade-in it turned down, how often that happens and what it tried instead. With permission, have them invite the missing participant into one real negotiation. Measure invitations, first offers, approvals, completions, support time and repeat trades without incentives. Record failures too.
+- Estimate the opportunity from observed shops × stalled trades per month × the fraction a third offer can rescue. For illustration only, three shops × five stalled trades × 20% would be three saved trades per month. The shop count is a proposed pilot size. The other numbers are assumptions. A broader market estimate needs measured inputs.
+- Track the 1 CKB success fee separately from the currency provider’s fee, which the provider sets up to 5%. Testnet activity earns no real revenue. Compare potential revenue per completed trade with hosting, support, liquidity, routing and AI costs. Measure acquisition spend per repeat shop. Evaluate [premium receiving](../PRODUCT.md#proposed-premium-service-for-merchants) and [translation](../PRODUCT.md#premium-ai-translation) only after testing demand. Neither subscription has paying-customer evidence.
 
 ## Fiber evidence gate
 
-Use local/team-hosted funded testnet nodes; no shared public LSP. Verify RPC against the version actually run. Local nodes run verified v0.11.0-rc1; that installation alone is not payment evidence. Capture sanitized version, network, amount, asset, recipient, approved Fit/leg, hash, sender Success and receiver Paid. Never publish keys, preimages, RPC secrets or authorization headers.
+Use the project’s own nodes. The organizers supply no shared LSP. The announced rc2 release, hosted LSP tools and SUSD faucet are options. The [recorded tests](STATUS.md) use the tested configuration, including Fiber v0.11.0-rc1 and official test cWBTC. Do not claim an upgrade or stablecoin payment without evidence.
 
-Persist invoice/attempt identity before sending; recover before retries. Prove duplicate, timeout, failure and restart behavior. One leg cannot prove all legs, atomic exchange, mainnet value or pickup. Explicitly label any story-dollar/test-CKB demonstration conversion.
+| Evidence | What it supports |
+| --- | --- |
+| [Native testnet receipts](evidence/FIBER_REHEARSAL.md) and [cWBTC receipts](evidence/CWBTC_REHEARSAL.md) | Earlier operator-funded rehearsals. Their historical 10 CKB fee and wallet arrangement differ from today’s checkout. |
+| [Funded order](evidence/held-currency-order-testnet-20261216.json) | A fixed-price currency order with four payment hashes. The escrow service earned 1 CKB after both payouts. This proves that order only. |
+| [Room checkout](../src/payments/personal.ts) and [failure tests](../tests/personal-checkout.test.ts) | Check the original invoice and attempt before retrying. Distinguish reserved, paid, canceled and expired states. A payment receipt cannot establish physical delivery. |
+
+For the recorded journey retain the network, approved amounts and assets, agreement identifier and matching receipt hashes. Verify each leg independently. Do not expose preimages, session details or RPC secrets. Mark every simulated step. A standalone exchange receipt cannot prove a three-person Fit.
 
 ## Final review
 
-In the business-model answer, include [viewer translation](../PRODUCT.md#premium-ai-translation). The demo grants testnet access to read IFs in another language. Premium access can be restricted per account. Merchants paying for that access is the revenue hypothesis.
-
-- Fresh checkout reproduces a user-created Fit and payment without fabricated evidence.
-- Hosted UI and private source access tested with intended audience.
-- Video shows actual Fiber functionality and labels local/testnet/sample/incomplete behavior.
-- Research is sourced or marked hypothetical; no synthetic validation.
-- Summary, team, README, architecture, roadmap and quest agree with shipped behavior.
+- [ ] Confirm the organizer’s private review method and successful source access.
+- [ ] Watch the full recording. Verify the same trade from initial need to completion, label simulations and compare its receipts with the original payment records.
+- [ ] Open the hosted interface and final video signed out. Replace the video placeholder. Include no direct media uploads.
+- [ ] Review the AI-assisted material personally. Check the README, Quest 2, pitch, limitations and roadmap for consistency.
+- [ ] Submit the four fields through CKBoost. Check the submission status and save the confirmation privately.

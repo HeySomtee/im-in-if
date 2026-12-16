@@ -74,7 +74,7 @@ In this test, **Phone pays 2 CKB** and **Desktop sends 0.000001 cWBTC**. Use the
 - Choose **Room Fit** if the exchange fills a missing part of a room proposal.
 - Reserve the terms, select the room opening and have each participant approve the Fit.
 - Open its payments. After the trade, choose **Review completion** for handover.
-- Find past room currency exchanges under **Currencies → Currency Fits**. Each keeps its approved amounts. [Archived swap and receipt checks](E2E_DETAILS.md)
+- Find past room currency exchanges under **Currencies → Fits**. Each keeps its approved amounts. [Archived swap and receipt checks](E2E_DETAILS.md)
 
 ### Awaiting peer acceptance
 

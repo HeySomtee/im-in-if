@@ -8,7 +8,7 @@ Nervos Community Catalyst organizes the event. The December 16 review confirmed 
 | --- | --- | --- |
 | New user-facing product, no repurposed project | Truthful provenance | Owner confirmed kit started for event on/after Dec 4; references supply patterns only |
 | Individual/team CKBoost registration and submission | Registration and final quest | Not yet verified |
-| Functional demo and hosted UI | Reachable interface, reproducible run | Owner approved Render Standard + 2 GB on Dec 10; [prepared deployment](HOSTING.md), public origin and judge access remain a verification gate |
+| Functional demo and hosted UI | Reachable interface, reproducible run | The [public app](https://im-in-if-8lka.onrender.com) passed guest checks and two invited accounts exercised the order flow on December 16. Judges need individual invitations for participant actions. [Test record](STATUS.md) |
 | Fiber relevance and video demonstrating functionality | Approved real testnet leg and verifiable persisted receipt | [Native payout](evidence/FIBER_REHEARSAL.md), [provider cWBTC payout](evidence/CWBTC_REHEARSAL.md) and [two-approval escrow exchange](evidence/held-currency-order-testnet-20261216.json) verified. Final recording pending. |
 | Source access | Public code OR private access for judges | Private repo created; judge access pending organizer identities |
 | Summary, team, technical explanation | Truthful submission answers | Prepare against actual implementation |

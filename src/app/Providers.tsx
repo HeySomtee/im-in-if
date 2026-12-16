@@ -236,14 +236,14 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
                       </div>
                       <div className="provider-result-foot">
                         <span>
+                          Currencies available ·{" "}
                           {
                             provider.outputs.filter(
                               (o) => BigInt(o.available) > 0n,
                             ).length
-                          }{" "}
-                          outputs with available capacity
+                          }
                         </span>
-                        <span>View branches →</span>
+                        <span>View exchange terms →</span>
                       </div>
                     </a>
                   </li>

@@ -22,7 +22,7 @@ For a ticket sold for CKB, [start at the paid ticket](#4-complete-a-paid-ticket-
 - [ ] Give **1** `pen`. Ask for **3** `notebook`. Tap the suggested room names.
 - [ ] Check **Matched to**. Select **Review offer → Publish offer**.
 - [ ] **Both** — Choose **My trades → Review Fit → Approve exact transfers**.
-- [ ] Exchange the items. Select **Confirm handover → Confirm my exchange is complete** on both devices.
+- [ ] Exchange the items. Under **Item handover**, each person selects **Confirm my exchange is complete**.
 
 **Done** — **My trades → History → Open trade** shows **Exchange complete**.
 
@@ -61,13 +61,17 @@ The [payment walkthrough](PAYMENT_E2E.md#4-both--check-what-arrived) lists each 
 
 For a standalone exchange choose **Currency exchange → Fixed amount** for an agreed payout, or **Market price** for a net minimum. **Watch price** follows a price without authorizing a payment. A saved quote marked **Released** shows its original estimate. To inspect a previously completed currency Fit, use **Currencies → Currency Fits**.
 
-### Approve the Fit
+### Finish the exchange
 
-Choose **Complete a room Fit** only when the currency conversion supplies something missing from a room proposal. Reserve the eligible terms, select the opening for that room, and have the participants approve the resulting Fit. Continue to its payments and handover. Existing currency Fits and their payment receipts remain available under **Currencies → Currency Fits**.
+- Wait for **Exchange complete**. Fiber must verify both payouts.
+- Open **Order details and receipts**. Check the amount and currency on each **Paid** row.
 
-### Pay and finish
+### Optional · use an exchange in a room trade
 
-A direct currency order completes when Fiber verifies both payouts. Open **Order details and receipts**. Older currency Fits use **Review completion** for handover and keep the fee and payment amounts originally approved. [Archived swap and receipt checks](E2E_DETAILS.md)
+- Choose **Complete a room Fit** if the exchange fills a missing part of a room proposal.
+- Reserve the terms, select the room opening and have each participant approve the Fit.
+- Open its payments. After the trade, choose **Review completion** for handover.
+- Find past room currency exchanges under **Currencies → Currency Fits**. Each keeps its approved amounts. [Archived swap and receipt checks](E2E_DETAILS.md)
 
 ### Awaiting peer acceptance
 

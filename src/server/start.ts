@@ -60,7 +60,7 @@ if (transport.hosted && process.env.IF_MANAGED_FIBER === "1" && process.env.FIBE
 const currencyFits = new ProviderSettlements(store,providers,fiber,negotiation);
 const orderPeer = publicPeer ? peerWallet : undefined;
 const orderAssets = orderPeer ? fiber.assets.filter(asset => asset.network === "CKB testnet") : [];
-const heldOrders = new HeldCurrencyOrders(store, providers, orderAssets, orderPeer ? hostedOrderRail(orderPeer) : null);
+const heldOrders = new HeldCurrencyOrders(store, providers, orderAssets, orderPeer ? hostedOrderRail(orderPeer, fiberConfig?.wallets) : null);
 const capacity = makeCapacityService(store, fiber, orderPeer, (actor, id) => heldOrders.requirements(actor, id));
 const stopCapacity = startCapacityOperator(capacity, orderPeer);
 

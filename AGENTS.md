@@ -38,6 +38,7 @@ Documentation is part of completion. Read [docs/DOCUMENTATION.md](docs/DOCUMENTA
 - Keep keys, cookies, RPC secrets, preimages, databases and node stores out of Git, logs and client bundles. Payments use server-side adapters.
 - Posting IFs is free. Fiber payments and the agreed-Fit success fee are core product behavior; read docs/FIBER_PRODUCT_CONTRACT.md before payment work. The owner confirmed 1 CKB per new successful Fit with a CKB payout, paid by the primary CKB recipient from gross; matcher minima apply to net. No fee on discovery, posting, unsettled Fits or non-CKB trades. New checkouts reserve the fee from the contributor’s approved gross, pay the recipient net directly, and collect the held fee after completion. Use participant funds for each personal payout and label archived operator-funded receipts.
 - A receipt proves its bound leg only. Never imply atomic settlement or physical fulfillment from one payment. Label simulated previews, testnet scaling and unverified payment states.
+- Standalone currency orders use hosted testnet escrow. Bind both approvals to the exact assets, amounts and wallets. For market orders, recheck two fresh prices and the customer’s after-fee minimum when the provider accepts. Verify both payouts before recognizing the fee. Try usable routes before offering a separately priced channel setup. Preserve each funding limit and the original receipt on retries.
 
 ## Approved design and AI library
 

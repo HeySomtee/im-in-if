@@ -500,33 +500,34 @@ export class Providers {
       return null;
     }
   }
-  quotes(actor: string, provider?: string, offset = 0) {
+  quotes(actor: string, provider?: string, offset = 0, role?: string) {
     this.expire();
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000)
       throw new InputError("Invalid quote page.");
-    const where =
-      "(q.actor=? OR (p.actor=? AND COALESCE(json_extract(q.record,'$.watchOnly'),0)=0))" + (provider ? " AND q.provider=?" : "");
-    const args = [actor, actor, ...(provider ? [provider] : [])];
-    const total = Number(
-      this.store.db
-        .prepare(
-          "SELECT count(*) n FROM provider_quotes q JOIN provider_ifs p ON p.id=q.provider WHERE " +
-            where,
-        )
-        .get(...args)!.n,
-    );
-    const rows = this.store.db
-      .prepare(
-        "SELECT q.id FROM provider_quotes q JOIN provider_ifs p ON p.id=q.provider WHERE " +
-          where +
-          " ORDER BY CASE q.state WHEN 'held' THEN 0 ELSE 1 END,q.rowid DESC LIMIT 20 OFFSET ?",
-      )
-      .all(...args, offset);
+    if (role !== undefined && role !== "incoming" && role !== "outgoing")
+      throw new InputError("Choose incoming or outgoing requests.");
+    // Count both sides of this account before paging. Watches are private to their creator.
+    const scope = "(q.actor=? OR (p.actor=? AND COALESCE(json_extract(q.record,'$.watchOnly'),0)=0))";
+    const source = " FROM provider_quotes q JOIN provider_ifs p ON p.id=q.provider WHERE " + scope;
+    const counts = this.store.db.prepare(
+      "SELECT count(*) AS total, count(CASE WHEN q.actor=? THEN 1 END) AS outgoing" + source,
+    ).get(actor, actor, actor)!;
+    const outgoing = Number(counts.outgoing);
+    const incoming = Number(counts.total) - outgoing;
+    const query = source + (provider ? " AND q.provider=?" : "") +
+      (role === "incoming" ? " AND p.actor=?" : role === "outgoing" ? " AND q.actor=?" : "");
+    const args = [actor, actor, ...(provider ? [provider] : []), ...(role ? [actor] : [])];
+    const total = provider
+      ? Number(this.store.db.prepare("SELECT count(*) n" + query).get(...args)!.n)
+      : role === "incoming" ? incoming : role === "outgoing" ? outgoing : Number(counts.total);
+    const rows = this.store.db.prepare(
+      "SELECT q.id" + query +
+        " ORDER BY CASE q.state WHEN 'held' THEN 0 ELSE 1 END,q.rowid DESC LIMIT 20 OFFSET ?",
+    ).all(...args, offset);
     return {
       items: rows.map((row) => this.quote(actor, String(row.id))),
-      total,
-      offset,
-      limit: 20,
+      counts: { incoming, outgoing },
+      total, offset, limit: 20,
     };
   }
   async estimate(actor: string, input: Input) {

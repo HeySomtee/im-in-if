@@ -335,3 +335,23 @@ test("cWBTC reservations protect the shared fourth-asset pool from shrink or rem
   }
   assert.equal(f.service.get("buyer", provider.id).outputs[0].reserved,"100000000");
 });
+
+test("request folders count both roles before pagination and never disclose watches", async (t) => {
+  const f = setup();
+  t.after(() => f.store.db.close());
+  const second = f.service.save("second", { ...f.payload, requestId: randomUUID() });
+  for (let i = 0; i < 22; i++) await f.service.estimate("second", f.request());
+  await f.service.estimate("provider", { ...f.request(), id: second.id });
+  await f.service.estimate("second", { ...f.request(), pricing: "market", watchOnly: true });
+  const page = f.service.quotes("provider", undefined, 20, "incoming");
+  assert.deepEqual(page.counts, { incoming: 22, outgoing: 1 });
+  assert.equal(page.total, 22);
+  assert.equal(page.items.length, 2);
+  assert.ok(page.items.every(item => item.providerOwn && !item.watchOnly));
+  const sent = f.service.quotes("provider", undefined, 0, "outgoing");
+  assert.equal(sent.items.length, 1);
+  assert.equal(sent.items[0].own, true);
+  assert.equal(f.service.quotes("provider", second.id, 0, "incoming").total, 0);
+  assert.deepEqual(f.service.quotes("outsider").counts, { incoming: 0, outgoing: 0 });
+  assert.throws(() => f.service.quotes("second", undefined, 0, "invalid"), InputError);
+});

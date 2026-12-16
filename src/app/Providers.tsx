@@ -22,8 +22,8 @@ import {
   useRemote,
   writeDraft,
 } from "./navigation";
-import { exchangeInput, exchangePreview } from "./exchange-preview";
-import { CurrencyNavigation } from "./CurrencyNavigation";
+import { exchangeInput, exchangePreview, exchangeFee, exchangeTotal } from "./exchange-preview";
+import { CurrencyNavigation, CurrencyMark, assetSymbol as symbol } from "./CurrencyNavigation";
 import { currencyFitUrl } from "./CurrencyFits";
 import type { OrderStatus } from "../market/held-order-types";
 import "./providers.css";
@@ -95,26 +95,24 @@ function useProviderAction(key: string) {
   }
   return { pending, error, send, failedAction, clearError: () => setError("") };
 }
-function PlanningNote() {
-  return (
-    <p className="provider-boundary">
-      Planning terms · capacity is declared by the provider, not verified funds.
-      Settlement requires configured exact assets and available Fiber routes.
-    </p>
-  );
+function AssetList({ values }: { values: PriceAsset[] }) {
+  return <span className="desk-assets">{values.map(asset => (
+    <span key={asset}><CurrencyMark asset={asset} />{symbol(asset)}</span>
+  ))}</span>;
 }
+
 function Inventory({ provider }: { provider: Provider }) {
   return (
     <section className="provider-inventory" aria-label="Shared output capacity">
       <div className="assist-section-title">
-        <h2>One shared pool.</h2>
+        <h2>Available to send</h2>
         <span>Declared capacity</span>
       </div>
       <ul>
         {provider.outputs.map((output) => (
           <li key={output.asset}>
             <div>
-              <strong>{output.asset}</strong>
+              <strong><CurrencyMark asset={output.asset} />{symbol(output.asset)}</strong>
               <span>{money(output.available, output.asset)} available</span>
             </div>
             <dl>
@@ -123,7 +121,7 @@ function Inventory({ provider }: { provider: Provider }) {
                 <dd>{money(output.capacity, output.asset)}</dd>
               </div>
               <div>
-                <dt>Reserved across all branches</dt>
+                <dt>Reserved</dt>
                 <dd>{money(output.reserved, output.asset)}</dd>
               </div>
             </dl>
@@ -131,9 +129,7 @@ function Inventory({ provider }: { provider: Provider }) {
         ))}
       </ul>
       <p>
-        Every accepted input currency draws from these same output pools.
-        A reservation holds its amount for 30 minutes. Approved Fits keep
-        capacity held until payouts are verified.
+        Reservations share this balance for 30 minutes. Approved Fits hold their amount until the payouts are verified.
       </p>
     </section>
   );
@@ -152,23 +148,16 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
   );
   return (
     <AppShell market>
-      <main className="app-page provider-directory">
+      <main className="app-page currency-page provider-directory">
         <div className="app-heading">
-          <div>
-            <h1>Find a currency provider</h1>
-            <p>
-              Choose someone who accepts the currency you have and offers the one you want.
-            </p>
-          </div>
-          <a className="ui-action ui-primary" href="#providers/mine">
-            Your provider IF
-          </a>
+          <h1>Currencies</h1>
+          <a className="desk-link" href="#providers/mine">Your provider IF</a>
         </div>
         <CurrencyNavigation section="providers" />
-        <PlanningNote />
+        <div className="desk-filters">
         <SearchBox
           label="Search providers"
-          placeholder="Name or notes…"
+          placeholder="Search providers"
           value={q}
           onSearch={(q) => updateQuery({ q, offset: 0 })}
         />
@@ -177,11 +166,11 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
             Pay in
             <select
               value={from}
-              onChange={(e) => updateQuery({ from: e.target.value, offset: 0 })}
+              onChange={(e) => updateQuery({ from: e.target.value, to: e.target.value === to ? "" : to, offset: 0 })}
             >
               <option value="">Any currency</option>
               {assets.map((a) => (
-                <option key={a}>{a}</option>
+                <option key={a} value={a}>{symbol(a)}</option>
               ))}
             </select>
           </label>
@@ -189,14 +178,15 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
             Receive in
             <select
               value={to}
-              onChange={(e) => updateQuery({ to: e.target.value, offset: 0 })}
+              onChange={(e) => updateQuery({ to: e.target.value, from: e.target.value === from ? "" : from, offset: 0 })}
             >
               <option value="">Any currency</option>
               {assets.map((a) => (
-                <option key={a}>{a}</option>
+                <option key={a} value={a}>{symbol(a)}</option>
               ))}
             </select>
           </label>
+        </div>
         </div>
         {remote.error && (
           <ErrorNotice message={remote.error} retry={remote.refresh} />
@@ -210,41 +200,29 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
           <>
             {remote.data.items.length ? (
               <ul className="provider-results">
-                {remote.data.items.map((provider) => (
+                {remote.data.items.map(provider => (
                   <li key={provider.id}>
-                    <a href={providerUrl(provider.id)}>
-                      <div className="provider-result-title">
+                    <a href={providerUrl(provider.id) + (!provider.own && (from || to)
+                      ? "?" + new URLSearchParams({from, to}) : "")}>
+                      <div className="desk-provider">
                         <h2>{provider.name}</h2>
-                        <span>
-                          {provider.own ? "Your IF · " : ""}
-                          {provider.feeBps / 100}% provider fee
-                        </span>
+                        <span>{provider.own ? "Your listing · " : ""}{provider.feeBps / 100}% fee</span>
+                      </div>
+                      <div className="desk-route">
+                        <div><small>{provider.own ? "You accept" : "You pay"}</small>
+                          <AssetList values={provider.inputs} /></div>
+                        <div><small>{provider.own ? "You send" : "You receive"}</small>
+                          <AssetList values={provider.outputs.map(o => o.asset)} /></div>
+                      </div>
+                      <div className="desk-open">
+                        {provider.own ? "Manage listing" : "View exchange terms"}
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                          <path d="M2 8h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                        </svg>
                       </div>
                       {provider.note && <p>{provider.note}</p>}
-                      <div className="provider-branches">
-                        <span>
-                          Receives{" "}
-                          <strong>{provider.inputs.join(" / ")}</strong>
-                        </span>
-                        <span aria-hidden="true">→</span>
-                        <span>
-                          Releases{" "}
-                          <strong>
-                            {provider.outputs.map((o) => o.asset).join(" / ")}
-                          </strong>
-                        </span>
-                      </div>
-                      <div className="provider-result-foot">
-                        <span>
-                          Currencies available ·{" "}
-                          {
-                            provider.outputs.filter(
-                              (o) => BigInt(o.available) > 0n,
-                            ).length
-                          }
-                        </span>
-                        <span>View exchange terms →</span>
-                      </div>
+                      {!provider.outputs.some(o => (!to || o.asset === to) && BigInt(o.available) > 0n) &&
+                        <p>Currently fully reserved</p>}
                     </a>
                   </li>
                 ))}
@@ -254,12 +232,12 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
                 <h2>
                   {q || from || to
                     ? "No providers match these conditions."
-                    : "Your IF could be the missing currency."}
+                    : "No providers yet"}
                 </h2>
                 <p>
                   {q || from || to
                     ? "Try another currency or provider name."
-                    : "Publish the currencies you would accept and the capacity you could release. Each quote uses the same shared pool."}
+                    : "Create a listing to show which currencies you accept and how much you can send."}
                 </p>
                 {q || from || to ? (
                   <Action
@@ -283,6 +261,7 @@ export function ProviderDirectory({ params }: { params: URLSearchParams }) {
             />
           </>
         )}
+        <p className="provider-boundary">Providers declare their available amounts. Payments depend on funded Fiber routes.</p>
         <PageFooter />
       </main>
     </AppShell>
@@ -424,11 +403,11 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
                 maxLength={80}
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="Name your currency desk"
+                placeholder="Name your exchange"
               />
             </label>
             <fieldset className="provider-checks">
-              <legend>I would accept</legend>
+              <legend>I accept</legend>
               <div>
                 {assets.map((asset) => (
                   <label key={asset}>
@@ -444,55 +423,31 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
                         })
                       }
                     />
-                    <span>{asset}</span>
+                    <CurrencyMark asset={asset} /><span>{symbol(asset)}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
-            <fieldset className="provider-output-fields">
-              <legend>I could release · shared capacity</legend>
-              {draft.outputs.map((output, index) => (
-                <div key={output.asset}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={output.enabled}
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          outputs: draft.outputs.map((o, i) =>
-                            i === index
-                              ? { ...o, enabled: e.target.checked }
-                              : o,
-                          ),
-                        })
-                      }
-                    />
-                    <span>{output.asset}</span>
+            <fieldset className="provider-output-fields provider-checks">
+              <legend>I can send</legend>
+              <div>
+                {draft.outputs.map((output, index) => (
+                  <label key={output.asset}>
+                    <input type="checkbox" checked={output.enabled}
+                      onChange={e => setDraft({ ...draft, outputs: draft.outputs.map((o, i) =>
+                        i === index ? { ...o, enabled: e.target.checked } : o) })} />
+                    <CurrencyMark asset={output.asset} /><span>{symbol(output.asset)}</span>
                   </label>
-                  <label className="provider-capacity">
-                    <span className="sr-only">{output.asset} capacity</span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      maxLength={24}
-                      disabled={!output.enabled}
-                      required={output.enabled}
-                      value={output.capacity}
-                      placeholder="Amount available"
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          outputs: draft.outputs.map((o, i) =>
-                            i === index
-                              ? { ...o, capacity: e.target.value }
-                              : o,
-                          ),
-                        })
-                      }
-                    />
-                  </label>
-                </div>
+                ))}
+              </div>
+              {draft.outputs.map((output, index) => output.enabled && (
+                <label key={output.asset} className="provider-capacity">
+                  <span>{symbol(output.asset)} available</span>
+                  <input type="text" inputMode="decimal" maxLength={24} required
+                    value={output.capacity} placeholder="0.00"
+                    onChange={e => setDraft({ ...draft, outputs: draft.outputs.map((o, i) =>
+                      i === index ? { ...o, capacity: e.target.value } : o) })} />
+                </label>
               ))}
             </fieldset>
             <label>
@@ -522,10 +477,6 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
                 />
               </label>
             </details>
-            <p className="provider-boundary">
-              Market quotes use two price sources. Customers can also propose an exact amount for you to accept. Your fee is capped at 5%.
-              Capacity is declared, not deposited. Testnet cWBTC uses a BTC reference; the test token has no monetary value.
-            </p>
             <div className="app-form-actions">
               <Action primary type="submit">
                 Review provider IF
@@ -534,6 +485,9 @@ function ProviderEditor({ provider }: { provider: Provider | null }) {
                 Cancel
               </a>
             </div>
+            <p className="provider-boundary">
+              Listing moves no funds. Testnet cWBTC has no monetary value.
+            </p>
           </>
         )}
         {(error || action.error) && (
@@ -555,10 +509,9 @@ export function MyProvider() {
           <div>
             <h1>
               {remote.data?.provider
-                ? "Your provider IF."
-                : "Create a provider IF."}
+                ? "Your provider IF"
+                : "Create a provider IF"}
             </h1>
-            <p>Choose which currencies you will accept and how much of each currency you can pay out.</p>
           </div>
         </div>
         {remote.error && (
@@ -578,7 +531,7 @@ export function MyProvider() {
     </AppShell>
   );
 }
-const symbol = (asset: PriceAsset) => asset === "CWBTC" ? "cWBTC" : asset;
+
 function AmountField({ id, title, currencyLabel, asset, options, value, required, onChange, onAsset, estimate }: {
   estimate?: string;
   id: string; title: string; currencyLabel: string; asset: PriceAsset; options: PriceAsset[];
@@ -594,7 +547,7 @@ function AmountField({ id, title, currencyLabel, asset, options, value, required
           aria-label={title + " · " + symbol(asset)} value={value} onChange={e => onChange(e.target.value)}
           aria-describedby={id === "exchange-receive" ? "quote-pricing-note" : undefined} />
         <div className="exchange-unit">
-          <i aria-hidden="true" data-asset={asset} />
+          <CurrencyMark asset={asset} />
           {options.length === 1 ? <span>{symbol(asset)}</span> :
             <select aria-label={currencyLabel} value={asset} onChange={e => onAsset(e.target.value as PriceAsset)}>
               {options.map(a => <option key={a} value={a}>{symbol(a)}</option>)}
@@ -609,11 +562,17 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
   const viable = provider.inputs.filter((asset) =>
     provider.outputs.some((o) => o.asset !== asset),
   );
-  const key = `im-in-if.provider-request-total.${provider.id}.${provider.version}`;
+  // A previous draft used a fee-inclusive input. Never reinterpret it as a larger order.
+  const filter = new URLSearchParams(location.hash.split("?")[1]);
+  const chosenFrom = viable.find(a => a === filter.get("from")) ??
+    viable.find(a => a !== filter.get("to")) ?? viable[0];
+  const chosenTo = provider.outputs.find(o => o.asset !== chosenFrom && o.asset === filter.get("to"))?.asset ??
+    provider.outputs.find(o => o.asset !== chosenFrom)!.asset;
+  const key = ["im-in-if.provider-request-net", provider.id, provider.version, chosenFrom, chosenTo].join(".");
   const [draft, setDraft] = useState(() =>
     readDraft(key, () => ({
-      from: viable[0],
-      to: provider.outputs.find((o) => o.asset !== viable[0])!.asset,
+      from: chosenFrom,
+      to: chosenTo,
       amount: "",
       minimum: "",
       pricing: "market" as Pricing,
@@ -632,6 +591,8 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
   const prices = useRemote<PriceSnapshot>(exact ? null : "market", 15000);
   const output = provider.outputs.find(item => item.asset === draft.to)!;
   const estimate = exchangePreview(draft, provider.feeBps, exact, prices.error ? undefined : prices.data ?? undefined);
+  let total: string | undefined;
+  try { total = exchangeTotal(draft.amount, draft.from); } catch { /* Partial input is validated at submission. */ }
   const overCapacity = estimate.required !== undefined && estimate.required > BigInt(output.available);
   useEffect(() => writeDraft(key, draft), [key, draft]);
   return (
@@ -693,7 +654,7 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
               </div>
             </fieldset>}
             <div className="exchange-amounts">
-              <AmountField id="exchange-pay" title="Total you pay" currencyLabel="Pay with" asset={draft.from} options={viable}
+              <AmountField id="exchange-pay" title="Amount to exchange" currencyLabel="Pay with" asset={draft.from} options={viable}
                 value={draft.amount} required onChange={amount => setDraft({...draft, amount})}
                 onAsset={from => setDraft({...draft, from, amount: "", minimum: "", fixedOutput: "",
                   to: draft.to === from ? provider.outputs.find(o => o.asset !== from)!.asset : draft.to})} />
@@ -728,8 +689,9 @@ function ProviderRequestForm({ provider, settlementAssets }: { provider: Provide
             </div>
             <dl>
               <div><dt>Provider fee</dt><dd>{provider.feeBps / 100}%</dd></div>
-              <div><dt>Success fee</dt><dd>{draft.from === "CKB" ? "1 CKB included" : draft.to === "CKB" ? "1 CKB from payout" : "None"}</dd></div>
-              <div><dt>Listed availability</dt><dd>{money(output.available, draft.to)}</dd></div>
+              <div><dt>Success fee</dt><dd>{exchangeFee(draft.from, draft.to)}</dd></div>
+              <div><dt>Available</dt><dd>{money(output.available, draft.to)}</dd></div>
+              <div className="exchange-total" aria-live="polite"><dt>{watch ? "Estimated total" : "Total you pay"}</dt><dd>{total ?? "—"} {symbol(draft.from)}</dd></div>
             </dl>
             {(error || action.error) && <ErrorNotice message={error || action.error} />}
             <Action primary type="submit">
@@ -781,11 +743,10 @@ export function ProviderDetail({ id }: { id: string }) {
             {provider.own ? (
               <section className="provider-detail-main">
                 <div className="provider-flow">
-                  <div><span>I receive</span><strong>{provider.inputs.map(symbol).join(" / ")}</strong></div>
-                  <span aria-hidden="true">→</span>
-                  <div><span>I send</span><strong>{provider.outputs.map(o => symbol(o.asset)).join(" / ")}</strong></div>
+                  <div><small>I accept</small><AssetList values={provider.inputs} /></div>
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+                  <div><small>I send</small><AssetList values={provider.outputs.map(o => o.asset)} /></div>
                 </div>
-                <Inventory provider={provider} />
                 <div className="provider-owner-actions">
                   <a className="ui-action ui-primary" href="#providers/mine">
                     Edit your terms
@@ -812,7 +773,7 @@ export function ProviderDetail({ id }: { id: string }) {
                     className="app-back"
                     href={`#providers/requests?provider=${encodeURIComponent(id)}`}
                   >
-                    Review requests
+                    Incoming orders
                   </a>
                   {action.error && <ErrorNotice message={action.error} />}
                   <p className="provider-boundary">
@@ -820,12 +781,13 @@ export function ProviderDetail({ id }: { id: string }) {
                     their exact terms until released or expired.
                   </p>
                 </div>
+                <Inventory provider={provider} />
                 <TestAssetNotice symbols={[...provider.inputs,...provider.outputs.map(o=>o.asset)]} marketReference={false} />
               </section>
             ) : remote.error ? (
               <p>Refresh to verify these terms before requesting a quote.</p>
             ) : (
-              <ProviderRequestForm key={provider.version} provider={provider} settlementAssets={provider.settlementAssets ?? []} />
+              <ProviderRequestForm key={provider.id + ":" + provider.version + ":" + location.hash} provider={provider} settlementAssets={provider.settlementAssets ?? []} />
             )}
           </>
         )}
@@ -971,7 +933,7 @@ export function ProviderQuoteReview({ id }: { id: string }) {
   return (
     <AppShell market>
       <main className="app-page provider-quote-page">
-        <a className="app-back" href="#providers/requests">Back to currency requests</a>
+        <a className="app-back" href={quote?.providerOwn ? "#providers/requests?role=incoming" : "#providers/requests"}>Back to currency requests</a>
         {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}
         {!quote && !remote.error && <p role="status">Loading your quote…</p>}
         {quote?.execution && <section className="app-empty order-entry" aria-label="Currency order">
@@ -1050,82 +1012,98 @@ export function ProviderQuoteReview({ id }: { id: string }) {
   );
 }
 function QuoteHistoryRow({ quote }: { quote: ListedQuote }) {
-  const amounts = customerAmounts(quote);
-  const { from, to } = quote.conversion;
-  const closed = quote.state === "cancelled" || quote.state === "expired";
-  const liveMarket = quote.state === "quoted" && quote.pricing === "market";
-  const unknownOutput = quote.pricing === "market" && quote.conversion.grossOutput === "0";
-  const symbol = to === "CWBTC" ? "cWBTC" : to;
-  const receive = liveMarket || unknownOutput ? symbol : money(amounts.receive, to);
-  const status = quote.execution ? orderLabel(quote.orderStatus) : closed ? "No exchange made" : quote.watchOnly ? "Price watch" : quoteStateLabel(quote);
+  const { from, to, input, netOutput } = quote.conversion;
+  const { give, receive } = customerAmounts(quote);
+  const incoming = quote.providerOwn;
+  const market = quote.pricing === "market";
+  const pendingPrice = market && (quote.state === "quoted" || quote.conversion.grossOutput === "0");
+  const done = quote.orderStatus === "complete" || quote.state === "fulfilled";
+  const waitingForYou = incoming && (quote.orderStatus === "awaiting-provider" ||
+    (!quote.execution && quote.state === "quoted" && quote.pricing === "fixed" && !quote.fixedAccepted));
+  const status = waitingForYou ? "Review needed" :
+    quote.execution ? (quote.orderStatus === "draft" && quote.own ? "Ready for review" : orderLabel(quote.orderStatus)) :
+    quote.state === "cancelled" || quote.state === "expired" ? quoteStateLabel(quote) :
+    quote.watchOnly ? "Price watch" : quoteStateLabel(quote);
+  const outgoingAsset = incoming ? to : from;
+  const incomingAsset = incoming ? from : to;
+  const send = incoming ? (pendingPrice ? symbol(to) : money(netOutput, to)) : money(give, from);
+  const get = incoming ? money(input, from) : pendingPrice
+    ? (quote.minimum !== "0" ? "Min. " + money(quote.minimum, to) : symbol(to))
+    : money(receive, to);
   const date = new Date(quote.created).toLocaleString([], {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
   });
   return (
     <li>
-      <a href={quote.execution && quote.orderStatus ? orderUrl(quote.id) : quoteUrl(quote.id)}>
-        <div>
-          <span className="assist-label">{quote.providerOwn ? "Request to your IF" : "Your request"} · {status}</span>
-          <h2>{quote.providerName}</h2>
-          <p>{liveMarket ? "Requested " : (closed || quote.state === "quoted") && "Saved terms · "}
-            {money(amounts.give, from)} → {receive}
-          </p>
-          <time dateTime={quote.created}>{date}</time>
+      <a className="desk-request" href={quote.execution && quote.orderStatus ? orderUrl(quote.id) + (done ? "&receipt=1" : "") : quoteUrl(quote.id)}>
+        <div className="desk-request-title">
+          <h2>{incoming ? (quote.pricing === "fixed" ? "Fixed offer" : "Market request") + " #" + quote.id.slice(0, 6) : quote.providerName}</h2>
+          <span data-state={done ? "done" : waitingForYou ? "review" : undefined}>{status}</span>
         </div>
-        <span>{quote.execution && quote.orderStatus ? "Open order" : liveMarket ? "Open for current price" : "Review"} →</span>
+        <dl className="desk-route">
+          <div><dt>{done ? "You sent" : incoming && pendingPrice ? "At market price" : "You send"}</dt>
+            <dd><CurrencyMark asset={outgoingAsset} />{send}</dd></div>
+          <div><dt>{done ? "You received" : "You receive"}</dt>
+            <dd><CurrencyMark asset={incomingAsset} />{get}</dd></div>
+        </dl>
+        <div className="desk-request-meta">
+          <time dateTime={quote.created}>{date}</time>
+          <span>{incoming ? quote.providerName : (quote.watchOnly ? "Watch" : market ? "Market" : quote.pricing === "fixed" ? "Fixed" : "Quote") + " · #" + quote.id.slice(0, 6)}</span>
+        </div>
+        <span className="desk-open">{quote.execution && quote.orderStatus ? done ? "View receipt" : "Open order" : "Review"}
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M2 8h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </span>
       </a>
     </li>
   );
 }
 
 export function ProviderRequests({ params }: { params: URLSearchParams }) {
-  const query = new URLSearchParams({ offset: params.get("offset") ?? "0" });
+  const incoming = params.get("role") === "incoming" || !!params.get("provider");
+  const query = new URLSearchParams({ offset: params.get("offset") ?? "0", role: incoming ? "incoming" : "outgoing" });
   if (params.get("provider")) query.set("provider", params.get("provider")!);
   const remote = useRemote<ReturnType<ProviderService["quotes"]>>(
-    "providers/quotes?" + query,
-    3000,
+    "providers/quotes?" + query, 3000,
   );
   return (
     <AppShell market>
-      <main className="app-page">
+      <main className="app-page currency-page currency-requests">
         <div className="app-heading">
-          <div>
-            <h1>Currency requests</h1>
-            <p>Open a request to review its terms or continue an exchange.</p>
-          </div>
+          <h1>Currencies</h1>
+          <a className="desk-link" href="#providers/mine">Your provider IF</a>
         </div>
         <CurrencyNavigation section="requests" />
-        {remote.error && (
-          <ErrorNotice message={remote.error} retry={remote.refresh} />
-        )}{" "}
-        {!remote.data && !remote.error && (
-          <p role="status">Loading requests…</p>
-        )}
-        {remote.data && (
-          <>
-            {remote.data.items.length ? (
-              <ul className="provider-request-list">
-                {remote.data.items.map((quote) => <QuoteHistoryRow key={quote.id} quote={quote} />)}
-              </ul>
-            ) : (
-              <div className="app-empty">
-                <h2>No currency requests yet.</h2>
-                <p>
-                  Choose a provider and review its branch terms. A quote is
-                  saved here before you decide whether to reserve.
-                </p>
-                <a className="ui-action ui-primary" href="#providers">
-                  Explore provider IFs
-                </a>
-              </div>
-            )}
-            <Pagination
-              {...remote.data}
-              disabled={remote.loading}
-              change={(offset) => updateQuery({ offset })}
-            />
-          </>
-        )}
+        <nav className="desk-folders" aria-label="Your requests">
+          <a href="#providers/requests" aria-current={!incoming ? "page" : undefined}>
+            My exchanges <span>{remote.data?.counts.outgoing ?? "—"}</span>
+          </a>
+          <a href="#providers/requests?role=incoming" aria-current={incoming ? "page" : undefined}>
+            Incoming orders <span>{remote.data?.counts.incoming ?? "—"}</span>
+          </a>
+        </nav>
+        <p className="desk-explain">{incoming ? "Requests made to your listing." : "Orders, quotes and price watches you created."}</p>
+        {remote.error && <ErrorNotice message={remote.error} retry={remote.refresh} />}
+        {!remote.data && !remote.error && <p role="status">Loading requests…</p>}
+        {remote.data && <>
+          {remote.data.items.length ? (
+            <ul className="provider-request-list">
+              {remote.data.items.map(quote => <QuoteHistoryRow key={quote.id} quote={quote} />)}
+            </ul>
+          ) : remote.data.offset ? <p>No requests on this page.</p> : (
+            <div className="app-empty">
+              <h2>{incoming ? "No incoming orders" : "No exchanges yet"}</h2>
+              <p>{incoming ? "When someone requests an exchange from your listing, you can review it here." :
+                "Find someone who offers the currency you want."}</p>
+              <a className="ui-action ui-primary" href={incoming ? "#providers/mine" : "#providers"}>
+                {incoming ? "Manage your provider IF" : "Find a provider"}
+              </a>
+            </div>
+          )}
+          {(remote.data.offset > 0 || remote.data.total > remote.data.limit) &&
+            <Pagination {...remote.data} disabled={remote.loading} change={offset => updateQuery({ offset })} />}
+        </>}
         <PageFooter />
       </main>
     </AppShell>

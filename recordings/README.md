@@ -26,9 +26,9 @@ Use a desktop buyer with **UTXO Global**, a phone seller with **JoyID**, and a c
 
 Fund the seller’s **JoyID Testnet** address before the take. On the actual phone, start the built-in screen recorder in portrait. Capture **Wallets → JoyID**, then **Wallets → In-app wallet → Add funds**. Select JoyID as **Funding wallet** and choose **Review transfer → Sign in my wallet**. Hold on the confirmed deposit or **View transaction**. If the passkey prompt is hidden by the recorder, cut from transfer review to the confirmed result. Transfer the original phone recording to the edit workstation.
 
-Call this transfer a CKB testnet deposit. At **Open a payment channel**, explain how Fiber works with the peer to commit funds on CKB. Continue into the same paid Fit once both participants have the necessary channel liquidity. Keep the currency exchange in portrait through its treasury receipt.
+Call this transfer a CKB testnet deposit. At **Open a payment channel**, explain how Fiber works with the peer to commit funds on CKB. Continue into the same paid Fit once all three participants have the necessary channel liquidity. Keep the currency exchange in portrait through its treasury receipt.
 
-For the ticket payout, keep the phone’s in-app wallet in front until the receipt appears. Over the real transfer say, “The seller is receiving in their phone wallet, so they keep it open until the payment lands.” Show the buyer’s verified receipt for the same payout. If using an earlier take, identify its agreement and amounts.
+For the ticket payout, keep the phone’s in-app wallet in front until the receipt appears. Over the real transfer say, “The seller is receiving in their phone wallet, so they keep it open until the payment lands.” Show the provider’s verified token payment to the seller and the buyer’s separate CKB payment to the provider. Check each receipt against the same Fit. If using an earlier take, identify its agreement and amounts.
 
 After the verified receipt, use the [closing line and roadmap card](../docs/DEMO_RUNBOOK.md#app-walkthrough-after-the-opening) for Premium merchant receiving. Keep the phone-wallet footage with the live payment and the proposed after-hours service on the end card.
 
@@ -46,12 +46,12 @@ Capture the responsive app at **390 × 844 CSS pixels** or a comparable portrait
 
 ### Put the currency exchange inside the main Fit
 
-The buyer wants a ticket and offers CKB. The seller offers that ticket and wants **0.01 test cWBTC**. Show their two offers together in a shared Opening. Now bring in a third person who wants CKB and can provide cWBTC. All three get what they asked for in one Fit.
+The buyer wants a ticket and offers CKB. The seller offers that ticket and wants test cWBTC. Aim for **0.01 test cWBTC** only if all routes can support it. Otherwise substitute the verified amount throughout the take. Show their two offers together in a shared Opening. Now bring in a third person who wants CKB and can provide cWBTC. All three get what they asked for in one Fit.
 
-1. Prepare a **fixed amount** quote for the seller’s **0.01 test cWBTC**. Use a test price both parties accept and show the actual CKB gross, success fee and provider net. Keep a fixed price labeled as such.
-2. From the reserved quote, choose **Prepare a currency Fit → Or choose one of your Openings**. Select the ticket proposal and choose **Prepare exact Fit**. Check that the same agreement lists all three people and all three transfers.
-3. After channel setup and before paying, capture **Fiber channels → cWBTC → Can send** on the provider and the seller. The provider needs at least **0.01 cWBTC** outgoing and the seller at least **0.01 cWBTC** incoming on a usable route. Arrange the CKB side for the agreed payout and fee. The smaller E2E channel allocation was **0.000001 cWBTC**.
-4. In portrait, hold on **Payment proof verified** for the token leg. Return to the same two channel balances. Show the provider’s **Can send** decreasing and the seller’s increasing by the **actual receipt amount**. Label each wallet. The **On-chain balances** card shows funds held outside Fiber channels. Finish with the CKB payout, physical handover and treasury receipt for this agreement.
+1. From a member account in the ticket Opening, open the provider’s listing. Switch from **Exchange** to **Room Fit**. Choose **Fixed amount**, enter the agreed amounts and choose **Send fixed offer**. The third person opens **Requests → Incoming orders**, opens the request and chooses **Accept fixed offer**. Show the CKB gross, success fee and provider net. Label this as a fixed price.
+2. Back in the requesting account, choose **Reserve for 30 minutes → Prepare a currency Fit**. Under **Or choose one of your Openings**, select the ticket proposal. Check that the destination names the ticket Opening before choosing **Prepare exact Fit**. The default **Direct currency exchange** leaves out the ticket. Check that one agreement includes all three people, the ticket, both currency payouts and the fee.
+3. After channel setup and before paying, capture **Assets → cWBTC → Can send** on the provider and the seller. The provider needs at least **0.01 cWBTC** outgoing and the seller at least **0.01 cWBTC** incoming on a usable route. Arrange the CKB side for the agreed payout and fee. The smaller E2E channel allocation was **0.000001 cWBTC**.
+4. In portrait, hold on **Payment proof verified** for the token leg. Return to the same two channel balances. Show the provider’s **Can send** decreasing and the seller’s increasing by the **actual receipt amount**. Label each wallet. The **On-chain** column under **Assets** shows deposits outside Fiber channels. Finish with the CKB payout, physical handover and treasury receipt for this agreement.
 
 Voiceover over the payment: “The buyer paid in CKB. The seller handed over the ticket and received cWBTC. The provider made both preferences fit. You can see the tokens arrive in the seller’s Fiber channel.”
 
@@ -76,4 +76,4 @@ Use a signed-in rehearsal participant before capture. Label the sequence **Archi
 
 ## Show the two-approval exchange in portrait
 
-After the main room Fit, use a short insert if it fits inside the nine-minute cut. Show **Currency exchange**, the fixed payout or the customer’s **Minimum you receive**, then the customer’s and provider’s approvals. End on the two **Paid** payouts. The **Earned escrow fee** row is an accounting credit. The recording should show the amount that actually arrived in the receiving wallet’s **Can send** balance. [Verified standalone testnet order](../docs/evidence/held-currency-order-testnet-20261216.json)
+After the main room Fit, use a short insert if it fits inside the nine-minute cut. Show **Exchange**, the fixed payout or the customer’s **Minimum you receive**, then the customer’s and provider’s approvals. End on the two **Paid** payouts. The **Earned escrow fee** row is an accounting credit. The recording should show the amount that actually arrived in the receiving wallet’s **Can send** balance. [Verified standalone testnet order](../docs/evidence/held-currency-order-testnet-20261216.json)

@@ -2,9 +2,18 @@
 
 I’m In If connects conditional offers into compatible exchanges. This guide is a route into the implementation and evidence, not a claim that every submission gate is complete. [STATUS](STATUS.md) owns current verification results and blockers; [hackathon requirements](HACKATHON.md) owns submission requirements.
 
-Browse the [hosted testnet app](https://im-in-if-8lka.onrender.com); ask the operator for an individual invitation before posting or approving. [Deployment evidence](evidence/render-release-20261211.json) records existing receipt continuity and public checks without disclosing credentials.
+## Try the hosted example in a minute
 
-For the currency exchange, start with the [four-step desktop and phone walkthrough](PAYMENT_E2E.md). The [funded testnet record](evidence/held-currency-order-testnet-20261216.json) shows two customer/provider deposits, two verified payouts, and the one fee that escrow earned after settlement. The paid run used a fixed price. A separate browser run checked a market order waiting below its customer’s minimum. [Verification details](STATUS.md)
+1. Open [I’m In If](https://im-in-if-8lka.onrender.com) and choose **Try the laptop trade**, or go straight to [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange). No wallet or invitation is needed.
+2. Look for **51 CKB** still needed. If a prior draft is visible, choose **Reset example**.
+3. Choose **Connect final offer** and then **Review example Fit**. The repair shop takes the USB-C dock. Jules can receive 1,200 CKB after the 1 CKB fee from 1,201 CKB total.
+4. Stop at **Practice trade**. The matcher checked the five example offers. Approvals and payments are disabled for them. For a trade you can actually complete, use the [local walkthrough](../README.md#try-a-niche-nobody-seeded). The hosted pilot requires a separate invitation for each real participant.
+
+## Verify the payment claims
+
+For the currency exchange, start with the [four-step desktop and phone walkthrough](PAYMENT_E2E.md). The [funded testnet record](evidence/held-currency-order-testnet-20261216.json) shows two customer/provider deposits, two verified payouts, and the one fee that escrow earned after settlement. The paid run used a fixed price. The recorded exchange used an authenticated local server and three project-operated Fiber nodes on public CKB testnet. Trace the 2 CKB deposit and the 0.00000001 test cWBTC deposit to two payouts. The provider received 1 CKB and the customer received the tokens. Escrow earned the remaining 1 CKB after verifying both payouts. The fee is a ledger entry. The four hashes cover two deposits and two payouts.
+
+Room Fits use a different flow. A CKB payer reserves the fee with a Fiber hold invoice, pays the approved net amount and waits for all confirmations before collection. A separate browser run checked a market order waiting below its customer’s minimum. The fixed-order evidence does not verify a market fill, a three-person room payment or an installed mobile wallet. [Verification details](STATUS.md)
 
 ## Reproduce the local foundation
 
@@ -27,7 +36,7 @@ The judging areas below paraphrase the [official rubric](https://talk.nervos.org
 | --- | --- | --- |
 | Completeness | [Local journey](../README.md), [store checks](../tests/store.test.ts), [personal flow](design/studies/personal-exchange.md) | Shared Openings, Counteroffers and verified AI assistance are persistent. Reference prices and provider capacity reservations are live/persistent; exact-asset settlement has deterministic failure tests and actual [testnet cWBTC provider receipts](evidence/CWBTC_REHEARSAL.md). Genuine stablecoin routes remain unverified. |
 | Journey quality | [Design contracts](../DESIGN.md), [navigation study](design/studies/searchable-exchanges.md) | Historical screen evidence must be refreshed when affected UI changes. |
-| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [personal checkout](../src/payments/personal.ts), [owner walkthrough](E2E_GUIDE.md#4-complete-a-paid-ticket-trade) | The [CKB](evidence/FIBER_REHEARSAL.md) and [cWBTC](evidence/CWBTC_REHEARSAL.md) receipts document the earlier operator-funded testnet rehearsals. Follow the owner walkthrough for a fresh customer-funded payout and held fee. |
+| Fiber/CKB relevance | [Payment contract](FIBER_PRODUCT_CONTRACT.md), [personal checkout](../src/payments/personal.ts), [owner walkthrough](E2E_GUIDE.md#4-complete-a-paid-ticket-trade) | The [CKB](evidence/FIBER_REHEARSAL.md) and [cWBTC](evidence/CWBTC_REHEARSAL.md) receipts document the earlier operator-funded testnet rehearsals. The owner walkthrough requires separate funded participants. A new run needs its own proof. |
 | Technical soundness | [Matcher](../src/matching/search.ts), [personal checkout, proof and fee recovery tests](../tests/personal-checkout.test.ts) | Bounded search can omit Fits; sequential transfers are not an atomic swap. |
 | Ease of use | [Personal journey](design/studies/personal-exchange.md), [input audit](design/studies/landing-presence.md) | Automated accessibility results do not replace task-based user observation. |
 | Market viability | [Proposed Premium service for merchants](../PRODUCT.md#proposed-premium-service-for-merchants), [submission requirements](HACKATHON.md) | Test whether shops would subscribe for after-hours receiving. Pricing and demand still need a merchant pilot. |
@@ -57,6 +66,6 @@ Try [assisted drafting and negotiation](AI_MARKET.md), then inspect [model orche
 
 ## Submission rehearsal
 
-At the release revision, clone into a new directory, install the pinned runtime/dependencies, run the documented commands, and complete an unfamiliar exchange. Record the revision and actual outcomes. The owner now approved Render hosting; [the prepared release](HOSTING.md) still requires actual public-origin verification. Recheck hosted UI, private judge access, recordings and the declared working/simulated boundaries. Use the [sanitized native testnet evidence](evidence/FIBER_REHEARSAL.md); additional payments require their own authorization. Never publish keys, cookies, preimages or unreviewed RPC dumps.
+At the release revision, clone into a new directory, install the pinned runtime/dependencies, run the documented commands, and complete an unfamiliar exchange. Record the revision and actual outcomes. The hosted guest path was checked on desktop and phone widths. See [release checks](STATUS.md) and [hosting](HOSTING.md). Recheck hosted UI, private judge access, recordings and the declared working/simulated boundaries. Use the [sanitized native testnet evidence](evidence/FIBER_REHEARSAL.md); additional payments require their own authorization. Never publish keys, cookies, preimages or unreviewed RPC dumps.
 
 The video should identify the Fiber capability at each real integration and state when a sequence is local or simulated. Keep the demo, submission answers, README and STATUS consistent. The [delivery window](SPRINT.md) protects time for this rehearsal.

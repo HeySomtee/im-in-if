@@ -83,6 +83,28 @@ The service writes a private intent for each slot before acceptance. A lost repl
 
 ## Operating boundary
 
+### Operate the order capacity queue
+
+Participants request capacity for an approved order, a paid Fit, or an explicit wallet target. The service binds each request to its authenticated participant, signed Fiber node, exact currency, directions and ceilings. Browse the private queue with `node scripts/capacity-queue.ts` in the service shell. A **peer-review** request has a verified new temporary channel ID. A **starting** request is still negotiating. Check the existing reference before taking any funding action.
+
+For a manual review, follow the **peer-liquidity.ts review** procedure above using that channel ID, node, currency and current additional receiving amount. For a native channel also include the operator's CKB cell reserve in the contribution. For a token channel reserve CKB separately. Wait for both ends to report a ready enabled channel. A shareable request ID or an acceptance record alone is insufficient.
+
+If an order ends during setup, use `node scripts/capacity-queue.ts` to find the original request, then `node scripts/peer-liquidity.ts list` and the peer’s private channel history to identify it by node, exact asset and reference. A never-started approval can be withdrawn in the wallet. An unsigned negotiation can be allowed to expire. Keep or return an already funded channel through the original wallet’s channel controls. Reconnect the participant wallet so the observer can reconcile an enabled or closed channel for the original reference. It reconciles even after the trade ends. A missing channel, unknown acceptance result or closed temporary ID with an unresolved final receipt leaves the request locked for investigation. Preserve the original intent, peer database and signatures.
+
+To opt into budgeted acceptance for arbitrary participants, set `IF_CAPACITY_POLICY_FILE` to the absolute path of a private JSON file on persistent storage. Use a dedicated, pre-funded testnet peer. Leave the old two-node pilot policy and Fiber's native auto-accept disabled on this peer. The normal service can observe pending requests with no policy file. The operator configuration has these fields.
+
+| Field | Operator decision |
+| --- | --- |
+| `network`, `operatorNode` | Literal `CKB testnet` and the dedicated node's lowercase compressed public key. |
+| `id`, `expiresAt` | Unique budget name and future UTC expiration. Reusing the name preserves all previous debits. |
+| `participants` | An object with `nodes` listing the exact approved public keys. An explicitly approved general pilot may use the literal `all-admitted`. |
+| `maxChannels`, `maxPerParticipant` | Positive limits on acceptances for the policy and for each participant. |
+| `totalPeerUnits` | Map of exact resource IDs to lifetime contribution caps in base-unit decimal strings. Use the values from the private queue. For CKB, the contribution includes the peer reserve. |
+| `maxHotWalletCkb` | Maximum CKB in all on-chain cells owned by this operator lock, including CKB inside token cells, in shannons. |
+| `totalCkbExposure` | Cumulative worst-case CKB exposure in shannons. Fiber's acceptance RPC takes no absolute network-fee ceiling, so each acceptance debits the entire observed hot-wallet balance against this budget. |
+
+Keep other funds and future deposits away from a policy-funded wallet while it is enabled. Check remaining token inventory and CKB reserves before enabling it. Removing the file stops new decisions. Existing intents and completed channels remain in the persistent ledger. Ambiguous RPC outcomes consume their budget slot. Inspect the original channel on the peer before acting manually. `IF_CAPACITY_MAX_FUNDING_FEE` sets the ceiling offered for each participant-signed funding transaction in shannons; its default is one test CKB. The browser verifies the actual on-chain transaction against the approved asset, reserve and absolute fee before signing. [Capacity policy](../src/server/capacity-operator.ts) · [Wallet steps](WALLETS.md#set-capacity-for-an-order)
+
 Sessions use HttpOnly/Secure/SameSite=Strict cookies. Requests validate the canonical host and origin; proxy headers cannot select a signing domain. CSP, HSTS and other response headers are applied in hosted mode. Browser CSP compatibility and actual installed JoyID/UTXO Global prompts must be verified on the public origin; ephemeral signing tests do not prove an installed wallet.
 
 New payment wallets run in the participant’s browser on the isolated `/wallet` page. The `/fund-wallet` page lets an external CKB wallet review and sign an on-chain deposit. Each participant needs their own test assets and directional channel liquidity. The hosted peer and treasury receive participant connections and reserve and collect success fees. The original server-operated wallets retain the December 10 rehearsal records. [Payment wallet](WALLETS.md) · [Fee rules](FIBER_PRODUCT_CONTRACT.md)

@@ -52,6 +52,8 @@ Previews visibly identify sample data; simulated approval cannot imply settlemen
 
 ## Selected references
 
+Viewer translations sit in the offer being inspected. Room spelling suggestions carry visible controls to restore the author’s text. [Offer language study](docs/design/studies/offer-language.md)
+
 Chessdict: src/components/ui/specular-edge.module.css and docs/design/agent-library/components.md — geometry and shared semantic controls. FMBN: docs/delivery/repository-workflow.md — branch/PR ancestry; docs/design/registration-review-and-hud.md — selective technical details.
 
 Keep this kit’s app/design/matching/server/payments boundaries. Do not import Next.js, enterprise abstractions, reference deployment rules or lengthy historical instructions.
@@ -62,6 +64,8 @@ The owner-supplied [Thinh Dinh guide](docs/design/references/Thinh_Dinh_Design_F
 
 
 ## Connected journey
+
+Fit review puts the exact transfers under the board and shows the saved fee and recipient payout together. Payment details use a desktop side sheet and a phone bottom sheet. The in-app wallet lists verified Fit and currency-order receipts with local times. [Trade and wallet design study](docs/design/studies/trade-wallet-corrections.md)
 
 The approved material now extends to `/#me`, exact IF review before publishing, first-IF guidance, room-link sharing and post-publication continuation. Typography and spacing remain compact; phone resource fields stack so names/units and amounts both stay legible. Personal Fits pagination names the searched IF scope. Next-step guidance follows actual approvals/agreements rather than always asking for another offer. Default rooms carry explicitly labeled, isolated examples one contribution short; their status copy follows the verified proposal. See [personal exchange study](docs/design/studies/personal-exchange.md).
 

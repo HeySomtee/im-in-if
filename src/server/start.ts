@@ -2,6 +2,7 @@ import { startPilotPeerAcceptance } from "../../scripts/peer-auto-accept.ts";
 import { walletPeerUpgrade } from "./wallet-peer.ts";
 import { liveUpdates } from "./live.ts";
 import { tradeAudience, tradeInbox } from "./trade-inbox.ts";
+import { walletHistory } from "../payments/wallet-history.ts";
 import { fitMembers } from "../matching/fee.ts";
 import { hosting, RequestBudget, TooManyRequests } from "./hosting.ts";
 import { Participants } from "./participants.ts";
@@ -10,6 +11,7 @@ import { Accounts, SessionEnded, type Session } from "./accounts.ts";
 import { Providers } from '../market/providers.ts';
 import { Models, AiUnavailable } from '../ai/models.ts';
 import { Assistance } from '../ai/service.ts';
+import { OfferTranslations } from '../ai/offer-translation.ts';
 import { MarketPrices, PriceUnavailable, priceAsset, referenceConversion } from '../market/prices.ts';
 import { Negotiation } from './negotiation.ts';
 import { WalletProofs } from '../payments/wallet-proofs.ts';
@@ -33,7 +35,9 @@ store.ensureDefaultRooms();
 const accounts = new Accounts(store);
 const participants = new Participants(store, transport.hosted);
 const negotiation = new Negotiation(store);
-const assistance = new Assistance(store, negotiation, new Models({ openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY }));
+const models = new Models({ openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY });
+const assistance = new Assistance(store, negotiation, models);
+const translations = new OfferTranslations(store, models, process.env.IF_TRANSLATION_MODE, process.env.IF_TRANSLATION_PREMIUM_ACCOUNTS);
 const prices = new MarketPrices({ key: process.env.MARKET_DATA_PRIMARY_API_KEY });
 const providers = new Providers(store, prices);
 const walletProofs = new WalletProofs(store);
@@ -198,7 +202,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/fiber/assets')return json(res,200,fiber.capabilities());
     if(req.method==='GET' && url.pathname==='/api/fiber/liquidity')return json(res,200,await fiber.liquidity(actor));
     if(req.method==='GET' && url.pathname==='/api/account')return json(res,200,{...accounts.snapshot(session),participation:participants.status(actor)});
-    if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,assistance.available());
+    if(req.method==='GET' && url.pathname==='/api/ai/status')return json(res,200,{...assistance.available(),translation:translations.policy(actor)});
     if(req.method==='GET' && url.pathname==='/api/ai/run')return json(res,200,assistance.get(actor,field(url.searchParams.get('id'),'assistant run')));
     if(req.method==='GET' && url.pathname==='/api/providers')return json(res,200,providers.list(actor,{q:url.searchParams.get('q')??'',from:url.searchParams.has('from')?priceAsset(url.searchParams.get('from')):undefined,to:url.searchParams.has('to')?priceAsset(url.searchParams.get('to')):undefined,offset:Number(url.searchParams.get('offset')??0)}));
     if(req.method==='GET' && url.pathname==='/api/providers/mine')return json(res,200,{provider:providers.mine(actor)});
@@ -228,6 +232,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
           url.searchParams.has("proposal") ? url.searchParams.get("proposal")!.split("~").filter(Boolean) : undefined, {q:url.searchParams.get('q')??'',offset:Number(url.searchParams.get('offset')??0),mine:url.searchParams.get('mine')==='1',agreementOffset:Number(url.searchParams.get('agreementOffset')??0),matches:url.searchParams.get('matches')!=='0'}),
       );
     if (req.method === "GET" && url.pathname === "/api/wallet") return json(res,200,walletProofs.snapshot(actor));
+    if (req.method === "GET" && url.pathname === "/api/checkout/history") {
+      participants.require(actor);
+      return json(res,200,walletHistory(store, actor, fiber.assets, Number(url.searchParams.get("offset") ?? 0)));
+    }
     if (req.method === "GET" && url.pathname === "/api/checkout") {
       participants.require(actor);
       return json(res,200,await fiber.personal.snapshot(actor,field(url.searchParams.get("agreement"),"agreement",2048)));
@@ -285,6 +293,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       case '/api/providers/reserve': return json(res,200,await providers.reserveLive(actor,input));
       case '/api/providers/cancel': return json(res,200,providers.cancel(actor,input));
       case '/api/ai/draft': return json(res,202,assistance.start(actor,'draft',input));
+      case '/api/ai/translate': return json(res,200,await translations.translate(actor,input));
       case '/api/ai/item-names': return json(res,200,await assistance.itemNames(actor,input));
       case '/api/ai/research': return json(res,202,assistance.start(actor,'research',input));
       case '/api/market/estimate': return json(res,200,referenceConversion(await prices.read(),{from:priceAsset(input.from),to:priceAsset(input.to),amount:field(input.amount,'amount'),feeBps:typeof input.feeBps==='number'?input.feeBps:NaN}));

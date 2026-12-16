@@ -24,7 +24,7 @@
 - [ ] Give **1** `pen`. Ask for **3** `notebook`. Tap the suggested room names.
 - [ ] Check **Matched to**. Select **Review offer → Publish offer**.
 - [ ] **Both** — Choose **My trades → Review Fit → Approve exact transfers**.
-- [ ] Exchange the items. Select **Confirm handover → Confirm my exchange is complete** on both devices.
+- [ ] Exchange the items. Under **Item handover**, each person chooses **Confirm my exchange is complete**.
 
 **Done** — **My trades → History → Open trade** shows **Exchange complete**.
 
@@ -57,9 +57,9 @@
 - [ ] **Both** — Choose **Review offer → Publish offer**, then **My trades → Review Fit**.
 - [ ] Verify **10 CKB payout + 1 CKB fee = 11 CKB total**.
 - [ ] Select **Approve exact transfers** on each device.
-- [ ] **Phone** — Select **Continue to payment → Use my in-app wallet → Receive in this browser**.
+- [ ] **Phone** — Select **Review payments → Use my in-app wallet → Receive in this browser**.
 - [ ] Keep the phone wallet in front until the payment arrives.
-- [ ] **Desktop** — Select **Continue to payment → Open my payment wallet**.
+- [ ] **Desktop** — Select **Review payments → Open my payment wallet**.
 - [ ] Select **Review reservation → Reserve 1 CKB**. Skip if already **Reserved on Fiber**.
 - [ ] Under **You pay**, select **Review payment → Pay 10 CKB**.
 - [ ] **Both** — After delivery, select **Review completion → Confirm my exchange is complete**.

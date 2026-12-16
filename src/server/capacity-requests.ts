@@ -251,19 +251,28 @@ export class CapacityRequests {
     }
     if (!current.finalId && current.state === "accepting") return current;
     const evidence = read ?? (await this.peer.read(row.node));
-    if (!evidence.connected) return current;
     const asset = this.assets.find((a) => a.resource === current.resource);
     if (!asset) return current;
     const exact = evidence.channels.find(
       (c) =>
         c.channel_id === (current.finalId || current.reference) &&
-        normalizePubkey(c.pubkey) === current.node &&
-        matchesAssetScript(c.funding_udt_type_script, asset.typeScript),
+        normalizePubkey(c.pubkey) === current.node,
     );
+    if (!exact) return current;
+    // FNN 0.11.0-rc1 can drop a token's script when funding aborts before an
+    // outpoint exists. The authenticated operator still retains its final ID.
+    const fundingAborted =
+      current.state === "opening" && !!current.finalId &&
+      exact.is_acceptor === true && exact.enabled === false &&
+      exact.state.state_name === "Closed" && exact.state.state_flags === "FUNDING_ABORTED" &&
+      exact.channel_outpoint === null && exact.funding_udt_type_script === null;
+    if (!fundingAborted &&
+        (!evidence.connected || !matchesAssetScript(exact.funding_udt_type_script, asset.typeScript)))
+      return current;
     const terminal =
-      exact?.state.state_name === "Closed"
+      exact.state.state_name === "Closed"
         ? "cancelled"
-        : exact?.enabled && exact.state.state_name === "ChannelReady"
+        : exact.enabled && exact.state.state_name === "ChannelReady"
           ? "ready"
           : null;
     if (!terminal) return current;

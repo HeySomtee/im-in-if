@@ -1,70 +1,73 @@
 # Manual E2E checklist
 
-**Finished the free trade? Start the [currency payment walkthrough](PAYMENT_E2E.md).** On desktop choose **More → Currencies → Provider IFs**. On the phone choose **Menu → Currencies → Provider IFs**. The wallet with spendable cWBTC can act as the provider.
+**Already finished barter?** Start the [four-step payment test](PAYMENT_E2E.md). Desktop lists cWBTC. Phone pays CKB.
 
 For a ticket sold for CKB, [start at the paid ticket](#4-complete-a-paid-ticket-trade). For your first visit, [open the app](https://im-in-if-8lka.onrender.com) on both devices and follow steps 1 and 2.
 
 ## 1. Get into each account
 
-- [ ] Select **Join or sign in**.
-- [ ] **New** — Enter a complete unused **Invitation code**. Select **Join with invitation**.
-- [ ] **Returning** — Choose **Sign in with a linked wallet** or **Sign in with a recovery key**.
-- [ ] **Signed in** — Open **My trades**. On phones, choose **Menu → My trades**.
+- [ ] **Both** — Use a different account on each device. If signed out, select **Join or sign in**.
+- [ ] **Both** — For a new account, enter an unused **Invitation code**. Select **Join with invitation**.
+- [ ] **Both** — For an existing account, choose **Sign in with a linked wallet** or **Sign in with a recovery key**.
+- [ ] **Desktop** — Open **My trades**.
+- [ ] **Phone** — Tap **Menu → My trades**.
 
 ## 2. Complete the free stationery trade
 
 - [ ] **Desktop** — Open **Make an offer**. Under **I can give**, type `ntbk`.
-- [ ] Select **notebook · Paper stationery**. Select **Undo** to restore `ntbk`.
-- [ ] Give **3** `notebook`. Ask for **1** `pen`.
-- [ ] Select **Choose a room → Create a room**. Give it a unique name.
-- [ ] Select **Create room and review offer → Publish offer**.
+- [ ] **Desktop** — Select **notebook · Paper stationery**. If you try **Undo**, select the suggestion again.
+- [ ] **Desktop** — Give **3** `notebook`. Ask for **1** `pen`.
+- [ ] **Desktop** — Select **Choose a room → Create a room**. Give it a unique name.
+- [ ] **Desktop** — Select **Create room and review offer → Publish offer**.
 - [ ] **Phone** — Find that room under **Menu → Trade rooms**. Select **Make an offer**.
-- [ ] Give **1** `pen`. Ask for **3** `notebook`. Tap the suggested room names.
-- [ ] Check **Matched to**. Select **Review offer → Publish offer**.
+- [ ] **Phone** — Give **1** `pen`. Ask for **3** `notebook`. Tap the suggested item names.
+- [ ] **Phone** — Check **Matched to**. Tap **Review offer → Publish offer**.
 - [ ] **Both** — Choose **My trades → Review Fit → Approve exact transfers**.
-- [ ] Exchange the items. Under **Item handover**, each person selects **Confirm my exchange is complete**.
+- [ ] **Both** — Exchange the items. Under **Item handover**, select **Confirm my exchange is complete**.
 
 **Done** — **My trades → History → Open trade** shows **Exchange complete**.
 
 - **Older room item?** Use the down arrow or **More room items** in the item field.
-- **Notebook offer says 2?** The owner chooses **My trades → Review change → Update my offer**.
+- **Notebook offer says 2?** On desktop, choose **My trades → Review change → Update my offer**.
 - **Phone shortcut** — **Review decision** jumps to the approval.
 
 ## 3. Prepare wallets once for the paid checks
 
-1. Use a separate account in each original browser. On desktop choose **Connect wallet → UTXO Global Wallet**. On the phone choose **Wallets → JoyID**. Approve the connection on CKB testnet.
-2. Choose **In-app wallet** and select **Open wallet** or **Unlock wallet** if prompted. Signing in does not transfer funds. The in-app wallet sends and receives the Fiber payments.
-3. If the wallet needs funds, select **Add funds**, choose your **Funding wallet**, asset and amount, then **Review transfer → Sign in my wallet**. Confirm in your external wallet. In **On-chain balances**, select **Refresh balances** to check the deposit.
-4. If the peer is offline, use **Connect testnet peer**. During checkout the app compares the order against the amounts you can already send and receive. [If a channel needs funding](#if-a-channel-needs-funding)
+- [ ] **Both** — Use your original browsers and a separate account on each device.
+- [ ] **Desktop** — Choose **Connect wallet → UTXO Global Wallet** on CKB testnet.
+- [ ] **Phone** — Choose **Wallets → JoyID** on CKB testnet.
+- [ ] **Both** — Choose **In-app wallet → Open wallet** or **Unlock wallet**.
+- [ ] **Both** — If disconnected, choose **Connect testnet peer**.
+- [ ] **Both** — Check **Fiber channels → Can send / Can receive** for the test you’re running.
+
+If a device needs a deposit, choose **Add funds**, select **Funding wallet**, then enter the currency and amount. Choose **Review transfer → Sign in my wallet**. Confirm on that device. Check **On-chain balances → Refresh balances**. [Channel help](#if-a-channel-needs-funding)
 
 ## 4. Complete a paid ticket trade
 
-Use this test for a ticket costing **10 CKB**. The buyer authorizes **11 CKB** total, including the **1 CKB success fee**. The seller needs to be able to **receive 10 CKB** and sends the ticket by hand.
+For this ticket, **Desktop pays 11 CKB**. **Phone receives 10 CKB**. The success fee is **1 CKB**.
 
-1. **Both** — Pick the same room in **Trade rooms** and choose **Make an offer**. Desktop gives **11 CKB** for **1 test ticket**. Phone gives **1 test ticket** for **10 CKB**. Use the suggested room item on the second offer. Each chooses **Review offer → Publish offer**.
-2. **Both** — Open **My trades → Review Fit**. Verify the seller gets **10 CKB** and the fee is **1 CKB**. Choose **Approve exact transfers**. To reopen the agreement, use **My trades → Continue trade**.
-3. **Phone** — In the agreement, choose **Review payments**. Under **You receive**, choose **Use my in-app wallet → Receive in this browser**. Keep the receiving wallet online while the buyer pays. An independent always-on Fiber wallet can also receive while you are away. [Receiving options](WALLETS.md#receive-while-the-app-is-closed)
-4. **Desktop** — Choose **Review payments → Open my payment wallet**. Under **Success fee**, choose **Prepare fee reservation** if shown, then **Review reservation → Reserve 1 CKB**. When it shows **Reserved on Fiber**, go to **You pay → Review payment → Pay 10 CKB**.
-5. **Both** — Check **Payment proof verified** for the seller’s 10 CKB. After the ticket changes hands, each chooses **Review completion → Confirm my exchange is complete**. Under **View receipts**, the success fee should say **Collected by treasury** for **1 CKB**.
+- [ ] **Both** — Open the same room in **Trade rooms → Make an offer**.
+- [ ] **Desktop** — Give **11 CKB** and ask for **1 test ticket**. Choose **Review offer → Publish offer**.
+- [ ] **Phone** — Give **1 test ticket** and ask for **10 CKB**. Select the suggested ticket name. Tap **Review offer → Publish offer**.
+- [ ] **Both** — Open **My trades → Review Fit**. Check the **10 CKB** payout and **1 CKB** fee. Choose **Approve exact transfers**.
+- [ ] **Phone** — Open **Review payments → You receive → Use my in-app wallet → Receive in this browser**. Keep the wallet online.
+- [ ] **Desktop** — Choose **Review payments → Open my payment wallet**.
+- [ ] **Desktop** — Under **Success fee**, choose **Prepare fee reservation** if shown. Choose **Review reservation → Reserve 1 CKB**.
+- [ ] **Desktop** — Wait for **Reserved on Fiber**. Under **You pay**, choose **Review payment → Pay 10 CKB**.
+- [ ] **Both** — Check **Payment proof verified** for **10 CKB**. Hand over the ticket.
+- [ ] **Both** — Select **Review completion → Confirm my exchange is complete**.
+- [ ] **Both** — Under **View receipts**, check **Collected by treasury** shows **1 CKB**.
 
-**Already have the older 11 CKB ticket?** Reopen the original trade. That agreement pays **1 CKB** to the seller and reserved **10 CKB** for the fee. Its approved amounts stay with it. Completed trades appear in **My trades → History → Open trade**.
+To resume, choose **My trades → Continue trade**. Find completed trades under **My trades → History → Open trade**. Older agreements can show a **10 CKB** fee and **1 CKB** payout. Use the amounts saved on that agreement.
 
 ## 5. Exchange CKB for test cWBTC
 
-Follow [Test a currency payment](PAYMENT_E2E.md) for a standalone exchange between two wallets. It uses a new order with a 1 CKB success fee and one wallet approval per person.
+In this test, **Phone pays 2 CKB** and **Desktop sends 0.000001 cWBTC**. Use the [payment checklist](PAYMENT_E2E.md) for exact buttons, channel balances and market orders.
 
-### Check the four channel balances
-
-The [payment walkthrough](PAYMENT_E2E.md#4-both--check-what-arrived) lists each wallet’s send and receive amounts. **On-chain balances** shows deposits. **Fiber channels → Can send / Can receive** shows the usable payment capacity for the selected asset. Each individual payment needs one route that can carry its full amount.
-
-### Agree on the price
-
-For a standalone exchange choose **Currency exchange → Fixed amount** for an agreed payout, or **Market price** for a net minimum. **Watch price** follows a price without authorizing a payment. A saved quote marked **Released** shows its original estimate. To inspect a previously completed currency Fit, use **Currencies → Currency Fits**.
-
-### Finish the exchange
-
-- Wait for **Exchange complete**. Fiber must verify both payouts.
-- Open **Order details and receipts**. Check the amount and currency on each **Paid** row.
+- **Desktop** — List the cWBTC.
+- **Phone** — Open that listing and approve the 2 CKB hold.
+- **Desktop** — Open **More → Currencies → Your requests → Open order** and accept.
+- **Both** — At **Exchange complete**, open **Order details and receipts**. Check the two **Paid** rows.
 
 ### Optional · use an exchange in a room trade
 
@@ -81,25 +84,29 @@ If the wallet instead lists an older request under **Review channel request**, e
 
 ### If a channel needs funding
 
-- **Phone needs test cWBTC to send?** Open the payment wallet. Choose **Receive on-chain → Copy my address → Get test cWBTC**. Claim to that address. Check **On-chain balances → Refresh balances** after confirmation.
-- **Wallet needs to receive?** The peer supplies that asset on its side of the channel. A participant opening a channel still needs test CKB for the cell reserve and network fee, even when contributing zero tokens. The phone selling a ticket only needs CKB receiving capacity for that trade.
+- **Desktop needs test cWBTC to send?** Open the payment wallet. Choose **Receive on-chain → Copy my address → Get test cWBTC**. Claim to that address. Check **On-chain balances → Refresh balances** after confirmation.
+- **Wallet needs to receive?** The peer supplies that asset on its side of the channel. A participant opening a channel still needs test CKB for the cell reserve and network fee, even when contributing zero tokens. For the ticket trade, the phone needs **10 CKB** of incoming capacity.
 - **Direct order reports no route?** The wallet checks the exact invoice on existing channels first, including routes through another peer. You can retry the same order. For a new direct channel, review **Direct channel setup** and its currency, amount, CKB reserve limit and maximum network fee. Select **Approve channel setup** only if you want to commit the displayed funds. If the app reports that testnet escrow is unavailable, the pilot operator must restore it before the exchange can settle.
 - **Setting up before the test?** In **Fiber channels**, choose **Set capacity target**. Choose the asset, direction and desired amount, then **Check required capacity**. Review the limits and choose **Approve channel setup**. A funded, authorized peer is needed for new incoming liquidity. [Operator procedure](HOSTING.md#provide-receiving-liquidity-for-a-participant)
 
 ### If you get stuck
 
-- **No provider listing?** The person sending cWBTC publishes it in the [first payment step](PAYMENT_E2E.md#1-provider--offer-the-test-currency).
+- **Missing listing?** On desktop, publish the listing in [step 1](PAYMENT_E2E.md#1-desktop--list-the-cwbtc).
 - **Opening, pending or split across routes?** Give the operator your public channel or request reference. The operator needs an authorized budget and inventory for the exact currency and direction. A displayed request does not guarantee that the money can travel yet. [Wallet guide](WALLETS.md)
 - **Wallet already open elsewhere?** Return to the original wallet tab or close the duplicate. Use the same account and original browser profile. Account sign-in on a different phone restores the trade list, but its browser wallet has different channel state.
 - **Order status unknown?** Reopen **Currencies → Your requests → Open order → Check exchange status**. For a room trade, open the original payment wallet and select **Check my payment receipt** on the payout.
 
 ## Recover a payment
 
-- **Failed route** — On the original payout, select **Check payout route**.
-- **Expired invoice** — Compare the hash under **Payment record** on both devices.
-- **Buyer** — Verify the original payment failed. **Seller** — Verify the original invoice is unpaid.
-- Only then select **Recover an expired payment → I checked that this invoice was unpaid** on both devices.
-- **Seller** — Create the replacement invoice. **Buyer** — Review the replacement amount before paying.
+For the **ticket in step 4**, follow these checks. For a currency order, use [order recovery](PAYMENT_E2E.md#if-you-leave-or-get-stuck).
+
+- **Desktop** — If routing fails, select **Check payout route** on the original payment.
+- **Both** — If the invoice expired, compare the hash under **Payment record**.
+- **Desktop** — Verify the original payment failed.
+- **Phone** — Verify that same invoice is unpaid.
+- **Both** — Only after both checks, select **Recover an expired payment → I checked that this invoice was unpaid**.
+- **Phone** — Create the replacement invoice.
+- **Desktop** — Review the replacement amount before paying.
 
 - For an independent receiving node, follow [Receive while the app is closed](WALLETS.md#receive-while-the-app-is-closed).
 - If you need help, report the device, step and status under the payment. [Extra checks](E2E_DETAILS.md)

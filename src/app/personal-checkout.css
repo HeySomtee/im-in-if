@@ -361,7 +361,7 @@
 .wallet-session-actions { justify-self:start; }
 .wallet-overview .ui-action:not(:disabled), .wallet-funding-page .ui-action:not(:disabled), .personal-checkout .ui-action:not(:disabled) {
   border-color:#78909a; background-color:#283c45; color:#eaf1ed;
-  white-space:nowrap; line-height:1.2;
+  line-height:1.35;
 }
 .wallet-overview .ui-action.ui-primary:not(:disabled), .wallet-funding-page .ui-action.ui-primary:not(:disabled),
 .personal-checkout .ui-action.ui-primary:not(:disabled), .wallet-dialog .ui-action.ui-primary:not(:disabled) {
@@ -399,7 +399,6 @@
 .embedded-checkout .personal-legs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:8px 16px; }
 .embedded-checkout .personal-legs > li { padding:8px 0; border-block-start:1px solid #566c756b; }
 .embedded-checkout .personal-leg { gap:5px; }
-.personal-checkout .checkout-cancel { background:transparent; }
 @media(max-width:760px) {
   .product-shell .wallet-overview { grid-template-columns:minmax(0,1fr); gap:12px; }
   .wallet-dialog { padding:16px; }

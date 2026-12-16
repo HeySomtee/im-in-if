@@ -322,13 +322,14 @@ export function PersonalCheckout({
                 </Action></WalletDialog>}
               </>}
               {view.canCancel && (
-                <><Action className="checkout-cancel" disabled={!!pending} onClick={() => setRelease(true)}>Cancel checkout</Action>
+                <><Action danger disabled={!!pending} onClick={() => setRelease(true)}>Cancel checkout</Action>
                 {release && <WalletDialog title="Cancel checkout?" onClose={() => setRelease(false)}>
                   <p>
                     Release unused reservations and close this checkout for
                     everyone.
                   </p>
                   <Action
+                    danger
                     disabled={!!pending}
                     onClick={() =>
                       void run("cancel", async () => {

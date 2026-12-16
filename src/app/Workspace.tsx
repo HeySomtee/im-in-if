@@ -942,6 +942,7 @@ export function Workspace({
                       )}
                     {current?.actor === board.actor && (
                       <Action
+                        danger
                         className="room-withdraw-action"
                         disabled={disabled}
                         onClick={() => {
@@ -1086,7 +1087,7 @@ export function Workspace({
               Keep offer
             </Action>
             <Action
-              primary
+              danger
               disabled={pending}
               onClick={() => void mutate("withdraw", { id: withdraw.id })}
             >

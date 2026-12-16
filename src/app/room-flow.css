@@ -46,7 +46,7 @@
 .room-participants > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-size: 11px; color: #bed0d7; overflow-wrap: anywhere; }
 .room-participants > span svg { flex: 0 0 16px; }
 .room-participants [data-approved=true] { color: #d0e4d9; }
-.live-workspace .room-withdraw-action { margin-top: 12px; color: #dcc3b7; }
+.live-workspace .room-withdraw-action { margin-top: 12px; }
 .room-agreed-resume { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 22px; border: 1px solid #536d78; border-radius: 12px; background: #1a2a31; }
 .room-agreed-resume > div { flex: 1 1 320px; }
 .live-workspace .room-agreed-resume h2 { font-size: 16px; }

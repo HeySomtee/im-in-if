@@ -118,6 +118,15 @@
 .live-workspace .offer-composer .offer-actions { gap: 12px; }
 .live-workspace .offer-composer .offer-actions > .ui-action { margin-left: 0; }
 .live-workspace .offer-composer .offer-actions > .ui-primary { color: #182324; }
+@media (max-width: 380px) {
+  .live-workspace .offer-composer .offer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .offer-actions .ui-primary { grid-column: 1 / -1; }
+  .offer-actions > button:last-child { margin-left: 0; justify-content: center; }
+}
 .live-workspace .offer-room { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
 .app-create > .offer-room { margin-bottom: 8px; column-gap: 12px; }
 .live-workspace .offer-fee p { margin-top: 3px; }

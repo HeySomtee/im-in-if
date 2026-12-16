@@ -9,8 +9,9 @@ import '@fontsource/dm-sans/latin-500.css';
 import '@fontsource/dm-sans/latin-600.css';
 import './system.css';
 
-export function Action({ primary = false, className = '', ...props }: ComponentPropsWithRef<'button'> & { primary?: boolean }) {
-  return <button type="button" className={`ui-action${primary ? ' ui-primary' : ''} ${className}`} {...props} />;
+export function Action({ primary = false, danger = false, className = '', ...props }: ComponentPropsWithRef<'button'> & { primary?: boolean; danger?: boolean }) {
+  const tone = danger ? ' ui-danger' : primary ? ' ui-primary' : '';
+  return <button type="button" className={`ui-action${tone} ${className}`} {...props} />;
 }
 export function GlassPanel({ children, label }: { children: ReactNode; label: string }) {
   return <div className="cp-inspector-frame"><aside className="cp-inspector ps-specular" aria-label={label}>{children}</aside></div>;

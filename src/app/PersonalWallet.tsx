@@ -3,6 +3,8 @@ import { CapacitySetup } from "./CapacitySetup";
 import type { CapacityNeed, CapacityScope } from "../payments/capacity-plan";
 import type { ComponentType } from "react";
 import { WalletHistory } from "./WalletHistory";
+import { WalletAssets } from "./WalletAssets";
+import { balanceReader, symbolOf, type Balances } from "./asset-ledger";
 import { notify } from "./Feedback";
 import { assetChannels, channelStage, walletCapacity } from "./wallet-capacity";
 import { cwbtcTypeScript } from "../../scripts/personal-peer-config";
@@ -25,7 +27,6 @@ import type { Channel } from "@nervosnetwork/fiber-js";
 import { matchesAssetScript, type PeerRequestStatus } from "../payments/channel-state.ts";
 
 type Network = { actor: string; assets: FiberAsset[]; peer: Peer | null };
-const symbolOf = (a: FiberAsset) => a.symbol === "CWBTC" ? "cWBTC" : a.symbol;
 const displayCapacity = (value: bigint, a: FiberAsset) => humanUnits(String(value), a.decimals) + " " + symbolOf(a);
 const channelLabels: Record<ReturnType<typeof channelStage>, string> = {
   "awaiting-peer": "Awaiting peer acceptance", opening: "Opening", ready: "Ready",
@@ -37,8 +38,9 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
   const params = new URLSearchParams(location.search),
     fit = params.get("fit"), currencyOrder = params.get("order"),
     back = safeReturnHash(params.get("back")) || "#me";
-  const [balances, setBalances] = useState<Record<string, string | null>>({}),
-    [balanceRead, setBalanceRead] = useState(0);
+  const [balances, setBalances] = useState<Balances>({});
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshBalances = useRef<() => void>(() => {});
   const [submitted, setSubmitted] = useState<{ id: string; resource: string; knownIds: string[] }[]>([]);
   const [network, setNetwork] = useState<Network | null>(null),
     [device, setDevice] = useState(false),
@@ -175,35 +177,30 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
   useEffect(() => {
     if (!network || !wallet) return;
     let alive = true;
-    let sequence = 0;
-    const active = new Map<string, number>();
-    const refresh = (force = false) => {
+    const reader = balanceReader(network.assets, asset => wallet.onchainBalance(asset), (resource, value) => {
+      if (current.current === wallet) setBalances(previous => ({ ...previous, [resource]: value }));
+    });
+    const refresh = () => {
       if (document.hidden) return;
-      for (const asset of network.assets) {
-        if (!force && active.has(asset.resource)) continue;
-        const ticket = ++sequence;
-        active.set(asset.resource, ticket);
-        void wallet.onchainBalance(asset).catch(() => null).then((value) => {
-          if (active.get(asset.resource) !== ticket) return;
-          active.delete(asset.resource);
-          if (alive && current.current === wallet) {
-            setBalances(previous => ({ ...previous, [asset.resource]: value }));
-          }
-        });
-      }
+      setRefreshing(true);
+      void reader.refresh()?.finally(() => {
+        if (alive && current.current === wallet) setRefreshing(false);
+      });
     };
+    refreshBalances.current = refresh;
     refresh();
-    const onReturn = () => refresh(true);
     const timer = setInterval(refresh, 30_000);
-    document.addEventListener("visibilitychange", onReturn);
-    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
     return () => {
       alive = false;
+      reader.close();
+      refreshBalances.current = () => {};
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", onReturn);
-      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
     };
-  }, [network, wallet, balanceRead]);
+  }, [network, wallet]);
   async function run(label: string, fn: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true;
@@ -425,34 +422,18 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
       {network && wallet && <>
           {currencyOrder && OrderWallet && <OrderWallet key={currencyOrder} id={currencyOrder} wallet={wallet}
             assets={network.assets} peer={network.peer} channels={checking ? undefined : channels}/>}
-        <section className="wallet-ledger" aria-labelledby="wallet-balance">
-          <div className="wallet-ledger-head"><h2 id="wallet-balance">On-chain balances</h2>
-            <Action className="wallet-refresh" onClick={() => { setBalances({}); setBalanceRead(n => n + 1); }}>Refresh balances</Action></div>
-          <dl className="wallet-asset-balances" aria-label="In-app wallet on-chain funds">
-            {network.assets.map(a => {
-              const balance = balances[a.resource];
-              return <div key={a.resource}><dt>{symbolOf(a)}</dt>
-                <dd>{balance === undefined ? "Checking…" : balance === null ? "Unavailable" : balance}</dd></div>;
-            })}
-          </dl>
-          {network.assets.some(a => a.symbol === "CWBTC") && <p className="wallet-token-note">Test cWBTC has no monetary value or BTC redemption.</p>}
-          <div className="wallet-ledger-tools">
+        <WalletAssets assets={network.assets} selected={assetId} balances={balances} busy={!!busy}
+          channels={checking ? undefined : channels} channelError={channelError} pending={submitted}
+          onSelect={selectAsset} onRefresh={() => refreshBalances.current()} refreshing={refreshing}
+          peer={<span className="wallet-peer-status" data-online={online === true}>{online === null && network.peer ? "Checking peer…" : online ? "Peer connected" : "Peer offline"}</span>}
+          tools={<div className="wallet-ledger-tools">
             <a className="ui-action ui-primary" href="/fund-wallet" target="_blank" rel="noreferrer">Add funds</a>
             <Action onClick={() => setPanel("address")}>Receive on-chain</Action>
             <a className="ui-action" href="/fund-wallet?mode=withdraw" target="_blank" rel="noreferrer">Withdraw funds</a>
             <Action onClick={() => setPanel("recovery")}>Wallet recovery</Action>
-          </div>
-        </section>
-        <section className="wallet-rail" aria-labelledby="wallet-rail">
-          <div className="wallet-ledger-head"><h2 id="wallet-rail">Fiber channels</h2>
-            {network.assets.length > 1 && <label className="wallet-asset-choice"><span className="sr-only">Channel balance asset</span>
-              <select disabled={!!busy} value={assetId} onChange={e => selectAsset(e.target.value)}>{network.assets.map(a => <option key={a.resource} value={a.resource}>{symbolOf(a)}</option>)}</select></label>}</div>
-          <div className="wallet-capacity-pair">
-            <div><span>Can send</span><strong>{capacity && asset ? displayCapacity(capacity.outgoing, asset) : channelError ? "Unavailable" : "Checking…"}</strong></div>
-            <div><span>Can receive</span><strong>{capacity && asset ? displayCapacity(capacity.incoming, asset) : channelError ? "Unavailable" : "Checking…"}</strong></div>
-          </div>
+          </div>}>
+          <h3>{selectedSymbol} Fiber channels</h3>
           <p role="status">{channelGuidance()}</p>
-          <span className="wallet-peer-status" data-online={online === true}>{online === null && network.peer ? "Checking peer…" : online ? "Peer connected" : "Peer offline"}</span>
           <div className="wallet-ledger-tools">
             {asset && <Action disabled={!!busy} onClick={()=>{setDirection("receive");setCapacityTarget("");setCapacityScope(null);setWanted(undefined);setPanel("capacity");}}>Set capacity target</Action>}
             {online === false && network.peer && <Action primary disabled={!!busy} onClick={() => void reconnect()}>Connect testnet peer</Action>}
@@ -466,7 +447,7 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
             {!!selected?.rows.some(c => c.state.state_name === "ChannelReady") && !blockFunding &&
               <Action disabled={!network.peer || !!busy} onClick={() => { setDirection("send"); setPanel("fund"); }}>Open another channel</Action>}
           </div>
-        </section>
+        </WalletAssets>
         <WalletHistory address={wallet.address} />
         <div className="wallet-session-actions"><Action disabled={!!busy} onClick={() => void run("lock", lock)}>{device ? "Close wallet" : "Lock wallet"}</Action></div>
         {panel && <WalletDialog pending={busy === "channel" && review} title={panel === "capacity" ? "Plan channel capacity" : panel === "fund" ? review ? "Review channel funding" : "Open a payment channel" : panel === "address" ? "Receive on-chain" : panel === "recovery" ? "Wallet recovery" : "Channel details"} onClose={closePanel}>

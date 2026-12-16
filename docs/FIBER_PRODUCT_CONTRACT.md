@@ -12,6 +12,12 @@ The primary CKB recipient is the participant with the largest requested CKB mini
 
 Jules approves that split before a wallet is asked to pay. If several people fund Jules, the checkout takes fee shares from the largest contributions first. Those shares sum to 1 CKB. A new monetary agreement carries the `wallet:` version in its identity. Existing 10 CKB agreements, signed quotes and receipts retain the fee they disclosed. A new proposal requires fresh approvals under the 1 CKB policy.
 
+## Following a payment in the wallet
+
+A Fit or exchange opens in a centered dialog. Press Escape or use the close control to minimize it. The status at the bottom reopens the same payment. Keep the browser wallet online during settlement. Closing the dialog does not cancel the order, release funds or approve another transfer.
+
+When a checkout finishes, dismiss its update with **Dismiss payment update**. A verified payment stays under **Payment history**. Select a row to inspect its receipt. A refund in progress stays visible until the service confirms a final outcome.
+
 ## From approval to receipt
 
 Before the payout invoice is disclosed, its recipient chooses the issuing wallet. A signed invoice from a separately running Fiber node allows the participant to leave the app until handover. A browser-issued invoice needs its original browser node reachable during delivery. The recipient can return later to confirm physical handover. A disclosed invoice stays bound to the original payee, amount, asset and hash. Recovery after expiry still requires both participants’ checks.

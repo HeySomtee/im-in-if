@@ -55,6 +55,24 @@ Under **You receive** in the agreed trade, choose **Use an always-on Fiber walle
 
 For a shop or currency provider that wants to receive while the phone is away, set up one independently operated testnet Fiber wallet on an always-on computer or server. Keep its keys private and its channel database on persistent storage. Connect it to a reachable peer and arrange enough incoming capacity for each asset you accept. Reuse ready channels across sales while capacity lasts, and issue a new invoice for each agreed payout. Ordinary sellers can use the built-in wallet without setting up a server. [Fiber node setup](https://www.fiber.world/docs/quick-start/run-a-node)
 
+## Set capacity for an order
+
+Open the order in your payment wallet. **Existing channel balances** shows how much the wallet’s largest ready channel for each asset can send or receive. It includes channels to other peers. Fiber checks whether the exact signed invoice has a zero-fee route before sending. A two-hop route can work even with no direct channel to escrow.
+
+If Fiber cannot route the deposit, **Direct channel setup** offers a separately approved way to supply capacity for that leg. Check **Your funds**, **Peer provides**, **Your CKB reserve** and **Network fee** before choosing **Approve channel setup**. You can also retry the original order on existing channels. If a payout or refund needs more incoming capacity, the receiving invoice can still be issued while you arrange it. A standalone target uses **Wallets → Set capacity target → Currency → Direction → Desired capacity → Check required capacity → Approve channel setup**. For a paid ticket, use **Set up outgoing capacity** as payer or **Arrange incoming capacity** as recipient.
+
+Keep the original wallet open while Fiber negotiates and signs the funding transaction. A 10 CKB payment needs one route that can carry 10 CKB. If the largest existing channel carries 6 CKB, the review shows 6 CKB available and 10 CKB in the new channel, plus the CKB reserve and network fee limit. For several payments, the app first assigns whole payments to existing channels. The new channel covers the rest. An aggregate capacity target in the wallet still uses just the difference from the target.
+
+A pending request contributes no usable balance. The peer must accept it and supply the requested incoming currency within its budget. Open **Channel request details** for the public ID. If both peers lose a negotiated channel before it opens, give the operator this ID and keep the original request. An absent channel listing cannot prove a funding transaction was never signed or broadcast.
+
+To return, unlock the same browser wallet and reopen the original order or wallet capacity target. A saved request uses the same limits. If networking stopped during negotiation and the original unsigned transaction cannot be recovered, keep the channel record and give the operator the request ID before initiating another. Deposit-key recovery and ordinary channel closing continue to use the wallet instructions above. The isolated test suite covers amounts, version changes, duplicate approvals, operator limits and uncertain outcomes. [Capacity checks](../tests/capacity-provisioning.test.ts)
+
+## Approve a currency order
+
+Open the order in the wallet belonging to that participant. The customer checks **You pay** and **Minimum you receive** for a market order, or **You receive** for a fixed order. **Approve and hold** includes the exact amount in its label. The provider can **Accept and hold** their exact outgoing amount once the customer’s hold is verified and the terms qualify. Each person reviews the fee, funding deadline and any additional channel funding before approving.
+
+Use **Check exchange status** for a receipt update. Reopening the original wallet can resume its approved hold. If the browser lost its local authorization, **Continue approved order** restores those terms on the original wallet. After both payouts arrive, **Order details and receipts** shows each transfer and the earned fee as an escrow accounting credit. During recovery, use **Receive my payout** or **Receive my refund** if the original receiving invoice needs replacing. A cancellation may show **Releasing the holds** or **Returning collected funds** until Fiber confirms the outcome. [Held order contract](PROVIDER_IFS.md)
+
 ## Dependencies
 
 The initial connector package brought an unused P2P stack; the app instead uses the smaller adapter/controller package. `ws` is pinned through an override to 8.23.0 to remove its reported high-severity advisory. Remaining low-severity `elliptic` advisories are transitive through JoyID/CKB utilities; no patched upstream replacement is currently selected. Do not run a forced major-version downgrade to silence the audit. Review upstream releases before public/mainnet deployment.

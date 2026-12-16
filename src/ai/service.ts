@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import { CKB_RESOURCE } from "../matching/fee.ts";
+import { ckbGiveLimit } from "../matching/offer-amount.ts";
 import { InputError, field, parseTerms, resourceKey } from "../matching/model.ts";
 import { maxItemNames, reservedItemName } from "../matching/item-names.ts";
 import type { ItemName, RoomCorrection } from "../matching/item-names.ts";
@@ -32,6 +34,7 @@ const lots = {
 };
 const termsSchema = { give: lots, need: lots, from: nullable, until: nullable };
 const draftSchema = schemaObject({
+  ckbIncludesFee: { type: "boolean" },
   draft: {
     anyOf: [schemaObject({ name: string, ...termsSchema }), { type: "null" }],
   },
@@ -292,6 +295,7 @@ export class Assistance {
     const prompt = resourceKey(field(input.q, "item name", 128));
     if (reservedItemName(prompt) || this.store.isMonetary(prompt)) return { items: [] };
     const room = input.room == null || input.room === "" ? "" : field(input.room, "room");
+    if (!room) return { items: [] };
     const run = this.start(actor, "item-names", { prompt, room, requestId: input.requestId });
     await this.wait(run.id);
     const completed = this.get(actor, run.id);
@@ -318,6 +322,7 @@ export class Assistance {
       );
       const response = await this.model.complete(
         safePrompt +
+          " Extract CKB amounts exactly. Never add or subtract a fee. Set ckbIncludesFee true when the user gives an all-in budget, a hard spending cap or an amount including the success fee. Otherwise set it false. The app adds the fee to a CKB price on the give side only." +
           " The IF schema represents conditional offers: give quantities are MAXIMUM caps (up to), need quantities are MINIMUM requirements (at least). These are directly supported, never demand exact-only amounts. Extract ONLY explicit amounts, resource units and conditions. CKB quantities are human CKB, not shannons. Other quantities must be whole named units. If an amount, unit, side or important constraint is ambiguous, return draft:null and up to three specific questions. Do not silently drop constraints that the give/need/time-window schema cannot express. Leave dates null unless the text specifies them with enough timezone context. Bare USDT/USDC/CWBTC symbols are not valid generic items. Ask a question directing the user to the exact configured-asset composer rather than drafting these tokens as barter. Understand the user's input language and use it for the draft title, resource names and clarification questions. Preserve explicit quantities, units and constraints across languages. Never infer currency, location or timezone from language; ask when needed. Do not silently translate resource names to match other offers: the user reviews that vocabulary in the form.",
         { text: prompt, now: new Date().toISOString(), timezone: "UTC", spelling: "Keep the supplied item spellings and proper names. The person can review room spelling matches afterwards." },
         draftSchema,
@@ -335,6 +340,9 @@ export class Assistance {
       if (value.draft !== null && !questions.length) {
         const raw = object(value.draft);
         draft = { name: field(raw.name, "IF title", 80), ...parseTerms(raw) };
+        const payment = draft.give.find(lot => lot.resource === CKB_RESOURCE);
+        if (payment && value.ckbIncludesFee === false)
+          payment.quantity = ckbGiveLimit(payment.quantity);
         this.store.validateAssets(draft);
         if (
           [...draft.give, ...draft.need].some((lot) =>

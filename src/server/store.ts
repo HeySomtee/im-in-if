@@ -148,37 +148,39 @@ export class Store {
   itemNames(raw: string, room = "", exactOnly = false): { items: ItemName[] } {
     if (raw.length > 128) throw new InputError("Item names can be up to 128 characters.");
     const query = resourceKey(raw);
-    if (!this.isCatalogueItem(query)) return { items: [] };
+    if (!room || !this.isCatalogueItem(query)) return { items: [] };
     const choices = new Map<string, ItemName>();
     const add = (item: ItemName) => {
       if (choices.size < maxItemNames && this.isCatalogueItem(item.name) && !choices.has(item.name))
         choices.set(item.name, item);
     };
     const starters = starterItems(query, exactOnly);
-    if (room) {
-      const addRows = (rows: Iterable<Record<string, unknown>>) => {
-        for (const row of rows) {
-          const name = String(row.name);
-          add(starters.find(item => item.name === name) ?? { name });
-          if (choices.size === maxItemNames) break;
-        }
-      };
-      if (exactOnly) {
-        addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND name=?").iterate(room, query));
-      } else if (!query) {
-        for (const item of this.roomItems(room).items) add(item);
-      } else {
-        addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND name BETWEEN ? AND ? ORDER BY name")
-          .iterate(room, query, query + "\u{10ffff}"));
-        if (choices.size < maxItemNames && query.length >= 2)
-          addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND instr(name,' ' || ?) > 0 ORDER BY name").iterate(room, query));
-        if (!choices.size && query.length >= 4) {
-          const close = this.suggestRoomSpelling(room, query);
-          if (close) add({name: close, detail: "Similar name in this room"});
-        }
+    const addRows = (rows: Iterable<Record<string, unknown>>) => {
+      for (const row of rows) {
+        const name = String(row.name);
+        add(starters.find(item => item.name === name) ?? { name });
+        if (choices.size === maxItemNames) break;
       }
+    };
+    if (exactOnly) {
+      addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND name=?").iterate(room, query));
+    } else if (!query) {
+      for (const item of this.roomItems(room).items) add(item);
+    } else {
+      addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND name BETWEEN ? AND ? ORDER BY name")
+        .iterate(room, query, query + "\u{10ffff}"));
+      if (choices.size < maxItemNames && query.length >= 2)
+        addRows(this.db.prepare("SELECT name FROM room_item_names WHERE room=? AND instr(name,' ' || ?) > 0 ORDER BY name").iterate(room, query));
     }
-    for (const starter of starters) add(starter);
+    // Aliases help find something the room already trades. They cannot seed its catalogue.
+    if (query && choices.size < maxItemNames && starters.length) {
+      const inRoom = this.db.prepare("SELECT 1 FROM room_item_names WHERE room=? AND name=?");
+      for (const starter of starters) if (inRoom.get(room, starter.name)) add(starter);
+    }
+    if (!exactOnly && !choices.size && query.length >= 4) {
+      const close = this.suggestRoomSpelling(room, query);
+      if (close) add({ name: close, detail: "Similar name in this room" });
+    }
     return { items: [...choices.values()] };
   }
   suggestRoomSpelling(room: string, name: string) {

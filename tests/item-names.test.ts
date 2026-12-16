@@ -29,10 +29,8 @@ test("aliases suggest choices without changing the words submitted by either par
   t.after(() => store.db.close());
   const room = store.createRoom("Stationery").id;
   const names = (q: string) => store.itemNames(q, room).items.map(item => item.name);
-  assert.deepEqual(names("  ＮＴＢＫ "), ["notebook", "laptop"]);
-  assert.deepEqual(names("notebook"), ["notebook", "laptop"]);
-  for (const q of ["cuaderno", "buku   tulis", "cahier", "notebooks"])
-    assert.deepEqual(store.itemNames(q).items, [{ name: "notebook", detail: "Paper stationery" }]);
+  assert.deepEqual(names("  ＮＴＢＫ "), []);
+  assert.deepEqual(names("notebook"), []);
   assert.deepEqual(names("thinkpad"), []);
   assert.deepEqual(names("%"), []);
   assert.throws(() => names("x".repeat(129)), InputError);
@@ -43,11 +41,34 @@ test("aliases suggest choices without changing the words submitted by either par
     });
   }
   const first = publish("first", "ntbk", "pen");
-  assert.deepEqual(names("ntbk"), ["ntbk", "notebook", "laptop"]);
+  assert.deepEqual(names("ntbk"), ["ntbk"]);
   publish("second", "pen", "notebook");
+  assert.deepEqual(names("  ＮＴＢＫ "), ["ntbk", "notebook"]);
+  for (const q of ["cuaderno", "buku   tulis", "cahier", "notebooks"]) {
+    assert.deepEqual(store.itemNames(q).items, []);
+    assert.deepEqual(store.itemNames(q,room).items, [{ name: "notebook", detail: "Paper stationery" }]);
+  }
   assert.equal(store.snapshot("first", room).fits.length, 0);
   const third = publish("third", "pen", "ntbk");
   assert.deepEqual(store.snapshot("first", room).fits[0].orders.sort(), [first.id, third.id].sort());
+  publish("fourth", "laptop", "stylus");
+  assert.deepEqual(names("ntbk"), ["ntbk", "notebook", "laptop"]);
+  assert.deepEqual(names("notebook"), ["notebook", "laptop"]);
+});
+
+test("empty, typed and translated searches never cross rooms or expose currency names as goods", t => {
+  const store = new Store(":memory:");
+  t.after(() => store.db.close());
+  const orchid = store.createRoom("Orchid exchange").id;
+  const school = store.createRoom("School supplies").id;
+  store.publish("grower", {room: orchid, name: "Plant", give: [{resource: "phalaenopsis", quantity: 1}], need: [{resource: "CKB", quantity: 1}]});
+  store.publish("writer", {room: school, name: "Paper", give: [{resource: "notebook", quantity: 1}], need: [{resource: "pen", quantity: 1}]});
+  assert.deepEqual(store.itemNames("",orchid).items, [{name:"phalaenopsis"}]);
+  for (const q of ["notebook", "ntbk", "cuaderno", "not", "pen", "CKB", "cWBTC"]) {
+    assert.deepEqual(store.itemNames(q,orchid).items, []);
+    assert.deepEqual(store.itemNames(q,orchid,true).items, []);
+  }
+  assert.deepEqual(store.itemNames("cuaderno",school,true).items.map(i=>i.name), ["notebook"]);
 });
 
 test("previously published names survive withdrawal, catalogue migration and separate accounts", (t) => {

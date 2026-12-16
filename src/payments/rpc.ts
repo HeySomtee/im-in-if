@@ -71,7 +71,7 @@ export interface FiberAdapter {
   payment(wallet: Wallet, hash: string): Promise<Payment | null>;
   send(wallet: Wallet, invoice: string, maxFee: number): Promise<Payment>;
 }
-class RpcError extends Error {
+export class RpcError extends Error {
   constructor(message: string) {
     super(message);
   }

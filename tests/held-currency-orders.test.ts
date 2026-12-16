@@ -43,6 +43,7 @@ const buyer = "customer",
 const node = (role: OrderRole) => (role === "provider" ? "03" + "e9".repeat(32) : "02" + "b0".repeat(32));
 const digest = (s: string) => "0x" + createHash("sha256").update(s).digest("hex");
 class TestRail implements OrderRail {
+  holdsReachable?: OrderRail["holdsReachable"];
   holds = new Map<
     string,
     { state: RailHoldState; amount: string; binding: BoundOrderInvoice; base: string }
@@ -112,7 +113,7 @@ class TestRail implements OrderRail {
       throw Error("Lost capture response");
     }
   }
-  async release(hash: string) {
+  async release(hash: string): Promise<void | "confirming"> {
     const lock = this.holds.get(hash)!;
     if (lock.state !== "paid") lock.state = "cancelled";
   }
@@ -348,6 +349,83 @@ test("one captured deposit refunded in full after counterparty hold expired; fee
   );
   assert.equal(f.rail.paid.size, 1);
 });
+test("a closed channel with settlement in progress cannot strand the other wallet's refund", async () => {
+  const f = await setup("market", "1");
+  const first = await f.enter(buyer);
+  await f.orders.tick();
+  const second = await f.enter(seller);
+  f.rail.holds.get(first.hash)!.state = "paid";
+  f.advance(31 * 60_000);
+  let attempts = 0;
+  f.rail.release = async hash => {
+    assert.equal(hash, second.hash);
+    attempts++;
+    return "confirming";
+  };
+  const v = await f.orders.sync(buyer, f.q.id);
+  assert.equal(v.status, "refunding");
+  assert.equal(v.receipts.find(r => r.hash === second.hash)?.status, "confirming");
+  assert.equal(v.receipts.find(r => r.role === buyer && r.kind === "refund")?.status, "paid");
+  assert.equal(v.feeCredit, null);
+  assert.equal(f.rail.paid.size, 1);
+  f.restart();
+  await Promise.all([f.orders.sync(seller, f.q.id), f.orders.tick()]);
+  assert.equal(attempts, 1);
+  assert.equal(f.rail.paid.size, 1);
+  f.rail.holds.get(second.hash)!.state = "paid";
+  await f.orders.tick();
+  await f.orders.tick();
+  const done = f.orders.view(seller, f.q.id);
+  assert.equal(done.status, "expired");
+  assert.equal(done.feeCredit, null);
+  assert.equal(f.rail.paid.size, 2);
+  assert.equal(done.receipts.filter(r => r.kind === "refund" && r.status === "paid").length, 2);
+  assert.equal(done.receipts.filter(r => r.kind === "payout" && r.status === "paid").length, 0);
+});
+
+test("an acknowledged capture stays pending without recapturing or cancelling, including after restart", async () => {
+  const f = await setup();
+  await f.enter(buyer);
+  await f.orders.tick();
+  const second = await f.enter(seller);
+  const capture = f.rail.capture.bind(f.rail);
+  let count = 0;
+  f.rail.capture = async (hash,secret) => {
+    if (hash !== second.hash) return capture(hash, secret);
+    count++;
+  };
+  await f.orders.tick();
+  f.restart();
+  await f.orders.tick();
+  assert.equal(count, 1);
+  assert.equal(f.rail.paid.size, 0);
+  f.advance(31 * 60_000);
+  await f.orders.tick();
+  await f.orders.tick();
+  assert.equal(f.rail.holds.get(second.hash)?.state, "held");
+  assert.equal(f.rail.paid.size, 1);
+  f.rail.holds.get(second.hash)!.state = "expired";
+  await f.orders.tick();
+  assert.equal(f.orders.view(buyer, f.q.id).status, "expired");
+  assert.equal(f.rail.paid.size, 1);
+});
+
+test("neither hold is captured until both last hops are reachable", async () => {
+  const f = await setup();
+  const first = await f.enter(buyer);
+  await f.orders.tick();
+  const second = await f.enter(seller);
+  f.rail.holdsReachable = async hashes => {
+    assert.deepEqual(hashes, [first.hash, second.hash]);
+    return false;
+  };
+  await f.orders.sync(seller, f.q.id);
+  assert.equal(f.rail.captures.length, 0);
+  f.rail.holdsReachable = async () => true;
+  await f.orders.tick();
+  assert.equal(f.orders.view(buyer, f.q.id).status, "complete");
+});
+
 test("market acceptance binds the fresh improving amount and provider's exact confirmation; customer can claim later on original node", async () => {
   const f = await setup("market", "20000");
   const initial = await f.orders.current(buyer, f.q.id);
@@ -540,6 +618,19 @@ test("hosted adapter pins the exact node, script, signed purpose, zero-fee dry r
     const body = [];
     for await (const chunk of req) body.push(chunk);
     const { method, params } = JSON.parse(Buffer.concat(body).toString());
+    if (method === "cancel_invoice") {
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32000,
+        message: "invoice can not be canceled because payment preimage already exists" } }));
+      return;
+    }
+    if (method === "list_peers" || method === "list_channels") {
+      const result = method === "list_peers" ? { peers: [{ pubkey }] } : { channels: [
+        { enabled: true, pubkey, state: { state_name: "ChannelReady" }, pending_tlcs: [{ payment_hash: hash }] },
+        { enabled: true, pubkey, state: { state_name: "Closed" }, pending_tlcs: [{ payment_hash: digest("closed") }] },
+      ] };
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+      return;
+    }
     const invoice = {
       currency: "Fibt",
       signature: signed ? "fixture-only" : null,
@@ -580,6 +671,9 @@ test("hosted adapter pins the exact node, script, signed purpose, zero-fee dry r
     pubkey,
   });
   const bound = await rail.bind("fibt-fixture", pubkey, amount, token, reference);
+  assert.equal(await rail.release(hash), "confirming");
+  assert.equal(await rail.holdsReachable!([hash]), true);
+  assert.equal(await rail.holdsReachable!([hash, digest("closed")]), false);
   assert.equal(await rail.canSend(bound), true);
   assert.deepEqual(
     requests.map((r) => r.dry_run),

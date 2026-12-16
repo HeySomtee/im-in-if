@@ -272,11 +272,22 @@ export class HeldCurrencyOrders {
       .prepare("SELECT 1 FROM currency_order_approvals WHERE id=? AND role=?")
       .get(id, role);
   }
+  private checkCapacity(actor: string, order: HeldOrderRecord, terms: OrderTerms) {
+    const provider = this.providers.get(actor, order.providerId);
+    const release = terms.providerSends;
+    const output = provider.outputs.find(a => a.asset === release.asset.symbol);
+    if (provider.state !== "open" || provider.version !== order.revision ||
+        !output || BigInt(output.available) < BigInt(release.amount))
+      throw new Conflict("The provider capacity changed. Review the order again.");
+  }
   requirements(actor: string, id: string) {
     const order = this.record(id),
       role = this.role(actor, order);
     if (final(order.status) || !this.compatible(order))
       throw new Conflict("This order is no longer eligible for channel preparation.");
+    // A draft's declared inventory may have been reserved since its creation. Never block recovery.
+    if (role === "customer" && order.status === "draft")
+      this.checkCapacity(actor, order, order.terms);
     const protectedSettlement = order.status === "settling" || order.status === "refunding";
     if (
       !protectedSettlement &&
@@ -527,16 +538,9 @@ export class HeldCurrencyOrders {
       if (!current.canApprove || (fresh && fresh.validUntil <= this.clock()))
         throw new Conflict("Review the current order before funding.");
       const now = new Date(this.clock()).toISOString();
+      // Recheck in the same transaction as approval, after binding the wallet invoices.
+      this.checkCapacity(actor, order, acceptedTerms);
       if (role === "provider") {
-        const provider = this.providers.get(actor, order.providerId);
-        const inventory = provider.outputs.find((a) => a.asset === amounts.send.asset.symbol);
-        if (
-          provider.state !== "open" ||
-          provider.version !== order.revision ||
-          !inventory ||
-          BigInt(inventory.available) < BigInt(amounts.send.amount)
-        )
-          throw new Conflict("The provider capacity changed. Review the order again.");
         const quote = this.store.db
           .prepare(
             "UPDATE provider_quotes SET state='committed',record=json_set(record,'$.heldOutput',?,'$.fixedAccepted',json('true'),'$.conversion',json(?),'$.recipientNet',?) WHERE id=? AND state='quoted'",

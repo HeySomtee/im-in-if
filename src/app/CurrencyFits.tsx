@@ -305,17 +305,10 @@ export function CurrencyFits({ params }: { params: URLSearchParams }) {
   );
   return (
     <AppShell market>
-      <main className="app-page">
+      <main className="app-page currency-page currency-fits-index">
         <div className="app-heading">
-          <div>
-            <h1>Your currency trades</h1>
-            <p>
-              Choose a trade to review its amounts, approve your part or see a payment receipt.
-            </p>
-          </div>
-          <a className="ui-action" href="#network">
-            Network readiness
-          </a>
+          <h1>Currencies</h1>
+          <a className="desk-link" href="#network">Network readiness</a>
         </div>
         <CurrencyNavigation section="fits" />
         {remote.error && (
@@ -357,20 +350,20 @@ export function CurrencyFits({ params }: { params: URLSearchParams }) {
               </ul>
             ) : (
               <div className="app-empty">
-                <h2>A provider can complete the connection.</h2>
+                <h2>No currency Fits yet</h2>
                 <p>
-                  Reserve a provider quote, then prepare it as an exact Fit.
+                  Choose Room Fit on a provider’s listing to bring an exchange into a shared trade.
                 </p>
                 <a className="ui-action ui-primary" href="#providers">
                   Find a provider
                 </a>
               </div>
             )}
-            <Pagination
+            {(remote.data.offset > 0 || remote.data.total > remote.data.limit) && <Pagination
               {...remote.data}
               change={(offset) => updateQuery({ offset })}
               disabled={remote.loading}
-            />
+            />}
           </>
         )}
         <PageFooter />

@@ -5,7 +5,7 @@
 ## Before you start
 
 - **Both** — Open the [payment wallet](https://im-in-if-8lka.onrender.com/wallet) in the browser you used last time.
-- **Both** — Choose **Connect testnet peer** if prompted. Check **Fiber channels** for each currency.
+- **Both** — Choose **Connect testnet peer** if prompted. Check **Assets** for each currency.
 
 | Device | Can send at least | Can receive at least |
 | --- | --- | --- |
@@ -16,21 +16,21 @@ If both rows match, use the channels you have. [First-time wallet setup](E2E_GUI
 
 ## 1. Desktop · list the cWBTC
 
-- [ ] **Desktop** — Open **More → Currencies → Provider IFs**. [Open listings](https://im-in-if-8lka.onrender.com/#providers)
+- [ ] **Desktop** — Open **More → Currencies → Providers**. [Open listings](https://im-in-if-8lka.onrender.com/#providers)
 - [ ] **Desktop** — If your active listing accepts CKB and offers at least **0.000001 cWBTC**, note its name and skip to step 2.
 - [ ] **Desktop** — Open **Your provider IF**. Give the listing a name you’ll recognize on the phone.
-- [ ] **Desktop** — Under **I would accept**, select **CKB**.
-- [ ] **Desktop** — Under **I could release**, select **CWBTC** and enter **0.000001**.
+- [ ] **Desktop** — Under **I accept**, select **CKB**.
+- [ ] **Desktop** — Under **I can send**, select **cWBTC** and enter **0.000001**.
 - [ ] **Desktop** — Set **Provider fee** to **0%** for this test.
 - [ ] **Desktop** — Choose **Review provider IF → Publish provider IF**. If editing, choose **Save provider IF**.
 
 ## 2. Phone · place the order
 
-- [ ] **Phone** — Open **Menu → Currencies → Provider IFs**.
+- [ ] **Phone** — Open **Menu → Currencies → Providers**.
 - [ ] **Phone** — Find the name from step 1. Tap **View exchange terms**.
 - [ ] **Phone** — Keep **Exchange** selected.
 - [ ] **Phone** — Check the currencies beside the amounts. **CKB** goes first, **cWBTC** second.
-- [ ] **Phone** — Enter **2** in **Total you pay**.
+- [ ] **Phone** — Enter **1** in **Amount to exchange**. Check **Total you pay** is **2 CKB**.
 - [ ] **Phone** — Select **Fixed amount**. Enter **0.000001** in **Receive exactly**.
 - [ ] **Phone** — Tap **Review order**. Check the **2 CKB** total includes the **1 CKB** fee.
 - [ ] **Phone** — Tap **Approve and hold 2 CKB** once.
@@ -40,23 +40,23 @@ If both rows match, use the channels you have. [First-time wallet setup](E2E_GUI
 
 - [ ] **Both** — Keep both wallets online until the deposits are confirmed.
 
-- [ ] **Desktop** — Open **More → Currencies → Your requests**. [Open requests](https://im-in-if-8lka.onrender.com/#providers/requests)
+- [ ] **Desktop** — Open **More → Currencies → Requests → Incoming orders**. [Open requests](https://im-in-if-8lka.onrender.com/#providers/requests)
 - [ ] **Desktop** — Choose **Open order** for the order from step 2.
 - [ ] **Desktop** — Check you’ll send **0.000001 cWBTC** and receive **1 CKB**.
 - [ ] **Desktop** — Choose **Accept and hold 0.000001 cWBTC** before **Funding ends**.
 
 ## 4. Both · check what arrived
 
-- [ ] **Both** — Keep the wallets online for the payouts. At **Exchange complete**, open **Order details and receipts**.
+- [ ] **Both** — Keep the wallets online for the payouts. At **Exchange complete**, tap the bottom update if minimized. Open **Order details and receipts**.
 - [ ] **Phone** — Look for **0.000001 cWBTC** marked **Paid**.
 - [ ] **Desktop** — Look for **1 CKB** marked **Paid**.
 - [ ] **Both** — Check **Earned escrow fee** shows **1 CKB**. Save the order reference and both payout hashes.
 
-The incoming payment increases **Fiber channels → Can send** for that currency. **On-chain balances** shows on-chain deposits separately.
+The incoming payment increases **Assets → Can send** for that currency. **On-chain** shows on-chain deposits separately.
 
 ## If you leave or get stuck
 
-- **Both** — Reopen the same order under **Currencies → Your requests → Open order** in the original browser.
+- **Both** — Reopen the same order under **Currencies → Requests**. Choose **My exchanges** on Phone or **Incoming orders** on Desktop, then **Open order** in the original browser.
 - **Both** — Tap **Check exchange status** before retrying. Use **Receive my payout** or **Receive my refund** if prompted.
 - **Both** — If the route fails, compare **Existing channel balances** with the table above.
 - **Both** — If a new channel is needed, review the limits under **Direct channel setup** before choosing **Approve channel setup** on the affected device.

@@ -238,7 +238,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if(req.method==='GET' && url.pathname==='/api/providers/mine')return json(res,200,{provider:providers.mine(actor)});
     if(req.method==='GET' && url.pathname==='/api/provider')return json(res,200,{...providers.get(actor,field(url.searchParams.get('id'),'provider IF')),settlementAssets:orderAssets.map(asset=>asset.symbol)});
     if(req.method==='GET' && url.pathname==='/api/providers/quotes') {
-      const page = providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0));
+      const page = providers.quotes(actor,url.searchParams.get('provider')??undefined,Number(url.searchParams.get('offset')??0),url.searchParams.get('role')??undefined);
       return json(res,200,{...page, items:orderLinks(actor,page.items)});
     }
     if(req.method==='GET' && url.pathname==='/api/providers/quote')return json(res,200,providers.quote(actor,field(url.searchParams.get('id'),'quote')));

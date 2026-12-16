@@ -36,7 +36,7 @@ export default function PersonalWallet({OrderWallet}: {OrderWallet?: ComponentTy
   id:string; wallet:BrowserWallet; assets:FiberAsset[]; peer:Peer|null; channels?:Channel[];
 }>} = {}) {
   const params = new URLSearchParams(location.search),
-    fit = params.get("fit"), currencyOrder = params.get("order"),
+    fit = params.get("fit"), currencyOrder = fit ? null : params.get("order"),
     back = safeReturnHash(params.get("back")) || "#me";
   const [balances, setBalances] = useState<Balances>({});
   const [refreshing, setRefreshing] = useState(false);

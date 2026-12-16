@@ -33,7 +33,6 @@
 .compact-preview .payment-panel-summary p { color: var(--cp-muted); margin: 5px 0 0; font-size: 13px; line-height: 1.5; max-width: 63ch; }
 .payment-summary-amount { display: inline-block; margin-top: 8px; color: var(--cp-ice); font-variant-numeric: tabular-nums; }
 .payment-panel-summary .ui-action { flex: none; }
-.wallet-dialog.wallet-payment-sheet { position: fixed; inset: 12px 12px auto auto; margin: 0; width: min(33rem, 100%); max-height: calc(100dvh - 24px); max-width: 100%; padding: 0; overflow: hidden; border-radius: 14px; border-width: 1px; background: linear-gradient(145deg,#263941fa,#19282efc 62%); }
 .wallet-dialog.wallet-payment-sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; }
 .wallet-payment-sheet > .wallet-dialog-heading { padding: 15px 20px; }
 .wallet-payment-sheet .wallet-dialog-heading h2 { font-size: 18px; }
@@ -82,7 +81,7 @@
   .wallet-overview .wallet-ledger-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .wallet-overview .wallet-ledger-tools > :is(a,button):not([hidden]) { justify-self: stretch; white-space: normal; min-width: 0; min-height: 44px; padding-inline: 7px; text-align: center; }
   .wallet-overview .wallet-ledger-tools > :last-child:nth-child(odd) { grid-column: 1/-1; }
-  .wallet-dialog.wallet-payment-sheet { inset: auto 0 0; width: 100%; height: auto; max-height: 88dvh; border-width: 1px 0 0; border-radius: 16px 16px 0 0; }
+
   .wallet-dialog.wallet-payment-sheet[open] { grid-template-rows: auto minmax(0,1fr); }
   .wallet-payment-sheet > .wallet-dialog-heading { padding: 10px 16px; }
   .wallet-payment-sheet .personal-checkout { padding: 12px 16px max(16px,env(safe-area-inset-bottom)); }

@@ -24,7 +24,8 @@ export function WalletHistory({ address }: { address: string }) {
           const order = item.source === "currency-order";
           const title = order ? {deposit: "Exchange deposit", payout: "Exchange payout", refund: "Exchange refund"}[item.kind]
             : item.kind === "protocol-fee" ? "Success fee collected" : incoming ? "Payment received" : "Payment sent";
-          const href = order ? "/wallet?order=" + encodeURIComponent(item.id) : "/" + fitUrl(item.room, item.id);
+          const href = order ? "/wallet?order=" + encodeURIComponent(item.id) + "&receipt=1" :
+            "/wallet?fit=" + encodeURIComponent(item.id) + "&receipt=1&back=" + encodeURIComponent(fitUrl(item.room, item.id));
           return <li key={item.id + ":" + item.hash}>
             <a href={href}>
               <span className="wallet-history-event"><strong>{title}</strong><span>{item.counterparty}</span></span>

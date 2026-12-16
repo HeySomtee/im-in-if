@@ -84,9 +84,10 @@ export function tokenAsset(raw: unknown): FiberAsset {
   };
 }
 export function assetRegistry(tokens: unknown[] = []): FiberAsset[] {
+  if (tokens.length >= 32)
+    throw Error("Configure at most 32 assets including native CKB.");
   const all = [nativeCkb, ...tokens.map(tokenAsset)];
   if (
-    all.length > 16 ||
     new Set(all.map((a) => a.symbol)).size !== all.length ||
     new Set(all.map((a) => a.resource)).size !== all.length
   )

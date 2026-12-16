@@ -193,15 +193,8 @@
 .provider-quote-page {
   padding-top: 20px;
 }
-.provider-detail > .app-heading,
 .provider-quote-page > .app-heading {
   margin-top: 16px;
-}
-.provider-detail-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 28px;
-  align-items: start;
 }
 .provider-detail-main {
   min-width: 0;
@@ -281,44 +274,12 @@
   line-height: 1.7;
   color: var(--cp-muted);
 }
-.provider-inspector {
-  padding: 20px;
-  min-width: 0;
-}
-.provider-inspector h2 {
-  font-size: 16px;
-}
-.live-workspace .provider-inspector > p {
-  margin: 14px 0 20px;
-  color: var(--cp-muted);
-  font-size: 12px;
-  line-height: 1.7;
-}
 .provider-owner-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   align-items: center;
   margin-top: 22px;
-}
-.provider-quote-form {
-  margin-top: 22px;
-}
-.provider-quote-form > fieldset {
-  border: 0;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-.provider-quote-form > fieldset > label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 0 20px;
-  font-size: 12px;
-}
-.provider-quote-form .app-optional {
-  font-size: 11px;
 }
 .quote-review-surface {
   max-width: 870px;
@@ -402,49 +363,6 @@
 .quote-evidence { margin-top: 9px; }
 .quote-evidence h3 { margin: 8px 0 3px; font-size: 13px; }
 .quote-review-details .quote-release { margin-top: 20px; }
-.exchange-purpose > div {
-  grid-auto-flow: row;
-  gap: 0;
-  border: 1px solid #76909a;
-  border-radius: 9px;
-  background: #11222b99;
-}
-.exchange-purpose label + label { border-top: 1px solid #59717b; }
-.exchange-purpose label:first-child span { border-radius: 8px 8px 0 0; }
-.exchange-purpose label:last-child span { border-radius: 0 0 8px 8px; }
-.exchange-purpose span {
-  justify-content: flex-start;
-  gap: 11px;
-  padding: 10px 13px;
-  text-align: left;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  font-size: 13px;
-}
-.exchange-purpose svg { flex: none; color: #bdd2db; }
-.exchange-purpose span::after {
-  content: "";
-  margin-left: auto;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 1px solid #9eb4bd;
-}
-.exchange-purpose input:checked + span::after {
-  background: var(--cp-ice) content-box;
-  border-color: var(--cp-ice);
-  padding: 3px;
-}
-.exchange-purpose input:checked + span svg { color: var(--cp-ice); }
-.exchange-purpose input:focus-visible + span { outline-offset: -3px; }
-.exchange-purpose input:disabled + span { border: 0; }
-.exchange-purpose input:disabled + span::after { border-style: dashed; }
-@media (forced-colors: active) {
-  .exchange-purpose input:checked + span::after { border: 5px solid Highlight; padding: 0; }
-}
 @media (max-width: 760px) {
   .quote-review-surface { grid-template-columns: minmax(0, 1fr); }
   .quote-review-main, .quote-review-details { padding: 16px; }
@@ -490,10 +408,6 @@
   color: var(--cp-ice);
   font-size: 17px;
 }
-.live-workspace .provider-inspector .provider-expiry {
-  font-size: 11px;
-  margin: 12px 0 18px;
-}
 .provider-confirm {
   display: flex;
   align-items: flex-start;
@@ -505,13 +419,6 @@
 }
 .provider-confirm input {
   margin-top: 3px;
-}
-.provider-inspector > .ui-action {
-  margin-top: 12px;
-}
-.provider-inspector > .app-back {
-  display: flex;
-  margin-top: 12px;
 }
 .provider-quote-context h2 {
   font-size: 15px;
@@ -595,24 +502,18 @@
   .provider-result-foot {
     align-items: flex-start;
   }
-  .provider-detail-layout,
   .provider-quote-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
-  .provider-detail-layout > .cp-inspector-frame {
-    grid-row: 1;
-  }
-  .provider-detail .app-heading,
+
   .provider-quote-page .app-heading {
     display: block;
   }
-  .provider-detail .app-heading > span,
   .provider-quote-page .app-heading > span {
     display: block;
     margin-top: 14px;
   }
-  .provider-inspector,
   .provider-editor {
     padding: 16px;
   }
@@ -680,30 +581,10 @@
   .provider-editor .app-form-actions {
     padding-top: 8px;
   }
-  .provider-detail .app-heading {
-    margin-bottom: 16px;
-  }
-  .live-workspace .provider-detail > .provider-boundary {
-    margin: 10px 0 14px;
-  }
-  .provider-quote-form {
-    margin-top: 16px;
-  }
-  .provider-detail-layout .cp-inspector:has(.provider-inspector),
   .market-layout .cp-inspector:has(.market-estimator) { padding: 0; }
-  .provider-quote-form > fieldset > .ui-action,
   .market-form-fields > .ui-action { width: 100%; }
   .provider-owner-actions > .ui-action { flex: 1 0 max-content; }
   .provider-owner-actions > .app-back { flex-basis: 100%; }
-  .provider-quote-form .market-choice {
-    margin-bottom: 14px;
-  }
-  .provider-quote-form > fieldset > label {
-    margin-bottom: 14px;
-  }
-  .live-workspace .provider-quote-form .provider-boundary {
-    margin: 10px 0 14px;
-  }
 }
 
 /* Four currency choices keep their touch targets on narrow phones. */

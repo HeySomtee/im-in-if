@@ -2,6 +2,8 @@
 
 Import the working system from `src/design/system.tsx`. Material values are shared with the approved reference through `src/design/system.css`; do not fork a second near-identical theme.
 
+Keep exchange amounts, fees and review together. Use inline units for fixed currencies and selectors for genuine choices. On phones stack entry above payout, with a single focus edge per amount. Check the filled form at 390 × 844 and 1280 × 665. Include a 320px check for long decimal amounts and a listing with more than one currency.
+
 | Component / source | Use | State and accessibility contract |
 | --- | --- | --- |
 | WorkspaceShell / design/system.tsx | Real app and library shell | Header, navigation, replayable identity; `product` keeps network status in the customer header and reference controls in the library. `ready` delays initial motion baseline until data arrives. `fitValid` must come from matching; `proposalKey` changes when switching proposals. |

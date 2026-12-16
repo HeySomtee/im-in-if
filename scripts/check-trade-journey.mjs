@@ -36,9 +36,9 @@ async function visibleFit(page) {
   return target;
 }
 async function publish(page, give, quantity, receive, minimum, review = true) {
-  await page.getByLabel('I can give, item or service 1', { exact: true }).fill(give);
+  await page.getByLabel('I can give, item or currency 1', { exact: true }).fill(give);
   await page.getByLabel('I can give, quantity 1', { exact: true }).fill(String(quantity));
-  await page.getByLabel('I want in return, item or service 1', { exact: true }).fill(receive);
+  await page.getByLabel('I want in return, item or currency 1', { exact: true }).fill(receive);
   await page.getByLabel('I want in return, quantity 1', { exact: true }).fill(String(minimum));
   if (review) {
     await button(page, 'Review offer').click();

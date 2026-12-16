@@ -58,7 +58,7 @@ test("manual item lookup grounds translations in shared names and reuses one pri
   t.after(() => f.store.db.close());
   const input = { q: "hora de horno", room: f.room, requestId: randomUUID() };
   const result = await f.service.itemNames("potter", input);
-  assert.deepEqual(result.items.map(item => item.name), ["kiln hour", "notebook"]);
+  assert.deepEqual(result.items.map(item => item.name), ["kiln hour"]);
   assert.deepEqual(await f.service.itemNames("potter", input), result);
   assert.deepEqual(await f.service.itemNames("potter", { q: "USDT", requestId: randomUUID() }), { items: [] });
   assert.equal(f.calls(), 1);
@@ -68,7 +68,25 @@ test("manual item lookup grounds translations in shared names and reuses one pri
   await assert.rejects(f.service.itemNames("potter", { ...input, room: other }), Conflict);
   for (const room of [other, ""]) {
     const outside = await f.service.itemNames("potter", { ...input, room, requestId: randomUUID() });
-    assert.deepEqual(outside.items.map(item => item.name), ["notebook"]);
+    assert.deepEqual(outside.items, []);
+  }
+  assert.equal(f.calls(), 2);
+});
+
+test("a drafted CKB price receives one allowance, preserving an explicit all-in cap", async t => {
+  const draft = {
+    name: "Plant", give: [{ resource: "CKB", quantity: 1 }],
+    need: [{ resource: "orchid", quantity: 1 }], from: null, until: null,
+  };
+  const f = fixture([false, true].map(ckbIncludesFee => ({ draft, questions: [], ckbIncludesFee })));
+  t.after(() => f.store.db.close());
+  for (const [prompt, expected] of [["Pay 1 CKB for an orchid", 200000000], ["Spend 1 CKB including the fee", 100000000]] as const) {
+    const run = f.service.start("potter", "draft", { prompt, room: f.room, requestId: randomUUID() });
+    await f.service.wait(run.id);
+    const result = f.service.get("potter", run.id).result;
+    assert.ok(result?.kind === "draft");
+    assert.equal(result.draft?.give[0].quantity, expected);
+    assert.equal(result.draft?.need[0].quantity, 1);
   }
 });
 

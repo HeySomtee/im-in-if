@@ -1,5 +1,9 @@
 # Current handoff — December 16, 2026
 
+## December 16 · Wallet payment activity
+
+[Payment activity](FIBER_PRODUCT_CONTRACT.md#following-a-payment-in-the-wallet) uses one centered dialog and a persistent status control. The [isolated browser check](../scripts/check-payment-dialogs.mjs) compares Fit and currency order states at 320, 390 and 1366 pixels. It substitutes the wallet and service responses and does not verify a new Fiber transfer.
+
 ## December 16 · Interrupted market exchange
 
 A testnet market order expired after one confirmed deposit. Fiber still reported the other invoice as received while its channel awaited on-chain settlement. No success fee was earned. The [recovery rules](PROVIDER_IFS.md) track each return separately. Local tests reproduce a late confirmation, restart, repeated checks and an unreachable channel. Verify live returns from the original payment receipts before describing the incident as resolved.

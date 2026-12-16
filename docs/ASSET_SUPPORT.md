@@ -2,6 +2,17 @@
 
 Owner request, 9 December 2026: a participant can contribute CKB while the receiving IF asks for USDT. This is a payout preference within a Fit, not a request for a custodial app balance.
 
+## Find a currency in your wallet
+
+Open **Wallet → Assets**. **On-chain** shows funds at your wallet address. **Can send** and **Can receive** show available capacity in ready Fiber channels. A payment can still require a route with enough capacity for its full amount.
+
+- Select a currency row to open its Fiber controls. Choose **Manage channels** to inspect a ready channel.
+- Tap the star beside a currency to pin it. This browser remembers up to three pins for your account.
+- With five or more currencies, use **Search assets** or **Hide zero**. Pending requests, incoming capacity and unavailable balances stay visible. Use **Next** for the next six rows.
+- After a deposit, choose **Refresh balances** (the circular arrow on phones).
+
+The wallet supports up to 32 configured assets including CKB. Each token needs its own verified identity and funded route. The [wallet tests](../tests/asset-ledger.test.ts) use simulated assets to check this limit.
+
 ## Capability boundary
 
 Fiber supports native CKB and supported UDT channels. Ordinary routing carries the same asset through channels with sufficient directional liquidity. A network supporting two assets does not supply an exchange rate or automatically convert between them. [Nervos explanation, September 29](https://www.nervos.org/knowledge-base/how_payment_channel_networks_support_multiple_assets).

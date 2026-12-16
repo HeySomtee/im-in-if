@@ -177,32 +177,43 @@ export function PersonalCheckout({
       });
     }
   const feeShare = view?.legs.find((l) => l.kind === "protocol-fee" && l.payer);
+  const needsReservation = feeShare && !["held", "paid"].includes(feeShare.state) && !view?.holdsReady;
+  const waitingToReceive = view?.legs.some(l => l.kind === "payout" && l.recipient && l.state === "open") &&
+    !view.legs.some(l => l.kind === "payout" && l.payer && l.state !== "proven");
   const receiveChoice = view?.legs.some(l => l.kind === "payout" && l.recipient && !l.disclosed &&
     (l.state === "waiting" || l.state === "expired" || (l.state === "open" && !!l.expiresAt && Date.parse(l.expiresAt) <= Date.now())));
   const awaiting = view?.legs.find(
     (l) => l.kind === "payout" && l.state === "waiting",
   );
-  const instruction = view?.completed
-    ? "Each payment below has its own record."
-    : view?.state === "cancelled"
-      ? "To trade again, start a new exchange with fresh offers."
-      : view?.state === "cancelling"
-        ? "Your cancellation is saved. Fiber will release each fee reservation automatically."
-        : view?.payoutsComplete && view.holdsReady
-          ? "Check that you received everything you agreed to, then confirm completion."
-          : feeShare && !view?.holdsReady
-            ? "Reserve " +
-              assetAmount(feeShare.amount, feeShare.asset) +
-              " from your Fiber wallet before sending the payout."
-            : awaiting?.recipient
-              ? "Choose where to receive your payout."
-              : awaiting
-                ? "Waiting for " + awaiting.to + " to supply a receiving invoice."
-                : "Review the payment status and your next step.";
+  function nextStep() {
+    if (remote.error || !view) return ["Payment status unavailable", "Check the original payment before continuing."];
+    if (view.completed) return [status, "Each payment below has its own record."];
+    if (view.state === "cancelled") return [status, "To trade again, start a new exchange with fresh offers."];
+    if (view.state === "cancelling") return [status, "Your cancellation is saved. Fiber will release each fee reservation automatically."];
+    if (!view.configured || !view.current) return ["Payment status unavailable", "Wait for a connection before continuing."];
+    if (!active) return [status, "Check the status of the original payment below."];
+    if (pending) return ["Checking payment", "Checking with your wallet and Fiber…"];
+    if (error) return ["Payment needs attention", "Check the original payment before trying again."];
+    if (view.confirmed) return ["Waiting for confirmation", "You confirmed. Waiting for the other participants."];
+    if (view.payoutsComplete && view.holdsReady) return ["Confirm your exchange", "Check that you received everything you agreed to, then confirm completion."];
+    if (needsReservation && feeShare) return ["Reserve the success fee", "Reserve " + assetAmount(feeShare.amount, feeShare.asset) + " from your Fiber wallet before sending the payout."];
+    if (receiveChoice || awaiting?.recipient) return ["Choose where to receive", "Choose where to receive your payout."];
+    if (!view.holdsReady) return ["Waiting for other reservations", "Waiting for the other fee reservations."];
+    if (waitingToReceive) return ["Waiting for payment", "Waiting for your payment to arrive."];
+    if (awaiting) return ["Waiting for an invoice", "Waiting for " + awaiting.to + " to supply a receiving invoice."];
+    return ["Review payment", "Review the payment status and your next step."];
+  }
+  const [activityStatus, instruction] = nextStep();
   return (
     <PaymentPanel title={view?.completed ? "Exchange receipt" : "Settle from your wallet"}
       instruction={remote.error || (!view ? "Checking the agreement…" : instruction)}
       complete={!!view?.completed} inWallet={inWallet}
+      activity={{
+        loading: !view && !remote.error,
+        cancelled: view?.state === "cancelled",
+        attention: !!remote.error || (!!error && !!active),
+        status: activityStatus,
+      }}
       amounts={outgoing.size ? "Your total · " + Array.from(outgoing.values()).map(v => assetAmount(v.amount, v.asset)).join(" + ") :
         (view?.legs ?? []).filter(l => l.recipient && l.kind === "payout").map(l => "You receive " + assetAmount(l.amount, l.asset)).join(" · ")}>
       {remote.error && (

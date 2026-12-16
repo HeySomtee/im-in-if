@@ -2,11 +2,19 @@
 
 The provider workflow starts as a persistent planning market: people publish currencies they would accept and amounts they could release. It uses real reference prices and shared reservation accounting. Capacity is not proof of funds. A held quote can enter an exact-asset Fit when the required assets are configured, but it never deposits tokens or promises an atomic Fiber swap. Read [asset support](ASSET_SUPPORT.md) before interpreting a reference currency as a payment asset.
 
+## Find a rate or an order
+
+- **Currencies → Rates** estimates the payout using current market prices and the provider fee you enter. Reverse the pair or choose **Find a provider** to see matching listings.
+- **Providers → Your provider IF** opens your listing editor. Choose **Manage listing** on your own row to check capacity or pause new exchanges.
+- **Requests → My exchanges** shows orders you placed, your room requests and your private price watches. **Incoming orders** shows requests for your listing. Both lists show the amounts from your perspective and count requests across all pages.
+- Choose **View receipt** on a completed exchange to reopen its payment details. Closing the receipt leaves the order in your history.
+- **Fits** lists currency agreements made from reserved quotes.
+
 ## Funded direct currency orders
 
 Choose **Exchange** for a two-person order. **Room Fit** lets a provider supply the missing currency in a shared proposal. **Watch price** saves a private estimate and updates it with the market. A watch places no order and reserves no inventory.
 
-Check the currency beside each amount. A selector appears when the listing offers a choice. For **Market price**, enter the total and check the estimated payout after fees. Enter your own minimum or tap **Use estimate** to copy the current amount once. Your minimum stays fixed as prices change. **Review order** asks the server to recheck the terms before you approve any funds.
+Check the currency beside each amount. A selector appears when the listing offers a choice. For **Market price**, enter the amount you want converted in **Amount to exchange**. For CKB, the app adds the fee on top. Enter **1 CKB** and **Total you pay** shows **2 CKB** including the **1 CKB** success fee. Check the estimated payout after fees. Enter your own minimum or tap **Use estimate** to copy the current amount once. Your minimum stays fixed as prices change. **Review order** asks the server to recheck the terms before you approve any funds.
 
 A direct order lets a customer and a provider exchange supported testnet currencies at different times. Before either person approves, review the exact assets, the total each wallet will send, the amount each will receive and the fee. The order names the hosted I’m In If peer as the escrow operator. Each participant authorizes their own funds. The browser wallet must connect to submit its hold and receive its payout. After the hold arrives, the trade page can close.
 
@@ -34,10 +42,10 @@ The unfunded native check used a new v0.11.0-rc1 node and its own keys and datab
 
 ## Try both sides of a planning reservation
 
-1. Open **Currencies → Provider IFs → Your provider IF**. Give the desk a name, choose one to four accepted currencies and one to four output capacities, and set a visible fee from 0% to 5%.
+1. Open **Currencies → Providers → Your provider IF**. Give the desk a name, choose one to four accepted currencies and one to four output capacities, and set a visible fee from 0% to 5%.
 2. Review and publish. All input branches draw from the same per-currency output pool. This browser has one provider IF; edit that pool rather than publishing duplicate liquidity. Share the provider's URL.
-3. In a second account, open the provider, choose what to pay and receive, and enter your **total** payment. A total of 60 CKB includes 59 CKB for the provider and 1 CKB for the success fee if the exchange completes.
-4. Choose **Market price** to follow the current price. Optionally enter the least you will accept after fees. The same request waits when the price is below your minimum. Reopen it under **Your requests** to see the current amount. Choose **Fixed amount** to propose an exact amount to receive after fees. The provider opens that request and chooses **Accept fixed offer**.
+3. In a second account, open the provider and select **Room Fit**. Choose what to pay and receive. Enter 59 CKB in **Amount to exchange**. The total is 60 CKB including a 1 CKB success fee if the exchange completes.
+4. Choose **Market price** to follow the current price. Optionally enter the least you will accept after fees. The same request waits when the price is below your minimum. Reopen it under **Requests → My exchanges** to see the current amount. Choose **Fixed amount** to propose an exact amount to receive after fees. The provider opens **Requests → Incoming orders**, selects the request and chooses **Accept fixed offer**.
 5. Check the two amounts and choose **Reserve for 30 minutes** when you are ready. The amounts stay fixed while you prepare the Fit and both participants approve. Reservation uses the provider’s declared inventory. Wallet payments come later.
 6. Either party can release an unapproved reservation. The inventory also returns when its reservation ends. The closed request remains in history. Choose **See live price again** to start a new request using the same currencies and payment amount.
 
@@ -55,7 +63,7 @@ The primary CKB recipient bears the flat 1 CKB success fee. For CKB input, the r
 
 ## Turn a reservation into an exact Fit
 
-1. In **Your requests**, open a held quote and choose **Prepare a currency Fit**. Missing exact assets are an explicit blocker.
+1. In **Requests**, open a held quote in the relevant list and choose **Prepare a currency Fit**. Missing exact assets are an explicit blocker.
 2. Choose a direct two-person exchange or search and page through your shared Openings. The provider’s IF must complete all conditions, preserving its exact quote and every participant’s minimum.
 3. Both participants open **Currencies → Currency Fits**, review transfers and fees, and approve their exact terms before the reservation deadline. The payer’s wallet checks the route when preparing to send.
 4. Unanimous approval commits the immutable IFs and reserves declared inventory without an expiry-based release. Old IF votes do not transfer. Changed or competing IFs invalidate pending approvals, including changes during route checks.
@@ -76,3 +84,7 @@ Committed inventory cannot be cancelled as a planning hold while money might be 
 ## Evidence and code
 
 [Provider service](../src/market/providers.ts), [regression tests](../tests/providers.test.ts), [planning study](design/studies/provider-ifs.md), [settlement study](design/studies/currency-settlement.md), [exact-asset and recovery checks](../tests/asset-settlement.test.ts). [STATUS](STATUS.md) records executed browser/provider checks and limitations. No token payment or atomicity claim follows from a capacity reservation. [The completed cWBTC rehearsal](evidence/CWBTC_REHEARSAL.md) separately demonstrates actual provider-driven multi-asset payments; test cWBTC has no monetary value.
+
+## Order limits before funding
+
+For a standalone exchange, the entered CKB amount can be at most 9,999 CKB before the 1 CKB fee. The requested fixed payout or market minimum must fit the available balance, including any CKB due to the treasury. The service checks the listing again before channel setup and approval. A market minimum can still wait for a better price. These checks leave existing payouts and refunds available.

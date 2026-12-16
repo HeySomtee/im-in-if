@@ -1,0 +1,55 @@
+.offer-price-summary, .offer-amount-warning, .offer-amount-mode {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.offer-price-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  row-gap: 5px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #142128;
+  color: var(--cp-muted);
+  font-variant-numeric: tabular-nums;
+}
+.journey-mini-terms .offer-price-summary { margin-top: 8px; }
+.offer-price-summary > :is(strong, b) {
+  padding-inline-start: 12px;
+  font-weight: 500;
+  color: var(--cp-ink);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.offer-price-summary > .offer-price-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #36474e;
+  color: var(--cp-ice);
+  font-weight: 600;
+  font-size: 13px;
+}
+.offer-amount-warning { color: #f1c89a; }
+.offer-amount-mode { color: var(--cp-ice); text-decoration: underline; text-underline-offset: 3px; justify-self: start; min-height: 34px; }
+.live-workspace .offer-composer .offer-lot-row[data-currency] {
+  grid-template-columns: minmax(0, 1fr) minmax(116px, 28%);
+}
+.live-workspace .offer-composer .offer-lot-row[data-currency]:has(.offer-remove) {
+  grid-template-columns: minmax(0, 1fr) minmax(116px, 28%) auto;
+}
+.offer-lot-row input[type="number"] { font-variant-numeric: tabular-nums; }
+.offer-lot-row[data-currency] input[type="number"] { appearance: textfield; }
+.offer-lot-row[data-currency] input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+@media (max-width: 760px) {
+  .offer-amount-mode { min-height: 44px; }
+  .live-workspace .offer-composer .offer-lot-row[data-currency] { --offer-amount-width: clamp(116px, 29vw, 168px); }
+  .live-workspace .offer-composer .offer-lot-row:is([data-currency],:has(.offer-remove)),
+  .live-workspace .offer-composer .offer-lot-row[data-currency]:has(.offer-remove) {
+    grid-template-columns: minmax(0, 1fr) var(--offer-amount-width, 76px);
+    column-gap: 10px;
+  }
+  .live-workspace .offer-composer .offer-lot-row > .offer-remove { margin: 0; grid-column: 1 / -1; justify-self: end; order: 2; }
+}
+@media (forced-colors: active) {
+  .offer-price-summary { border: 1px solid CanvasText; }
+}

@@ -5,6 +5,7 @@ import type { Terms } from "../matching/model";
 import { roomSpellingInTitle } from "../matching/item-names";
 import { Action, GlassPanel, Lots, amount } from "../design/system";
 import { Composer, draftFromTerms } from "./Composer";
+import { OfferCkbTerms } from "./OfferCkbTerms";
 import {
   AppShell,
   ErrorNotice,
@@ -146,12 +147,14 @@ function TermsPreview({ terms }: { terms: Terms }) {
         <dt>Gives up to</dt>
         <dd>
           <Lots items={terms.give} />
+          <OfferCkbTerms side="give" lots={terms.give} breakdown />
         </dd>
       </div>
       <div>
         <dt>Needs at least</dt>
         <dd>
           <Lots items={terms.need} />
+          <OfferCkbTerms side="need" lots={terms.need} breakdown />
         </dd>
       </div>
     </dl>
@@ -214,7 +217,7 @@ export function AssistedComposer({ assistantOpen, closeAssistant, ...props }: As
               maxLength={1500}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="I can offer 12 pottery pieces if I receive at least 2 kiln hours."
+              placeholder="I can give … if I receive …"
             />
             <p className="assist-disclosure">
               Describe it in your language. Review item names and quantities before posting.

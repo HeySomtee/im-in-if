@@ -10,6 +10,8 @@ export type CapacityLine = CapacityNeed & {
   available: string;
   largest: string;
   shortfall: string;
+  newChannel: string;
+  payments: string[];
   split: boolean;
 };
 export type CapacityLimit = {
@@ -20,15 +22,48 @@ export type CapacityLimit = {
   networkFee: string;
 };
 export type CapacityScope = { kind: "order" | "fit" | "wallet"; id: string; leg?: string };
-export function capacityLine(need: CapacityNeed, total: bigint, largest: bigint): CapacityLine {
-  const wanted = BigInt(need.amount);
-  return {
-    ...need,
-    available: String(total),
-    largest: String(largest),
-    shortfall: String(wanted > total ? wanted - total : 0n),
-    split: total > 0n && largest < wanted && total >= wanted,
-  };
+const ascending = (a: bigint, b: bigint) => a < b ? -1 : a > b ? 1 : 0;
+/** Assign complete payments to existing channels. The new channel covers every unassigned payment. */
+function uncoveredAmount(payments: bigint[], balances: bigint[], lowerBound: bigint) {
+  function greedy(legs: bigint[]) {
+    const free = [...balances];
+    let uncovered = 0n;
+    for (const leg of legs) {
+      let best = -1;
+      for (let i = 0; i < free.length; i++)
+        if (free[i] >= leg && (best < 0 || free[i] < free[best])) best = i;
+      if (best < 0) uncovered += leg;
+      else free[best] -= leg;
+    }
+    return uncovered;
+  }
+  let best = greedy(payments);
+  if (best === lowerBound || payments.length < 2) return best;
+  const smallestFirst = greedy([...payments].reverse());
+  if (smallestFirst < best) best = smallestFirst;
+  if (best === lowerBound || payments.length > 64 || balances.length > 64) return best;
+
+  // Improve the feasible plan when greedy placement fragments a channel. Keep work bounded for large Fits.
+  const seen = new Set<string>();
+  let remaining = 4096;
+  function search(i: number, free: bigint[], uncovered: bigint) {
+    if (best === lowerBound || uncovered >= best || remaining-- <= 0) return;
+    if (i === payments.length) { best = uncovered; return; }
+    const key = [i, uncovered, ...free].join("/");
+    if (seen.has(key)) return;
+    seen.add(key);
+    const leg = payments[i];
+    for (let j = 0; j < free.length && remaining > 0; j++) {
+      if (free[j] < leg || (j > 0 && free[j] === free[j - 1])) continue;
+      const next = [...free];
+      next[j] -= leg;
+      search(i + 1, next.sort(ascending), uncovered);
+      if (best === lowerBound) return;
+    }
+    search(i + 1, free, uncovered + leg);
+  }
+  search(0, [...balances].sort(ascending), 0n);
+  return best;
 }
 /** Group obligations payable at the same time. Each signed payment needs one usable route. */
 export function groupedCapacity(
@@ -49,20 +84,11 @@ export function groupedCapacity(
     const routes = balances(group[0]).filter((n) => n > 0n);
     const total = routes.reduce((a, b) => a + b, 0n);
     const largest = routes.reduce((a, b) => (a > b ? a : b), 0n);
-    const line = capacityLine({ ...group[0], amount: String(wanted) }, total, largest);
-    if (aggregateTarget) return { ...line, split: false };
-    // Opening only the missing capacity must also produce a route for every individual payment.
-    if (total < wanted) routes.push(wanted - total);
-    // Assign each leg to the smallest sufficient channel. Never count the same capacity twice.
-    line.split = amounts.some((amount) => {
-      let index = -1;
-      for (let i = 0; i < routes.length; i++)
-        if (routes[i] >= amount && (index < 0 || routes[i] < routes[index])) index = i;
-      if (index < 0) return true;
-      routes[index] -= amount;
-      return false;
-    });
-    return line;
+    const shortfall = wanted > total ? wanted - total : 0n;
+    const newChannel = aggregateTarget ? shortfall : uncoveredAmount(amounts, routes, shortfall);
+    return { ...group[0], amount: String(wanted), payments: amounts.map(String),
+      available: String(total), largest: String(largest), shortfall: String(shortfall),
+      newChannel: String(newChannel), split: newChannel > shortfall } satisfies CapacityLine;
   });
 }
 export function capacityClaim(

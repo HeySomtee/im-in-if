@@ -35,3 +35,11 @@ The hosted existing CKB receipt was inspected read-only at desktop/390/320 as a 
 
 [Narrow currency choices](spacing-evidence/provider-choices-narrow-20261211-141550-7a5861.png) and [wallet menu](spacing-evidence/wallet-menu-spacing-20261211-141550-4c3d56.png).
 
+## Room discovery and the first offer
+
+December 15, 2026. The review covered the landing page, navigation, account settings, room discovery, room creation and offer composer at 1366, 390 and 320 pixels.
+
+In an empty room, **Make the first offer** and **Copy room link** now fit on the first phone screen. **How a room works** opens with Enter or a tap. Search and **My IFs** appear when the room has offers. [Before on a phone](spacing-evidence/empty-room-before-phone-20261215-230414-5d5283.png) · [After on a phone](spacing-evidence/empty-room-after-phone-20261215-230414-edb08f.png)
+
+Discovery searches room names and descriptions. An empty search offers **Clear search** and returns keyboard focus to the field. Inside a populated room, offer search keeps focus as results update. The local browser walkthrough checked typing across updates, filtering, clearing and returning from an out-of-range page. An independent reviewer inspected the phone actions and the desktop search recovery. [Desktop search](spacing-evidence/empty-room-search-desktop-20261215-230414-0a54c0.png)
+

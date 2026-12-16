@@ -224,7 +224,7 @@ export class CapacityRequests {
       inFlight,
       networkFeeCap: this.networkFeeCap,
       connected: remote.connected,
-      ready: !lines.length || (remote.connected && lines.every((l) => l.shortfall === "0" && !l.split)),
+      ready: !lines.length || (remote.connected && lines.every((l) => l.newChannel === "0")),
     };
   }
   /** A completed/cancelled order can still have a real channel. Preserve it and reconcile its own evidence. */
@@ -273,15 +273,14 @@ export class CapacityRequests {
     return this.get(current.id);
   }
   private limitStillNeeded(
-    lines: { resource: string; direction: "send" | "receive"; shortfall: string; split: boolean }[],
+    lines: { resource: string; direction: "send" | "receive"; newChannel: string }[],
     limit: CapacityLimit,
   ) {
     return (
-      !lines.some((l) => l.resource === limit.resource && l.split) &&
       (["send", "receive"] as const).every(
         (direction) =>
           (lines.find((line) => line.resource === limit.resource && line.direction === direction)
-            ?.shortfall ?? "0") === limit[direction],
+            ?.newChannel ?? "0") === limit[direction],
       )
     );
   }
@@ -295,14 +294,10 @@ export class CapacityRequests {
     )
       throw new Conflict("Review the current channel amounts with your wallet connected.");
     const required = new Map<string, { send: bigint; receive: bigint }>();
-    if (view.lines.some((l) => l.split))
-      throw new Conflict(
-        "These amounts need one route per payment. Ask the operator to rebalance existing channels first.",
-      );
     for (const line of view.lines) {
-      if (line.shortfall === "0") continue;
+      if (line.newChannel === "0") continue;
       const pair = required.get(line.resource) ?? { send: 0n, receive: 0n };
-      pair[line.direction] += BigInt(line.shortfall);
+      pair[line.direction] += BigInt(line.newChannel);
       required.set(line.resource, pair);
     }
     if (

@@ -62,10 +62,7 @@ export function CapacitySetup({
       throw Error(
         "This currency already has a channel opening. Review the existing request in your wallet.",
       );
-    if (!view.limits.length)
-      throw Error(
-        "The balance is split across channels. Ask the operator to rebalance one route for the full payment.",
-      );
+    if (!view.limits.length) throw Error("Refresh the channel plan before approving.");
     if (busy.current) throw Error("Channel approval is already in progress.");
     busy.current = true;
     setWorking(true);
@@ -137,12 +134,8 @@ export function CapacitySetup({
                     {l.direction === "send" ? "To send" : "To receive"} {amount(l.amount, asset)}
                   </dt>
                   <dd>
-                    {amount(l.available, asset)} available ·{" "}
-                    {l.shortfall === "0"
-                      ? l.split
-                        ? "Split across routes"
-                        : "Covered"
-                      : amount(l.shortfall, asset) + " needed"}
+                    {amount(l.available, asset)} in existing channels ·{" "}
+                    {l.newChannel === "0" ? "Covered" : amount(l.newChannel, asset) + " in the new channel"}
                   </dd>
                 </div>
               );
@@ -158,8 +151,8 @@ export function CapacitySetup({
                   : !view.consistent
                     ? "Your wallet and the peer are synchronizing balances."
                     : view.lines.some((l) => l.split)
-                      ? "One payment needs one route. The operator must rebalance the split funds."
-                      : "Only the missing amounts below will be requested."}
+                      ? "Each payment travels on one channel at a time. The new channel covers the whole payments the existing channels cannot carry."
+                      : "Review the new channel amounts before approving."}
           </p>
           {!view.ready && !pending && !existing && view.limits.length > 0 && (
             <dl className="capacity-lines">

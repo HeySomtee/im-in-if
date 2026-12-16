@@ -8,7 +8,7 @@ import type { Peer } from "./browser-fiber";
 import { api } from "./navigation";
 import { walletRecord, saveWalletRecord, walletKeys } from "./wallet-vault";
 import { channelReserve, checkChannelFunding } from "./wallet-asset-balance";
-import { channelUsesAsset, walletCapacity } from "./wallet-capacity";
+import { agreesWithChannelPlan, channelUsesAsset } from "./wallet-capacity";
 import { signNegotiatedFunding, type NegotiatedFunding } from "./capped-channel-funding";
 import { coalesceWalletRequests } from "./wallet-requests";
 
@@ -65,23 +65,18 @@ export function makeBrowserCapacity(ctx: Inputs) {
     const remote = await post<CapacityPreview>("preview", { scope, wanted });
     if (!remote.lines.length)
       return { ...remote, limits: [] as CapacityLimit[], consistent: true, ready: true };
+    if (remote.lines.some(l => !Array.isArray(l.payments) || typeof l.newChannel !== "string"))
+      throw Error("Reload the payment wallet to get the current channel review.");
     // The pinned worker serializes commands while negotiating. Keep the peer-side status visible.
     const local = running.size ? undefined : await ctx.channels();
     const peer = remote.peer.toLowerCase().replace(/^0x/, "");
     const rows = local?.channels.filter((c) => c.pubkey.toLowerCase().replace(/^0x/, "") === peer) ?? [];
     const limits: CapacityLimit[] = [];
-    let consistent = !!local;
+    const consistent = !!local && agreesWithChannelPlan(remote.lines, rows, ctx.assets, scope.kind === "wallet");
     for (const line of remote.lines) {
       const a = ctx.assets.find((a) => a.resource === line.resource);
       if (!a) throw Error("The selected channel asset is unavailable.");
-      const capacity = walletCapacity(rows, a);
-      const send = line.direction === "send";
-      if (
-        BigInt(line.available) !== (send ? capacity.outgoing : capacity.incoming) ||
-        BigInt(line.largest) !== (send ? capacity.largestOutgoing : capacity.largestIncoming)
-      )
-        consistent = false;
-      if (line.shortfall === "0") continue;
+      if (line.newChannel === "0") continue;
       let limit = limits.find((l) => l.resource === line.resource);
       if (!limit) {
         limit = {
@@ -93,11 +88,11 @@ export function makeBrowserCapacity(ctx: Inputs) {
         };
         limits.push(limit);
       }
-      limit[line.direction] = String(BigInt(limit[line.direction]) + BigInt(line.shortfall));
+      limit[line.direction] = line.newChannel;
     }
     return {
       ...remote,
-      limits: remote.lines.some((l) => l.split) ? [] : limits,
+      limits,
       consistent,
       ready: !remote.lines.length || (remote.ready && consistent),
     };
@@ -190,6 +185,12 @@ export function makeBrowserCapacity(ctx: Inputs) {
         }));
       if (!saved) await saveWalletRecord(key + "/unsigned", result);
       await post("check", { id: row.id });
+      const terms = await post<CapacityPreview>("preview", { scope: row.scope });
+      const lines = terms.lines.filter(l => l.resource === asset.resource);
+      const rows = (await ctx.channels()).channels.filter(c => c.pubkey.toLowerCase().replace(/^0x/, "") === terms.peer.toLowerCase().replace(/^0x/, ""));
+      if (terms.version !== row.version || !agreesWithChannelPlan(lines, rows, [asset], row.scope.kind === "wallet") ||
+        (["send", "receive"] as const).some(d => (lines.find(l => l.direction === d)?.newChannel ?? "0") !== row.limit[d]))
+        throw Error("Channel balances changed. Check the original request before signing.");
       const signed = await secret("deposit", async (signer) => {
         if (!(await signer.getRecommendedAddressObj()).script.eq(ctx.owner))
           throw Error("The signing wallet changed.");

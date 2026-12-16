@@ -73,3 +73,7 @@ If fresh token liquidity is unavailable, film the provider’s real quote and ma
 Over the receipts, the narrator can say, “The requester wanted cWBTC. The provider wanted CKB. Fiber carried each payment from its own funded channel. Both confirmed the trade, then the provider paid the 10 CKB fee.”
 
 Use a signed-in rehearsal participant before capture. Label the sequence **Archived operator-funded testnet exchange · December 10** and the token **test cWBTC · no monetary value**. Reopen the saved receipts for retakes. The personal-wallet sign-in flow belongs in its own shot. [Saved currency Fit](https://im-in-if-8lka.onrender.com/#currency-fits/af8f3f65-eaca-431a-ba0a-4bb3af952584) · [Payment evidence](../docs/evidence/CWBTC_REHEARSAL.md)
+
+## Show the two-approval exchange in portrait
+
+After the main room Fit, use a short insert if it fits inside the nine-minute cut. Show **Currency exchange**, the fixed payout or the customer’s **Minimum you receive**, then the customer’s and provider’s approvals. End on the two **Paid** payouts. The **Earned escrow fee** row is an accounting credit. The recording should show the amount that actually arrived in the receiving wallet’s **Can send** balance. [Verified standalone testnet order](../docs/evidence/held-currency-order-testnet-20261216.json)

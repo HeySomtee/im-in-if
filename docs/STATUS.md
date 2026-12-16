@@ -1,4 +1,10 @@
-# Current handoff — December 15, 2026
+# Current handoff — December 16, 2026
+
+## December 16 · Paid checkout and owner corrections
+
+A fresh fixed order ran through the authenticated checkout with three disposable QA wallets on CKB testnet. The buyer approved 2 test CKB and the provider approved 0.00000001 test cWBTC. The buyer received that cWBTC and the provider received 1 test CKB. Both endpoints confirmed each of the four transfers. Escrow recognized one 1 CKB fee after both payouts. Restarting after the first hold and again after settlement preserved the order and its original receipts. One new token channel used 370 test CKB in funding and paid 1,118 shannons in on-chain fees. [Four Fiber receipts and confirmed channel funding](evidence/held-currency-order-testnet-20261216.json)
+
+The owner’s corrections cover [viewer translation and room item spelling](design/studies/offer-language.md), [Fit review, fee visibility, wallet history and payment sheets](design/studies/trade-wallet-corrections.md), and [room discovery and search](design/studies/app-spacing.md). The integrated check passed 197 tests. The [four-step payment guide](PAYMENT_E2E.md) starts with the provider on a phone and the customer on desktop.
 
 ## Currency orders and private price watches
 

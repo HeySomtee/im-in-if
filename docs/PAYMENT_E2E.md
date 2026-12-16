@@ -2,6 +2,8 @@
 
 Use the same two accounts as the barter test on CKB testnet. [Open the app](https://im-in-if-8lka.onrender.com/#providers)
 
+First time in the payment wallet? Follow [Prepare wallets once](E2E_GUIDE.md#3-prepare-wallets-once-for-the-paid-checks) to connect UTXO Global on desktop or JoyID on the phone.
+
 ### 1. Phone · offer the test currency
 
 - Open **Menu → Currencies → Provider IFs**.

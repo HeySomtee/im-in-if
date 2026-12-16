@@ -1,5 +1,9 @@
 # Current handoff — December 16, 2026
 
+## December 16 · Exchange screen
+
+The [exchange form](PROVIDER_IFS.md) pairs amounts with a live after-fee estimate, fees and review. Local Edge checks covered 320, 390, 768, 820, 1024, 1280 and 1366 CSS pixels with controlled prices. At 1280 × 665 and 390 × 844 the filled order and review button fit in the initial viewport. Tests cover stale prices, exact payouts, fee direction and minimum comparisons. The estimate creates no reservation. Funding and approval still happen separately.
+
 ## December 16 · Mobile controls
 
 The [control audit](design/studies/mobile-actions.md) covers the exchange choices, currency tabs, provider controls and shared destructive actions. The payment flow, rates and wallet permissions are unchanged.

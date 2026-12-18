@@ -1,8 +1,8 @@
 # Reviewer entry point
 
-Open the [chaptered demo](https://im-in-if-8lka.onrender.com/demo/) without signing in. Jump to **05:08** for the UTXO Global signing flow and existing channels, then **05:51** for the separate testnet exchange. Select **Payment proofs** to inspect the two deposits and two payouts. The explorer link shows the channel funding transaction. The four payments happened off-chain.
+Open the [six-minute demo](https://im-in-if-8lka.onrender.com/demo/) without signing in. Choose **00:53 · One ticket, three people** to follow the trade, **01:36 · The two payouts and the fee** for checkout or **02:31 · What changed in the channels** to compare balances.
 
-The opening illustrates the laptop trade. The ticket reaches agreement on camera. The 234 CKB deposit is still awaiting confirmation in that shot. The [four receipts](https://im-in-if-8lka.onrender.com/demo/testnet-receipts.json) document a different, completed fixed order.
+Open [Payment proofs](https://im-in-if-8lka.onrender.com/demo/#payments) to inspect the same ticket, a separate wallet deposit and a separate escrow order. The [public JSON](https://im-in-if-8lka.onrender.com/demo/testnet-receipts.json) keeps these records under `ticketFit`, `independentDeposit` and `independentEscrow`.
 
 I’m In If connects conditional offers into compatible exchanges. This guide is a route into the implementation and evidence, not a claim that every submission gate is complete. [STATUS](STATUS.md) owns current verification results and blockers; [hackathon requirements](HACKATHON.md) owns submission requirements.
 
@@ -15,9 +15,21 @@ I’m In If connects conditional offers into compatible exchanges. This guide is
 
 ## Verify the payment claims
 
-For the currency exchange, start with the [four-step desktop and phone walkthrough](PAYMENT_E2E.md). The [funded testnet record](evidence/held-currency-order-testnet-20261216.json) shows two customer/provider deposits, two verified payouts, and the one fee that escrow earned after settlement. The paid run used a fixed price. The recorded exchange used an authenticated local server and three project-operated Fiber nodes on public CKB testnet. Trace the 2 CKB deposit and the 0.00000001 test cWBTC deposit to two payouts. The provider received 1 CKB and the customer received the tokens. Escrow earned the remaining 1 CKB after verifying both payouts. The fee is a ledger entry. The four hashes cover two deposits and two payouts.
+**Ticket Fit · 00:53.** Three browser accounts approved the same trade in an isolated app instance. Four project-operated native Fiber nodes handled the testnet payments, including the treasury. Compare the [checkout record](evidence/ticket-fit-testnet-20261218.json) with `ticketFit.transfers` in the player JSON.
 
-Room Fits use a different flow. A CKB payer reserves the fee with a Fiber hold invoice, pays the approved net amount and waits for all confirmations before collection. A separate browser run checked a market order waiting below its customer’s minimum. The fixed-order evidence does not verify a market fill, a three-person room payment or an installed mobile wallet. [Verification details](STATUS.md)
+| Transfer | Amount | Payment hash prefix |
+| --- | ---: | --- |
+| Daniel → Tobi | 10 CKB | `0xcb301dc6` |
+| Tobi → Amara | 0.01 test cWBTC | `0xe3cb928f` |
+| Daniel → treasury | 1 CKB | `0x1813ddd2` |
+
+Daniel reserved the fee first. After a recording interruption the same Fit reopened with both payouts verified. The treasury collected the hold once all three confirmed the staged handover. Daniel spent 11 CKB in total. The payouts settle independently. The fee hold cannot reverse a payout or guarantee delivery.
+
+Both ends of each channel reported matching changes. The project checked sender success, receiver payment and the SHA-256 proof for each transfer. Explorer links show on-chain channel funding. The off-chain payment results come from the project’s nodes.
+
+**Standalone exchange · 04:06.** In **Separate escrow exchange**, compare `independentEscrow.fiberReceipts` with the [fixed-order record](evidence/held-currency-order-testnet-20261216.json). The customer deposited 2 CKB and the provider deposited 0.00000001 test cWBTC. After the coordinator restarted, the provider received 1 CKB and the customer received the tokens. Escrow credited the remaining 1 CKB internally after both payouts. The four payments establish a fixed order only. [Desktop and phone walkthrough](PAYMENT_E2E.md)
+
+**Wallet funding · 04:39.** The channels were already open. The [234 CKB UTXO Global deposit](https://pudge.explorer.nervos.org/transaction/0x03c75f83badd864e8a74c109237891d6360b7ca32c9dac8e6979e6db0bd045fa) confirmed in testnet block 23,426,033 after the capture. It funded the in-app wallet. The ticket used separate wallets. [Verification details](STATUS.md)
 
 ## Reproduce the local foundation
 

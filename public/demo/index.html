@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101416">
 <title>I’m In If · Product demo</title>
-<meta name="description" content="Watch five people trade three laptops and a spare dock. See a complete swap and four verified Fiber testnet payments.">
+<meta name="description" content="See three people trade a ticket across CKB and test cWBTC. Follow the two Fiber payouts and the success fee through to their receipts.">
 <link rel="stylesheet" href="page.css"><script src="player.js" defer></script>
 </head><body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -60,7 +60,7 @@
     <button type="button" data-action="mute" aria-label="Mute" title="Mute (M)"><svg><use href="#sound"/></svg></button>
     <input type="range" id="level" min="0" max="1" step="0.05" value="1" aria-label="Volume">
    </div>
-   <div class="clock"><time id="elapsed">00:00</time><span>/</span><time id="length">06:58</time></div>
+   <div class="clock"><time id="elapsed">00:00</time><span>/</span><time id="length">06:03</time></div>
    <span class="touch-note">Hold either side for 2×</span>
    <div class="menus">
     <button type="button" data-menu="rates" aria-controls="rates" aria-expanded="false" aria-label="Playback speed, 1×" title="Playback speed">1×</button>
@@ -71,18 +71,18 @@
   </div>
   <div class="timeline">
    <div class="track"><i class="loaded"></i><i class="played"></i><i class="thumb"></i></div>
-   <input type="range" min="0" max="418.8666666666667" value="0" step="0.01" id="seek" aria-label="Seek through the film">
-   <div class="marks" role="group" aria-label="Chapter markers. Use arrow keys to browse and Enter to play."><button type="button" class="marker" data-start="0" aria-label="Play chapter 1, How one dock unlocks three laptop trades at 00:00" style="--at:0%" data-offset="center"></button>
-<button type="button" class="marker" data-start="1272" aria-label="Play chapter 2, Open the live website at 00:42" style="--at:10.12255292057934%" data-offset="up"></button>
-<button type="button" class="marker" data-start="1530" aria-label="Play chapter 3, Try the laptop Fit at 00:51" style="--at:12.175712239376093%" data-offset="down"></button>
-<button type="button" class="marker" data-start="2424" aria-label="Play chapter 4, Complete a two-person swap at 01:20" style="--at:19.29014801846252%" data-offset="center"></button>
-<button type="button" class="marker" data-start="3492" aria-label="Play chapter 5, Draft a ticket offer in French at 01:56" style="--at:27.78927264045838%" data-offset="center"></button>
-<button type="button" class="marker" data-start="4915" aria-label="Play chapter 6, Read the offer in English at 02:43" style="--at:39.11348082126373%" data-offset="center"></button>
-<button type="button" class="marker" data-start="6177" aria-label="Play chapter 7, Bring in a currency provider at 03:25" style="--at:49.156453923285056%" data-offset="up"></button>
-<button type="button" class="marker" data-start="6779" aria-label="Play chapter 8, Compare live market prices at 03:45" style="--at:53.94715900047748%" data-offset="down"></button>
-<button type="button" class="marker" data-start="9244" aria-label="Play chapter 9, From on-chain funds to Fiber channels at 05:08" style="--at:73.56358427502785%" data-offset="center"></button>
-<button type="button" class="marker" data-start="10534" aria-label="Play chapter 10, Verify four Fiber payments at 05:51" style="--at:83.82938086901162%" data-offset="center"></button>
-<button type="button" class="marker" data-start="11778" aria-label="Play chapter 11, Scan to try the practice room at 06:32" style="--at:93.72911029762852%" data-offset="center"></button></div>
+   <input type="range" min="0" max="363.8666666666667" value="0" step="0.01" id="seek" aria-label="Seek through the film">
+   <div class="marks" role="group" aria-label="Chapter markers. Use arrow keys to browse and Enter to play."><button type="button" class="marker" data-start="0" aria-label="Play chapter 1, What makes a Fit? at 00:00" style="--at:0%" data-offset="center"></button>
+<button type="button" class="marker" data-start="884" aria-label="Play chapter 2, A five-person trade at 00:29" style="--at:8.098204470502015%" data-offset="center"></button>
+<button type="button" class="marker" data-start="1619" aria-label="Play chapter 3, One ticket, three people at 00:53" style="--at:14.831440087944303%" data-offset="center"></button>
+<button type="button" class="marker" data-start="2890" aria-label="Play chapter 4, The two payouts and the fee at 01:36" style="--at:26.47489923048736%" data-offset="center"></button>
+<button type="button" class="marker" data-start="4539" aria-label="Play chapter 5, What changed in the channels at 02:31" style="--at:41.58116526200074%" data-offset="center"></button>
+<button type="button" class="marker" data-start="5590" aria-label="Play chapter 6, An offer in French at 03:06" style="--at:51.20923415170392%" data-offset="down"></button>
+<button type="button" class="marker" data-start="6107" aria-label="Play chapter 7, Find a missing trading partner at 03:23" style="--at:55.94540124587761%" data-offset="up"></button>
+<button type="button" class="marker" data-start="6740" aria-label="Play chapter 8, Market and fixed prices at 03:44" style="--at:61.744228655185054%" data-offset="center"></button>
+<button type="button" class="marker" data-start="7406" aria-label="Play chapter 9, A separate escrow test at 04:06" style="--at:67.84536460241847%" data-offset="center"></button>
+<button type="button" class="marker" data-start="8389" aria-label="Play chapter 10, UTXO Global and a confirmed deposit at 04:39" style="--at:76.85049468669843%" data-offset="center"></button>
+<button type="button" class="marker" data-start="9924" aria-label="Play chapter 11, A pilot for repair shops at 05:30" style="--at:90.91242213264931%" data-offset="center"></button></div>
    <div class="peek" hidden aria-hidden="true"><div class="still"></div><div class="peek-label"><time></time> <span></span></div></div>
   </div>
   <div class="popup" id="rates" hidden><strong>Playback speed</strong>
@@ -93,8 +93,8 @@
    <button data-source="im-in-if.mp4" aria-pressed="true">1080p <small>HD</small></button>
   </div>
   <div class="popup" id="downloads" hidden><strong>Download</strong>
-   <a href="im-in-if-4k.mp4" download>4K video <small>161 MB</small></a>
-   <a href="im-in-if.mp4" download>HD video <small>56 MB</small></a>
+   <a href="im-in-if-4k.mp4" download>4K video <small>301 MB</small></a>
+   <a href="im-in-if.mp4" download>HD video <small>96 MB</small></a>
    <a href="im-in-if.vtt" download>Captions <small>VTT</small></a>
   </div>
  </div>
@@ -105,57 +105,57 @@
  <div class="head"><h2>Chapters</h2><span><b id="position">01</b> / 11</span><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
  <div class="chapter-list"><a class="chapter" data-start="0" href="im-in-if.mp4#t=0.000">
  <img src="stills/01.jpg" width="96" height="54" alt="">
- <span><span class="label">How one dock unlocks three laptop trades</span><time>00:00</time></span>
+ <span><span class="label">What makes a Fit?</span><time>00:00</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="1272" href="im-in-if.mp4#t=42.400">
+<a class="chapter" data-start="884" href="im-in-if.mp4#t=29.467">
  <img src="stills/02.jpg" width="96" height="54" alt="">
- <span><span class="label">Open the live website</span><time>00:42</time></span>
+ <span><span class="label">A five-person trade</span><time>00:29</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="1530" href="im-in-if.mp4#t=51.000">
+<a class="chapter" data-start="1619" href="im-in-if.mp4#t=53.967">
  <img src="stills/03.jpg" width="96" height="54" alt="">
- <span><span class="label">Try the laptop Fit</span><time>00:51</time></span>
+ <span><span class="label">One ticket, three people</span><time>00:53</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="2424" href="im-in-if.mp4#t=80.800">
+<a class="chapter" data-start="2890" href="im-in-if.mp4#t=96.333">
  <img src="stills/04.jpg" width="96" height="54" alt="">
- <span><span class="label">Complete a two-person swap</span><time>01:20</time></span>
+ <span><span class="label">The two payouts and the fee</span><time>01:36</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="3492" href="im-in-if.mp4#t=116.400">
+<a class="chapter" data-start="4539" href="im-in-if.mp4#t=151.300">
  <img src="stills/05.jpg" width="96" height="54" alt="">
- <span><span class="label">Draft a ticket offer in French</span><time>01:56</time></span>
+ <span><span class="label">What changed in the channels</span><time>02:31</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="4915" href="im-in-if.mp4#t=163.833">
+<a class="chapter" data-start="5590" href="im-in-if.mp4#t=186.333">
  <img src="stills/06.jpg" width="96" height="54" alt="">
- <span><span class="label">Read the offer in English</span><time>02:43</time></span>
+ <span><span class="label">An offer in French</span><time>03:06</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="6177" href="im-in-if.mp4#t=205.900">
+<a class="chapter" data-start="6107" href="im-in-if.mp4#t=203.567">
  <img src="stills/07.jpg" width="96" height="54" alt="">
- <span><span class="label">Bring in a currency provider</span><time>03:25</time></span>
+ <span><span class="label">Find a missing trading partner</span><time>03:23</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="6779" href="im-in-if.mp4#t=225.967">
+<a class="chapter" data-start="6740" href="im-in-if.mp4#t=224.667">
  <img src="stills/08.jpg" width="96" height="54" alt="">
- <span><span class="label">Compare live market prices</span><time>03:45</time></span>
+ <span><span class="label">Market and fixed prices</span><time>03:44</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="9244" href="im-in-if.mp4#t=308.133">
+<a class="chapter" data-start="7406" href="im-in-if.mp4#t=246.867">
  <img src="stills/09.jpg" width="96" height="54" alt="">
- <span><span class="label">From on-chain funds to Fiber channels</span><time>05:08</time></span>
+ <span><span class="label">A separate escrow test</span><time>04:06</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="10534" href="im-in-if.mp4#t=351.133">
+<a class="chapter" data-start="8389" href="im-in-if.mp4#t=279.633">
  <img src="stills/10.jpg" width="96" height="54" alt="">
- <span><span class="label">Verify four Fiber payments</span><time>05:51</time></span>
+ <span><span class="label">UTXO Global and a confirmed deposit</span><time>04:39</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a>
-<a class="chapter" data-start="11778" href="im-in-if.mp4#t=392.600">
+<a class="chapter" data-start="9924" href="im-in-if.mp4#t=330.800">
  <img src="stills/11.jpg" width="96" height="54" alt="">
- <span><span class="label">Scan to try the practice room</span><time>06:32</time></span>
+ <span><span class="label">A pilot for repair shops</span><time>05:30</time></span>
  <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </a></div>
 </nav>
@@ -175,25 +175,39 @@
 <dialog id="chapter-sheet" aria-label="Film chapters"></dialog>
 <dialog id="proofs-panel" aria-labelledby="proofs-title">
  <div class="sheet-title"><svg aria-hidden="true"><use href="#receipt"/></svg><h2 id="proofs-title">Payment proofs</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
- <div class="sheet-content proof-content">
-  <h3>CKB to test cWBTC</h3>
-  <p>16 Dec 2026 · Public CKB testnet</p>
-  <p>These four Fiber receipts belong to a separate escrow exchange. The ticket trade ended at approval.</p>
-  <div class="proof-list" aria-label="Fiber payments" role="group">
-    <a href="#receipt-0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e" aria-expanded="false" aria-controls="details-0" class="proof-link"><span>Customer → Escrow<small>Deposit<span> · 0x3f02d7…81824e</span></small></span><strong>2 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
-    <a href="#receipt-0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5" aria-expanded="false" aria-controls="details-1" class="proof-link"><span>Provider → Escrow<small>Deposit<span> · 0xf972e5…41bda5</span></small></span><strong>0.00000001 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
-    <a href="#receipt-0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65" aria-expanded="false" aria-controls="details-2" class="proof-link"><span>Escrow → Provider<small>Payout<span> · 0xc7aeb8…b29e65</span></small></span><strong>1 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
-    <a href="#receipt-0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163" aria-expanded="false" aria-controls="details-3" class="proof-link"><span>Escrow → Customer<small>Payout<span> · 0x37e4a0…457163</span></small></span><strong>0.00000001 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+ <div class="sheet-content proof-content" tabindex="0">
+  <h3>One Kora ticket</h3>
+  <p>18 Dec 2026 · Public CKB testnet · Three participants</p>
+  <p>Daniel paid 11 CKB in total. A Fiber hold invoice reserved 1 CKB. The treasury collected it after both payouts and all three handover confirmations.</p>
+  <div class="proof-list" aria-label="Ticket payments" role="group">
+    <a href="#receipt-0xcb301dc6962678155a967530ff81e4a4d9e912f9be12bdf361b75085afd1a232" aria-expanded="false" aria-controls="details-0" class="proof-link"><span>Daniel → Tobi<small>Payout<span> · 0xcb301d…d1a232</span></small></span><strong>10 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+<a href="#receipt-0xe3cb928fa65992a01f8e93af6e729a7b2d36cde4d0197467e8298e04816ddddb" aria-expanded="false" aria-controls="details-1" class="proof-link"><span>Tobi → Amara<small>Payout<span> · 0xe3cb92…6ddddb</span></small></span><strong>0.01 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+<a href="#receipt-0x1813ddd2955fef0c2dc14b0a116cb5d3c8243fbfb9120baf36acdeca444f3306" aria-expanded="false" aria-controls="details-2" class="proof-link"><span>Daniel → Treasury<small>Success fee<span> · 0x1813dd…4f3306</span></small></span><strong>1 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
   </div>
-  <p class="proof-fee">Escrow kept <strong>1 CKB</strong> as the success fee after both payouts.</p>
-  <section class="funding-record">
-   <h3>Channel funding</h3>
-   <p>Each Fiber payment happened off-chain. You can check the transaction that funded the channel on the CKB testnet.</p>
-   <a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02" target="_blank" rel="noopener noreferrer"><span>View transaction in explorer<small>Block 23,402,376 · 370 CKB</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  <p class="proof-fee"><strong>What the records show</strong><br>The project’s test nodes checked both sides of each payment. The payouts settled separately. The handover was staged, and the fee hold did not protect the ticket.</p>
+  <section class="funding-record wallet-proof">
+   <h3>Separate wallet deposit</h3>
+   <p>UTXO Global sent 234 test CKB to the in-app wallet. The deposit confirmed after the wallet capture ended. The ticket trade used separate wallets.</p>
+   <a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0x03c75f83badd864e8a74c109237891d6360b7ca32c9dac8e6979e6db0bd045fa" target="_blank" rel="noopener noreferrer"><span>View the 234 CKB deposit<small>Transaction 0x03c75f…d045fa · Output 0</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+   <a class="funding-link" href="https://pudge.explorer.nervos.org/block/0x8dad1a91745620928b39c50d63774770445b322175bd325f6fc0c498c7b86729" target="_blank" rel="noopener noreferrer"><span>View block 23,426,033<small>18 Dec 2026 · 08:57:01.660 UTC</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
   </section>
-  <div class="proof-files"><a href="testnet-receipts.json" target="_blank" rel="noopener noreferrer">View raw records <svg aria-hidden="true"><use href="#out"/></svg></a><a href="testnet-receipts.json" download>Download JSON <svg aria-hidden="true"><use href="#download"/></svg></a></div>
+  <details class="channel-records"><summary>Ticket channel balances <small>Three funding transactions · CKB testnet</small></summary>
+   <p>Each link opens the channel’s funding transaction. The balances below come from the recorded starting values and a check of both nodes after settlement. Fiber payments are off-chain, so an explorer cannot independently verify them.</p>
+   <a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0x66bab0052a05663223e7e943f60cd4ec17ad2710ae5fbe2f7df0f0071790bf9c" target="_blank" rel="noopener noreferrer"><span>Daniel → Tobi · CKB<small>Daniel 109 → 99 &nbsp; · &nbsp; Tobi 151 → 161</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+<a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0xc7429621a0c3b7108f75c6ecbb04cbcc4c43a1c39338c92b1357e8fc5e90e49d" target="_blank" rel="noopener noreferrer"><span>Tobi → Amara · test cWBTC<small>Tobi 0.01 → 0 &nbsp; · &nbsp; Amara 0 → 0.01</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+<a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0xc53bffde4558798a1c0939ae5ccc1277925c37fdf62739d5f3e5d9d48c0274b6" target="_blank" rel="noopener noreferrer"><span>Daniel → Treasury · CKB<small>Daniel 127 → 126 &nbsp; · &nbsp; Treasury 23 → 24</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  </details>
+  <details class="earlier-run"><summary>Separate escrow exchange <small>16 Dec 2026 · Four other payments</small></summary>
+   <p>This was a separate fixed-price order. The coordinator restarted after the first deposit while the Fiber nodes stayed online. After both payouts, escrow credited 1 CKB to the treasury internally.</p>
+   <div class="proof-list" role="group" aria-label="Separate escrow payments"><a href="#receipt-0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e" aria-expanded="false" aria-controls="details-3" class="proof-link"><span>Customer → Escrow<small>Deposit<span> · 0x3f02d7…81824e</span></small></span><strong>2 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+<a href="#receipt-0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5" aria-expanded="false" aria-controls="details-4" class="proof-link"><span>Provider → Escrow<small>Deposit<span> · 0xf972e5…41bda5</span></small></span><strong>0.00000001 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+<a href="#receipt-0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163" aria-expanded="false" aria-controls="details-5" class="proof-link"><span>Escrow → Customer<small>Payout<span> · 0x37e4a0…457163</span></small></span><strong>0.00000001 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+<a href="#receipt-0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65" aria-expanded="false" aria-controls="details-6" class="proof-link"><span>Escrow → Provider<small>Payout<span> · 0xc7aeb8…b29e65</span></small></span><strong>1 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a></div>
+   <a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02" target="_blank" rel="noopener noreferrer"><span>View escrow channel funding<small>CKB testnet explorer · 0xfc7e83…d94c02</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  </details>
+  <div class="proof-files"><a href="testnet-receipts.json" target="_blank" rel="noopener noreferrer">View all records <svg aria-hidden="true"><use href="#out"/></svg></a><a href="testnet-receipts.json" download>Download JSON <svg aria-hidden="true"><use href="#download"/></svg></a></div>
  </div>
- <script type="application/json" id="offline-proof-records">{"verifiedAt":"2026-12-16T04:30:23.538Z","network":"public CKB testnet","fiberVersion":"0.11.0-rc1","chainHash":"0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606","setup":"Two authenticated disposable participant sessions used the integrated local HTTP service and three independent testnet Fiber nodes. All three nodes remained running while the coordinator restarted.","fixedOrder":{"id":"73a16a41-1d5d-4438-ba95-59c3bc4a6166","approvals":2,"status":"complete","customerGrossCkb":"2","providerNetCkb":"1","customerReceivesTestCwbtc":"0.00000001","customerDepositRoute":"verified zero-fee hop"},"channelFunding":{"newChannels":1,"hash":"0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02","networkStatus":"committed","channelCkb":"370","buyerReserveCkb":"185","escrowReserveCkb":"185","initialEscrowTestCwbtcBaseUnits":"1","feeShannons":"1118","feeCkb":"0.00001118","newFaucetGrants":0},"smallestUnits":{"CKB":"shannons (100,000,000 per CKB)","CWBTC":"test token base units (100,000,000 per cWBTC)"},"cwbtcTypeScript":{"code_hash":"0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb","hash_type":"type","args":"0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"},"fiberReceipts":[{"from":"escrow","to":"buyer","kind":"payout","asset":"CWBTC","amount":"1","hash":"0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"buyer","to":"escrow","kind":"deposit","asset":"CKB","amount":"200000000","hash":"0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"escrow","to":"provider","kind":"payout","asset":"CKB","amount":"100000000","hash":"0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"provider","to":"escrow","kind":"deposit","asset":"CWBTC","amount":"1","hash":"0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true}],"channelBalancesInSmallestUnits":[{"from":"buyer","to":"provider","currency":"CKB","channelId":"0xd065ef96266b8a823d9d93d5ba95e6f737145184bf9fb5b35ed3b1ba89034c1e","availableToSendBefore":"2500000000","availableToSendAfter":"2300000000","availableToReceiveBefore":"12500000000","availableToReceiveAfter":"12700000000"},{"from":"provider","to":"escrow","currency":"CKB","channelId":"0xa1309388221ddec8371eb2537200fe02c994ac1565a94a77f6c682ec1102eaa8","availableToSendBefore":"11000000000","availableToSendAfter":"10900000000","availableToReceiveBefore":"15000000000","availableToReceiveAfter":"15100000000"},{"from":"provider","to":"escrow","currency":"CWBTC","channelId":"0xd990aae704f6343e4569aa983c5b895bdd557aa14af6b78facffcf056b371708","availableToSendBefore":"266","availableToSendAfter":"265","availableToReceiveBefore":"99734","availableToReceiveAfter":"99735"},{"from":"escrow","to":"buyer","currency":"CWBTC","channelId":"0x9d3d4b34b0c3d2419f657c1391d51f4b830a38cd2baa2ccb8b63476161caf4c2","availableToSendBefore":"1","availableToSendAfter":"0","availableToReceiveBefore":"0","availableToReceiveAfter":"1"}],"settlementFee":{"label":"Earned escrow fee","accounting":"Single internal treasury credit after both verified payouts","amountShannons":"100000000","reference":"escrow-fee/73a16a41-1d5d-4438-ba95-59c3bc4a6166","earnedAt":"2026-12-16T04:30:21.285Z"},"recovery":{"restartedAfterCustomerHold":true,"restartedAfterSettlement":true,"earlierUnfundedDryRun":{"id":"457c3678-f851-44b0-9a6d-8169aa045230","terminal":"expired","invoice":"Expired","hash":"0x3a6b84129946829d17a8d4a64c7a9fc816bade4c22d02818e40679559fad469f","zeroPayments":true,"feeCredit":null}},"scope":"Verified the funded fixed-price CKB/cWBTC order and coordinator recovery. The authenticated API participants used native disposable wallets. Phone or browser wallet interaction, market fills, and delivery to a disconnected receiving node were outside this rehearsal."}</script>
+ <script type="application/json" id="offline-proof-records">{"ticketFit":{"network":"public CKB testnet","chainHash":"0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606","fiberVersion":"0.11.0-rc1","fit":"wallet:ckb1:48a27e1b-08c8-4a76-b4d7-5142f2280aa8~61b4b978-5602-4899-a417-bdb700caf0b5~fbb87cf6-4267-487f-b8e0-6439b27504ac","state":"complete","participants":3,"confirmations":3,"confirmedAt":"2026-12-18T17:55:13.768Z","source":"An isolated app instance used three browser accounts and disposable native Fiber nodes on the public CKB testnet.","stagedHandover":true,"settlement":"The app reserved the 1 CKB fee first and collected it after both individually verified payouts and three handover confirmations. The two payouts were separate and non-atomic.","channelFunding":{"hash":"0xc7429621a0c3b7108f75c6ecbb04cbcc4c43a1c39338c92b1357e8fc5e90e49d"},"transfers":[{"from":"daniel","to":"tobi","kind":"payout","asset":"CKB","amount":1000000000,"decimals":8,"displayAmount":"10","typeScript":null,"hash":"0xcb301dc6962678155a967530ff81e4a4d9e912f9be12bdf361b75085afd1a232","sender":"03bc84ca84c55419d7ee902b4d6e99a6d4a48af8ae63f1d479e2ccb886380e92fe","receiver":"037c41c1e647a2cd7796bf1319837f6b1a914b421b14d34c7320932f45a9917f4b","senderStatus":"Success","recipientStatus":"Paid","routingFee":"0x0","sha256ProofVerified":true,"appState":"proven","verifiedAt":"2026-12-18T17:49:25.558Z","channel":{"fundingTransaction":"0x66bab0052a05663223e7e943f60cd4ec17ad2710ae5fbe2f7df0f0071790bf9c","explorer":"https://pudge.explorer.nervos.org/transaction/0x66bab0052a05663223e7e943f60cd4ec17ad2710ae5fbe2f7df0f0071790bf9c","sender":{"before":"109","after":"99"},"recipient":{"before":"151","after":"161"}}},{"from":"tobi","to":"amara","kind":"payout","asset":"CWBTC","amount":1000000,"decimals":8,"displayAmount":"0.01","typeScript":{"code_hash":"0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb","hash_type":"type","args":"0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"},"hash":"0xe3cb928fa65992a01f8e93af6e729a7b2d36cde4d0197467e8298e04816ddddb","sender":"037c41c1e647a2cd7796bf1319837f6b1a914b421b14d34c7320932f45a9917f4b","receiver":"03ad04245c743993e9672c9621e9e4d7016bf24518a57fed8e9714259f64f61411","senderStatus":"Success","recipientStatus":"Paid","routingFee":"0x0","sha256ProofVerified":true,"appState":"proven","verifiedAt":"2026-12-18T17:49:26.849Z","channel":{"fundingTransaction":"0xc7429621a0c3b7108f75c6ecbb04cbcc4c43a1c39338c92b1357e8fc5e90e49d","explorer":"https://pudge.explorer.nervos.org/transaction/0xc7429621a0c3b7108f75c6ecbb04cbcc4c43a1c39338c92b1357e8fc5e90e49d","sender":{"before":"0.01","after":"0"},"recipient":{"before":"0","after":"0.01"}}},{"from":"daniel","to":"treasury","kind":"protocol-fee","asset":"CKB","amount":100000000,"decimals":8,"displayAmount":"1","typeScript":null,"hash":"0x1813ddd2955fef0c2dc14b0a116cb5d3c8243fbfb9120baf36acdeca444f3306","sender":"03bc84ca84c55419d7ee902b4d6e99a6d4a48af8ae63f1d479e2ccb886380e92fe","receiver":"038f1541252726336d9f94e9bb2602a8506d59eb66b9153895d280afdc7ab18249","senderStatus":"Success","recipientStatus":"Paid","routingFee":"0x0","sha256ProofVerified":true,"appState":"paid","verifiedAt":"2026-12-18T17:55:13.768Z","channel":{"fundingTransaction":"0xc53bffde4558798a1c0939ae5ccc1277925c37fdf62739d5f3e5d9d48c0274b6","explorer":"https://pudge.explorer.nervos.org/transaction/0xc53bffde4558798a1c0939ae5ccc1277925c37fdf62739d5f3e5d9d48c0274b6","sender":{"before":"127","after":"126"},"recipient":{"before":"23","after":"24"}}}],"channelCheck":{"observedAt":"2026-12-18T18:02:19.899Z","scope":"Starting balances came from the pre-run baseline. The operator read both ends of each channel after settlement. Figures use whole-asset units."}},"independentDeposit":{"network":"CKB testnet","kind":"On-chain wallet deposit","hash":"0x03c75f83badd864e8a74c109237891d6360b7ca32c9dac8e6979e6db0bd045fa","outputIndex":0,"amountCKB":"234","amountShannons":"23400000000","height":23426033,"blockUTC":"2026-12-18T08:57:01.660Z","status":"committed","explorer":"https://pudge.explorer.nervos.org/transaction/0x03c75f83badd864e8a74c109237891d6360b7ca32c9dac8e6979e6db0bd045fa","blockHash":"0x8dad1a91745620928b39c50d63774770445b322175bd325f6fc0c498c7b86729","blockExplorer":"https://pudge.explorer.nervos.org/block/0x8dad1a91745620928b39c50d63774770445b322175bd325f6fc0c498c7b86729","scope":"UTXO Global funded the in-app wallet on-chain. This deposit was separate from the native-node ticket rehearsal."},"independentEscrow":{"verifiedAt":"2026-12-16T04:30:23.538Z","network":"public CKB testnet","fiberVersion":"0.11.0-rc1","chainHash":"0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606","setup":"Two authenticated disposable participant sessions used the integrated local HTTP service and three independent testnet Fiber nodes. All three nodes remained running while the coordinator restarted.","fixedOrder":{"id":"73a16a41-1d5d-4438-ba95-59c3bc4a6166","approvals":2,"status":"complete","customerGrossCkb":"2","providerNetCkb":"1","customerReceivesTestCwbtc":"0.00000001","customerDepositRoute":"verified zero-fee hop"},"channelFunding":{"newChannels":1,"hash":"0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02","networkStatus":"committed","channelCkb":"370","buyerReserveCkb":"185","escrowReserveCkb":"185","initialEscrowTestCwbtcBaseUnits":"1","feeShannons":"1118","feeCkb":"0.00001118","newFaucetGrants":0},"smallestUnits":{"CKB":"shannons (100,000,000 per CKB)","CWBTC":"test token base units (100,000,000 per cWBTC)"},"cwbtcTypeScript":{"code_hash":"0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb","hash_type":"type","args":"0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"},"fiberReceipts":[{"from":"escrow","to":"buyer","kind":"payout","asset":"CWBTC","amount":"1","hash":"0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"buyer","to":"escrow","kind":"deposit","asset":"CKB","amount":"200000000","hash":"0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"escrow","to":"provider","kind":"payout","asset":"CKB","amount":"100000000","hash":"0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"provider","to":"escrow","kind":"deposit","asset":"CWBTC","amount":"1","hash":"0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true}],"channelBalancesInSmallestUnits":[{"from":"buyer","to":"provider","currency":"CKB","channelId":"0xd065ef96266b8a823d9d93d5ba95e6f737145184bf9fb5b35ed3b1ba89034c1e","availableToSendBefore":"2500000000","availableToSendAfter":"2300000000","availableToReceiveBefore":"12500000000","availableToReceiveAfter":"12700000000"},{"from":"provider","to":"escrow","currency":"CKB","channelId":"0xa1309388221ddec8371eb2537200fe02c994ac1565a94a77f6c682ec1102eaa8","availableToSendBefore":"11000000000","availableToSendAfter":"10900000000","availableToReceiveBefore":"15000000000","availableToReceiveAfter":"15100000000"},{"from":"provider","to":"escrow","currency":"CWBTC","channelId":"0xd990aae704f6343e4569aa983c5b895bdd557aa14af6b78facffcf056b371708","availableToSendBefore":"266","availableToSendAfter":"265","availableToReceiveBefore":"99734","availableToReceiveAfter":"99735"},{"from":"escrow","to":"buyer","currency":"CWBTC","channelId":"0x9d3d4b34b0c3d2419f657c1391d51f4b830a38cd2baa2ccb8b63476161caf4c2","availableToSendBefore":"1","availableToSendAfter":"0","availableToReceiveBefore":"0","availableToReceiveAfter":"1"}],"settlementFee":{"label":"Earned escrow fee","accounting":"Single internal treasury credit after both verified payouts","amountShannons":"100000000","reference":"escrow-fee/73a16a41-1d5d-4438-ba95-59c3bc4a6166","earnedAt":"2026-12-16T04:30:21.285Z"},"recovery":{"restartedAfterCustomerHold":true,"restartedAfterSettlement":true,"earlierUnfundedDryRun":{"id":"457c3678-f851-44b0-9a6d-8169aa045230","terminal":"expired","invoice":"Expired","hash":"0x3a6b84129946829d17a8d4a64c7a9fc816bade4c22d02818e40679559fad469f","zeroPayments":true,"feeCredit":null}},"scope":"Verified the funded fixed-price CKB/cWBTC order and coordinator recovery. The authenticated API participants used native disposable wallets. Phone or browser wallet interaction, market fills, and delivery to a disconnected receiving node were outside this rehearsal."},"scope":"Independent testnet records. The wallet deposit and channel funding are visible on a block explorer. The off-chain Fiber receipts report checks made by the participating nodes."}</script>
  <template id="proof-record">
   <div class="receipt-details">
    <div class="receipt-flags"><span>Sender <b>Success</b></span><span>Recipient <b>Paid</b></span><span>Routing fee <b>0</b></span></div>
@@ -206,118 +220,100 @@
 </dialog>
 <dialog id="transcript-panel" class="transcript" aria-labelledby="transcript-title">
  <div class="sheet-title"><svg><use href="#text"/></svg><h2 id="transcript-title">Transcript</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
- <div class="sheet-content words"><p><a data-start="3" href="im-in-if.mp4#t=0.100"><time>00:00</time><span>Can one spare dock unlock three laptop trades?</span></a></p>
-<p><a data-start="115" href="im-in-if.mp4#t=3.833"><time>00:03</time><span>I built I’m In If to match offers that work together.</span></a></p>
-<p><a data-start="233" href="im-in-if.mp4#t=7.767"><time>00:07</time><span>Sam says, “I’ll pay 450 CKB if I get a ThinkPad.”</span></a></p>
-<p><a data-start="400" href="im-in-if.mp4#t=13.333"><time>00:13</time><span>We call an offer like that an IF.</span></a></p>
-<p><a data-start="494" href="im-in-if.mp4#t=16.467"><time>00:16</time><span>Maya has the ThinkPad. She’ll throw in 300 for Ari’s Dell.</span></a></p>
-<p><a data-start="628" href="im-in-if.mp4#t=20.933"><time>00:20</time><span>And Ari will add 400 for Jules’s MacBook.</span></a></p>
-<p><a data-start="749" href="im-in-if.mp4#t=24.967"><time>00:24</time><span>But Jules wants 1,200. Once you count the fee, they’re 51 short.</span></a></p>
-<p><a data-start="926" href="im-in-if.mp4#t=30.867"><time>00:30</time><span>Now, a repair shop offers up to 60 for Maya’s spare dock.</span></a></p>
-<p><a data-start="1075" href="im-in-if.mp4#t=35.833"><time>00:35</time><span>Just 51 is enough. Now everyone gets what they wanted.</span></a></p>
-<p><a data-start="1211" href="im-in-if.mp4#t=40.367"><time>00:40</time><span>We call that a Fit.</span></a></p>
-<p><a data-start="1543" href="im-in-if.mp4#t=51.433"><time>00:51</time><span>You can try this exact trade in the practice room.</span></a></p>
-<p><a data-start="1657" href="im-in-if.mp4#t=55.233"><time>00:55</time><span>See the gap? We’re still 51 CKB short.</span></a></p>
-<p><a data-start="1803" href="im-in-if.mp4#t=60.100"><time>01:00</time><span>Now I’ll connect the shop’s offer.</span></a></p>
-<p><a data-start="1875" href="im-in-if.mp4#t=62.500"><time>01:02</time><span>There we go. All five line up.</span></a></p>
-<p><a data-start="1973" href="im-in-if.mp4#t=65.767"><time>01:05</time><span>We can check every transfer before anyone agrees.</span></a></p>
-<p><a data-start="2090" href="im-in-if.mp4#t=69.667"><time>01:09</time><span>The shop pays 51, and Jules gets his full 1,200 after the fee.</span></a></p>
-<p><a data-start="2234" href="im-in-if.mp4#t=74.467"><time>01:14</time><span>In a paid Fit, Fiber moves the CKB.</span></a></p>
-<p><a data-start="2332" href="im-in-if.mp4#t=77.733"><time>01:17</time><span>Here in the practice room, no money moves.</span></a></p>
-<p><a data-start="2434" href="im-in-if.mp4#t=81.133"><time>01:21</time><span>Of course, you don’t need five people to make a trade.</span></a></p>
-<p><a data-start="2554" href="im-in-if.mp4#t=85.133"><time>01:25</time><span>I’ve got a notebook. All I want is a pen.</span></a></p>
-<p><a data-start="2656" href="im-in-if.mp4#t=88.533"><time>01:28</time><span>I can post that IF for free.</span></a></p>
-<p><a data-start="2758" href="im-in-if.mp4#t=91.933"><time>01:31</time><span>And look, someone’s already offered me the exact opposite.</span></a></p>
-<p><a data-start="2914" href="im-in-if.mp4#t=97.133"><time>01:37</time><span>I’m using two test accounts here so you can see both sides.</span></a></p>
-<p><a data-start="3036" href="im-in-if.mp4#t=101.200"><time>01:41</time><span>We each check the terms and approve them.</span></a></p>
-<p><a data-start="3150" href="im-in-if.mp4#t=105.000"><time>01:45</time><span>Now let’s say we’ve met up and swapped the items.</span></a></p>
-<p><a data-start="3265" href="im-in-if.mp4#t=108.833"><time>01:48</time><span>We both confirm the handover, and we’re done. There’s no fee.</span></a></p>
-<p><a data-start="3398" href="im-in-if.mp4#t=113.267"><time>01:53</time><span>Our agreement is right here in History.</span></a></p>
-<p><a data-start="3504" href="im-in-if.mp4#t=116.800"><time>01:56</time><span>Here’s a trickier one. Daniel’s looking for a ticket to the Kora concert.</span></a></p>
-<p><a data-start="3652" href="im-in-if.mp4#t=121.733"><time>02:01</time><span>He has CKB. The person selling the ticket wants another currency.</span></a></p>
-<p><a data-start="3831" href="im-in-if.mp4#t=127.700"><time>02:07</time><span>He writes in French. He offers ten CKB. That’s before the fee.</span></a></p>
-<p><a data-start="4018" href="im-in-if.mp4#t=133.933"><time>02:13</time><span>He asks AI to draft his IF.</span></a></p>
-<p><a data-start="4104" href="im-in-if.mp4#t=136.800"><time>02:16</time><span>This one came from OpenAI’s GPT, the family behind ChatGPT.</span></a></p>
-<p><a data-start="4246" href="im-in-if.mp4#t=141.533"><time>02:21</time><span>Here’s the model that ran. Claude is our fallback.</span></a></p>
-<p><a data-start="4342" href="im-in-if.mp4#t=144.733"><time>02:24</time><span>The app adds a one CKB fee, so Daniel knows he’ll pay eleven in total.</span></a></p>
-<p><a data-start="4545" href="im-in-if.mp4#t=151.500"><time>02:31</time><span>He picks “kora ticket” from the room’s shared list.</span></a></p>
-<p><a data-start="4659" href="im-in-if.mp4#t=155.300"><time>02:35</time><span>Now he can keep his title in French and still match an English offer.</span></a></p>
-<p><a data-start="4819" href="im-in-if.mp4#t=160.633"><time>02:40</time><span>He checks the numbers and posts it.</span></a></p>
-<p><a data-start="4922" href="im-in-if.mp4#t=164.067"><time>02:44</time><span>Now we’re looking at that same offer from Amara’s account.</span></a></p>
-<p><a data-start="5020" href="im-in-if.mp4#t=167.333"><time>02:47</time><span>She’d rather read it in English, so she taps Translate.</span></a></p>
-<p><a data-start="5134" href="im-in-if.mp4#t=171.133"><time>02:51</time><span>“Ticket for the Kora concert.”</span></a></p>
-<p><a data-start="5192" href="im-in-if.mp4#t=173.067"><time>02:53</time><span>The wording changes. The deal stays exactly the same.</span></a></p>
-<p><a data-start="5309" href="im-in-if.mp4#t=176.967"><time>02:56</time><span>One ticket. Eleven CKB, including the fee.</span></a></p>
-<p><a data-start="5447" href="im-in-if.mp4#t=181.567"><time>03:01</time><span>Amara picks that ticket from the same list.</span></a></p>
-<p><a data-start="5564" href="im-in-if.mp4#t=185.467"><time>03:05</time><span>In return, she wants 0.01 test cWBTC.</span></a></p>
-<p><a data-start="5748" href="im-in-if.mp4#t=191.600"><time>03:11</time><span>She checks the amount and posts her side of the trade.</span></a></p>
-<p><a data-start="5875" href="im-in-if.mp4#t=195.833"><time>03:15</time><span>So they agree on the ticket, but how does Daniel pay her?</span></a></p>
-<p><a data-start="6027" href="im-in-if.mp4#t=200.900"><time>03:20</time><span>He can share what’s missing and invite someone else to fill that gap.</span></a></p>
-<p><a data-start="6184" href="im-in-if.mp4#t=206.133"><time>03:26</time><span>Meet Tobi. He’s got his own IF.</span></a></p>
-<p><a data-start="6268" href="im-in-if.mp4#t=208.933"><time>03:28</time><span>He’ll take CKB and send test cWBTC.</span></a></p>
-<p><a data-start="6408" href="im-in-if.mp4#t=213.600"><time>03:33</time><span>He lists his available balance and sets a one percent fee.</span></a></p>
-<p><a data-start="6530" href="im-in-if.mp4#t=217.667"><time>03:37</time><span>Daniel finds Tobi and chooses Room Fit.</span></a></p>
-<p><a data-start="6654" href="im-in-if.mp4#t=221.800"><time>03:41</time><span>At the market price, Daniel can set a minimum he’ll accept.</span></a></p>
-<p><a data-start="6766" href="im-in-if.mp4#t=225.533"><time>03:45</time><span>We check CoinGecko against CoinPaprika.</span></a></p>
-<p><a data-start="6848" href="im-in-if.mp4#t=228.267"><time>03:48</time><span>Here, they’re only 0.17% apart.</span></a></p>
-<p><a data-start="6951" href="im-in-if.mp4#t=231.700"><time>03:51</time><span>If either price is stale, or they differ by more than 2%, we stop the quote.</span></a></p>
-<p><a data-start="7135" href="im-in-if.mp4#t=237.833"><time>03:57</time><span>Bitcoin’s price is just a reference. This test token has no cash value.</span></a></p>
-<p><a data-start="7308" href="im-in-if.mp4#t=243.600"><time>04:03</time><span>For this ticket, Daniel wants to fix the amount instead.</span></a></p>
-<p><a data-start="7438" href="im-in-if.mp4#t=247.933"><time>04:07</time><span>In this test, eleven CKB covers exactly what Amara asked for.</span></a></p>
-<p><a data-start="7633" href="im-in-if.mp4#t=254.433"><time>04:14</time><span>Here’s the request in Tobi’s incoming orders.</span></a></p>
-<p><a data-start="7741" href="im-in-if.mp4#t=258.033"><time>04:18</time><span>He checks both amounts and accepts. His funds are still in his wallet.</span></a></p>
-<p><a data-start="7926" href="im-in-if.mp4#t=264.200"><time>04:24</time><span>Daniel reserves the amount, then links it to his original ticket request.</span></a></p>
-<p><a data-start="8107" href="im-in-if.mp4#t=270.233"><time>04:30</time><span>Now follow the arrows. The ticket goes from Amara to Daniel.</span></a></p>
-<p><a data-start="8235" href="im-in-if.mp4#t=274.500"><time>04:34</time><span>The money takes a different path.</span></a></p>
-<p><a data-start="8295" href="im-in-if.mp4#t=276.500"><time>04:36</time><span>Daniel pays Tobi, and Tobi pays Amara. Both payments use Fiber.</span></a></p>
-<p><a data-start="8437" href="im-in-if.mp4#t=281.233"><time>04:41</time><span>Daniel checks the full plan, including the fee reservation, and approves.</span></a></p>
-<p><a data-start="8574" href="im-in-if.mp4#t=285.800"><time>04:45</time><span>Amara checks what she’ll actually receive before she agrees.</span></a></p>
-<p><a data-start="8715" href="im-in-if.mp4#t=290.500"><time>04:50</time><span>Then Tobi sees what he’ll send and what he’ll get back.</span></a></p>
-<p><a data-start="8815" href="im-in-if.mp4#t=293.833"><time>04:53</time><span>He approves from his own account.</span></a></p>
-<p><a data-start="8914" href="im-in-if.mp4#t=297.133"><time>04:57</time><span>All three have agreed. This ticket still hasn’t been paid for.</span></a></p>
-<p><a data-start="9057" href="im-in-if.mp4#t=301.900"><time>05:01</time><span>Each payer approves a separate Fiber invoice.</span></a></p>
-<p><a data-start="9145" href="im-in-if.mp4#t=304.833"><time>05:04</time><span>The two payments can settle independently.</span></a></p>
-<p><a data-start="9250" href="im-in-if.mp4#t=308.333"><time>05:08</time><span>Where does the money come from?</span></a></p>
-<p><a data-start="9317" href="im-in-if.mp4#t=310.567"><time>05:10</time><span>I’ll connect UTXO Global on the CKB testnet.</span></a></p>
-<p><a data-start="9435" href="im-in-if.mp4#t=314.500"><time>05:14</time><span>So far, I’ve only shared my address.</span></a></p>
-<p><a data-start="9521" href="im-in-if.mp4#t=317.367"><time>05:17</time><span>Now look at my in-app wallet.</span></a></p>
-<p><a data-start="9583" href="im-in-if.mp4#t=319.433"><time>05:19</time><span>This Fiber channel is already open.</span></a></p>
-<p><a data-start="9660" href="im-in-if.mp4#t=322.000"><time>05:22</time><span>I can send 368 CKB, or receive 22.</span></a></p>
-<p><a data-start="9816" href="im-in-if.mp4#t=327.200"><time>05:27</time><span>Each currency gets its own channel.</span></a></p>
-<p><a data-start="9900" href="im-in-if.mp4#t=330.000"><time>05:30</time><span>Once it’s open, Fiber moves payments off-chain.</span></a></p>
-<p><a data-start="10033" href="im-in-if.mp4#t=334.433"><time>05:34</time><span>To top up the wallet, I’ll add 234 test CKB.</span></a></p>
-<p><a data-start="10193" href="im-in-if.mp4#t=339.767"><time>05:39</time><span>I check the address and the network fee.</span></a></p>
-<p><a data-start="10298" href="im-in-if.mp4#t=343.267"><time>05:43</time><span>Then I sign in UTXO Global.</span></a></p>
-<p><a data-start="10396" href="im-in-if.mp4#t=346.533"><time>05:46</time><span>That submits the deposit. Now I’m waiting for confirmation on-chain.</span></a></p>
-<p><a data-start="10540" href="im-in-if.mp4#t=351.333"><time>05:51</time><span>So what does a real payment look like?</span></a></p>
-<p><a data-start="10622" href="im-in-if.mp4#t=354.067"><time>05:54</time><span>Here’s a separate exchange on the public CKB testnet.</span></a></p>
-<p><a data-start="10727" href="im-in-if.mp4#t=357.567"><time>05:57</time><span>Both sides paid into hosted escrow over Fiber. The CKB took an extra hop.</span></a></p>
-<p><a data-start="10907" href="im-in-if.mp4#t=363.567"><time>06:03</time><span>After the first deposit, I restarted the coordinator.</span></a></p>
-<p><a data-start="11041" href="im-in-if.mp4#t=368.033"><time>06:08</time><span>The Fiber nodes stayed online. That same order picked up where it left off.</span></a></p>
-<p><a data-start="11195" href="im-in-if.mp4#t=373.167"><time>06:13</time><span>Once the provider sent the token, Fiber routed both payouts.</span></a></p>
-<p><a data-start="11341" href="im-in-if.mp4#t=378.033"><time>06:18</time><span>We checked each payment on both nodes and verified the proof against its hash.</span></a></p>
-<p><a data-start="11509" href="im-in-if.mp4#t=383.633"><time>06:23</time><span>Only then did we earn one CKB.</span></a></p>
-<p><a data-start="11602" href="im-in-if.mp4#t=386.733"><time>06:26</time><span>Open Payment proofs above the video for all four receipts</span></a></p>
-<p><a data-start="11705" href="im-in-if.mp4#t=390.167"><time>06:30</time><span>and the channel funding transaction.</span></a></p>
-<p><a data-start="11796" href="im-in-if.mp4#t=393.200"><time>06:33</time><span>If you’d like to try it, scan this code to open the laptop trade.</span></a></p>
-<p><a data-start="11916" href="im-in-if.mp4#t=397.200"><time>06:37</time><span>You don’t even need a wallet.</span></a></p>
-<p><a data-start="11996" href="im-in-if.mp4#t=399.867"><time>06:39</time><span>Find the repair shop’s offer and see what that spare dock changes.</span></a></p>
-<p><a data-start="12167" href="im-in-if.mp4#t=405.567"><time>06:45</time><span>I built this because the right trade isn’t always between two people.</span></a></p>
-<p><a data-start="12313" href="im-in-if.mp4#t=410.433"><time>06:50</time><span>That’s I’m In If, powered by Fiber Network.</span></a></p>
-<p><a data-start="12415" href="im-in-if.mp4#t=413.833"><time>06:53</time><span>Thanks for watching.</span></a></p></div>
+ <div class="sheet-content words"><p><a data-start="9" href="im-in-if.mp4#t=0.300"><time>00:00</time><span>The person who wants what you have may have nothing you want.</span></a></p>
+<p><a data-start="124" href="im-in-if.mp4#t=4.133"><time>00:04</time><span>I built I’m In If to find someone else who can make that trade work.</span></a></p>
+<p><a data-start="250" href="im-in-if.mp4#t=8.333"><time>00:08</time><span>Say I’ll swap my notebook for a pen. That offer is an IF.</span></a></p>
+<p><a data-start="384" href="im-in-if.mp4#t=12.800"><time>00:12</time><span>Two people can swap directly. Sometimes it takes five.</span></a></p>
+<p><a data-start="503" href="im-in-if.mp4#t=16.767"><time>00:16</time><span>Here, three laptop trades are stuck. They’re fifty-one CKB short.</span></a></p>
+<p><a data-start="655" href="im-in-if.mp4#t=21.833"><time>00:21</time><span>A repair shop wants the spare dock. Its offer covers the gap.</span></a></p>
+<p><a data-start="776" href="im-in-if.mp4#t=25.867"><time>00:25</time><span>Now everyone gets what they asked for. That’s a Fit.</span></a></p>
+<p><a data-start="1151" href="im-in-if.mp4#t=38.367"><time>00:38</time><span>Here’s the practice room. Watch what happens when I connect the repair shop.</span></a></p>
+<p><a data-start="1273" href="im-in-if.mp4#t=42.433"><time>00:42</time><span>It offered up to sixty. The matcher uses just fifty-one.</span></a></p>
+<p><a data-start="1409" href="im-in-if.mp4#t=46.967"><time>00:46</time><span>Jules gets 1,200 CKB after the fee.</span></a></p>
+<p><a data-start="1512" href="im-in-if.mp4#t=50.400"><time>00:50</time><span>These are sample offers. No money moves here.</span></a></p>
+<p><a data-start="1628" href="im-in-if.mp4#t=54.267"><time>00:54</time><span>Now let’s follow one paid trade, all the way to the receipts.</span></a></p>
+<p><a data-start="1752" href="im-in-if.mp4#t=58.400"><time>00:58</time><span>Daniel wants a Kora ticket. He can pay ten CKB.</span></a></p>
+<p><a data-start="1878" href="im-in-if.mp4#t=62.600"><time>01:02</time><span>The app shows eleven in total, including the success fee.</span></a></p>
+<p><a data-start="1994" href="im-in-if.mp4#t=66.467"><time>01:06</time><span>Amara has the ticket, but wants test cWBTC.</span></a></p>
+<p><a data-start="2124" href="im-in-if.mp4#t=70.800"><time>01:10</time><span>They’re stuck until Tobi spots an opportunity.</span></a></p>
+<p><a data-start="2227" href="im-in-if.mp4#t=74.233"><time>01:14</time><span>He’ll take Daniel’s CKB and send Amara the token she wants.</span></a></p>
+<p><a data-start="2362" href="im-in-if.mp4#t=78.733"><time>01:18</time><span>Daniel asks for a fixed amount. Tobi agrees to send 0.01 test cWBTC.</span></a></p>
+<p><a data-start="2585" href="im-in-if.mp4#t=86.167"><time>01:26</time><span>These are negotiated test amounts, with no cash value.</span></a></p>
+<p><a data-start="2699" href="im-in-if.mp4#t=89.967"><time>01:29</time><span>The three of them check the same transfers and approve.</span></a></p>
+<p><a data-start="2792" href="im-in-if.mp4#t=93.067"><time>01:33</time><span>We have a Fit. Now let’s pay it.</span></a></p>
+<p><a data-start="2899" href="im-in-if.mp4#t=96.633"><time>01:36</time><span>I used three test accounts with separate, external Fiber wallets on the public CKB testnet.</span></a></p>
+<p><a data-start="3087" href="im-in-if.mp4#t=102.900"><time>01:42</time><span>First, Daniel reserves one CKB. See how it says reserved?</span></a></p>
+<p><a data-start="3229" href="im-in-if.mp4#t=107.633"><time>01:47</time><span>That’s a Fiber hold invoice. We can’t count it as revenue yet.</span></a></p>
+<p><a data-start="3356" href="im-in-if.mp4#t=111.867"><time>01:51</time><span>Daniel pays Tobi ten CKB.</span></a></p>
+<p><a data-start="3441" href="im-in-if.mp4#t=114.700"><time>01:54</time><span>On Amara’s screen, there’s the proof for 0.01 test cWBTC from Tobi.</span></a></p>
+<p><a data-start="3637" href="im-in-if.mp4#t=121.233"><time>02:01</time><span>Fiber routes each currency separately. Each payment has its own proof.</span></a></p>
+<p><a data-start="3783" href="im-in-if.mp4#t=126.100"><time>02:06</time><span>The handover is staged. The payments are real.</span></a></p>
+<p><a data-start="3893" href="im-in-if.mp4#t=129.767"><time>02:09</time><span>The hold covers our fee. It doesn’t insure the ticket.</span></a></p>
+<p><a data-start="4007" href="im-in-if.mp4#t=133.567"><time>02:13</time><span>Our recording was interrupted here, so I reopened the same trade.</span></a></p>
+<p><a data-start="4134" href="im-in-if.mp4#t=137.800"><time>02:17</time><span>Both payments were still verified. Nobody had to pay twice.</span></a></p>
+<p><a data-start="4250" href="im-in-if.mp4#t=141.667"><time>02:21</time><span>After all three people confirm, the treasury collects one CKB.</span></a></p>
+<p><a data-start="4389" href="im-in-if.mp4#t=146.300"><time>02:26</time><span>Open Payment proofs to check both payouts and the fee for this exact Fit.</span></a></p>
+<p><a data-start="4548" href="im-in-if.mp4#t=151.600"><time>02:31</time><span>And here’s what changed in the channels for that one ticket.</span></a></p>
+<p><a data-start="4651" href="im-in-if.mp4#t=155.033"><time>02:35</time><span>Daniel’s side fell by ten CKB. Tobi’s rose by ten.</span></a></p>
+<p><a data-start="4798" href="im-in-if.mp4#t=159.933"><time>02:39</time><span>On the token channel, Tobi’s 0.01 test cWBTC moved to Amara.</span></a></p>
+<p><a data-start="4994" href="im-in-if.mp4#t=166.467"><time>02:46</time><span>One more CKB went to the treasury, once.</span></a></p>
+<p><a data-start="5115" href="im-in-if.mp4#t=170.500"><time>02:50</time><span>Why use Fiber here?</span></a></p>
+<p><a data-start="5165" href="im-in-if.mp4#t=172.167"><time>02:52</time><span>With the channels open, Daniel could pay Tobi while that one CKB stayed on hold.</span></a></p>
+<p><a data-start="5332" href="im-in-if.mp4#t=177.733"><time>02:57</time><span>None of those payments had to wait for a new block.</span></a></p>
+<p><a data-start="5425" href="im-in-if.mp4#t=180.833"><time>03:00</time><span>The trade-off is that you need a funded route, and the receiving wallet has to be online.</span></a></p>
+<p><a data-start="5599" href="im-in-if.mp4#t=186.633"><time>03:06</time><span>Here’s another way to make that offer. I can write it in French.</span></a></p>
+<p><a data-start="5704" href="im-in-if.mp4#t=190.133"><time>03:10</time><span>Draft with AI turns it into a ticket and an amount I can check.</span></a></p>
+<p><a data-start="5835" href="im-in-if.mp4#t=194.500"><time>03:14</time><span>This draft used GPT, with Claude available as a fallback.</span></a></p>
+<p><a data-start="5962" href="im-in-if.mp4#t=198.733"><time>03:18</time><span>Amara can translate it into English. The price stays exactly the same.</span></a></p>
+<p><a data-start="6116" href="im-in-if.mp4#t=203.867"><time>03:23</time><span>What if you don’t know who’s missing?</span></a></p>
+<p><a data-start="6178" href="im-in-if.mp4#t=205.933"><time>03:25</time><span>A designer wants a bike repair. The mechanic wants an English lesson.</span></a></p>
+<p><a data-start="6311" href="im-in-if.mp4#t=210.367"><time>03:30</time><span>I ask Find a way to search the room without changing either offer.</span></a></p>
+<p><a data-start="6450" href="im-in-if.mp4#t=215.000"><time>03:35</time><span>It finds a tutor who needs a logo.</span></a></p>
+<p><a data-start="6521" href="im-in-if.mp4#t=217.367"><time>03:37</time><span>The AI suggests where to look. The matcher checks all three offers.</span></a></p>
+<p><a data-start="6667" href="im-in-if.mp4#t=222.233"><time>03:42</time><span>Everyone still gets to decide.</span></a></p>
+<p><a data-start="6749" href="im-in-if.mp4#t=224.967"><time>03:44</time><span>For an exchange on its own, there are two choices.</span></a></p>
+<p><a data-start="6847" href="im-in-if.mp4#t=228.233"><time>03:48</time><span>Agree on a fixed amount, or use a market price and set a minimum.</span></a></p>
+<p><a data-start="6990" href="im-in-if.mp4#t=233.000"><time>03:53</time><span>The app checks CoinGecko against CoinPaprika. If the prices disagree by more than two percent, the quote stops.</span></a></p>
+<p><a data-start="7218" href="im-in-if.mp4#t=240.600"><time>04:00</time><span>Test cWBTC uses Bitcoin as a reference. It has no cash value.</span></a></p>
+<p><a data-start="7410" href="im-in-if.mp4#t=247.000"><time>04:07</time><span>Here’s a separate exchange on the public CKB testnet.</span></a></p>
+<p><a data-start="7515" href="im-in-if.mp4#t=250.500"><time>04:10</time><span>Both sides paid into hosted escrow over Fiber. The CKB took an extra hop.</span></a></p>
+<p><a data-start="7695" href="im-in-if.mp4#t=256.500"><time>04:16</time><span>After the first deposit, I restarted the coordinator.</span></a></p>
+<p><a data-start="7829" href="im-in-if.mp4#t=260.967"><time>04:20</time><span>The Fiber nodes stayed online. That same order picked up where it left off.</span></a></p>
+<p><a data-start="7983" href="im-in-if.mp4#t=266.100"><time>04:26</time><span>Once the provider sent the token, Fiber routed both payouts.</span></a></p>
+<p><a data-start="8129" href="im-in-if.mp4#t=270.967"><time>04:30</time><span>We checked each payment on both nodes and verified the proof against its hash.</span></a></p>
+<p><a data-start="8297" href="im-in-if.mp4#t=276.567"><time>04:36</time><span>Only then did we earn one CKB.</span></a></p>
+<p><a data-start="8395" href="im-in-if.mp4#t=279.833"><time>04:39</time><span>Where does the money come from?</span></a></p>
+<p><a data-start="8462" href="im-in-if.mp4#t=282.067"><time>04:42</time><span>I’ll connect UTXO Global on the CKB testnet.</span></a></p>
+<p><a data-start="8580" href="im-in-if.mp4#t=286.000"><time>04:46</time><span>So far, I’ve only shared my address.</span></a></p>
+<p><a data-start="8666" href="im-in-if.mp4#t=288.867"><time>04:48</time><span>Now look at my in-app wallet.</span></a></p>
+<p><a data-start="8728" href="im-in-if.mp4#t=290.933"><time>04:50</time><span>This Fiber channel is already open.</span></a></p>
+<p><a data-start="8805" href="im-in-if.mp4#t=293.500"><time>04:53</time><span>I can send 368 CKB, or receive 22.</span></a></p>
+<p><a data-start="8961" href="im-in-if.mp4#t=298.700"><time>04:58</time><span>Each currency gets its own channel.</span></a></p>
+<p><a data-start="9045" href="im-in-if.mp4#t=301.500"><time>05:01</time><span>Once it’s open, Fiber moves payments off-chain.</span></a></p>
+<p><a data-start="9178" href="im-in-if.mp4#t=305.933"><time>05:05</time><span>To top up the wallet, I’ll add 234 test CKB.</span></a></p>
+<p><a data-start="9338" href="im-in-if.mp4#t=311.267"><time>05:11</time><span>I check the address and the network fee.</span></a></p>
+<p><a data-start="9443" href="im-in-if.mp4#t=314.767"><time>05:14</time><span>Then I sign in UTXO Global.</span></a></p>
+<p><a data-start="9541" href="im-in-if.mp4#t=318.033"><time>05:18</time><span>That submits the deposit. Now I’m waiting for confirmation on-chain.</span></a></p>
+<p><a data-start="9688" href="im-in-if.mp4#t=322.933"><time>05:22</time><span>That separate wallet top-up has since confirmed on CKB testnet.</span></a></p>
+<p><a data-start="9820" href="im-in-if.mp4#t=327.333"><time>05:27</time><span>The block and transaction are linked in Payment proofs.</span></a></p>
+<p><a data-start="9933" href="im-in-if.mp4#t=331.100"><time>05:31</time><span>I’d start with repair shops that already handle trade-ins.</span></a></p>
+<p><a data-start="10035" href="im-in-if.mp4#t=334.500"><time>05:34</time><span>I’d ask each shop for five deals it turned down and see how many we could get to pickup.</span></a></p>
+<p><a data-start="10186" href="im-in-if.mp4#t=339.533"><time>05:39</time><span>The real test is whether a shop brings back deal number six without a reminder.</span></a></p>
+<p><a data-start="10332" href="im-in-if.mp4#t=344.400"><time>05:44</time><span>The one CKB fee tests collection. Commercial pricing still needs a pilot.</span></a></p>
+<p><a data-start="10517" href="im-in-if.mp4#t=350.567"><time>05:50</time><span>I built this because the right trade isn’t always between two people.</span></a></p>
+<p><a data-start="10663" href="im-in-if.mp4#t=355.433"><time>05:55</time><span>That’s I’m In If, powered by Fiber Network.</span></a></p>
+<p><a data-start="10765" href="im-in-if.mp4#t=358.833"><time>05:58</time><span>Thanks for watching.</span></a></p></div>
 </dialog>
 <dialog id="notes-panel" class="notes" aria-labelledby="notes-title">
  <div class="sheet-title"><svg><use href="#info"/></svg><h2 id="notes-title">Demo notes</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
- <div class="sheet-content" tabindex="0"><h3>Practice trades</h3>
-<p>The laptop room uses practice offers. Two test accounts confirmed the simulated notebook handover.</p>
-<h3>AI and translation</h3>
-<p>GPT drafted the offer in French. Daniel edited it before Amara read it in English. Both AI requests were live. Claude was configured as a fallback. The later three-person trade was filmed separately with the same amounts.</p>
-<h3>Ticket exchange</h3>
-<p>Three participants approved the ticket trade. They stopped before payment.</p>
-<h3>Wallet and channel setup</h3>
-<p>I connect UTXO Global, inspect an existing Fiber channel and show the setup form without opening another channel. I then sign a deposit of 234 test CKB to the in-app wallet. When this recording ends, the deposit is still awaiting confirmation on the CKB testnet.</p>
-<h3>Fiber testnet payments</h3>
-<p>The animation follows the deposits and payouts from a separate exchange on the public CKB testnet. <a href="#payments">See all four Fiber receipts and the funding transaction</a>.</p>
+ <div class="sheet-content" tabindex="0"><h3>The Kora ticket</h3><p>Daniel pays 10 CKB to Tobi. Tobi sends 0.01 test cWBTC to Amara. After both payouts and three handover confirmations, the treasury collects the 1 CKB that Fiber had reserved. <a href="#payments">Inspect the payment records</a>.</p>
+<h3>What was staged</h3><p>The ticket and participants are fictional. The handover was staged. Three browser accounts used separate native Fiber wallets on the public CKB testnet through an isolated app instance. Each payout settled independently. The fee hold covers only the fee. Test tokens have no monetary value.</p>
+<h3>How the payments were checked</h3><p>The recording resumed on the same Fit after an interruption. For each payment, the project checked both nodes and verified the payment secret against the hash. The channel animation compares the recorded starting balances with the balances after settlement. The explorer can show channel funding, while the off-chain receipts come from the project’s nodes.</p>
+<h3>Practice room</h3><p>The laptop room uses practice offers. Connecting the repair shop demonstrates a possible trade. No funds move in that room.</p>
+<h3>Finding a third person</h3><p>Three test accounts posted real offers in a local room. OpenAI suggested search terms. The app checked the resulting combination against all three offers. Nobody approved or paid through the assistant.</p>
+<h3>Language assistance</h3><p>GPT drafted the French offer. Claude was available as a fallback. The English translation preserved the original amount. These app recordings are separate from the funded trade.</p>
+<h3>Separate wallet deposit</h3><p>The 234 test CKB top-up from UTXO Global confirmed after the original wallet capture. It funded the in-app wallet. The ticket trade used separate native nodes. <a href="#payments">Open the transaction and block links in Payment proofs</a>.</p>
+<h3>Separate escrow test</h3><p>The standalone currency exchange shows a fixed-price testnet order. The coordinator restarted after the first deposit while the Fiber nodes stayed online. The animation uses four recorded payments. The market-price screen demonstrates a quote option. <a href="#payments">See the separate escrow records</a>.</p>
 <footer>Fiber Network Product Hackathon</footer></div>
 </dialog>
 <dialog id="shortcuts-panel" class="shortcuts" aria-labelledby="shortcuts-title">

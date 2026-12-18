@@ -8,7 +8,9 @@ Four people are 51 CKB short of making a laptop trade work. A repair shop wants 
 
 ## 2. Demo video
 
-[Watch I’m In If](https://im-in-if-8lka.onrender.com/demo/) (6:59). The opening illustrates how the repair shop closes the gap. The app walkthrough includes a staged handover, a bilingual offer and a ticket trade through approval. Select **Payment proofs** above the video to inspect the four Fiber receipts from a separate completed CKB testnet exchange.
+[Watch I’m In If](https://im-in-if-8lka.onrender.com/demo/) (revised film, about 6:04). At **00:53**, Daniel wants to pay in CKB for a ticket. Amara wants test cWBTC. Tobi takes 10 CKB from Daniel and sends 0.01 test cWBTC to Amara. Fiber holds a separate 1 CKB fee until both payouts are verified and all three confirm. The handover was staged. The payments ran on public CKB testnet using the project’s own test wallets.
+
+Open [Payment proofs](https://im-in-if-8lka.onrender.com/demo/#payments) to check the two payouts and fee. The fixed-price escrow exchange and confirmed 234 CKB wallet deposit are separate demonstrations. This draft describes the revised film and does not reproduce the submitted CKBoost answers.
 
 ## 3. Hosted demo (or interface) and testing instructions
 

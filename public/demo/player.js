@@ -148,6 +148,10 @@
     catch { location.hash=hash; }
   };
   function selectProof(selected) {
+    // Preserve individual links to the separate, earlier exchange.
+    const earlier=proofs.querySelector('.earlier-run');
+    if (selected) earlier.open=earlier.contains(selected);
+    else if (location.hash!=='#payments') earlier.open=false;
     const area=proofs.querySelector('.proof-content');
     for (const link of records) {
       const active=link===selected;

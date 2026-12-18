@@ -1,0 +1,149 @@
+{
+  "verifiedAt": "2026-12-16T04:30:23.538Z",
+  "network": "public CKB testnet",
+  "fiberVersion": "0.11.0-rc1",
+  "chainHash": "0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606",
+  "setup": "Two authenticated disposable participant sessions used the integrated local HTTP service and three independent testnet Fiber nodes. All three nodes remained running while the coordinator restarted.",
+  "fixedOrder": {
+    "id": "73a16a41-1d5d-4438-ba95-59c3bc4a6166",
+    "approvals": 2,
+    "status": "complete",
+    "customerGrossCkb": "2",
+    "providerNetCkb": "1",
+    "customerReceivesTestCwbtc": "0.00000001",
+    "customerDepositRoute": "verified zero-fee hop"
+  },
+  "channelFunding": {
+    "newChannels": 1,
+    "hash": "0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02",
+    "networkStatus": "committed",
+    "channelCkb": "370",
+    "buyerReserveCkb": "185",
+    "escrowReserveCkb": "185",
+    "initialEscrowTestCwbtcBaseUnits": "1",
+    "feeShannons": "1118",
+    "feeCkb": "0.00001118",
+    "newFaucetGrants": 0
+  },
+  "smallestUnits": {
+    "CKB": "shannons (100,000,000 per CKB)",
+    "CWBTC": "test token base units (100,000,000 per cWBTC)"
+  },
+  "cwbtcTypeScript": {
+    "code_hash": "0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb",
+    "hash_type": "type",
+    "args": "0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"
+  },
+  "fiberReceipts": [
+    {
+      "from": "escrow",
+      "to": "buyer",
+      "kind": "payout",
+      "asset": "CWBTC",
+      "amount": "1",
+      "hash": "0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163",
+      "sendingNode": "Success",
+      "receivingNode": "Paid",
+      "zeroRoutingFee": true,
+      "sha256PreimageVerified": true
+    },
+    {
+      "from": "buyer",
+      "to": "escrow",
+      "kind": "deposit",
+      "asset": "CKB",
+      "amount": "200000000",
+      "hash": "0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e",
+      "sendingNode": "Success",
+      "receivingNode": "Paid",
+      "zeroRoutingFee": true,
+      "sha256PreimageVerified": true
+    },
+    {
+      "from": "escrow",
+      "to": "provider",
+      "kind": "payout",
+      "asset": "CKB",
+      "amount": "100000000",
+      "hash": "0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65",
+      "sendingNode": "Success",
+      "receivingNode": "Paid",
+      "zeroRoutingFee": true,
+      "sha256PreimageVerified": true
+    },
+    {
+      "from": "provider",
+      "to": "escrow",
+      "kind": "deposit",
+      "asset": "CWBTC",
+      "amount": "1",
+      "hash": "0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5",
+      "sendingNode": "Success",
+      "receivingNode": "Paid",
+      "zeroRoutingFee": true,
+      "sha256PreimageVerified": true
+    }
+  ],
+  "channelBalancesInSmallestUnits": [
+    {
+      "from": "buyer",
+      "to": "provider",
+      "currency": "CKB",
+      "channelId": "0xd065ef96266b8a823d9d93d5ba95e6f737145184bf9fb5b35ed3b1ba89034c1e",
+      "availableToSendBefore": "2500000000",
+      "availableToSendAfter": "2300000000",
+      "availableToReceiveBefore": "12500000000",
+      "availableToReceiveAfter": "12700000000"
+    },
+    {
+      "from": "provider",
+      "to": "escrow",
+      "currency": "CKB",
+      "channelId": "0xa1309388221ddec8371eb2537200fe02c994ac1565a94a77f6c682ec1102eaa8",
+      "availableToSendBefore": "11000000000",
+      "availableToSendAfter": "10900000000",
+      "availableToReceiveBefore": "15000000000",
+      "availableToReceiveAfter": "15100000000"
+    },
+    {
+      "from": "provider",
+      "to": "escrow",
+      "currency": "CWBTC",
+      "channelId": "0xd990aae704f6343e4569aa983c5b895bdd557aa14af6b78facffcf056b371708",
+      "availableToSendBefore": "266",
+      "availableToSendAfter": "265",
+      "availableToReceiveBefore": "99734",
+      "availableToReceiveAfter": "99735"
+    },
+    {
+      "from": "escrow",
+      "to": "buyer",
+      "currency": "CWBTC",
+      "channelId": "0x9d3d4b34b0c3d2419f657c1391d51f4b830a38cd2baa2ccb8b63476161caf4c2",
+      "availableToSendBefore": "1",
+      "availableToSendAfter": "0",
+      "availableToReceiveBefore": "0",
+      "availableToReceiveAfter": "1"
+    }
+  ],
+  "settlementFee": {
+    "label": "Earned escrow fee",
+    "accounting": "Single internal treasury credit after both verified payouts",
+    "amountShannons": "100000000",
+    "reference": "escrow-fee/73a16a41-1d5d-4438-ba95-59c3bc4a6166",
+    "earnedAt": "2026-12-16T04:30:21.285Z"
+  },
+  "recovery": {
+    "restartedAfterCustomerHold": true,
+    "restartedAfterSettlement": true,
+    "earlierUnfundedDryRun": {
+      "id": "457c3678-f851-44b0-9a6d-8169aa045230",
+      "terminal": "expired",
+      "invoice": "Expired",
+      "hash": "0x3a6b84129946829d17a8d4a64c7a9fc816bade4c22d02818e40679559fad469f",
+      "zeroPayments": true,
+      "feeCredit": null
+    }
+  },
+  "scope": "Verified the funded fixed-price CKB/cWBTC order and coordinator recovery. The authenticated API participants used native disposable wallets. Phone or browser wallet interaction, market fills, and delivery to a disconnected receiving node were outside this rehearsal."
+}

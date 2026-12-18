@@ -1,5 +1,6 @@
 import { startPilotPeerAcceptance } from "../../scripts/peer-auto-accept.ts";
 import { walletPeerUpgrade } from "./wallet-peer.ts";
+import { serveDemo } from "./demo.ts";
 import { liveUpdates } from "./live.ts";
 import { tradeAudience, tradeInbox } from "./trade-inbox.ts";
 import { walletHistory } from "../payments/wallet-history.ts";
@@ -90,6 +91,8 @@ const types: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 const dev = process.argv.includes("--dev");
+const demoRoot = resolve(dev ? "public" : root, "demo");
+const mediaRoot = resolve(process.env.IF_DEMO_MEDIA_DIR ?? resolve(data, "demo-media"));
 const http = createServer((req, res) => {
   transport.headers(res);
   void handle(req, res).catch((err) => {
@@ -192,6 +195,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
   const origin = transport.origin(req);
   const url = new URL(req.url ?? "/", origin);
+  if (url.pathname === "/demo" || url.pathname.startsWith("/demo/")) {
+    return serveDemo(req, res, url.pathname, demoRoot, mediaRoot);
+  }
   if (url.pathname === "/wallet") {
     res.setHeader("Cross-Origin-Opener-Policy","same-origin");
     res.setHeader("Cross-Origin-Embedder-Policy","credentialless");

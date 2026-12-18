@@ -26,5 +26,6 @@ RUN mkdir -p /var/data /home/node/.ssh \
  && chown -R node:node /var/data /app /home/node/.ssh
 USER node
 ENV NODE_ENV=production IF_DATA_DIR=/var/data/exchange FIBER_CONFIG=/var/data/fiber/app-config.json
+ENV IF_DEMO_MEDIA_DIR=/var/data/demo-media
 EXPOSE 10000
 CMD ["node", "scripts/hosted-entry.ts"]

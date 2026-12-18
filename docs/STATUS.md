@@ -1,10 +1,18 @@
 # Current handoff — December 18, 2026
 
-## December 18 · Demo release
+## December 18 · Revised demo
 
-The 6:59 [player](https://im-in-if-8lka.onrender.com/demo/) includes chapters, English captions, HD and 4K downloads and the [four testnet receipts](../public/demo/testnet-receipts.json). Both MP4s passed remote SHA-256 verification on the Render disk before deployment. Windows and Node 24.14.0 passed `node --test tests/demo.test.ts` for public file access, byte ranges and seeking across revisions. The [release procedure](HOSTING.md#publish-or-restore-the-product-demo) includes signed-out playback checks after each deploy.
+The [chaptered film](https://im-in-if-8lka.onrender.com/demo/) runs about 6:04. The [player records](../public/demo/testnet-receipts.json) separate the three-person ticket (`ticketFit`), on-chain wallet funding (`independentDeposit`) and the earlier fixed-price order (`independentEscrow`). [Find each scene and receipt](REVIEW_GUIDE.md#verify-the-payment-claims)
 
-The wallet footage shows a testnet deposit awaiting confirmation and channels already open. The independent completed order used the integrated local service and three nodes on the public CKB testnet. The [review guide](REVIEW_GUIDE.md) maps each claim to the relevant part of the film.
+The [ticket checkout](evidence/ticket-fit-testnet-20261218.json) used three accounts in an isolated app and four project-operated native Fiber nodes on public CKB testnet. Daniel paid Tobi 10 CKB. Tobi paid Amara 0.01 test cWBTC. The recording resumed on the same Fit with both proofs intact. After all three confirmed the staged handover, the treasury collected the 1 CKB hold at 17:55 UTC. A read of both ends of all three channels at 18:02 UTC confirmed the balance changes. Each sender reported success and zero routing fees. Each recipient reported a paid invoice.
+
+The separate [234 CKB wallet deposit](https://pudge.explorer.nervos.org/transaction/0x03c75f83badd864e8a74c109237891d6360b7ca32c9dac8e6979e6db0bd045fa) confirmed in block 23,426,033 after the original UTXO Global capture. The channels shown were already open.
+
+## December 18 · Original demo release
+
+The original 6:59 release included chapters, English captions, HD and 4K downloads and the [four escrow receipts](evidence/held-currency-order-testnet-20261216.json). Both original MP4s passed remote SHA-256 verification on the Render disk before deployment. Windows and Node 24.14.0 passed `node --test tests/demo.test.ts` for public file access, byte ranges and seeking across revisions. The [release procedure](HOSTING.md#publish-or-restore-the-product-demo) includes signed-out playback checks after each deploy.
+
+The original cut ended the ticket at approval and the wallet capture at deposit submission. The standalone order used the integrated local service and three nodes on the public CKB testnet.
 
 ## December 16 · Submission rehearsal
 

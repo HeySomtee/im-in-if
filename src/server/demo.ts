@@ -6,8 +6,8 @@ import { pipeline } from "node:stream/promises";
 // Only these two verified copies on the persistent disk are public. Never serve a
 // caller-supplied filename from the directory that holds the application's data.
 export const demoMedia: Readonly<Record<string, string>> = {
-  "im-in-if.mp4": "dbb9fd6e0e648580b7706514b5fbf9217bc71e47c6c570498abf0c04738da6c0",
-  "im-in-if-4k.mp4": "c4240c20f4e2865e4d9a406fee90e6eb182f0000d242f82f4c4cbe0ac90c3b3c",
+  "im-in-if.mp4": "25b60564803cd1176961998f3d21d037acf2dacf574e81ae332868295462167f",
+  "im-in-if-4k.mp4": "24a7106983040ce995289749395db33da36286dc62ca603d04b4a396bdbdad66",
 };
 const playerFiles = new Map([
   ["index.html", "text/html; charset=utf-8"],

@@ -1,8 +1,10 @@
 # I’m In If
 
-[Watch the seven-minute demo](https://im-in-if-8lka.onrender.com/demo/) · [Inspect four Fiber testnet receipts](https://im-in-if-8lka.onrender.com/demo/testnet-receipts.json)
+[Watch the six-minute demo](https://im-in-if-8lka.onrender.com/demo/) · [Open Payment proofs](https://im-in-if-8lka.onrender.com/demo/#payments) · [Download the testnet records](https://im-in-if-8lka.onrender.com/demo/testnet-receipts.json)
 
 Publish an offer for an exchange you would join if your terms can be met. The board finds combinations of offers and shows who would give what to whom. Create a room for any niche. A room organizes the board. A compatible offer from another room can complete a Fit.
+
+**Follow one paid Fit at 00:53.** Daniel has CKB. Amara wants test cWBTC for her ticket. Tobi takes 10 CKB from Daniel and sends 0.01 test cWBTC to Amara. Fiber holds the separate 1 CKB fee until both payouts are verified and all three confirm. The handover was staged. The [three payments](docs/evidence/ticket-fit-testnet-20261218.json) used project-operated wallets on public CKB testnet.
 
 **Try it without an account.** Open the [hosted laptop room](https://im-in-if-8lka.onrender.com/#rooms/exchange), choose **Connect final offer**, then **Review example Fit**. If you have visited before, use **Reset example** first. Look for the repair shop taking the spare dock and Jules receiving 1,200 CKB after the 1 CKB fee. This is a practice proposal. Nobody can approve it or spend funds. Real participation on the hosted pilot requires an individual invitation.
 

@@ -357,7 +357,7 @@ body:not(.ready) #chapters{margin-top:16px}
 @media(prefers-reduced-transparency:reduce){.popup,.feedback,.waiting,dialog,dialog::backdrop{background:#152126;backdrop-filter:none}}
 @media(forced-colors:active){.track,.thumb,.marker:before{border:1px solid ButtonText}.chapter[aria-current],button{outline:1px solid Highlight}}
 
-/* The header link and the four individually addressable Fiber receipts. */
+/* The header link and the individually addressable Fiber receipts. */
 [data-panel=proofs]{gap:8px;padding-inline:12px;min-height:42px;color:var(--ice);background:#a3d6e50a;box-shadow:inset 0 0 0 1px #547179}
 [data-panel=proofs] svg{width:18px}
 #proofs-panel{width:min(590px,calc(100% - 32px));max-height:min(91dvh,790px);box-shadow:0 16px 40px #02080b5e;border:0}
@@ -425,3 +425,20 @@ body:not(.ready) #chapters{margin-top:16px}
 @media(max-height:500px){
   #proofs-panel{width:min(590px,calc(100% - 28px));max-height:calc(100dvh - 24px)}
 }
+
+/* The ticket is the primary proof. Keep the second run out of the way unless requested. */
+#proofs-panel details{border-top:1px solid #394b50}
+.proof-content summary{color:var(--paper);font-weight:600;font-size:15px;cursor:pointer;line-height:1.4;list-style:none;position:relative;padding:16px 32px 16px 0}
+.proof-content summary::-webkit-details-marker{display:none}
+.proof-content summary small{margin:3px 0 0;font-size:13px;font-weight:500}
+.proof-content summary::after{content:'';position:absolute;top:calc(50% - 4px);right:10px;width:8px;height:8px;transform:rotate(45deg);border:solid var(--ice);border-width:0 2px 2px 0}
+.proof-content details[open] summary::after{transform:rotate(225deg)}
+.proof-content summary:focus-visible{outline-offset:-3px}
+.proof-content .funding-link+.funding-link{border-top:1px solid #293b41}
+.proof-content .funding-link svg{flex-shrink:0}
+.earlier-run .proof-list{margin-block:12px 4px}
+.proof-fee strong{display:inline-block;margin-bottom:3px}
+.funding-link{gap:14px}
+.funding-link small{overflow-wrap:anywhere}
+.proof-content .proof-list .proof-link strong{letter-spacing:0}
+@media(max-width:420px){.proof-content .proof-files{row-gap:0}.proof-content summary{padding-block:14px}}

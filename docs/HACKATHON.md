@@ -13,7 +13,7 @@ Checked the announcement, the December 5 registration email, the December 11 fin
 | Eligibility and team | The organizer confirmed registration on December 5. A solo entry is eligible. The entrant confirmed original work begun for this event on or after December 4. The submission identifies the sole builder. Credit sources and keep the project focused on the product. |
 | Earlier quest | The entrant reports submitting Quest 2. Its answers were unavailable for comparison. Check the final claims against them. |
 | 1 · Pitch | Three sentences describe the customer, the failed trade and what becomes possible. |
-| 2 · Video | [Chaptered demo](https://im-in-if-8lka.onrender.com/demo/) · 6:59. **Payment proofs** links to the separate completed testnet exchange. Confirm playback signed out at phone and desktop widths after deployment. |
+| 2 · Video | [Revised demo](https://im-in-if-8lka.onrender.com/demo/) · about 6:04. [Payment proofs](https://im-in-if-8lka.onrender.com/demo/#payments) covers the ticket payouts and fee, the confirmed wallet deposit and a separate escrow order. |
 | 3 · Interface and instructions | [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange) worked without credentials at phone and desktop widths. The five sample offers can be matched and reviewed. Real participants use separate invitations. |
 | 4 · Working product and next steps | The draft covers implementation, testnet limits, founder testing, distribution, revenue and the next pilot. No external feedback was reported. Only add findings that actually occurred. |
 | Private source review | **Pending.** Only the owner had repository access at review. Ask Lotus for verified judge accounts or the approved private delivery method. Confirm a judge can open the source and guide. A private link alone grants no access. App invitations and source permissions are separate. |
@@ -37,6 +37,7 @@ Use the project’s own nodes. The organizers supply no shared LSP. The announce
 | Evidence | What it supports |
 | --- | --- |
 | [Native testnet receipts](evidence/FIBER_REHEARSAL.md) and [cWBTC receipts](evidence/CWBTC_REHEARSAL.md) | Earlier operator-funded rehearsals. Their historical 10 CKB fee and wallet arrangement differ from today’s checkout. |
+| [Kora ticket Fit](evidence/ticket-fit-testnet-20261218.json) | The 18 December recording shows two independent testnet payouts and collection of the 1 CKB fee after all three participants confirmed. The handover was staged. |
 | [Funded order](evidence/held-currency-order-testnet-20261216.json) | A fixed-price currency order with four payment hashes. The escrow service earned 1 CKB after both payouts. This proves that order only. |
 | [Room checkout](../src/payments/personal.ts) and [failure tests](../tests/personal-checkout.test.ts) | Check the original invoice and attempt before retrying. Distinguish reserved, paid, canceled and expired states. A payment receipt cannot establish physical delivery. |
 

@@ -1,6 +1,6 @@
 # I’m In If · Quest 3 draft
 
-**For the entrant to review before submission.** The four headings follow [CKBoost](https://ckboost.netlify.app/campaign/0x279c0e333974713deec12ddb210bb787ae07ae54b884cbc141d26fe9f03ca450). Replace the video placeholder, confirm private code access and edit in your own voice. The [checklist](HACKATHON.md) tracks what remains.
+**For the entrant to review before submission.** The four headings follow [CKBoost](https://ckboost.netlify.app/campaign/0x279c0e333974713deec12ddb210bb787ae07ae54b884cbc141d26fe9f03ca450). Confirm judge access to the code and edit in your own voice. The [checklist](HACKATHON.md) tracks what remains.
 
 ## 1. Project pitch
 
@@ -8,7 +8,7 @@ Four people are 51 CKB short of making a laptop trade work. A repair shop wants 
 
 ## 2. Demo video
 
-**[Insert the signed-out, tested link to the full video here.]**
+[Watch I’m In If](https://im-in-if-8lka.onrender.com/demo/) (6:59). The opening illustrates how the repair shop closes the gap. The app walkthrough includes a staged handover, a bilingual offer and a ticket trade through approval. Select **Payment proofs** above the video to inspect the four Fiber receipts from a separate completed CKB testnet exchange.
 
 ## 3. Hosted demo (or interface) and testing instructions
 

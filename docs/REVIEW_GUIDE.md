@@ -1,5 +1,9 @@
 # Reviewer entry point
 
+Open the [chaptered demo](https://im-in-if-8lka.onrender.com/demo/) without signing in. Jump to **05:08** for the UTXO Global signing flow and existing channels, then **05:51** for the separate testnet exchange. Select **Payment proofs** to inspect the two deposits and two payouts. The explorer link shows the channel funding transaction. The four payments happened off-chain.
+
+The opening illustrates the laptop trade. The ticket reaches agreement on camera. The 234 CKB deposit is still awaiting confirmation in that shot. The [four receipts](https://im-in-if-8lka.onrender.com/demo/testnet-receipts.json) document a different, completed fixed order.
+
 I’m In If connects conditional offers into compatible exchanges. This guide is a route into the implementation and evidence, not a claim that every submission gate is complete. [STATUS](STATUS.md) owns current verification results and blockers; [hackathon requirements](HACKATHON.md) owns submission requirements.
 
 ## Try the hosted example in a minute

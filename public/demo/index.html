@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101416">
+<title>I’m In If · Product demo</title>
+<meta name="description" content="Watch five people trade three laptops and a spare dock. See a complete swap and four verified Fiber testnet payments.">
+<link rel="stylesheet" href="page.css"><script src="player.js" defer></script>
+</head><body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.92c0-1.31 1.42-2.11 2.55-1.46l12 7.08a1.7 1.7 0 0 1 0 2.92l-12 7.08C7.42 21.2 6 20.4 6 19.08Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.6" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M3 8A9.3 9.3 0 1 1 3.1 16M3 3v5h5"/><path d="m8.4 11 1.4-1v5M15 10c-2.6 0-2.6 5 0 5s2.6-5 0-5" stroke-width="1.4"/></symbol>
+<symbol id="forward" viewBox="0 0 24 24"><path d="M21 8A9.3 9.3 0 1 0 20.9 16M21 3v5h-5"/><path d="m8.4 11 1.4-1v5M15 10c-2.6 0-2.6 5 0 5s2.6-5 0-5" stroke-width="1.4"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="reduce" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M14 4v16M17 8h1.5M17 12h1.5"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="double" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.6"/></symbol>
+<symbol id="text" viewBox="0 0 24 24"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M9 15h6"/></symbol>
+<symbol id="fold" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M14 4v16M7 9l3 3-3 3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 7h6m-6 6 2 2 4-4"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15.5 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+</defs></svg>
+<header>
+ <div class="brand">
+  <a class="identity" aria-label="I’m In If home" href="https://im-in-if-8lka.onrender.com/"><span>I<b>’</b>M<br>IN</span><i>If</i></a>
+  <h1>How I’m In If works</h1>
+ </div>
+ <div class="actions">
+  <button type="button" class="enhanced" data-panel="proofs" aria-controls="proofs-panel" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#receipt"/></svg>Payment proofs</button>
+  <noscript><a href="testnet-receipts.json">Payment proofs</a></noscript>
+  <a class="try" href="https://im-in-if-8lka.onrender.com/#rooms/exchange">Try <span>the laptop trade</span><b>it</b><svg><use href="#out"/></svg></a>
+ </div>
+</header>
+<main>
+<div class="deck">
+<div class="view">
+<section id="film" aria-label="Video player">
+ <div class="screen" aria-label="Play or pause. Hold left to rewind or right to fast-forward at twice normal speed.">
+  <video controls playsinline preload="metadata" poster="laptop-trade.jpg" src="im-in-if.mp4" aria-label="I’m In If product demo with English captions">
+   <a href="im-in-if.mp4">Watch the demo</a>
+  </video>
+  <div class="feedback" hidden><svg><use href="#double"/></svg><span></span></div>
+  <div class="waiting" hidden role="status">Loading video…</div>
+ </div>
+ <div class="controls enhanced">
+  <div class="transport">
+   <button type="button" data-action="play" aria-label="Play" title="Play (Space)"><svg><use href="#play"/></svg></button>
+   <button type="button" data-action="back" aria-label="Rewind 10 seconds" title="Back 10 seconds (J)"><svg><use href="#back"/></svg></button>
+   <button type="button" data-action="forward" aria-label="Forward 10 seconds" title="Forward 10 seconds (L)"><svg><use href="#forward"/></svg></button>
+   <div class="volume">
+    <button type="button" data-action="mute" aria-label="Mute" title="Mute (M)"><svg><use href="#sound"/></svg></button>
+    <input type="range" id="level" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+   </div>
+   <div class="clock"><time id="elapsed">00:00</time><span>/</span><time id="length">06:58</time></div>
+   <span class="touch-note">Hold either side for 2×</span>
+   <div class="menus">
+    <button type="button" data-menu="rates" aria-controls="rates" aria-expanded="false" aria-label="Playback speed, 1×" title="Playback speed">1×</button>
+    <button type="button" data-menu="quality" aria-controls="quality" aria-expanded="false" aria-label="Video quality, 1080p" title="Video quality"><span>1080p</span></button>
+    <button type="button" data-menu="downloads" aria-controls="downloads" aria-expanded="false" aria-label="Download" title="Download"><svg><use href="#download"/></svg></button>
+    <button type="button" data-action="fullscreen" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg><use href="#expand"/></svg></button>
+   </div>
+  </div>
+  <div class="timeline">
+   <div class="track"><i class="loaded"></i><i class="played"></i><i class="thumb"></i></div>
+   <input type="range" min="0" max="418.8666666666667" value="0" step="0.01" id="seek" aria-label="Seek through the film">
+   <div class="marks" role="group" aria-label="Chapter markers. Use arrow keys to browse and Enter to play."><button type="button" class="marker" data-start="0" aria-label="Play chapter 1, How one dock unlocks three laptop trades at 00:00" style="--at:0%" data-offset="center"></button>
+<button type="button" class="marker" data-start="1272" aria-label="Play chapter 2, Open the live website at 00:42" style="--at:10.12255292057934%" data-offset="up"></button>
+<button type="button" class="marker" data-start="1530" aria-label="Play chapter 3, Try the laptop Fit at 00:51" style="--at:12.175712239376093%" data-offset="down"></button>
+<button type="button" class="marker" data-start="2424" aria-label="Play chapter 4, Complete a two-person swap at 01:20" style="--at:19.29014801846252%" data-offset="center"></button>
+<button type="button" class="marker" data-start="3492" aria-label="Play chapter 5, Draft a ticket offer in French at 01:56" style="--at:27.78927264045838%" data-offset="center"></button>
+<button type="button" class="marker" data-start="4915" aria-label="Play chapter 6, Read the offer in English at 02:43" style="--at:39.11348082126373%" data-offset="center"></button>
+<button type="button" class="marker" data-start="6177" aria-label="Play chapter 7, Bring in a currency provider at 03:25" style="--at:49.156453923285056%" data-offset="up"></button>
+<button type="button" class="marker" data-start="6779" aria-label="Play chapter 8, Compare live market prices at 03:45" style="--at:53.94715900047748%" data-offset="down"></button>
+<button type="button" class="marker" data-start="9244" aria-label="Play chapter 9, From on-chain funds to Fiber channels at 05:08" style="--at:73.56358427502785%" data-offset="center"></button>
+<button type="button" class="marker" data-start="10534" aria-label="Play chapter 10, Verify four Fiber payments at 05:51" style="--at:83.82938086901162%" data-offset="center"></button>
+<button type="button" class="marker" data-start="11778" aria-label="Play chapter 11, Scan to try the practice room at 06:32" style="--at:93.72911029762852%" data-offset="center"></button></div>
+   <div class="peek" hidden aria-hidden="true"><div class="still"></div><div class="peek-label"><time></time> <span></span></div></div>
+  </div>
+  <div class="popup" id="rates" hidden><strong>Playback speed</strong>
+   <button data-rate="0.5">0.5×</button><button data-rate="0.75">0.75×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button>
+  </div>
+  <div class="popup" id="quality" hidden><strong>Video quality</strong>
+   <button data-source="im-in-if-4k.mp4">4K <small>2160p</small></button>
+   <button data-source="im-in-if.mp4" aria-pressed="true">1080p <small>HD</small></button>
+  </div>
+  <div class="popup" id="downloads" hidden><strong>Download</strong>
+   <a href="im-in-if-4k.mp4" download>4K video <small>161 MB</small></a>
+   <a href="im-in-if.mp4" download>HD video <small>56 MB</small></a>
+   <a href="im-in-if.vtt" download>Captions <small>VTT</small></a>
+  </div>
+ </div>
+
+ <p id="failure" hidden role="alert">Video unavailable. <button type="button" data-action="retry">Retry in HD</button> or <a href="im-in-if.mp4" download>download the video</a>.</p>
+</section>
+<nav id="chapters" aria-label="Film chapters">
+ <div class="head"><h2>Chapters</h2><span><b id="position">01</b> / 11</span><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="chapter-list"><a class="chapter" data-start="0" href="im-in-if.mp4#t=0.000">
+ <img src="stills/01.jpg" width="96" height="54" alt="">
+ <span><span class="label">How one dock unlocks three laptop trades</span><time>00:00</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="1272" href="im-in-if.mp4#t=42.400">
+ <img src="stills/02.jpg" width="96" height="54" alt="">
+ <span><span class="label">Open the live website</span><time>00:42</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="1530" href="im-in-if.mp4#t=51.000">
+ <img src="stills/03.jpg" width="96" height="54" alt="">
+ <span><span class="label">Try the laptop Fit</span><time>00:51</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="2424" href="im-in-if.mp4#t=80.800">
+ <img src="stills/04.jpg" width="96" height="54" alt="">
+ <span><span class="label">Complete a two-person swap</span><time>01:20</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="3492" href="im-in-if.mp4#t=116.400">
+ <img src="stills/05.jpg" width="96" height="54" alt="">
+ <span><span class="label">Draft a ticket offer in French</span><time>01:56</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="4915" href="im-in-if.mp4#t=163.833">
+ <img src="stills/06.jpg" width="96" height="54" alt="">
+ <span><span class="label">Read the offer in English</span><time>02:43</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="6177" href="im-in-if.mp4#t=205.900">
+ <img src="stills/07.jpg" width="96" height="54" alt="">
+ <span><span class="label">Bring in a currency provider</span><time>03:25</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="6779" href="im-in-if.mp4#t=225.967">
+ <img src="stills/08.jpg" width="96" height="54" alt="">
+ <span><span class="label">Compare live market prices</span><time>03:45</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="9244" href="im-in-if.mp4#t=308.133">
+ <img src="stills/09.jpg" width="96" height="54" alt="">
+ <span><span class="label">From on-chain funds to Fiber channels</span><time>05:08</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="10534" href="im-in-if.mp4#t=351.133">
+ <img src="stills/10.jpg" width="96" height="54" alt="">
+ <span><span class="label">Verify four Fiber payments</span><time>05:51</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a>
+<a class="chapter" data-start="11778" href="im-in-if.mp4#t=392.600">
+ <img src="stills/11.jpg" width="96" height="54" alt="">
+ <span><span class="label">Scan to try the practice room</span><time>06:32</time></span>
+ <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</a></div>
+</nav>
+</div>
+<div class="now enhanced">
+ <div class="current"><button data-action="previous" aria-label="Previous chapter" title="Previous chapter"><svg><use href="#next"/></svg></button><button data-action="next" aria-label="Next chapter" title="Next chapter"><svg><use href="#next"/></svg></button><span id="playing"></span></div>
+  <button type="button" data-action="chapters" aria-expanded="true" aria-controls="chapters" aria-label="Hide chapters" class="enhanced"><svg><use href="#list"/></svg><span>Chapters</span></button>
+</div>
+ <div class="utilities enhanced" aria-label="Video resources">
+  <button type="button" data-panel="transcript" title="Transcript" aria-controls="transcript-panel" aria-haspopup="dialog"><svg><use href="#text"/></svg>Transcript</button>
+  <button type="button" data-panel="notes" title="Demo notes" aria-controls="notes-panel" aria-haspopup="dialog"><svg><use href="#info"/></svg><span>Demo notes</span></button>
+  <button type="button" data-panel="shortcuts" title="Player controls" aria-controls="shortcuts-panel" aria-haspopup="dialog"><svg><use href="#key"/></svg>Controls</button>
+ </div>
+</div>
+<noscript><p><a href="im-in-if-4k.mp4">Watch in 4K</a> · <a href="im-in-if.vtt" download>Download captions</a></p></noscript>
+</main>
+<dialog id="chapter-sheet" aria-label="Film chapters"></dialog>
+<dialog id="proofs-panel" aria-labelledby="proofs-title">
+ <div class="sheet-title"><svg aria-hidden="true"><use href="#receipt"/></svg><h2 id="proofs-title">Payment proofs</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="sheet-content proof-content">
+  <h3>CKB to test cWBTC</h3>
+  <p>16 Dec 2026 · Public CKB testnet</p>
+  <p>These four Fiber receipts belong to a separate escrow exchange. The ticket trade ended at approval.</p>
+  <div class="proof-list" aria-label="Fiber payments" role="group">
+    <a href="#receipt-0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e" aria-expanded="false" aria-controls="details-0" class="proof-link"><span>Customer → Escrow<small>Deposit<span> · 0x3f02d7…81824e</span></small></span><strong>2 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+    <a href="#receipt-0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5" aria-expanded="false" aria-controls="details-1" class="proof-link"><span>Provider → Escrow<small>Deposit<span> · 0xf972e5…41bda5</span></small></span><strong>0.00000001 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+    <a href="#receipt-0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65" aria-expanded="false" aria-controls="details-2" class="proof-link"><span>Escrow → Provider<small>Payout<span> · 0xc7aeb8…b29e65</span></small></span><strong>1 CKB</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+    <a href="#receipt-0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163" aria-expanded="false" aria-controls="details-3" class="proof-link"><span>Escrow → Customer<small>Payout<span> · 0x37e4a0…457163</span></small></span><strong>0.00000001 cWBTC</strong><svg aria-hidden="true"><use href="#next"/></svg></a>
+  </div>
+  <p class="proof-fee">Escrow kept <strong>1 CKB</strong> as the success fee after both payouts.</p>
+  <section class="funding-record">
+   <h3>Channel funding</h3>
+   <p>Each Fiber payment happened off-chain. You can check the transaction that funded the channel on the CKB testnet.</p>
+   <a class="funding-link" href="https://pudge.explorer.nervos.org/transaction/0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02" target="_blank" rel="noopener noreferrer"><span>View transaction in explorer<small>Block 23,402,376 · 370 CKB</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  </section>
+  <div class="proof-files"><a href="testnet-receipts.json" target="_blank" rel="noopener noreferrer">View raw records <svg aria-hidden="true"><use href="#out"/></svg></a><a href="testnet-receipts.json" download>Download JSON <svg aria-hidden="true"><use href="#download"/></svg></a></div>
+ </div>
+ <script type="application/json" id="offline-proof-records">{"verifiedAt":"2026-12-16T04:30:23.538Z","network":"public CKB testnet","fiberVersion":"0.11.0-rc1","chainHash":"0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606","setup":"Two authenticated disposable participant sessions used the integrated local HTTP service and three independent testnet Fiber nodes. All three nodes remained running while the coordinator restarted.","fixedOrder":{"id":"73a16a41-1d5d-4438-ba95-59c3bc4a6166","approvals":2,"status":"complete","customerGrossCkb":"2","providerNetCkb":"1","customerReceivesTestCwbtc":"0.00000001","customerDepositRoute":"verified zero-fee hop"},"channelFunding":{"newChannels":1,"hash":"0xfc7e83a433a48e2679f7da8027e1a91db1b832faee4d3ac2cb6350052ad94c02","networkStatus":"committed","channelCkb":"370","buyerReserveCkb":"185","escrowReserveCkb":"185","initialEscrowTestCwbtcBaseUnits":"1","feeShannons":"1118","feeCkb":"0.00001118","newFaucetGrants":0},"smallestUnits":{"CKB":"shannons (100,000,000 per CKB)","CWBTC":"test token base units (100,000,000 per cWBTC)"},"cwbtcTypeScript":{"code_hash":"0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb","hash_type":"type","args":"0x9a1086531ed6dc69e0bd44cef5278e03faf3015b31aff60b08fb87663ce8507100000000"},"fiberReceipts":[{"from":"escrow","to":"buyer","kind":"payout","asset":"CWBTC","amount":"1","hash":"0x37e4a008353897ead4f9d141b5e997a8e49063da04919b883f2552974b457163","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"buyer","to":"escrow","kind":"deposit","asset":"CKB","amount":"200000000","hash":"0x3f02d7d181af898383ab29923ba4f5060cff8121021215eab82789f44181824e","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"escrow","to":"provider","kind":"payout","asset":"CKB","amount":"100000000","hash":"0xc7aeb8b68ecb54eacd9522aefd6346520aa9ca50abf61a5909b82dd612b29e65","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true},{"from":"provider","to":"escrow","kind":"deposit","asset":"CWBTC","amount":"1","hash":"0xf972e5a76e16400267a1347aca53bee8a17644043c18942b33b41022de41bda5","sendingNode":"Success","receivingNode":"Paid","zeroRoutingFee":true,"sha256PreimageVerified":true}],"channelBalancesInSmallestUnits":[{"from":"buyer","to":"provider","currency":"CKB","channelId":"0xd065ef96266b8a823d9d93d5ba95e6f737145184bf9fb5b35ed3b1ba89034c1e","availableToSendBefore":"2500000000","availableToSendAfter":"2300000000","availableToReceiveBefore":"12500000000","availableToReceiveAfter":"12700000000"},{"from":"provider","to":"escrow","currency":"CKB","channelId":"0xa1309388221ddec8371eb2537200fe02c994ac1565a94a77f6c682ec1102eaa8","availableToSendBefore":"11000000000","availableToSendAfter":"10900000000","availableToReceiveBefore":"15000000000","availableToReceiveAfter":"15100000000"},{"from":"provider","to":"escrow","currency":"CWBTC","channelId":"0xd990aae704f6343e4569aa983c5b895bdd557aa14af6b78facffcf056b371708","availableToSendBefore":"266","availableToSendAfter":"265","availableToReceiveBefore":"99734","availableToReceiveAfter":"99735"},{"from":"escrow","to":"buyer","currency":"CWBTC","channelId":"0x9d3d4b34b0c3d2419f657c1391d51f4b830a38cd2baa2ccb8b63476161caf4c2","availableToSendBefore":"1","availableToSendAfter":"0","availableToReceiveBefore":"0","availableToReceiveAfter":"1"}],"settlementFee":{"label":"Earned escrow fee","accounting":"Single internal treasury credit after both verified payouts","amountShannons":"100000000","reference":"escrow-fee/73a16a41-1d5d-4438-ba95-59c3bc4a6166","earnedAt":"2026-12-16T04:30:21.285Z"},"recovery":{"restartedAfterCustomerHold":true,"restartedAfterSettlement":true,"earlierUnfundedDryRun":{"id":"457c3678-f851-44b0-9a6d-8169aa045230","terminal":"expired","invoice":"Expired","hash":"0x3a6b84129946829d17a8d4a64c7a9fc816bade4c22d02818e40679559fad469f","zeroPayments":true,"feeCredit":null}},"scope":"Verified the funded fixed-price CKB/cWBTC order and coordinator recovery. The authenticated API participants used native disposable wallets. Phone or browser wallet interaction, market fills, and delivery to a disconnected receiving node were outside this rehearsal."}</script>
+ <template id="proof-record">
+  <div class="receipt-details">
+   <div class="receipt-flags"><span>Sender <b>Success</b></span><span>Recipient <b>Paid</b></span><span>Routing fee <b>0</b></span></div>
+   <div class="receipt-tools"><span>Fiber payment hash</span><button type="button" data-copy="hash"><svg aria-hidden="true"><use href="#copy"/></svg>Copy hash</button><button type="button" data-copy="link">Copy link</button></div>
+   <code></code>
+   <p class="proof-validation">The payment secret matched this hash when checked with SHA-256.</p>
+   <p role="status"></p>
+  </div>
+ </template>
+</dialog>
+<dialog id="transcript-panel" class="transcript" aria-labelledby="transcript-title">
+ <div class="sheet-title"><svg><use href="#text"/></svg><h2 id="transcript-title">Transcript</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="sheet-content words"><p><a data-start="3" href="im-in-if.mp4#t=0.100"><time>00:00</time><span>Can one spare dock unlock three laptop trades?</span></a></p>
+<p><a data-start="115" href="im-in-if.mp4#t=3.833"><time>00:03</time><span>I built I’m In If to match offers that work together.</span></a></p>
+<p><a data-start="233" href="im-in-if.mp4#t=7.767"><time>00:07</time><span>Sam says, “I’ll pay 450 CKB if I get a ThinkPad.”</span></a></p>
+<p><a data-start="400" href="im-in-if.mp4#t=13.333"><time>00:13</time><span>We call an offer like that an IF.</span></a></p>
+<p><a data-start="494" href="im-in-if.mp4#t=16.467"><time>00:16</time><span>Maya has the ThinkPad. She’ll throw in 300 for Ari’s Dell.</span></a></p>
+<p><a data-start="628" href="im-in-if.mp4#t=20.933"><time>00:20</time><span>And Ari will add 400 for Jules’s MacBook.</span></a></p>
+<p><a data-start="749" href="im-in-if.mp4#t=24.967"><time>00:24</time><span>But Jules wants 1,200. Once you count the fee, they’re 51 short.</span></a></p>
+<p><a data-start="926" href="im-in-if.mp4#t=30.867"><time>00:30</time><span>Now, a repair shop offers up to 60 for Maya’s spare dock.</span></a></p>
+<p><a data-start="1075" href="im-in-if.mp4#t=35.833"><time>00:35</time><span>Just 51 is enough. Now everyone gets what they wanted.</span></a></p>
+<p><a data-start="1211" href="im-in-if.mp4#t=40.367"><time>00:40</time><span>We call that a Fit.</span></a></p>
+<p><a data-start="1543" href="im-in-if.mp4#t=51.433"><time>00:51</time><span>You can try this exact trade in the practice room.</span></a></p>
+<p><a data-start="1657" href="im-in-if.mp4#t=55.233"><time>00:55</time><span>See the gap? We’re still 51 CKB short.</span></a></p>
+<p><a data-start="1803" href="im-in-if.mp4#t=60.100"><time>01:00</time><span>Now I’ll connect the shop’s offer.</span></a></p>
+<p><a data-start="1875" href="im-in-if.mp4#t=62.500"><time>01:02</time><span>There we go. All five line up.</span></a></p>
+<p><a data-start="1973" href="im-in-if.mp4#t=65.767"><time>01:05</time><span>We can check every transfer before anyone agrees.</span></a></p>
+<p><a data-start="2090" href="im-in-if.mp4#t=69.667"><time>01:09</time><span>The shop pays 51, and Jules gets his full 1,200 after the fee.</span></a></p>
+<p><a data-start="2234" href="im-in-if.mp4#t=74.467"><time>01:14</time><span>In a paid Fit, Fiber moves the CKB.</span></a></p>
+<p><a data-start="2332" href="im-in-if.mp4#t=77.733"><time>01:17</time><span>Here in the practice room, no money moves.</span></a></p>
+<p><a data-start="2434" href="im-in-if.mp4#t=81.133"><time>01:21</time><span>Of course, you don’t need five people to make a trade.</span></a></p>
+<p><a data-start="2554" href="im-in-if.mp4#t=85.133"><time>01:25</time><span>I’ve got a notebook. All I want is a pen.</span></a></p>
+<p><a data-start="2656" href="im-in-if.mp4#t=88.533"><time>01:28</time><span>I can post that IF for free.</span></a></p>
+<p><a data-start="2758" href="im-in-if.mp4#t=91.933"><time>01:31</time><span>And look, someone’s already offered me the exact opposite.</span></a></p>
+<p><a data-start="2914" href="im-in-if.mp4#t=97.133"><time>01:37</time><span>I’m using two test accounts here so you can see both sides.</span></a></p>
+<p><a data-start="3036" href="im-in-if.mp4#t=101.200"><time>01:41</time><span>We each check the terms and approve them.</span></a></p>
+<p><a data-start="3150" href="im-in-if.mp4#t=105.000"><time>01:45</time><span>Now let’s say we’ve met up and swapped the items.</span></a></p>
+<p><a data-start="3265" href="im-in-if.mp4#t=108.833"><time>01:48</time><span>We both confirm the handover, and we’re done. There’s no fee.</span></a></p>
+<p><a data-start="3398" href="im-in-if.mp4#t=113.267"><time>01:53</time><span>Our agreement is right here in History.</span></a></p>
+<p><a data-start="3504" href="im-in-if.mp4#t=116.800"><time>01:56</time><span>Here’s a trickier one. Daniel’s looking for a ticket to the Kora concert.</span></a></p>
+<p><a data-start="3652" href="im-in-if.mp4#t=121.733"><time>02:01</time><span>He has CKB. The person selling the ticket wants another currency.</span></a></p>
+<p><a data-start="3831" href="im-in-if.mp4#t=127.700"><time>02:07</time><span>He writes in French. He offers ten CKB. That’s before the fee.</span></a></p>
+<p><a data-start="4018" href="im-in-if.mp4#t=133.933"><time>02:13</time><span>He asks AI to draft his IF.</span></a></p>
+<p><a data-start="4104" href="im-in-if.mp4#t=136.800"><time>02:16</time><span>This one came from OpenAI’s GPT, the family behind ChatGPT.</span></a></p>
+<p><a data-start="4246" href="im-in-if.mp4#t=141.533"><time>02:21</time><span>Here’s the model that ran. Claude is our fallback.</span></a></p>
+<p><a data-start="4342" href="im-in-if.mp4#t=144.733"><time>02:24</time><span>The app adds a one CKB fee, so Daniel knows he’ll pay eleven in total.</span></a></p>
+<p><a data-start="4545" href="im-in-if.mp4#t=151.500"><time>02:31</time><span>He picks “kora ticket” from the room’s shared list.</span></a></p>
+<p><a data-start="4659" href="im-in-if.mp4#t=155.300"><time>02:35</time><span>Now he can keep his title in French and still match an English offer.</span></a></p>
+<p><a data-start="4819" href="im-in-if.mp4#t=160.633"><time>02:40</time><span>He checks the numbers and posts it.</span></a></p>
+<p><a data-start="4922" href="im-in-if.mp4#t=164.067"><time>02:44</time><span>Now we’re looking at that same offer from Amara’s account.</span></a></p>
+<p><a data-start="5020" href="im-in-if.mp4#t=167.333"><time>02:47</time><span>She’d rather read it in English, so she taps Translate.</span></a></p>
+<p><a data-start="5134" href="im-in-if.mp4#t=171.133"><time>02:51</time><span>“Ticket for the Kora concert.”</span></a></p>
+<p><a data-start="5192" href="im-in-if.mp4#t=173.067"><time>02:53</time><span>The wording changes. The deal stays exactly the same.</span></a></p>
+<p><a data-start="5309" href="im-in-if.mp4#t=176.967"><time>02:56</time><span>One ticket. Eleven CKB, including the fee.</span></a></p>
+<p><a data-start="5447" href="im-in-if.mp4#t=181.567"><time>03:01</time><span>Amara picks that ticket from the same list.</span></a></p>
+<p><a data-start="5564" href="im-in-if.mp4#t=185.467"><time>03:05</time><span>In return, she wants 0.01 test cWBTC.</span></a></p>
+<p><a data-start="5748" href="im-in-if.mp4#t=191.600"><time>03:11</time><span>She checks the amount and posts her side of the trade.</span></a></p>
+<p><a data-start="5875" href="im-in-if.mp4#t=195.833"><time>03:15</time><span>So they agree on the ticket, but how does Daniel pay her?</span></a></p>
+<p><a data-start="6027" href="im-in-if.mp4#t=200.900"><time>03:20</time><span>He can share what’s missing and invite someone else to fill that gap.</span></a></p>
+<p><a data-start="6184" href="im-in-if.mp4#t=206.133"><time>03:26</time><span>Meet Tobi. He’s got his own IF.</span></a></p>
+<p><a data-start="6268" href="im-in-if.mp4#t=208.933"><time>03:28</time><span>He’ll take CKB and send test cWBTC.</span></a></p>
+<p><a data-start="6408" href="im-in-if.mp4#t=213.600"><time>03:33</time><span>He lists his available balance and sets a one percent fee.</span></a></p>
+<p><a data-start="6530" href="im-in-if.mp4#t=217.667"><time>03:37</time><span>Daniel finds Tobi and chooses Room Fit.</span></a></p>
+<p><a data-start="6654" href="im-in-if.mp4#t=221.800"><time>03:41</time><span>At the market price, Daniel can set a minimum he’ll accept.</span></a></p>
+<p><a data-start="6766" href="im-in-if.mp4#t=225.533"><time>03:45</time><span>We check CoinGecko against CoinPaprika.</span></a></p>
+<p><a data-start="6848" href="im-in-if.mp4#t=228.267"><time>03:48</time><span>Here, they’re only 0.17% apart.</span></a></p>
+<p><a data-start="6951" href="im-in-if.mp4#t=231.700"><time>03:51</time><span>If either price is stale, or they differ by more than 2%, we stop the quote.</span></a></p>
+<p><a data-start="7135" href="im-in-if.mp4#t=237.833"><time>03:57</time><span>Bitcoin’s price is just a reference. This test token has no cash value.</span></a></p>
+<p><a data-start="7308" href="im-in-if.mp4#t=243.600"><time>04:03</time><span>For this ticket, Daniel wants to fix the amount instead.</span></a></p>
+<p><a data-start="7438" href="im-in-if.mp4#t=247.933"><time>04:07</time><span>In this test, eleven CKB covers exactly what Amara asked for.</span></a></p>
+<p><a data-start="7633" href="im-in-if.mp4#t=254.433"><time>04:14</time><span>Here’s the request in Tobi’s incoming orders.</span></a></p>
+<p><a data-start="7741" href="im-in-if.mp4#t=258.033"><time>04:18</time><span>He checks both amounts and accepts. His funds are still in his wallet.</span></a></p>
+<p><a data-start="7926" href="im-in-if.mp4#t=264.200"><time>04:24</time><span>Daniel reserves the amount, then links it to his original ticket request.</span></a></p>
+<p><a data-start="8107" href="im-in-if.mp4#t=270.233"><time>04:30</time><span>Now follow the arrows. The ticket goes from Amara to Daniel.</span></a></p>
+<p><a data-start="8235" href="im-in-if.mp4#t=274.500"><time>04:34</time><span>The money takes a different path.</span></a></p>
+<p><a data-start="8295" href="im-in-if.mp4#t=276.500"><time>04:36</time><span>Daniel pays Tobi, and Tobi pays Amara. Both payments use Fiber.</span></a></p>
+<p><a data-start="8437" href="im-in-if.mp4#t=281.233"><time>04:41</time><span>Daniel checks the full plan, including the fee reservation, and approves.</span></a></p>
+<p><a data-start="8574" href="im-in-if.mp4#t=285.800"><time>04:45</time><span>Amara checks what she’ll actually receive before she agrees.</span></a></p>
+<p><a data-start="8715" href="im-in-if.mp4#t=290.500"><time>04:50</time><span>Then Tobi sees what he’ll send and what he’ll get back.</span></a></p>
+<p><a data-start="8815" href="im-in-if.mp4#t=293.833"><time>04:53</time><span>He approves from his own account.</span></a></p>
+<p><a data-start="8914" href="im-in-if.mp4#t=297.133"><time>04:57</time><span>All three have agreed. This ticket still hasn’t been paid for.</span></a></p>
+<p><a data-start="9057" href="im-in-if.mp4#t=301.900"><time>05:01</time><span>Each payer approves a separate Fiber invoice.</span></a></p>
+<p><a data-start="9145" href="im-in-if.mp4#t=304.833"><time>05:04</time><span>The two payments can settle independently.</span></a></p>
+<p><a data-start="9250" href="im-in-if.mp4#t=308.333"><time>05:08</time><span>Where does the money come from?</span></a></p>
+<p><a data-start="9317" href="im-in-if.mp4#t=310.567"><time>05:10</time><span>I’ll connect UTXO Global on the CKB testnet.</span></a></p>
+<p><a data-start="9435" href="im-in-if.mp4#t=314.500"><time>05:14</time><span>So far, I’ve only shared my address.</span></a></p>
+<p><a data-start="9521" href="im-in-if.mp4#t=317.367"><time>05:17</time><span>Now look at my in-app wallet.</span></a></p>
+<p><a data-start="9583" href="im-in-if.mp4#t=319.433"><time>05:19</time><span>This Fiber channel is already open.</span></a></p>
+<p><a data-start="9660" href="im-in-if.mp4#t=322.000"><time>05:22</time><span>I can send 368 CKB, or receive 22.</span></a></p>
+<p><a data-start="9816" href="im-in-if.mp4#t=327.200"><time>05:27</time><span>Each currency gets its own channel.</span></a></p>
+<p><a data-start="9900" href="im-in-if.mp4#t=330.000"><time>05:30</time><span>Once it’s open, Fiber moves payments off-chain.</span></a></p>
+<p><a data-start="10033" href="im-in-if.mp4#t=334.433"><time>05:34</time><span>To top up the wallet, I’ll add 234 test CKB.</span></a></p>
+<p><a data-start="10193" href="im-in-if.mp4#t=339.767"><time>05:39</time><span>I check the address and the network fee.</span></a></p>
+<p><a data-start="10298" href="im-in-if.mp4#t=343.267"><time>05:43</time><span>Then I sign in UTXO Global.</span></a></p>
+<p><a data-start="10396" href="im-in-if.mp4#t=346.533"><time>05:46</time><span>That submits the deposit. Now I’m waiting for confirmation on-chain.</span></a></p>
+<p><a data-start="10540" href="im-in-if.mp4#t=351.333"><time>05:51</time><span>So what does a real payment look like?</span></a></p>
+<p><a data-start="10622" href="im-in-if.mp4#t=354.067"><time>05:54</time><span>Here’s a separate exchange on the public CKB testnet.</span></a></p>
+<p><a data-start="10727" href="im-in-if.mp4#t=357.567"><time>05:57</time><span>Both sides paid into hosted escrow over Fiber. The CKB took an extra hop.</span></a></p>
+<p><a data-start="10907" href="im-in-if.mp4#t=363.567"><time>06:03</time><span>After the first deposit, I restarted the coordinator.</span></a></p>
+<p><a data-start="11041" href="im-in-if.mp4#t=368.033"><time>06:08</time><span>The Fiber nodes stayed online. That same order picked up where it left off.</span></a></p>
+<p><a data-start="11195" href="im-in-if.mp4#t=373.167"><time>06:13</time><span>Once the provider sent the token, Fiber routed both payouts.</span></a></p>
+<p><a data-start="11341" href="im-in-if.mp4#t=378.033"><time>06:18</time><span>We checked each payment on both nodes and verified the proof against its hash.</span></a></p>
+<p><a data-start="11509" href="im-in-if.mp4#t=383.633"><time>06:23</time><span>Only then did we earn one CKB.</span></a></p>
+<p><a data-start="11602" href="im-in-if.mp4#t=386.733"><time>06:26</time><span>Open Payment proofs above the video for all four receipts</span></a></p>
+<p><a data-start="11705" href="im-in-if.mp4#t=390.167"><time>06:30</time><span>and the channel funding transaction.</span></a></p>
+<p><a data-start="11796" href="im-in-if.mp4#t=393.200"><time>06:33</time><span>If you’d like to try it, scan this code to open the laptop trade.</span></a></p>
+<p><a data-start="11916" href="im-in-if.mp4#t=397.200"><time>06:37</time><span>You don’t even need a wallet.</span></a></p>
+<p><a data-start="11996" href="im-in-if.mp4#t=399.867"><time>06:39</time><span>Find the repair shop’s offer and see what that spare dock changes.</span></a></p>
+<p><a data-start="12167" href="im-in-if.mp4#t=405.567"><time>06:45</time><span>I built this because the right trade isn’t always between two people.</span></a></p>
+<p><a data-start="12313" href="im-in-if.mp4#t=410.433"><time>06:50</time><span>That’s I’m In If, powered by Fiber Network.</span></a></p>
+<p><a data-start="12415" href="im-in-if.mp4#t=413.833"><time>06:53</time><span>Thanks for watching.</span></a></p></div>
+</dialog>
+<dialog id="notes-panel" class="notes" aria-labelledby="notes-title">
+ <div class="sheet-title"><svg><use href="#info"/></svg><h2 id="notes-title">Demo notes</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="sheet-content" tabindex="0"><h3>Practice trades</h3>
+<p>The laptop room uses practice offers. Two test accounts confirmed the simulated notebook handover.</p>
+<h3>AI and translation</h3>
+<p>GPT drafted the offer in French. Daniel edited it before Amara read it in English. Both AI requests were live. Claude was configured as a fallback. The later three-person trade was filmed separately with the same amounts.</p>
+<h3>Ticket exchange</h3>
+<p>Three participants approved the ticket trade. They stopped before payment.</p>
+<h3>Wallet and channel setup</h3>
+<p>I connect UTXO Global, inspect an existing Fiber channel and show the setup form without opening another channel. I then sign a deposit of 234 test CKB to the in-app wallet. When this recording ends, the deposit is still awaiting confirmation on the CKB testnet.</p>
+<h3>Fiber testnet payments</h3>
+<p>The animation follows the deposits and payouts from a separate exchange on the public CKB testnet. <a href="#payments">See all four Fiber receipts and the funding transaction</a>.</p>
+<footer>Fiber Network Product Hackathon</footer></div>
+</dialog>
+<dialog id="shortcuts-panel" class="shortcuts" aria-labelledby="shortcuts-title">
+ <div class="sheet-title"><svg><use href="#key"/></svg><h2 id="shortcuts-title">Player controls</h2><button type="button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="sheet-content" tabindex="0"><p>Tap the picture to play or pause. Hold the left side to rewind at 2× or the right side to play at 2×. Release to return to your previous speed.</p>
+ <p>Select a mark on the timeline to start a chapter. Drag along the line to preview a moment.</p>
+ <dl><dt>Play or pause</dt><dd>Space / K</dd><dt>Skip 10 seconds</dt><dd>J / L</dd><dt>Skip 5 seconds</dt><dd>← / →</dd><dt>Mute</dt><dd>M</dd><dt>Fullscreen</dt><dd>F</dd><dt>Chapters</dt><dd>C</dd></dl></div>
+</dialog>
+</body></html>

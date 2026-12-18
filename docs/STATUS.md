@@ -1,4 +1,10 @@
-# Current handoff — December 16, 2026
+# Current handoff — December 18, 2026
+
+## December 18 · Demo release
+
+The 6:59 [player](https://im-in-if-8lka.onrender.com/demo/) includes chapters, English captions, HD and 4K downloads and the [four testnet receipts](../public/demo/testnet-receipts.json). Both MP4s passed remote SHA-256 verification on the Render disk before deployment. Windows and Node 24.14.0 passed `node --test tests/demo.test.ts` for public file access, byte ranges and seeking across revisions. The [release procedure](HOSTING.md#publish-or-restore-the-product-demo) includes signed-out playback checks after each deploy.
+
+The wallet footage shows a testnet deposit awaiting confirmation and channels already open. The independent completed order used the integrated local service and three nodes on the public CKB testnet. The [review guide](REVIEW_GUIDE.md) maps each claim to the relevant part of the film.
 
 ## December 16 · Submission rehearsal
 

@@ -1,5 +1,15 @@
 # Release on Render
 
+## Publish or restore the product demo
+
+The [public player](https://im-in-if-8lka.onrender.com/demo/) needs no account or wallet. Vite copies the player, captions, thumbnails and sanitized receipts from `public/demo`. The two MP4s live on the existing disk outside the build. The [route](../src/server/demo.ts) maps each download name to a SHA-256 digest. Only these two media files and listed player assets can be served.
+
+1. Use the approved HD and 4K exports. Check each SHA-256 against `demoMedia`. For a new cut, update the digests, chapter timing, captions and stills together.
+2. Stage each MP4 over authenticated SSH under `/var/data/demo-media` as `<digest>.mp4.part`. Verify the remote hash before renaming to `<digest>.mp4`. Keep the previous pair for rollback. Preserve the service’s existing database and Fiber settings.
+3. Deploy the reviewed main revision. Open the player signed out, play narration, seek to the wallet chapter, switch to 4K and open **Payment proofs**. A request with `Range: bytes=0-1` to either MP4 should return HTTP 206 and two bytes. A missing file returns 404. Restore the matching export before sharing the link.
+
+For a local copy, use the same digest filenames in `.data/demo-media` or set `IF_DEMO_MEDIA_DIR` to the media directory. The app and its tests also run without the exports. The [HTTP tests](../tests/demo.test.ts) use isolated fixtures.
+
 The owner chose Render for the hosted app. The owner approved Standard plus a 2 GB persistent disk on December 10. The intended workspace, deployment and migrated nodes are verified. [STATUS](STATUS.md) owns current observations and links the sanitized deployment evidence.
 
 ## Architecture and cost

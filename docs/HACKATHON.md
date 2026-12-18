@@ -13,7 +13,7 @@ Checked the announcement, the December 5 registration email, the December 11 fin
 | Eligibility and team | The organizer confirmed registration on December 5. A solo entry is eligible. The entrant confirmed original work begun for this event on or after December 4. The submission identifies the sole builder. Credit sources and keep the project focused on the product. |
 | Earlier quest | The entrant reports submitting Quest 2. Its answers were unavailable for comparison. Check the final claims against them. |
 | 1 · Pitch | Three sentences describe the customer, the failed trade and what becomes possible. |
-| 2 · Video | **Pending.** The opening is an illustration. Record a complete journey, identify staged steps and show the effect of Fiber on the users’ screens. Test the final link signed out, including on mobile. |
+| 2 · Video | [Chaptered demo](https://im-in-if-8lka.onrender.com/demo/) · 6:59. **Payment proofs** links to the separate completed testnet exchange. Confirm playback signed out at phone and desktop widths after deployment. |
 | 3 · Interface and instructions | [Laptop exchange](https://im-in-if-8lka.onrender.com/#rooms/exchange) worked without credentials at phone and desktop widths. The five sample offers can be matched and reviewed. Real participants use separate invitations. |
 | 4 · Working product and next steps | The draft covers implementation, testnet limits, founder testing, distribution, revenue and the next pilot. No external feedback was reported. Only add findings that actually occurred. |
 | Private source review | **Pending.** Only the owner had repository access at review. Ask Lotus for verified judge accounts or the approved private delivery method. Confirm a judge can open the source and guide. A private link alone grants no access. App invitations and source permissions are separate. |
@@ -46,6 +46,6 @@ For the recorded journey retain the network, approved amounts and assets, agreem
 
 - [ ] Confirm the organizer’s private review method and successful source access.
 - [ ] Watch the full recording. Verify the same trade from initial need to completion, label simulations and compare its receipts with the original payment records.
-- [ ] Open the hosted interface and final video signed out. Replace the video placeholder. Include no direct media uploads.
+- [ ] Open the hosted interface and final video signed out. Submit the two public links on CKBoost.
 - [ ] Review the AI-assisted material personally. Check the README, Quest 2, pitch, limitations and roadmap for consistency.
 - [ ] Submit the four fields through CKBoost. Check the submission status and save the confirmation privately.
